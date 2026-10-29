@@ -1,0 +1,46 @@
+[
+  {
+    "expected_revision": 0,
+    "operation_id": "group",
+    "changes": {
+      "mode": "grouped",
+      "rows": [
+        "region"
+      ]
+    }
+  },
+  {
+    "expected_revision": 1,
+    "operation_id": "pivot",
+    "changes": {
+      "mode": "pivot",
+      "columns": [
+        "period"
+      ],
+      "values": [
+        "rate"
+      ]
+    }
+  },
+  {
+    "expected_revision": 2,
+    "operation_id": "detail",
+    "changes": {
+      "branches": [
+        {
+          "id": "east-detail",
+          "parent_field": "region",
+          "member": {
+            "type": "string",
+            "raw": "East"
+          },
+          "source": "details",
+          "child_field": "area",
+          "fields": [
+            "note"
+          ]
+        }
+      ]
+    }
+  }
+]

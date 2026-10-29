@@ -1,0 +1,166 @@
+# Neutral portable contract. No analytical aggregate calculation.
+ti_normalize <- function(x) {
+  if(is.list(x)) {
+    if(!is.null(names(x)))x=x[order(names(x),method="radix")]
+    x=lapply(x,ti_normalize)
+  };x
+}
+ti_json <- function(x) {
+  text=as.character(jsonlite::toJSON(ti_normalize(x),auto_unbox=TRUE,null="null",na="null",digits=NA))
+  for(key in c("operations","column_state","header_paths","scope","window"))text=gsub(paste0('"',key,'":\\[\\]'),paste0('"',key,'":{}'),text)
+  text
+}
+ti_clone <- function(x) jsonlite::fromJSON(ti_json(x), simplifyVector=FALSE)
+ti_equal <- function(a,b) isTRUE(all.equal(ti_normalize(a),ti_normalize(b),check.attributes=FALSE))
+ti_cell_value <- function(x) {
+  if (length(x)!=1L) stop("SCALAR_REQUIRED")
+  if (is.numeric(x) && is.nan(x)) stop("NONFINITE")
+  if (is.na(x)) return(list(type="missing", raw=NULL))
+  if (inherits(x,"integer64")) return(list(type="integer",raw=as.character(x)))
+  if (is.object(x)) stop("UNSUPPORTED_SCALAR_CLASS")
+  if (is.logical(x)) return(list(type="boolean", raw=if(x) "true" else "false"))
+  if (is.integer(x)) return(list(type="integer", raw=as.character(x)))
+  if (is.double(x)) {
+    if (!is.finite(x)) stop("NONFINITE")
+    return(list(type="number", raw=sprintf("%.17g",x)))
+  }
+  if (is.character(x)) return(list(type="string",raw=x))
+  stop("UNSUPPORTED_SCALAR")
+}
+ti_cell <- function(x) ti_normalize(ti_cell_value(x))
+ti_dataset <- function(data,id,key,grain,lineage,qualifications=list(),coverage="complete",field_metadata=list(),revision=NULL,scope=NULL) {
+  if (!data.table::is.data.table(data)) stop("DATA_TABLE_REQUIRED")
+  if (!key %in% names(data)) stop("KEY_REQUIRED")
+  out=list(id=id,key=key,grain=as.list(grain),lineage=as.list(lineage),qualifications=as.list(qualifications),coverage=coverage,
+       fields=lapply(names(data),function(f) {m=field_metadata[[f]];if(any(c("id","label")%in%names(m)))stop("FIELD_ID_IMMUTABLE");c(list(id=f,label=f),m)}),
+       rows=lapply(seq_len(nrow(data)),function(i) list(id=ti_cell(data[[key]][i]),values=setNames(lapply(names(data),function(f) ti_cell(data[[f]][i])),names(data)))))
+  if(!is.null(revision))out$revision=revision
+  if(!is.null(scope))out$scope=scope
+  out
+}
+ti_defaults <- function(source) list(source=source,mode="records",rows=list(),columns=list(),values=list(),filters=list(),detail=list(),controls=list(),branches=list(),parent_field=NULL,headers=list(),column_state=list(),window=list(),pinned_rows=list())
+ti_document <- function(sources,id="table",actions=NULL) {
+  d=list(version="0.2",id=id,revision=0L,sources=sources,layout=ti_defaults(sources[[1]]$id),history=list(),future=list(),operations=setNames(list(),character()))
+  if(!is.null(actions))d$actions=actions
+  ti_validate(d);ti_clone(d)
+}
+ti_validate_cell <- function(c) {
+  if(c$type=="suppressed"){if(!is.null(c$raw)||!is.character(c$reason)||length(c$reason)!=1L||!nzchar(c$reason))stop("SUPPRESSION_CONTRACT");return(invisible(TRUE))}
+  if(!is.null(c$reason))stop("UNEXPECTED_REASON")
+  if(c$type=="missing") {
+    if(!is.null(c$raw))stop("MISSING_RAW")
+    return(invisible(TRUE))
+  }
+  if(!is.character(c$raw)||length(c$raw)!=1L||is.na(c$raw))stop("RAW_TEXT_REQUIRED")
+  if(c$type=="integer"&&!grepl("^-?(0|[1-9][0-9]*)$",c$raw))stop("INTEGER_RAW")
+  if(c$type%in%c("decimal","number")&&!grepl("^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+)?$",c$raw))stop("NUMBER_RAW")
+  if(c$type=="number"&&!is.finite(suppressWarnings(as.numeric(c$raw))))stop("NUMBER_RAW")
+  if(c$type=="boolean"&&!c$raw%in%c("true","false"))stop("BOOLEAN_RAW")
+  invisible(TRUE)
+}
+ti_validate <- function(d,schema=system.file("schema/table.schema.json",package="tableintelligence")) {
+  if (!nzchar(schema)) stop("INSTALLED_SCHEMA_REQUIRED")
+  # jsonlite encodes empty named lists as []; operations must be an object.
+  payload=ti_json(d)
+  if (!length(d$operations)) payload=sub('"operations":\\[\\]','"operations":{}',payload)
+  ti_schema_validate(d,jsonlite::fromJSON(schema,simplifyVector=FALSE))
+  ids=vapply(d$sources,function(s)s$id,character(1))
+  if(anyDuplicated(ids)) stop("DUPLICATE_SOURCE")
+  for(s in d$sources) {
+    ti_validate_annotations(s)
+    fs=vapply(s$fields,function(f)f$id,character(1))
+    if(anyDuplicated(fs)||!s$key %in% fs||!all(unlist(s$grain)%in%fs))stop("FIELD_GRAIN")
+    for(f in s$fields) if ((!is.null(f$renderer)&&f$renderer!="raw")||!is.null(f$action))stop("UNREGISTERED_SYMBOL")
+    keys=vapply(s$rows,function(r)as.character(ti_json(r$id)),character(1))
+    if(anyDuplicated(keys))stop("ROW_IDENTITY")
+    for(r in s$rows) {
+      if(!setequal(names(r$values),fs)||r$id$type%in%c("missing","suppressed")||!ti_equal(r$id,r$values[[s$key]]))stop("ROW_IDENTITY")
+      for(c in c(r$values,list(r$id)))ti_validate_cell(c)
+    }
+  }
+  check_layout=function(l) {
+    if(!l$source%in%ids)stop("UNKNOWN_SOURCE")
+    s=d$sources[[match(l$source,ids)]];ti_validate_bounded(s,l);ti_validate_pins(s,l);fs=vapply(s$fields,function(f)f$id,character(1))
+    for(k in c("rows","columns","values","detail","controls"))if(!all(unlist(l[[k]])%in%fs)||anyDuplicated(unlist(l[[k]])))stop("SHELF_FIELD")
+    for(f in l$filters) {
+      if(!f$field%in%fs)stop("FILTER_FIELD")
+      ti_validate_cell(f$value)
+    }
+    if(l$mode=="grouped"&&!length(l$rows))stop("GROUP_ROWS_REQUIRED")
+    if(l$mode=="pivot"&&(!length(l$rows)||!length(l$columns)||!length(l$values)))stop("PIVOT_SHELVES_REQUIRED")
+    for(b in l$branches) {
+      ti_validate_cell(b$member)
+      if(!b$source%in%ids||!b$parent_field%in%fs)stop("BRANCH_SOURCE")
+      child=d$sources[[match(b$source,ids)]];cfs=vapply(child$fields,function(f)f$id,character(1))
+      if(!b$child_field%in%cfs||!all(unlist(b$fields)%in%cfs))stop("CHILD_SCHEMA")
+      if(!any(vapply(s$rows,function(r)ti_equal(r$values[[b$parent_field]],b$member),logical(1))))stop("UNKNOWN_MEMBER")
+    }
+    if(anyDuplicated(vapply(l$branches,function(b)b$id,character(1))))stop("BRANCH_ID")
+    ti_validate_forms(d,s,l)
+  }
+  for(l in c(list(d$layout),d$history,d$future))check_layout(l)
+  invisible(d)
+}
+ti_preview <- function(d,limit=100L) {
+  ti_validate(d)
+  if(length(limit)!=1L||is.na(limit)||limit<1||limit>10000||limit!=floor(limit))stop("PREVIEW_LIMIT")
+  l=d$layout;s=Filter(function(s)s$id==l$source,d$sources)[[1]]
+  if(!is.null(s$remote))return(list(mode='records',remote=TRUE,rows=list(),matched=NULL,shown=0L,truncated=TRUE,qualifications=s$qualifications,message='Use ti_window_fetch with an explicit resolver; no resident data'))
+  selected=Filter(function(r)all(vapply(l$filters,function(p)ti_equal(r$values[[p$field]],p$value),logical(1))),s$rows)
+  shown=head(selected,limit)
+  out=list(mode=l$mode,grain=s$grain,lineage=s$lineage,qualifications=s$qualifications,coverage=s$coverage,matched=length(selected),shown=length(shown),truncated=length(selected)>limit,rows=shown,groups=list(),pivot=list(),branches=list())
+  if(l$mode=="grouped") {
+    keys=vapply(shown,function(r)as.character(ti_json(r$values[unlist(l$rows)])),character(1))
+    out$groups=lapply(unique(keys),function(k){rr=shown[keys==k];list(members=rr[[1]]$values[unlist(l$rows)],row_ids=lapply(rr,function(r)r$id))})
+  }
+  if(l$mode=="pivot") {
+    fields=unique(unlist(c(l$rows,l$columns)))
+    keys=vapply(selected,function(r)as.character(ti_json(r$values[fields])),character(1))
+    if(anyDuplicated(keys))stop("AGGREGATE_REQUIRED")
+    out$pivot=lapply(shown,function(r)list(coordinates=r$values[fields],values=r$values[unlist(l$values)],row_id=r$id))
+  }
+  for(b in l$branches) {
+    if(!any(vapply(selected,function(r)ti_equal(r$values[[b$parent_field]],b$member),logical(1))))next
+    child=Filter(function(s)s$id==b$source,d$sources)[[1]]
+    matches=Filter(function(r)ti_equal(r$values[[b$child_field]],b$member),child$rows)
+    out$branches[[length(out$branches)+1L]]=list(id=b$id,source=child$id,grain=child$grain,lineage=child$lineage,qualifications=child$qualifications,coverage=child$coverage,matched=length(matches),truncated=length(matches)>limit,rows=lapply(head(matches,limit),function(r)list(id=r$id,values=r$values[unlist(b$fields)])))
+  };out$subtotals=if(is.null(s$subtotals))list() else s$subtotals;out$pinned_rows=if(is.null(l$pinned_rows))list() else l$pinned_rows;ti_enrich_plan(d,s,l,out,selected,limit)
+}
+ti_command <- function(d,expected_revision,operation_id,changes=NULL,action="set") {
+  ti_validate(d)
+  if(!grepl("^[A-Za-z0-9_-]{1,100}$",operation_id))stop("OPERATION_ID")
+  request=list(expected_revision=expected_revision,action=action,changes=changes)
+  if(!is.null(d$operations[[operation_id]])) {
+    if(!ti_equal(d$operations[[operation_id]]$request,request))stop("IDEMPOTENCY_CONFLICT")
+    return(ti_clone(d))
+  }
+  if(expected_revision!=d$revision)stop("STALE_REVISION")
+  out=ti_clone(d);before=out$layout
+  if(action%in%c("undo","redo")) {
+    if(!is.null(changes))stop("UNEXPECTED_CHANGES")
+    src=if(action=="undo")"history" else "future";dst=if(action=="undo")"future" else "history"
+    if(!length(out[[src]]))stop("EMPTY_HISTORY")
+    out[[dst]]=append(out[[dst]],list(before));out$layout=tail(out[[src]],1)[[1]];out[[src]]=head(out[[src]],-1)
+  } else if(action%in%c("set","unset")) {
+    if(!length(changes)||!all(names(changes)%in%names(ti_defaults(""))))stop("LAYOUT_ONLY")
+    for(k in names(changes)) {
+      if(action=="unset") {
+        if(!is.null(changes[[k]])||k=="source")stop("UNSET_REQUIRES_NULL")
+        out$layout[k]=ti_defaults(out$layout$source)[k]
+      } else out$layout[k]=changes[k]
+    }
+    out$history=append(out$history,list(before));out$future=list()
+  } else stop("UNKNOWN_COMMAND")
+  out$revision=out$revision+1L;out$operations[[operation_id]]=list(request=request,revision=out$revision)
+  if(out$layout$mode%in%c("hierarchy","property","comparison","sectioned")||any(names(changes)%in%c("parent_field","headers","column_state")))out$version="0.2"
+  ti_validate(out);ti_preview(out);ti_clone(out)
+}
+ti_save <- function(d,path) {
+  ti_validate(d)
+  # Conservative R first slice: never replace an existing file with uncertain platform rename semantics.
+  if(file.exists(path))stop("DESTINATION_EXISTS: choose a new snapshot path")
+  payload=ti_json(d);if(!length(d$operations))payload=sub('"operations":\\[\\]','"operations":{}',payload)
+  writeLines(payload,path,useBytes=TRUE);invisible(path)
+}
+ti_load <- function(path) {d=jsonlite::fromJSON(path,simplifyVector=FALSE);ti_validate(d);d}
+ti_capabilities <- function()list(version="0.2",structures=c("records","grouped","pivot","hierarchy","property","comparison","sectioned"),navigation=c("member_breakdown","related_detail"),cells=c("typed_scalar","status","link","symbolic_action","validated_editor_contract"),commands=c("set","unset","undo","redo"),delivery=c("bounded_record_windows","latest_response_gate"),execution_status="Executed shared-corpus slice; broader parity not established",studio=ti_studio_capabilities())

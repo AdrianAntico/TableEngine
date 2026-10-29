@@ -1,0 +1,6 @@
+args=commandArgs(TRUE);root=args[[1]];.libPaths(c(file.path(root,'r-library'),.libPaths()));library(tableintelligence)
+provider=ti_window_source(data.table::data.table(specimen=sprintf('S%03d',1:237),cohort=rep(c('reference','treated','other'),79),estimate=as.numeric((1:237)%%7)),source_id='assay',revision='v1',key='specimen',grain='specimen',qualifications='Supplied values. Treatment is a label, not a causal estimate.',max_window=25L)
+d=ti_window_document(provider,'assay_owner','Assay owner v1',field_metadata=list(estimate=list(unit='mg/L',definition='Supplied concentration per specimen')))
+source(file.path(root,'sc-owned-studio/bounded-host.R'))
+app=sc_window_studio(d,if(length(args)>2L)args[[3]] else file.path(root,'test-output','r-studio.json'),list(assay_owner=provider),root)
+shiny::runApp(app,host='127.0.0.1',port=as.integer(args[[2]]),launch.browser=FALSE)

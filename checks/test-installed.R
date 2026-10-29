@@ -1,0 +1,6 @@
+args=commandArgs(TRUE);root=normalizePath(args[[1]],winslash='/');lib=normalizePath(args[[2]],winslash='/')
+.libPaths(c(lib,.libPaths()));library(tableintelligence,lib.loc=lib)
+stopifnot(startsWith(normalizePath(find.package('tableintelligence'),winslash='/'),lib))
+Sys.setenv(TI_CORPUS=file.path(root,'fixtures'))
+cat('Testing installed TI:',find.package('tableintelligence'),'\n')
+testthat::test_dir(file.path(root,'tests/testthat'),reporter='summary',stop_on_failure=TRUE,stop_on_warning=TRUE)
