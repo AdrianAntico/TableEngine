@@ -47,7 +47,7 @@ def document(sources, *, id='table',actions=None):
 
 def capabilities():
     from .studio import studio_capabilities
-    return dict(version='0.2',structures=['records','grouped','pivot','hierarchy','property','comparison','sectioned'],navigation=['member_breakdown','related_detail'],
+    return dict(authoring=['recommend','propose','propose_branch','commit_proposal'],version='0.2',structures=['records','grouped','pivot','hierarchy','property','comparison','sectioned'],navigation=['member_breakdown','related_detail'],
                 cells=['typed_scalar','status','link','symbolic_action','validated_editor_contract'],commands=['set','unset','undo','redo'],delivery=['bounded_record_windows','latest_response_gate'],
                 unsupported=['aggregate_calculation','rank_predicate','external_transaction_undo','production_SC_integration'],
                 ownership={'core':'TableIntelligence','interactive_ui':'ShinyCapabilities','placement_export':'ReportIntelligence','calculation':'analytical owners'},studio=studio_capabilities())
@@ -107,6 +107,8 @@ def validate(d):
             if b['parent_field'] not in fs or b['source'] not in sources: raise TableError('BRANCH_SOURCE')
             child=sources[b['source']];cfs={f['id'] for f in child['fields']}
             if b['child_field'] not in cfs or not set(b['fields'])<=cfs: raise TableError('CHILD_SCHEMA')
+            if 'widths' in b.get('column_state',{}) and not b['column_state']['widths']: raise TableError('BRANCH_WIDTH_EMPTY')
+            if not set(b.get('column_state',{}).get('widths',{}))<=set(b['fields']): raise TableError('BRANCH_WIDTH_FIELD')
             _scalar(b['member'])
             if not any(r['values'][b['parent_field']]==b['member'] for r in src['rows']): raise TableError('UNKNOWN_MEMBER')
         if len({b['id'] for b in l['branches']})!=len(l['branches']): raise TableError('BRANCH_ID')
@@ -145,7 +147,7 @@ def preview(d, *, limit=100):
         if not any(r['values'][b['parent_field']]==b['member'] for r in selected):continue
         child=next(x for x in d['sources'] if x['id']==b['source'])
         matches=[r for r in child['rows'] if r['values'][b['child_field']]==b['member']]
-        result['branches'].append(dict(id=b['id'],source=child['id'],grain=child['grain'],lineage=child['lineage'],qualifications=child['qualifications'],coverage=child['coverage'],matched=len(matches),truncated=len(matches)>limit,
+        result['branches'].append(dict(id=b['id'],column_state=copy.deepcopy(b.get('column_state',{})),source=child['id'],grain=child['grain'],lineage=child['lineage'],qualifications=child['qualifications'],coverage=child['coverage'],matched=len(matches),truncated=len(matches)>limit,
             rows=[dict(id=r['id'],values={f:r['values'][f] for f in b['fields']}) for r in matches[:limit]]))
     result['subtotals']=copy.deepcopy(s.get('subtotals',[]));result['pinned_rows']=copy.deepcopy(l.get('pinned_rows',[]))
     from .representations import enrich_plan

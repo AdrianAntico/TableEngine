@@ -9,3 +9,7 @@ __all__ = ['TableError','cell','dataset','document','validate','preview','comman
 from .bounded import window_document, window_fetch, window_studio
 
 from .scientific import annotate_source, suppressed
+
+from .recommendation import recommend
+from .authoring import propose, propose_branch, commit_proposal
+__all__ += ['recommend', 'propose', 'propose_branch', 'commit_proposal']

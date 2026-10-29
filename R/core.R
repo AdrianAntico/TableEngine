@@ -93,6 +93,8 @@ ti_validate <- function(d,schema=system.file("schema/table.schema.json",package=
       if(!b$source%in%ids||!b$parent_field%in%fs)stop("BRANCH_SOURCE")
       child=d$sources[[match(b$source,ids)]];cfs=vapply(child$fields,function(f)f$id,character(1))
       if(!b$child_field%in%cfs||!all(unlist(b$fields)%in%cfs))stop("CHILD_SCHEMA")
+      if('widths'%in%names(b$column_state)&&!length(b$column_state$widths))stop('BRANCH_WIDTH_EMPTY')
+      if(!all(names(b$column_state$widths)%in%unlist(b$fields)))stop('BRANCH_WIDTH_FIELD')
       if(!any(vapply(s$rows,function(r)ti_equal(r$values[[b$parent_field]],b$member),logical(1))))stop("UNKNOWN_MEMBER")
     }
     if(anyDuplicated(vapply(l$branches,function(b)b$id,character(1))))stop("BRANCH_ID")
@@ -116,14 +118,14 @@ ti_preview <- function(d,limit=100L) {
   if(l$mode=="pivot") {
     fields=unique(unlist(c(l$rows,l$columns)))
     keys=vapply(selected,function(r)as.character(ti_json(r$values[fields])),character(1))
-    if(anyDuplicated(keys))stop("AGGREGATE_REQUIRED")
+    if(anyDuplicated(keys))stop("AGGREGATE_REQUIRED: duplicate pivot coordinate; supply authoritative aggregates")
     out$pivot=lapply(shown,function(r)list(coordinates=r$values[fields],values=r$values[unlist(l$values)],row_id=r$id))
   }
   for(b in l$branches) {
     if(!any(vapply(selected,function(r)ti_equal(r$values[[b$parent_field]],b$member),logical(1))))next
     child=Filter(function(s)s$id==b$source,d$sources)[[1]]
     matches=Filter(function(r)ti_equal(r$values[[b$child_field]],b$member),child$rows)
-    out$branches[[length(out$branches)+1L]]=list(id=b$id,source=child$id,grain=child$grain,lineage=child$lineage,qualifications=child$qualifications,coverage=child$coverage,matched=length(matches),truncated=length(matches)>limit,rows=lapply(head(matches,limit),function(r)list(id=r$id,values=r$values[unlist(b$fields)])))
+    out$branches[[length(out$branches)+1L]]=list(id=b$id,column_state=if(is.null(b$column_state))list() else b$column_state,source=child$id,grain=child$grain,lineage=child$lineage,qualifications=child$qualifications,coverage=child$coverage,matched=length(matches),truncated=length(matches)>limit,rows=lapply(head(matches,limit),function(r)list(id=r$id,values=r$values[unlist(b$fields)])))
   };out$subtotals=if(is.null(s$subtotals))list() else s$subtotals;out$pinned_rows=if(is.null(l$pinned_rows))list() else l$pinned_rows;ti_enrich_plan(d,s,l,out,selected,limit)
 }
 ti_command <- function(d,expected_revision,operation_id,changes=NULL,action="set") {
@@ -163,4 +165,4 @@ ti_save <- function(d,path) {
   writeLines(payload,path,useBytes=TRUE);invisible(path)
 }
 ti_load <- function(path) {d=jsonlite::fromJSON(path,simplifyVector=FALSE);ti_validate(d);d}
-ti_capabilities <- function()list(version="0.2",structures=c("records","grouped","pivot","hierarchy","property","comparison","sectioned"),navigation=c("member_breakdown","related_detail"),cells=c("typed_scalar","status","link","symbolic_action","validated_editor_contract"),commands=c("set","unset","undo","redo"),delivery=c("bounded_record_windows","latest_response_gate"),execution_status="Executed shared-corpus slice; broader parity not established",studio=ti_studio_capabilities())
+ti_capabilities <- function()list(authoring=as.list(c('recommend','propose','propose_branch','commit_proposal')),version="0.2",structures=c("records","grouped","pivot","hierarchy","property","comparison","sectioned"),navigation=c("member_breakdown","related_detail"),cells=c("typed_scalar","status","link","symbolic_action","validated_editor_contract"),commands=c("set","unset","undo","redo"),delivery=c("bounded_record_windows","latest_response_gate"),execution_status="Executed shared-corpus slice; broader parity not established",studio=ti_studio_capabilities())

@@ -9,3 +9,5 @@ R/Python public document, command, preview, save/load and discovery APIs share t
 Use exported ti_save/ti_load or save/load. An application supplies its owner callbacks and a separately authenticated adapter root for Studio or reporting. The core checkout does not contain those owner assets. Core tests require no SC/RI adapters or browser. Integration tests remain in the separately maintained integration bundle; see [TESTING.md](TESTING.md).
 
 This private source package has no selected license and retains provisional R maintainer metadata. No public registry release, universal browser/accessibility support or performance superiority is claimed.
+
+See [INTENT-AUTHORING.md](INTENT-AUTHORING.md) for explicit semantic discovery, portable proposals and safe scoped continuation.

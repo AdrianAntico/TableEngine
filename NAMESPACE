@@ -21,3 +21,8 @@ export(ti_window_studio)
 
 export(ti_annotate_source)
 export(ti_suppressed)
+
+export(ti_recommend)
+export(ti_propose)
+export(ti_propose_branch)
+export(ti_commit_proposal)
