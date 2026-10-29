@@ -1,0 +1,12 @@
+library(tableintelligence)
+testthat::test_that('installed flagships preserve exact supplied meaning and continuation', {
+ env=new.env();sys.source(system.file('examples/flagships.R',package='tableintelligence'),env)
+ stopifnot(nzchar(Sys.getenv('TI_TEST_OUTPUT')))
+ out=tempfile('ti-flagships-',tmpdir=Sys.getenv('TI_TEST_OUTPUT'));receipt=env$run_flagships(out)
+ testthat::expect_true(receipt$stale_proposal_refused)
+ testthat::expect_true(receipt$undo_redo_reopen)
+ testthat::expect_equal(length(ti_preview(ti_load(file.path(out,'analytical-pivot.json')))$pivot),10L)
+ testthat::expect_equal(ti_preview(ti_load(file.path(out,'analytical-selected-detail.json')))$branches[[1]]$matched,1L)
+ testthat::expect_equal(length(ti_load(file.path(out,'scientific-comparison.json'))$sources[[1]]$rows),4L)
+ testthat::expect_error(env$run_flagships(out),'OUTPUT_EXISTS')
+})
