@@ -1,0 +1,258 @@
+{
+  "recommendations": [
+    {
+      "representation": "hierarchy",
+      "reason": "Preserves explicit parent-child identity and aligned measures.",
+      "requires": [
+        "declared parent field",
+        "valid parent identities"
+      ],
+      "supported": true,
+      "command": {
+        "expected_revision": 0,
+        "operation_id": "discover_hierarchy_0_95f191f148a8",
+        "changes": {
+          "mode": "hierarchy",
+          "parent_field": "parent"
+        }
+      },
+      "executable": true,
+      "shape": {
+        "matched": 6,
+        "shown": 6,
+        "mode": "hierarchy"
+      },
+      "required_information": [],
+      "field_usage": {
+        "rows": [],
+        "columns": [],
+        "values": [],
+        "parent_field": "parent"
+      },
+      "aggregation_rule": "None. Use supplied coordinates; duplicate pivot coordinates refuse."
+    },
+    {
+      "representation": "pivot",
+      "reason": "Compare supplied measures across row and column dimensions.",
+      "requires": [
+        "unique supplied coordinates",
+        "explicit measure and denominator scope"
+      ],
+      "supported": true,
+      "command": {
+        "expected_revision": 0,
+        "operation_id": "discover_pivot_0_4433f432e73a",
+        "changes": {
+          "mode": "pivot",
+          "rows": [
+            "region"
+          ],
+          "columns": [
+            "scenario",
+            "period"
+          ],
+          "values": [
+            "estimate"
+          ]
+        }
+      },
+      "executable": true,
+      "shape": {
+        "matched": 6,
+        "shown": 6,
+        "mode": "pivot"
+      },
+      "required_information": [],
+      "field_usage": {
+        "rows": [
+          "region"
+        ],
+        "columns": [
+          "scenario",
+          "period"
+        ],
+        "values": [
+          "estimate"
+        ],
+        "parent_field": null
+      },
+      "aggregation_rule": "None. Use supplied coordinates; duplicate pivot coordinates refuse."
+    },
+    {
+      "representation": "records",
+      "reason": "Inspect supplied observations without changing their grain.",
+      "requires": [],
+      "supported": true,
+      "command": {
+        "expected_revision": 0,
+        "operation_id": "discover_records_0_ce8aa7acdef5",
+        "changes": {
+          "mode": "records"
+        }
+      },
+      "executable": true,
+      "shape": {
+        "matched": 6,
+        "shown": 6,
+        "mode": "records"
+      },
+      "required_information": [],
+      "field_usage": {
+        "rows": [],
+        "columns": [],
+        "values": [],
+        "parent_field": null
+      },
+      "aggregation_rule": "None. Use supplied coordinates; duplicate pivot coordinates refuse."
+    }
+  ],
+  "fields": {
+    "scenarios": [
+      {
+        "id": "id",
+        "label": "Member"
+      },
+      {
+        "id": "parent",
+        "label": "Parent"
+      },
+      {
+        "id": "region",
+        "label": "Region"
+      },
+      {
+        "id": "scenario",
+        "label": "Scenario"
+      },
+      {
+        "id": "period",
+        "label": "Year"
+      },
+      {
+        "id": "estimate",
+        "label": "Estimate",
+        "unit": "fraction",
+        "definition": "Prepared scenario rate; nonadditive",
+        "uncertainty": "Supplied illustrative 95% range; no inference performed"
+      },
+      {
+        "id": "lower",
+        "label": "Lower",
+        "unit": "fraction"
+      },
+      {
+        "id": "upper",
+        "label": "Upper",
+        "unit": "fraction"
+      },
+      {
+        "id": "n",
+        "label": "Records",
+        "unit": "observations",
+        "definition": "Supplied record count, not a weighting rule"
+      },
+      {
+        "id": "note",
+        "label": "Review note",
+        "cell": {
+          "kind": "editor",
+          "action": "review-note"
+        }
+      }
+    ],
+    "notes": [
+      {
+        "id": "note_id",
+        "label": "Note Id"
+      },
+      {
+        "id": "member",
+        "label": "Member"
+      },
+      {
+        "id": "evidence",
+        "label": "Evidence"
+      },
+      {
+        "id": "qualification",
+        "label": "Qualification"
+      }
+    ],
+    "assumptions": [
+      {
+        "id": "assumption_id",
+        "label": "Assumption Id"
+      },
+      {
+        "id": "member",
+        "label": "Member"
+      },
+      {
+        "id": "parameter",
+        "label": "Parameter"
+      },
+      {
+        "id": "setting",
+        "label": "Setting"
+      },
+      {
+        "id": "unit",
+        "label": "Unit"
+      }
+    ]
+  },
+  "aggregation_policy": "No aggregation selected. Analytical owners supply calculations.",
+  "revision": 0,
+  "goal": "compare",
+  "declared_roles": [
+    {
+      "field": "parent",
+      "role": "parent"
+    },
+    {
+      "field": "region",
+      "role": "row"
+    },
+    {
+      "field": "scenario",
+      "role": "column"
+    },
+    {
+      "field": "period",
+      "role": "column"
+    },
+    {
+      "field": "estimate",
+      "role": "measure"
+    }
+  ],
+  "layout_convention": "Explicit row/column roles take priority; otherwise the first declared dimension in source order becomes rows and remaining dimensions become columns.",
+  "scientific_context": {
+    "grain": [
+      "region",
+      "scenario",
+      "period"
+    ],
+    "scope": {
+      "population": "Synthetic regional scenarios",
+      "denominator": "Owner-defined population for each scenario; n is not an aggregation weight",
+      "aggregation_authority": "Prepared values only; no calculation authorized",
+      "total_scope": "Portfolio rate supplied separately; never counted as an observation"
+    },
+    "qualifications": [
+      "Illustrative supplied values. Rates are nonadditive; do not sum or average them. Bounds and counts do not grant causal qualification."
+    ],
+    "lineage": [
+      "Synthetic Gallery Owner / prepared scenario table / r1"
+    ],
+    "revision": "synthetic-owner-r1"
+  },
+  "public_workflow": [
+    "recommend",
+    "propose",
+    "commit_proposal",
+    "save",
+    "load",
+    "propose_branch"
+  ]
+}

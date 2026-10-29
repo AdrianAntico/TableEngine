@@ -1,15 +1,105 @@
 # TableIntelligence
 
-Standalone R and Python core for portable table specifications, exact typed values, supplied-value plans, guarded authoring and persistence. Analytical owners supply calculations and scientific authority. ShinyCapabilities owns interactive rendering and transport; ReportIntelligence owns report placement and export. These owner adapters are separate dependencies, not bundled UI or analytical engines.
+**Prepared data → a table you can explore, explain, save, and safely change.**
 
-Run the [three installed flagship experiences](FLAGSHIPS.md) in R or Python, without a checkout or UI adapter.
+Compare scenarios in a matrix. Open supporting records beneath one member. Keep uncertainty, units, source identity and qualifications attached. Let a human and an agent continue the same saved design through guarded revisions.
 
-Start with [TESTING.md](TESTING.md) for isolated installs and the self-contained core suite. [OWNER-WORKFLOW.md](OWNER-WORKFLOW.md) documents edit/refresh contracts and explicitly supplied owner adapters. [BOUNDED.md](BOUNDED.md) covers native bounded records. [SUBTOTAL-EXPORT.md](SUBTOTAL-EXPORT.md) describes the separate report-consumer contract. [CAPABILITY-LEDGER.md](CAPABILITY-LEDGER.md) states scope and limitations.
+![Actual native SC rendering of the supplied regional scenario matrix](docs/images/pivot.png)
 
-R/Python public document, command, preview, save/load and discovery APIs share the same specification. Resident structures include records, grouped/sectioned, property/comparison, supplied pivots and hierarchy. Typed scoped details retain separate grain. No totals, uncertainty, ratios or distinct counts are inferred. Duplicate pivot coordinates require authoritative prepared values.
+*Real local ShinyCapabilities rendering of an installed TI example. Six supplied observations; one separately supplied portfolio summary. No aggregation was inferred. The private SC adapter is optional and is not bundled with this standalone R/Python core.*
 
-Use exported ti_save/ti_load or save/load. An application supplies its owner callbacks and a separately authenticated adapter root for Studio or reporting. The core checkout does not contain those owner assets. Core tests require no SC/RI adapters or browser. Integration tests remain in the separately maintained integration bundle; see [TESTING.md](TESTING.md).
+[Eight-view gallery](docs/GALLERY.md) · [Five API categories](docs/API-LAYERS.md) · [Human + agent walkthrough](docs/COLLABORATION.md) · [Reproduce](docs/REPRODUCE.md) · [Capability index](#capability-index)
 
-This private source package has no selected license and retains provisional R maintainer metadata. No public registry release, universal browser/accessibility support or performance superiority is claimed.
+## One source, eight useful perspectives
 
-See [INTENT-AUTHORING.md](INTENT-AUTHORING.md) for explicit semantic discovery, portable proposals and safe scoped continuation.
+| Inspect records | See the hierarchy |
+| --- | --- |
+| [![Records](docs/images/records.png)](docs/GALLERY.md#long-records) | [![Hierarchy](docs/images/hierarchy.png)](docs/GALLERY.md#hierarchy) |
+| **Follow a selected branch** | **Compare scientific results** |
+| [![Different-schema details](docs/images/nested-detail.png)](docs/GALLERY.md#different-schema-nested-detail) | [![Scientific results](docs/images/scientific.png)](docs/GALLERY.md#scientific-results) |
+
+Every view uses the same supplied source bundle. Missing pivot coordinates mean **not supplied**, never zero. A portfolio rate is explicitly supplied by its owner and remains separate from the six observations. [Open all eight views and their equivalent R/Python commands →](docs/GALLERY.md)
+
+## First table in five minutes
+
+Install the authenticated private source with `python -m pip install .` or `R CMD INSTALL .`; see [installation and verification](TESTING.md). Python uses Polars and jsonschema; R uses data.table and jsonlite. No UI framework is required for these examples.
+
+```python
+import polars as pl
+import tableintelligence as ti
+source = ti.dataset(pl.DataFrame({'id':['north','south'], 'n':[200,150]}),
+    id='counts', key='id', grain=['id'], lineage=['Synthetic owner r1'],
+    qualifications=['Illustrative supplied counts'])
+table = ti.document([source])
+ti.save(table, 'my-table.json')
+table = ti.load('my-table.json')
+```
+
+```r
+library(tableintelligence)
+source = ti_dataset(data.table::data.table(id=c('north','south'), n=c(200L,150L)),
+    id='counts', key='id', grain='id', lineage='Synthetic owner r1',
+    qualifications='Illustrative supplied counts')
+table = ti_document(list(source))
+ti_save(table, 'my-table.json')
+table = ti_load('my-table.json')
+```
+
+The saved JSON is the shared TableSpec, not a screenshot or renderer configuration. Use `preview(table)` / `ti_preview(table)` for a supplied-value plan. A core preview is **not an interactive table**.
+
+## Reproduce the entire gallery
+
+```python
+from tableintelligence.gallery_examples import run
+run('gallery-python')  # New directory: refuses an existing output
+```
+
+```r
+source(system.file('examples', 'gallery.R', package='tableintelligence'))
+run_gallery('gallery-r')
+```
+
+These installed examples create eight views, saved human/agent/undo/redo documents, recommendations and a real stale-revision refusal. [Optional SC rendering and capture instructions](docs/REPRODUCE.md) explain the additional dependency. The core examples do not download or include that adapter.
+
+## Five API categories
+
+| Intent | Python | R |
+| --- | --- | --- |
+| Construct from prepared data | `dataset`, `document` | `ti_dataset`, `ti_document` |
+| Compose structures and scoped details | `propose`, `propose_branch`, `commit_proposal`, `preview` | `ti_propose`, `ti_propose_branch`, `ti_commit_proposal`, `ti_preview` |
+| Preserve scientific meaning | `cell`, `annotate_source`, `suppressed`, `validate` | `ti_cell`, `ti_annotate_source`, `ti_suppressed`, `ti_validate` |
+| Discover, persist and continue | `discover`, `recommend`, `save`, `load`; proposal actions `undo` / `redo` | `ti_discover`, `ti_recommend`, `ti_save`, `ti_load`; the same actions |
+| Connect rendering and reporting owners | `studio`, `studio_capabilities`, `EditSession` | `ti_studio`, `ti_studio_capabilities`, `ti_edit_session` |
+
+These are documentation categories, not five separate engines. [Equivalent executable examples and exact boundaries →](docs/API-LAYERS.md)
+
+## Human and agent, one saved design
+
+![Agent continuation preserves the human's main-table width and unrelated assumptions branch](docs/images/agent-saved.png)
+
+A stale proposal refuses. The agent reads the latest revision, changes only the evidence branch, and preserves the human's layout and the separate assumptions branch. Undo and redo retain the supplied data. R and Python reopen the same document. [Follow the eight-step walkthrough →](docs/COLLABORATION.md)
+
+## Discover a representation, with reasons
+
+`recommend(table, 'compare', field_roles)` and `ti_recommend(table, 'compare', field_roles)` explain executable choices, required fields and missing authority. Explicitly declare which fields are rows, columns and measures. TI does not infer causal meaning or invent an aggregation rule from a column name. [See the actual generated recommendation and alternatives](docs/GALLERY.md#explained-discovery).
+
+## Capability index
+
+| Need | Start here | Boundary |
+| --- | --- | --- |
+| Records, grouped, hierarchy, pivot, comparisons | [Gallery](docs/GALLERY.md) | Supplied values; duplicate pivot coordinates require authoritative prepared aggregates |
+| Property and sectioned forms, headers, pins | [Capability ledger](CAPABILITY-LEDGER.md) | Native adapter feature coverage is separate from core plan coverage |
+| Selective breakdown and different-schema detail | [Scoped authoring](INTENT-AUTHORING.md) | Typed members; each child retains its own grain |
+| Scientific uncertainty, units and qualifications | [Scientific gallery](docs/GALLERY.md#scientific-results) | Preserve supplied meaning; do not calculate estimates |
+| Human-agent continuation | [Walkthrough](docs/COLLABORATION.md) | Revision guards; layout undo does not undo external transactions |
+| Validated data edits and refresh | [Owner workflow](OWNER-WORKFLOW.md) | Requires explicit authoritative owner callbacks |
+| Large sources | [Bounded records](BOUNDED.md) | Deterministic windows, cancellation and stale-response gates; no remote pivot/aggregation |
+| Report placement and Office exports | [RI consumer contract](SUBTOTAL-EXPORT.md) | Separate RI-owned adapter; no bundled publisher |
+| Complete analytical/scientific/collaboration examples | [Flagships](FLAGSHIPS.md) | Installed public APIs; no worktree dependency |
+| Correctness and reproducibility | [Core testing](TESTING.md), [gallery checks](docs/REPRODUCE.md) | Browser and owner integration explicitly separate |
+
+## Ownership and availability
+
+TableIntelligence owns specifications, semantics, authoring and persistence. Analytical owners supply calculations. ShinyCapabilities owns UI/transport; ReportIntelligence owns composition/publication. The screenshots demonstrate the verified local SC adapter, whose private canonical destination is pending. They do not imply that `pip install` installs Studio or that the public SC repository contains these components.
+
+This private package retains its existing license status and provisional R maintainer metadata. No public registry release, universal browser/accessibility support or speed superiority is claimed. The legacy [AutoPlots README](https://github.com/AdrianAntico/AutoPlots) informed the visual navigation approach only; it is not a runtime dependency and no code or image was copied.

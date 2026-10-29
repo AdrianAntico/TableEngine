@@ -1,0 +1,631 @@
+{
+  "version": "1",
+  "binding": {
+    "document_id": "Regional_scenarios",
+    "base_revision": 2,
+    "base_fingerprint": "72f960d7c59bc25514cf5d408c7600f185a23ae72c9299f47f05f5428f413776",
+    "command": {
+      "expected_revision": 2,
+      "operation_id": "agent-current",
+      "changes": {
+        "branches": [
+          {
+            "child_field": "member",
+            "fields": [
+              "qualification",
+              "evidence"
+            ],
+            "id": "evidence",
+            "member": {
+              "raw": "north",
+              "type": "string"
+            },
+            "parent_field": "id",
+            "source": "notes",
+            "column_state": {
+              "widths": {
+                "evidence": 300
+              }
+            }
+          },
+          {
+            "child_field": "member",
+            "fields": [
+              "parameter",
+              "setting",
+              "unit"
+            ],
+            "id": "assumptions",
+            "member": {
+              "raw": "north",
+              "type": "string"
+            },
+            "parent_field": "id",
+            "source": "assumptions"
+          }
+        ]
+      },
+      "action": "set"
+    }
+  },
+  "checksum": "2946694e3ee9857bbc2f50756b81725e96d55a4900e8134c83ca365bd6c60387",
+  "diff": [
+    {
+      "field": "branches",
+      "before": [
+        {
+          "child_field": "member",
+          "fields": [
+            "evidence",
+            "qualification"
+          ],
+          "id": "evidence",
+          "member": {
+            "raw": "north",
+            "type": "string"
+          },
+          "parent_field": "id",
+          "source": "notes"
+        },
+        {
+          "child_field": "member",
+          "fields": [
+            "parameter",
+            "setting",
+            "unit"
+          ],
+          "id": "assumptions",
+          "member": {
+            "raw": "north",
+            "type": "string"
+          },
+          "parent_field": "id",
+          "source": "assumptions"
+        }
+      ],
+      "after": [
+        {
+          "child_field": "member",
+          "fields": [
+            "qualification",
+            "evidence"
+          ],
+          "id": "evidence",
+          "member": {
+            "raw": "north",
+            "type": "string"
+          },
+          "parent_field": "id",
+          "source": "notes",
+          "column_state": {
+            "widths": {
+              "evidence": 300
+            }
+          }
+        },
+        {
+          "child_field": "member",
+          "fields": [
+            "parameter",
+            "setting",
+            "unit"
+          ],
+          "id": "assumptions",
+          "member": {
+            "raw": "north",
+            "type": "string"
+          },
+          "parent_field": "id",
+          "source": "assumptions"
+        }
+      ]
+    }
+  ],
+  "plan": {
+    "mode": "records",
+    "grain": [
+      "region",
+      "scenario",
+      "period"
+    ],
+    "lineage": [
+      "Synthetic Gallery Owner / prepared scenario table / r1"
+    ],
+    "qualifications": [
+      "Illustrative supplied values. Rates are nonadditive; do not sum or average them. Bounds and counts do not grant causal qualification."
+    ],
+    "coverage": "complete",
+    "matched": 6,
+    "shown": 6,
+    "truncated": false,
+    "rows": [
+      {
+        "id": {
+          "raw": "north",
+          "type": "string"
+        },
+        "values": {
+          "estimate": {
+            "raw": "0.12",
+            "type": "decimal"
+          },
+          "id": {
+            "raw": "north",
+            "type": "string"
+          },
+          "lower": {
+            "raw": "0.08",
+            "type": "decimal"
+          },
+          "n": {
+            "raw": "200",
+            "type": "integer"
+          },
+          "note": {
+            "raw": "Owner supplied",
+            "type": "string"
+          },
+          "parent": {
+            "raw": null,
+            "type": "missing"
+          },
+          "period": {
+            "raw": "2030",
+            "type": "string"
+          },
+          "region": {
+            "raw": "North",
+            "type": "string"
+          },
+          "scenario": {
+            "raw": "Baseline",
+            "type": "string"
+          },
+          "upper": {
+            "raw": "0.18",
+            "type": "decimal"
+          }
+        }
+      },
+      {
+        "id": {
+          "raw": "north-stress",
+          "type": "string"
+        },
+        "values": {
+          "estimate": {
+            "raw": "0.16",
+            "type": "decimal"
+          },
+          "id": {
+            "raw": "north-stress",
+            "type": "string"
+          },
+          "lower": {
+            "raw": "0.10",
+            "type": "decimal"
+          },
+          "n": {
+            "raw": "160",
+            "type": "integer"
+          },
+          "note": {
+            "raw": "Owner supplied",
+            "type": "string"
+          },
+          "parent": {
+            "raw": "north",
+            "type": "string"
+          },
+          "period": {
+            "raw": "2031",
+            "type": "string"
+          },
+          "region": {
+            "raw": "North",
+            "type": "string"
+          },
+          "scenario": {
+            "raw": "Stress",
+            "type": "string"
+          },
+          "upper": {
+            "raw": "0.22",
+            "type": "decimal"
+          }
+        }
+      },
+      {
+        "id": {
+          "raw": "north-recovery",
+          "type": "string"
+        },
+        "values": {
+          "estimate": {
+            "raw": "0.10",
+            "type": "decimal"
+          },
+          "id": {
+            "raw": "north-recovery",
+            "type": "string"
+          },
+          "lower": {
+            "raw": "0.06",
+            "type": "decimal"
+          },
+          "n": {
+            "raw": "180",
+            "type": "integer"
+          },
+          "note": {
+            "raw": "Owner supplied",
+            "type": "string"
+          },
+          "parent": {
+            "raw": "north",
+            "type": "string"
+          },
+          "period": {
+            "raw": "2031",
+            "type": "string"
+          },
+          "region": {
+            "raw": "North",
+            "type": "string"
+          },
+          "scenario": {
+            "raw": "Recovery",
+            "type": "string"
+          },
+          "upper": {
+            "raw": "0.15",
+            "type": "decimal"
+          }
+        }
+      },
+      {
+        "id": {
+          "raw": "south",
+          "type": "string"
+        },
+        "values": {
+          "estimate": {
+            "raw": "0.15",
+            "type": "decimal"
+          },
+          "id": {
+            "raw": "south",
+            "type": "string"
+          },
+          "lower": {
+            "raw": "0.09",
+            "type": "decimal"
+          },
+          "n": {
+            "raw": "150",
+            "type": "integer"
+          },
+          "note": {
+            "raw": "Owner supplied",
+            "type": "string"
+          },
+          "parent": {
+            "raw": null,
+            "type": "missing"
+          },
+          "period": {
+            "raw": "2030",
+            "type": "string"
+          },
+          "region": {
+            "raw": "South",
+            "type": "string"
+          },
+          "scenario": {
+            "raw": "Baseline",
+            "type": "string"
+          },
+          "upper": {
+            "raw": "0.21",
+            "type": "decimal"
+          }
+        }
+      },
+      {
+        "id": {
+          "raw": "south-stress",
+          "type": "string"
+        },
+        "values": {
+          "estimate": {
+            "raw": "0.19",
+            "type": "decimal"
+          },
+          "id": {
+            "raw": "south-stress",
+            "type": "string"
+          },
+          "lower": {
+            "raw": "0.12",
+            "type": "decimal"
+          },
+          "n": {
+            "raw": "140",
+            "type": "integer"
+          },
+          "note": {
+            "raw": "Owner supplied",
+            "type": "string"
+          },
+          "parent": {
+            "raw": "south",
+            "type": "string"
+          },
+          "period": {
+            "raw": "2031",
+            "type": "string"
+          },
+          "region": {
+            "raw": "South",
+            "type": "string"
+          },
+          "scenario": {
+            "raw": "Stress",
+            "type": "string"
+          },
+          "upper": {
+            "raw": "0.26",
+            "type": "decimal"
+          }
+        }
+      },
+      {
+        "id": {
+          "raw": "south-recovery",
+          "type": "string"
+        },
+        "values": {
+          "estimate": {
+            "raw": "0.13",
+            "type": "decimal"
+          },
+          "id": {
+            "raw": "south-recovery",
+            "type": "string"
+          },
+          "lower": {
+            "raw": "0.08",
+            "type": "decimal"
+          },
+          "n": {
+            "raw": "170",
+            "type": "integer"
+          },
+          "note": {
+            "raw": "Owner supplied",
+            "type": "string"
+          },
+          "parent": {
+            "raw": "south",
+            "type": "string"
+          },
+          "period": {
+            "raw": "2031",
+            "type": "string"
+          },
+          "region": {
+            "raw": "South",
+            "type": "string"
+          },
+          "scenario": {
+            "raw": "Recovery",
+            "type": "string"
+          },
+          "upper": {
+            "raw": "0.19",
+            "type": "decimal"
+          }
+        }
+      }
+    ],
+    "groups": [],
+    "pivot": [],
+    "branches": [
+      {
+        "id": "evidence",
+        "column_state": {
+          "widths": {
+            "evidence": 300
+          }
+        },
+        "source": "notes",
+        "grain": [
+          "note_id"
+        ],
+        "lineage": [
+          "Synthetic Gallery Owner / notes / r1"
+        ],
+        "qualifications": [
+          "Supporting records retain their own grain and are not additional scenario observations."
+        ],
+        "coverage": "complete",
+        "matched": 2,
+        "truncated": false,
+        "rows": [
+          {
+            "id": {
+              "raw": "n1",
+              "type": "string"
+            },
+            "values": {
+              "qualification": {
+                "raw": "Illustrative only",
+                "type": "string"
+              },
+              "evidence": {
+                "raw": "Capacity assumption",
+                "type": "string"
+              }
+            }
+          },
+          {
+            "id": {
+              "raw": "n2",
+              "type": "string"
+            },
+            "values": {
+              "qualification": {
+                "raw": "Not causal evidence",
+                "type": "string"
+              },
+              "evidence": {
+                "raw": "Demand sensitivity",
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "assumptions",
+        "column_state": {},
+        "source": "assumptions",
+        "grain": [
+          "assumption_id"
+        ],
+        "lineage": [
+          "Synthetic Gallery Owner / assumptions / r1"
+        ],
+        "qualifications": [
+          "Supporting records retain their own grain and are not additional scenario observations."
+        ],
+        "coverage": "complete",
+        "matched": 1,
+        "truncated": false,
+        "rows": [
+          {
+            "id": {
+              "raw": "a1",
+              "type": "string"
+            },
+            "values": {
+              "parameter": {
+                "raw": "Planning horizon",
+                "type": "string"
+              },
+              "setting": {
+                "raw": "Two years",
+                "type": "string"
+              },
+              "unit": {
+                "raw": "years",
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "subtotals": [
+      {
+        "authority": "Synthetic Gallery Owner r1",
+        "id": "portfolio",
+        "label": "Owner portfolio rate",
+        "qualifications": [
+          "Nonadditive supplied summary; not recalculated by filters"
+        ],
+        "scope": "Whole synthetic portfolio, independently supplied; not derived from visible rows",
+        "values": {
+          "estimate": {
+            "raw": "0.14",
+            "type": "decimal"
+          }
+        }
+      }
+    ],
+    "pinned_rows": [],
+    "fields": [
+      {
+        "id": "id",
+        "label": "Member"
+      },
+      {
+        "id": "parent",
+        "label": "Parent"
+      },
+      {
+        "id": "region",
+        "label": "Region"
+      },
+      {
+        "id": "scenario",
+        "label": "Scenario"
+      },
+      {
+        "id": "period",
+        "label": "Year"
+      },
+      {
+        "definition": "Prepared scenario rate; nonadditive",
+        "id": "estimate",
+        "label": "Estimate",
+        "uncertainty": "Supplied illustrative 95% range; no inference performed",
+        "unit": "fraction"
+      },
+      {
+        "id": "lower",
+        "label": "Lower",
+        "unit": "fraction"
+      },
+      {
+        "id": "upper",
+        "label": "Upper",
+        "unit": "fraction"
+      },
+      {
+        "definition": "Supplied record count, not a weighting rule",
+        "id": "n",
+        "label": "Records",
+        "unit": "observations"
+      },
+      {
+        "cell": {
+          "action": "review-note",
+          "kind": "editor"
+        },
+        "id": "note",
+        "label": "Review note"
+      }
+    ],
+    "scope": {
+      "aggregation_authority": "Prepared values only; no calculation authorized",
+      "denominator": "Owner-defined population for each scenario; n is not an aggregation weight",
+      "population": "Synthetic regional scenarios",
+      "total_scope": "Portfolio rate supplied separately; never counted as an observation"
+    },
+    "column_state": {
+      "order": [
+        "id",
+        "parent",
+        "region",
+        "scenario",
+        "period",
+        "estimate",
+        "lower",
+        "upper",
+        "n",
+        "note"
+      ],
+      "pinned": [
+        "id"
+      ],
+      "widths": {
+        "id": 240
+      }
+    },
+    "header_paths": {},
+    "hierarchy": [],
+    "attributes": [],
+    "sections": []
+  }
+}
