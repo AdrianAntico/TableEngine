@@ -38,7 +38,7 @@ def dataset(frame, *, id, key, grain, lineage, qualifications, coverage='complet
     return result
 
 def defaults(source):
-    return dict(source=source,mode='records',rows=[],columns=[],values=[],filters=[],detail=[],controls=[],branches=[],parent_field=None,headers=[],column_state={},window={},pinned_rows=[])
+    return dict(source=source,mode='records',rows=[],columns=[],values=[],filters=[],detail=[],controls=[],branches=[],parent_field=None,headers=[],column_state={},window={},pinned_rows=[],presentation={})
 
 def document(sources, *, id='table',actions=None):
     d=dict(version='0.2',id=id,revision=0,sources=copy.deepcopy(sources),layout=defaults(sources[0]['id']),history=[],future=[],operations={})
@@ -47,7 +47,7 @@ def document(sources, *, id='table',actions=None):
 
 def capabilities():
     from .studio import studio_capabilities
-    return dict(examples={'python':'python -m tableintelligence.flagship_examples --output NEW_DIRECTORY','r':'system.file("examples/flagships.R", package="tableintelligence")','guide':'FLAGSHIPS.md'},authoring=['recommend','propose','propose_branch','commit_proposal'],version='0.2',structures=['records','grouped','pivot','hierarchy','property','comparison','sectioned'],navigation=['member_breakdown','related_detail'],
+    return dict(presentation={'contract':'1','discover':'style_options','construct':'table_style','propose':'propose_style','commit':'style_table','rendering':'Separate SC adapter; RI retains settings as context'},examples={'python':'python -m tableintelligence.flagship_examples --output NEW_DIRECTORY','r':'system.file("examples/flagships.R", package="tableintelligence")','guide':'FLAGSHIPS.md'},authoring=['recommend','propose','propose_branch','commit_proposal'],version='0.2',structures=['records','grouped','pivot','hierarchy','property','comparison','sectioned'],navigation=['member_breakdown','related_detail'],
                 cells=['typed_scalar','status','link','symbolic_action','validated_editor_contract'],commands=['set','unset','undo','redo'],delivery=['bounded_record_windows','latest_response_gate'],
                 unsupported=['aggregate_calculation','rank_predicate','external_transaction_undo','production_SC_integration'],
                 ownership={'core':'TableIntelligence','interactive_ui':'ShinyCapabilities','placement_export':'ReportIntelligence','calculation':'analytical owners'},studio=studio_capabilities())
@@ -93,6 +93,8 @@ def validate(d):
     def layout(l):
         if l['source'] not in sources: raise TableError('UNKNOWN_SOURCE')
         src=sources[l['source']]
+        from .presentation import validate_presentation
+        validate_presentation(l.get("presentation",{}),src)
         from .bounded import validate_bounded
         validate_bounded(src,l)
         fs={f['id'] for f in src['fields']}
@@ -151,6 +153,9 @@ def preview(d, *, limit=100):
             rows=[dict(id=r['id'],values={f:r['values'][f] for f in b['fields']}) for r in matches[:limit]]))
     result['subtotals']=copy.deepcopy(s.get('subtotals',[]));result['pinned_rows']=copy.deepcopy(l.get('pinned_rows',[]))
     from .representations import enrich_plan
+    if l.get("presentation"):
+        from .presentation import resolve_style
+        result["presentation"]=resolve_style(d)
     return enrich_plan(d,s,l,result,selected,limit)
 
 def command(d, *, expected_revision, operation_id, changes=None, action='set'):

@@ -89,8 +89,70 @@ if(sys.nframe()==0L){args=commandArgs(TRUE);stopifnot(length(args)==1L);run_api_
 
 ## Optional dependencies and authority
 
-Python core requires Polars/jsonschema; R core requires data.table/jsonlite. Gallery plan generation requires no Shiny, browser, SC or RI. Native rendering additionally requires an authorized SC bundle and Shiny. Capture additionally uses Python Playwright and an installed Edge browser. No renderer is downloaded by the core.
+Python core requires Polars/jsonschema; R core requires data.table/jsonlite/digest. Gallery plan generation requires no Shiny, browser, SC or RI. Native rendering additionally requires an authorized SC bundle and Shiny. Capture additionally uses Python Playwright and an installed Edge browser. No renderer is downloaded by the core.
 
 `studio(document, adapter=..., save_path=...)` and `ti_studio(document, adapter, save_path)` invoke an explicitly supplied owner adapter. Native R entry `sc_table_studio` belongs to SC, not TI. The [reproduction script](../examples/render-gallery.R) opens the shared JSON from either language through that adapter. Python-hosted and native R adapter features differ; the screenshots specifically qualify native R rendering.
 
 RI receives a validated TableSpec and a supplied-value plan through its separate adapter. RI owns table placement and exports. Preserve typed source identity, all qualifications, subtotal authority and child completeness; do not reinterpret totals as observations. See [the consumer contract](../SUBTOTAL-EXPORT.md). No direct TI `export_xlsx` API is advertised.
+
+## Discovery uses flags; recommendation uses a goal
+
+`discover(document, intent, bindings=None)` / `ti_discover(document, intent, bindings=NULL)` accepts an intent object, **not** the string `'compare'` accepted by `recommend` / `ti_recommend`.
+
+| Intent key | Exact type | Meaning when true |
+| --- | --- | --- |
+| `compare` | Python bool / R scalar logical | Suggest a supplied-coordinate pivot |
+| `inspect_records` | bool / scalar logical | Accepted inspection flag; records are always included |
+| `supporting_detail` | bool / scalar logical | Suggest a separate-grain related detail |
+| `hierarchical` | bool / scalar logical | Suggest explicit parent/child hierarchy |
+| `nonadditive` | bool / scalar logical | Prefer grouping without inferred totals |
+| `attributes` | bool / scalar logical | Suggest property view, or comparison when compare is true |
+| `sections` | bool / scalar logical | Suggest explicit record sections |
+
+Omitted flags behave as false. Unknown keys, strings, numbers and missing/NA flag values refuse with `INTENT_FLAGS`. An empty intent is allowed and still offers records. These flags describe presentation goals, not scientific authority.
+
+Optional `bindings` is a dictionary/named list with only `rows`, `columns`, `values` (lists of existing field IDs), `parent_field` (field ID or null), and `branches` (typed relation specifications, as in the gallery input). Omitted bindings reuse the current layout's corresponding fields. With bindings, each suggestion includes a validated command, `executable` and either a shape or `reason_unavailable`. Without bindings, suggestions explain requirements but do not prove a specific executable design. `supported` alone does not mean your bindings are valid. Remote sources remain limited to records.
+
+### Equivalent executable discovery
+
+```python
+import json
+from importlib.resources import files
+import tableintelligence as ti
+bundle = json.loads(files('tableintelligence').joinpath('gallery-input.json').read_text())
+base = bundle['document']
+choices = ti.discover(base,
+    {'compare': True, 'hierarchical': True, 'nonadditive': True},
+    {'rows': ['region'], 'columns': ['period', 'scenario'],
+     'values': ['estimate'], 'parent_field': 'parent'})
+pivot = next(x for x in choices['recommendations']
+             if x['representation'] == 'pivot' and x['executable'])
+view = ti.commit_proposal(base, ti.propose(base, **pivot['command']))
+assert view['sources'] == base['sources']
+with open('discovery-choices.json', 'w', encoding='utf-8') as output:
+    json.dump(choices, output, indent=2)
+ti.save(view, 'discovered-pivot.json')
+```
+
+```r
+library(tableintelligence)
+bundle = jsonlite::fromJSON(system.file('examples', 'gallery-input.json',
+    package='tableintelligence'), simplifyVector=FALSE)
+base = bundle$document
+ti_save(base, 'discovery-base.json')
+base = ti_load('discovery-base.json')
+choices = ti_discover(base,
+    list(compare=TRUE, hierarchical=TRUE, nonadditive=TRUE),
+    list(rows=list('region'), columns=list('period','scenario'),
+         values=list('estimate'), parent_field='parent'))
+pivot = Filter(function(x) x$representation == 'pivot' && isTRUE(x$executable),
+               choices$recommendations)[[1]]
+view = ti_commit_proposal(base, do.call(ti_propose,
+    c(list(document=base), pivot$command)))
+stopifnot(identical(view$sources[[1]]$rows, base$sources[[1]]$rows))
+jsonlite::write_json(choices, 'discovery-choices.json',
+    auto_unbox=TRUE, null='null', pretty=TRUE)
+ti_save(view, 'discovered-pivot.json')
+```
+
+These bindings use the same supplied scenario values as the gallery. The operation does not aggregate rates or calculate bounds. In contrast, `recommend(base, 'compare', field_roles)` takes the explicit string goal `inspect`, `compare` or `explore` and declared semantic field roles; see the [recommendation example](GALLERY.md#explained-discovery).

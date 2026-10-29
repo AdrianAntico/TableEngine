@@ -1,6 +1,6 @@
 # One supplied dataset, eight perspectives
 
-Six synthetic region/scenario/year observations, two distinct child schemas, and one explicitly supplied portfolio summary. Every screenshot below is actual native SC output from the installed public R gallery. Python produces the same saved documents and plans. These are static screenshots of an optional renderer, not embedded interactive widgets.
+Six synthetic region/scenario/year observations, two distinct child schemas, and one explicitly supplied portfolio summary. Every screenshot below is actual native SC output from the installed public R gallery. Python produces the same saved documents and plans. These are full-width static screenshots of an optional renderer, not embedded interactive widgets or composites. Rightmost columns are included; open an image at native resolution for readable detail.
 
 Run the installed generators shown in the [README](../README.md#reproduce-the-entire-gallery). Both scripts use the same installed `gallery-input.json`, public proposals and `preview` / `ti_preview`. To make one view from that resource:
 
@@ -256,7 +256,7 @@ Recipe name: `scientific`. Shared TableSpec changes:
 
 ![Hierarchy after collapsing North](images/interactive-collapse.png)
 
-On the focused hierarchy row, Left collapses North from six visible observations to four; expanding restores six. This preserves the source. In this adapter snapshot Enter on the nested collapse button selected the row instead of toggling it; use the tested row Left/Right path or the pointer button. This is a documented local UI limitation, not a claim of complete keyboard certification.
+On the focused hierarchy row, Left collapses North from six visible observations to four; expanding restores six. This preserves the source. The corrected local SC adapter also supports native Enter/Space button activation and retains the same logical button focus. A later row-selection transport redraw retains the selected tree row focus. These corrections are isolated in local adapter source `7b0a43af40365a3882abee9d217e7bdbf688c2ad8af900dfe7dca60311e41502`; the original limitation remains recorded with the prior gallery. The adapter is not distributed by TI and still awaits an authorized private destination. This is bounded browser evidence, not complete keyboard or screen-reader certification.
 
 ![Selecting South changes its linked evidence](images/interactive-selection.png)
 

@@ -13,3 +13,7 @@ from .scientific import annotate_source, suppressed
 from .recommendation import recommend
 from .authoring import propose, propose_branch, commit_proposal
 __all__ += ['recommend', 'propose', 'propose_branch', 'commit_proposal']
+
+from .presentation import style_options, table_style, cell_style, resolve_style, propose_style, style_table
+
+__all__ += ["style_options", "table_style", "cell_style", "resolve_style", "propose_style", "style_table"]

@@ -11,7 +11,21 @@ python -m tableintelligence.gallery_examples --output gallery-python
 python -m tableintelligence.api_examples --output api-python
 ```
 
-In R, load the intended installed library, then:
+In R, prepend the target library while retaining normal dependency libraries. Set the process environment variable `TI_R_LIBRARY` to your existing isolated library directory, or let this example use the currently discoverable installation. Do not replace `R_LIBS_USER` with the isolated TI directory; that can hide already installed dependencies.
+
+```r
+ti_library = Sys.getenv('TI_R_LIBRARY')
+if (!nzchar(ti_library)) ti_library = dirname(find.package('tableintelligence'))
+ti_library = normalizePath(ti_library, mustWork=TRUE)
+dependency_libraries = .libPaths()
+.libPaths(c(ti_library, dependency_libraries))
+stopifnot(all(dependency_libraries %in% .libPaths()))
+library(tableintelligence)
+stopifnot(normalizePath(dirname(find.package('tableintelligence'))) == ti_library)
+```
+
+This changes the current R process's search path only. It does not install dependencies or modify global configuration. Then run:
+
 
 ```r
 library(tableintelligence)
@@ -30,7 +44,7 @@ python checks/gallery-parity.py . gallery-python gallery-r
 python checks/documentation-examples.py . NEW_SNIPPET_OUTPUT --rscript RSCRIPT_EXECUTABLE
 ```
 
-The first command checks thirteen whole documents, twelve plans, recommendation/proposal/refusal receipts, exact supplied decimals, separate subtotal scope, source preservation, unrelated branches, undo/redo, local links and image hashes. The second executes the seven R and seven Python README/guide blocks using your installed packages (select the intended R library in the child environment if needed). The R generator already reopens every R artifact; reopen Python output explicitly with:
+The first command checks thirteen whole documents, twelve plans, recommendation/proposal/refusal receipts, exact supplied decimals, separate subtotal scope, source preservation, unrelated branches, undo/redo, local links and image hashes. The second executes nine R and eight Python blocks, including the library-prepend guidance, using your installed packages. The R generator already reopens every R artifact; reopen Python output explicitly with:
 
 ```r
 d = ti_load('gallery-python/agent-saved.json')
@@ -56,7 +70,7 @@ For exact screenshots, use the optional [capture script](../checks/capture-galle
 python checks/capture-gallery.py --source . --r-library R_LIBRARY --adapter-root AUTHORIZED_SC_ROOT --documents gallery-r --rscript RSCRIPT_EXECUTABLE --output NEW_CAPTURE_DIRECTORY
 ```
 
-This reproduces static gallery views. Live keyboard Preview/Apply/Undo evidence is recorded separately in the published manifest. Screen-reader behavior, all devices, and production SC deployment are not inferred from these captures. The tested viewport was 1560 × 1060; screenshots crop the actual Studio element without image editing.
+This reproduces static gallery views. Live keyboard Preview/Apply/Undo evidence is recorded separately in the published manifest. Screen-reader behavior, all devices, and production SC deployment are not inferred from these captures. The corrected full-width captures use a 2200 × 1200 viewport; all table rectangles are checked to fit within their visible containers. These are single screenshots, not composites. The original 1560 × 1060 captures remain in the previous commit and frozen evidence; screenshots crop the actual Studio element without image editing.
 
 ## Historical first attempts
 

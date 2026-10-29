@@ -7,7 +7,7 @@ ti_normalize <- function(x) {
 }
 ti_json <- function(x) {
   text=as.character(jsonlite::toJSON(ti_normalize(x),auto_unbox=TRUE,null="null",na="null",digits=NA))
-  for(key in c("operations","column_state","header_paths","scope","window"))text=gsub(paste0('"',key,'":\\[\\]'),paste0('"',key,'":{}'),text)
+  for(key in c("operations","presentation","column_state","header_paths","scope","window"))text=gsub(paste0('"',key,'":\\[\\]'),paste0('"',key,'":{}'),text)
   text
 }
 ti_clone <- function(x) jsonlite::fromJSON(ti_json(x), simplifyVector=FALSE)
@@ -38,7 +38,7 @@ ti_dataset <- function(data,id,key,grain,lineage,qualifications=list(),coverage=
   if(!is.null(scope))out$scope=scope
   out
 }
-ti_defaults <- function(source) list(source=source,mode="records",rows=list(),columns=list(),values=list(),filters=list(),detail=list(),controls=list(),branches=list(),parent_field=NULL,headers=list(),column_state=list(),window=list(),pinned_rows=list())
+ti_defaults <- function(source) list(source=source,mode="records",rows=list(),columns=list(),values=list(),filters=list(),detail=list(),controls=list(),branches=list(),parent_field=NULL,headers=list(),column_state=list(),window=list(),pinned_rows=list(),presentation=list())
 ti_document <- function(sources,id="table",actions=NULL) {
   d=list(version="0.2",id=id,revision=0L,sources=sources,layout=ti_defaults(sources[[1]]$id),history=list(),future=list(),operations=setNames(list(),character()))
   if(!is.null(actions))d$actions=actions
@@ -98,6 +98,7 @@ ti_validate <- function(d,schema=system.file("schema/table.schema.json",package=
       if(!any(vapply(s$rows,function(r)ti_equal(r$values[[b$parent_field]],b$member),logical(1))))stop("UNKNOWN_MEMBER")
     }
     if(anyDuplicated(vapply(l$branches,function(b)b$id,character(1))))stop("BRANCH_ID")
+    ti_validate_presentation(if(is.null(l$presentation))list() else l$presentation,s)
     ti_validate_forms(d,s,l)
   }
   for(l in c(list(d$layout),d$history,d$future))check_layout(l)
@@ -126,7 +127,7 @@ ti_preview <- function(d,limit=100L) {
     child=Filter(function(s)s$id==b$source,d$sources)[[1]]
     matches=Filter(function(r)ti_equal(r$values[[b$child_field]],b$member),child$rows)
     out$branches[[length(out$branches)+1L]]=list(id=b$id,column_state=if(is.null(b$column_state))list() else b$column_state,source=child$id,grain=child$grain,lineage=child$lineage,qualifications=child$qualifications,coverage=child$coverage,matched=length(matches),truncated=length(matches)>limit,rows=lapply(head(matches,limit),function(r)list(id=r$id,values=r$values[unlist(b$fields)])))
-  };out$subtotals=if(is.null(s$subtotals))list() else s$subtotals;out$pinned_rows=if(is.null(l$pinned_rows))list() else l$pinned_rows;ti_enrich_plan(d,s,l,out,selected,limit)
+  };out$subtotals=if(is.null(s$subtotals))list() else s$subtotals;out$pinned_rows=if(is.null(l$pinned_rows))list() else l$pinned_rows;if(length(l$presentation))out$presentation=ti_resolve_style(d);ti_enrich_plan(d,s,l,out,selected,limit)
 }
 ti_command <- function(d,expected_revision,operation_id,changes=NULL,action="set") {
   ti_validate(d)
@@ -165,4 +166,4 @@ ti_save <- function(d,path) {
   writeLines(payload,path,useBytes=TRUE);invisible(path)
 }
 ti_load <- function(path) {d=jsonlite::fromJSON(path,simplifyVector=FALSE);ti_validate(d);d}
-ti_capabilities <- function()list(examples=list(python='python -m tableintelligence.flagship_examples --output NEW_DIRECTORY',r='system.file("examples/flagships.R", package="tableintelligence")',guide='FLAGSHIPS.md'),authoring=as.list(c('recommend','propose','propose_branch','commit_proposal')),version="0.2",structures=c("records","grouped","pivot","hierarchy","property","comparison","sectioned"),navigation=c("member_breakdown","related_detail"),cells=c("typed_scalar","status","link","symbolic_action","validated_editor_contract"),commands=c("set","unset","undo","redo"),delivery=c("bounded_record_windows","latest_response_gate"),execution_status="Executed shared-corpus slice; broader parity not established",studio=ti_studio_capabilities())
+ti_capabilities <- function()list(presentation=list(contract='1',discover='ti_style_options',construct='ti_table_style',propose='ti_propose_style',commit='ti_style_table',rendering='Separate SC adapter; RI retains settings as context'),examples=list(python='python -m tableintelligence.flagship_examples --output NEW_DIRECTORY',r='system.file("examples/flagships.R", package="tableintelligence")',guide='FLAGSHIPS.md'),authoring=as.list(c('recommend','propose','propose_branch','commit_proposal')),version="0.2",structures=c("records","grouped","pivot","hierarchy","property","comparison","sectioned"),navigation=c("member_breakdown","related_detail"),cells=c("typed_scalar","status","link","symbolic_action","validated_editor_contract"),commands=c("set","unset","undo","redo"),delivery=c("bounded_record_windows","latest_response_gate"),execution_status="Executed shared-corpus slice; broader parity not established",studio=ti_studio_capabilities())

@@ -1,0 +1,216 @@
+{
+  "kind": "Actual installed local SC adapter browser captures; adapter runtime is not distributed in this core package",
+  "adapter_source_map_sha256": "19669dc08dd1caa1ca5454d1e7f1f135a3f969a2a78633ad8bdbdd4d64349f47",
+  "captures": [
+    {
+      "name": "hierarchy",
+      "theme": "light",
+      "source_document": "31a47e87ffa8b5a1a3cb2bd6ba88d85dd877da0fae9b80dce8cd4dcb8d3c7328",
+      "image": "final-hierarchy-light.png",
+      "sha256": "9c55165946b82b32b0871d627710873486f06ec449fa7974c9a5b2af127a3ce4",
+      "geometry": {
+        "width": 1618,
+        "scrollWidth": 1618,
+        "right": 2185,
+        "cellRight": 2160
+      },
+      "hierarchy_enter_space": true,
+      "errors": [],
+      "loaded_assets": {
+        "scientific-display.js": "d846d53120388a11812f75c9fbe2881b41317d4ab7880a3288679899e975e77b",
+        "native-forms.js": "ba1426a5086ccaa30cd6734f71d526406b9bb4d2d7a164fa83b03606420918e5",
+        "native-specialized.js": "d55d3626c0962c01bfca3524284de65e483ace1893df8fcc07275f9a7b28c0de",
+        "presentation.js": "f0c65bde4122989757a29d03025e5c3da7fdd45977144c95c58e393d6341d04c",
+        "native-manipulation.js": "ec4778050acbdd2476637f3059cf831fa41f2d0636678d966b5064bc0d65c712",
+        "native-preview.js": "5173e94fac2d6ab6d5afe9ee937e9864aeb2b5d56612266dc0aebca0a176fdd5"
+      },
+      "implementation_source": "19669dc08dd1caa1ca5454d1e7f1f135a3f969a2a78633ad8bdbdd4d64349f47"
+    },
+    {
+      "name": "hierarchy",
+      "theme": "dark",
+      "source_document": "5aa50c33b960414fc05c2067a2fb174bfa579f137128e7ad45783c4742e4a19e",
+      "image": "final-hierarchy-dark.png",
+      "sha256": "4f65283af9187bc88341fa22fb2c908027db8d4c979c2432e3c800abb63e5149",
+      "geometry": {
+        "width": 1618,
+        "scrollWidth": 1618,
+        "right": 2185,
+        "cellRight": 2160
+      },
+      "hierarchy_enter_space": true,
+      "errors": [],
+      "loaded_assets": {
+        "scientific-display.js": "d846d53120388a11812f75c9fbe2881b41317d4ab7880a3288679899e975e77b",
+        "native-specialized.js": "d55d3626c0962c01bfca3524284de65e483ace1893df8fcc07275f9a7b28c0de",
+        "native-forms.js": "ba1426a5086ccaa30cd6734f71d526406b9bb4d2d7a164fa83b03606420918e5",
+        "native-manipulation.js": "ec4778050acbdd2476637f3059cf831fa41f2d0636678d966b5064bc0d65c712",
+        "presentation.js": "f0c65bde4122989757a29d03025e5c3da7fdd45977144c95c58e393d6341d04c",
+        "native-preview.js": "5173e94fac2d6ab6d5afe9ee937e9864aeb2b5d56612266dc0aebca0a176fdd5"
+      },
+      "implementation_source": "19669dc08dd1caa1ca5454d1e7f1f135a3f969a2a78633ad8bdbdd4d64349f47"
+    },
+    {
+      "name": "pivot",
+      "theme": "light",
+      "source_document": "055d18f73a5af304d7c3bb34564cffda3bd4995a491ecd4bd27e2b66738b07be",
+      "image": "final-pivot-light.png",
+      "sha256": "b49381835c5c3e247938f51b48cc5aa2b6969e07efcc92a774bd65b6af2ed708",
+      "geometry": {
+        "width": 1618,
+        "scrollWidth": 1618,
+        "right": 2185,
+        "cellRight": 2160
+      },
+      "hierarchy_enter_space": false,
+      "errors": [],
+      "loaded_assets": {
+        "scientific-display.js": "d846d53120388a11812f75c9fbe2881b41317d4ab7880a3288679899e975e77b",
+        "native-forms.js": "ba1426a5086ccaa30cd6734f71d526406b9bb4d2d7a164fa83b03606420918e5",
+        "native-specialized.js": "d55d3626c0962c01bfca3524284de65e483ace1893df8fcc07275f9a7b28c0de",
+        "native-manipulation.js": "ec4778050acbdd2476637f3059cf831fa41f2d0636678d966b5064bc0d65c712",
+        "presentation.js": "f0c65bde4122989757a29d03025e5c3da7fdd45977144c95c58e393d6341d04c",
+        "native-preview.js": "5173e94fac2d6ab6d5afe9ee937e9864aeb2b5d56612266dc0aebca0a176fdd5"
+      },
+      "implementation_source": "19669dc08dd1caa1ca5454d1e7f1f135a3f969a2a78633ad8bdbdd4d64349f47"
+    },
+    {
+      "name": "pivot",
+      "theme": "dark",
+      "source_document": "e5476adecae1edead10d40d291e43bcc14c94592390ad65c3ebea4009bbd7af8",
+      "image": "final-pivot-dark.png",
+      "sha256": "6aea57842947a67bf20a87eb7a100a27ea4001fb7c44848ec520cd45856c3765",
+      "geometry": {
+        "width": 1618,
+        "scrollWidth": 1618,
+        "right": 2185,
+        "cellRight": 2160
+      },
+      "hierarchy_enter_space": false,
+      "errors": [],
+      "loaded_assets": {
+        "scientific-display.js": "d846d53120388a11812f75c9fbe2881b41317d4ab7880a3288679899e975e77b",
+        "native-specialized.js": "d55d3626c0962c01bfca3524284de65e483ace1893df8fcc07275f9a7b28c0de",
+        "native-forms.js": "ba1426a5086ccaa30cd6734f71d526406b9bb4d2d7a164fa83b03606420918e5",
+        "native-manipulation.js": "ec4778050acbdd2476637f3059cf831fa41f2d0636678d966b5064bc0d65c712",
+        "presentation.js": "f0c65bde4122989757a29d03025e5c3da7fdd45977144c95c58e393d6341d04c",
+        "native-preview.js": "5173e94fac2d6ab6d5afe9ee937e9864aeb2b5d56612266dc0aebca0a176fdd5"
+      },
+      "implementation_source": "19669dc08dd1caa1ca5454d1e7f1f135a3f969a2a78633ad8bdbdd4d64349f47"
+    },
+    {
+      "name": "scientific",
+      "theme": "light",
+      "source_document": "4e095fc3ed289b87c0d2b63da3d705e19aa533cfcf31027281a6171e225e29f2",
+      "image": "final-scientific-light.png",
+      "sha256": "a3f5faeb41d684c2f83c863ef92d9820cfb2bcd1066d2c1e2b406ee93719aaa6",
+      "geometry": {
+        "width": 1618,
+        "scrollWidth": 1618,
+        "right": 2185,
+        "cellRight": 2160
+      },
+      "hierarchy_enter_space": false,
+      "errors": [],
+      "loaded_assets": {
+        "scientific-display.js": "d846d53120388a11812f75c9fbe2881b41317d4ab7880a3288679899e975e77b",
+        "native-forms.js": "ba1426a5086ccaa30cd6734f71d526406b9bb4d2d7a164fa83b03606420918e5",
+        "native-specialized.js": "d55d3626c0962c01bfca3524284de65e483ace1893df8fcc07275f9a7b28c0de",
+        "native-manipulation.js": "ec4778050acbdd2476637f3059cf831fa41f2d0636678d966b5064bc0d65c712",
+        "presentation.js": "f0c65bde4122989757a29d03025e5c3da7fdd45977144c95c58e393d6341d04c",
+        "native-preview.js": "5173e94fac2d6ab6d5afe9ee937e9864aeb2b5d56612266dc0aebca0a176fdd5"
+      },
+      "implementation_source": "19669dc08dd1caa1ca5454d1e7f1f135a3f969a2a78633ad8bdbdd4d64349f47"
+    },
+    {
+      "name": "scientific",
+      "theme": "dark",
+      "source_document": "b629cb3be1b34d796a98dda5e8fd0af8fde4d47f8ae9cd4c7a422bbe8cbd3b8f",
+      "image": "final-scientific-dark.png",
+      "sha256": "92633d0c5ca1538d1286bc0b63bd745a88e883f0e587dc74ad335f81f84e99f0",
+      "geometry": {
+        "width": 1618,
+        "scrollWidth": 1618,
+        "right": 2185,
+        "cellRight": 2160
+      },
+      "hierarchy_enter_space": false,
+      "errors": [],
+      "loaded_assets": {
+        "scientific-display.js": "d846d53120388a11812f75c9fbe2881b41317d4ab7880a3288679899e975e77b",
+        "native-forms.js": "ba1426a5086ccaa30cd6734f71d526406b9bb4d2d7a164fa83b03606420918e5",
+        "native-specialized.js": "d55d3626c0962c01bfca3524284de65e483ace1893df8fcc07275f9a7b28c0de",
+        "native-manipulation.js": "ec4778050acbdd2476637f3059cf831fa41f2d0636678d966b5064bc0d65c712",
+        "presentation.js": "f0c65bde4122989757a29d03025e5c3da7fdd45977144c95c58e393d6341d04c",
+        "native-preview.js": "5173e94fac2d6ab6d5afe9ee937e9864aeb2b5d56612266dc0aebca0a176fdd5"
+      },
+      "implementation_source": "19669dc08dd1caa1ca5454d1e7f1f135a3f969a2a78633ad8bdbdd4d64349f47"
+    },
+    {
+      "name": "agent-saved",
+      "theme": "light",
+      "source_document": "676efdc48868eaf8b862e4c27cc2c71ac12ec65e0800d6b68177bdd4e732dd11",
+      "image": "final-agent-saved-light.png",
+      "sha256": "c799c7f18af102610c4060d5822cb67518b0da6a190678563cdeb102614cacf2",
+      "geometry": {
+        "width": 1618,
+        "scrollWidth": 1618,
+        "right": 2185,
+        "cellRight": 2160
+      },
+      "hierarchy_enter_space": false,
+      "errors": [],
+      "loaded_assets": {
+        "scientific-display.js": "d846d53120388a11812f75c9fbe2881b41317d4ab7880a3288679899e975e77b",
+        "native-specialized.js": "d55d3626c0962c01bfca3524284de65e483ace1893df8fcc07275f9a7b28c0de",
+        "native-forms.js": "ba1426a5086ccaa30cd6734f71d526406b9bb4d2d7a164fa83b03606420918e5",
+        "native-manipulation.js": "ec4778050acbdd2476637f3059cf831fa41f2d0636678d966b5064bc0d65c712",
+        "presentation.js": "f0c65bde4122989757a29d03025e5c3da7fdd45977144c95c58e393d6341d04c",
+        "native-preview.js": "5173e94fac2d6ab6d5afe9ee937e9864aeb2b5d56612266dc0aebca0a176fdd5"
+      },
+      "implementation_source": "19669dc08dd1caa1ca5454d1e7f1f135a3f969a2a78633ad8bdbdd4d64349f47"
+    },
+    {
+      "name": "agent-saved",
+      "theme": "dark",
+      "source_document": "b470d09999bfcd08583fc3c4d94c105c5218275896a5fffb57b571045dd6d4c8",
+      "image": "final-agent-saved-dark.png",
+      "sha256": "223d2c0f26567eb560e95cb84908911a8515d5d6136bef1eca039bc0b67c1d09",
+      "geometry": {
+        "width": 1618,
+        "scrollWidth": 1618,
+        "right": 2185,
+        "cellRight": 2160
+      },
+      "hierarchy_enter_space": false,
+      "errors": [],
+      "loaded_assets": {
+        "scientific-display.js": "d846d53120388a11812f75c9fbe2881b41317d4ab7880a3288679899e975e77b",
+        "native-manipulation.js": "ec4778050acbdd2476637f3059cf831fa41f2d0636678d966b5064bc0d65c712",
+        "native-forms.js": "ba1426a5086ccaa30cd6734f71d526406b9bb4d2d7a164fa83b03606420918e5",
+        "native-specialized.js": "d55d3626c0962c01bfca3524284de65e483ace1893df8fcc07275f9a7b28c0de",
+        "presentation.js": "f0c65bde4122989757a29d03025e5c3da7fdd45977144c95c58e393d6341d04c",
+        "native-preview.js": "5173e94fac2d6ab6d5afe9ee937e9864aeb2b5d56612266dc0aebca0a176fdd5"
+      },
+      "implementation_source": "19669dc08dd1caa1ca5454d1e7f1f135a3f969a2a78633ad8bdbdd4d64349f47"
+    }
+  ],
+  "additional_images": {
+    "selected-light.png": {
+      "sha256": "1dff0afbbed8295768cc327b7278ce1670e7bce52edcae92768d46339e4b8310",
+      "source_capture": "native-selected-light.png"
+    },
+    "selected-dark.png": {
+      "sha256": "73a6c8c8f83a060241edb00c857ea68c8792d20364044d3c0478ea0fe088195e",
+      "source_capture": "native-selected-dark.png"
+    },
+    "python-bounded-dark.png": {
+      "sha256": "9570d00374cf7284a20285aca1cc8b2375904e571aab49e059b72f95e7ac22d4",
+      "source_capture": "python-window-dark.png"
+    },
+    "r-bounded-dark.png": {
+      "sha256": "d4aea7767b5dee3f8a3f6ef3e01a364bd06197b034ec2b8282bc343c285318a2",
+      "source_capture": "r-window-dark.png"
+    }
+  }
+}

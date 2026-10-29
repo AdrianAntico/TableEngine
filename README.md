@@ -1,16 +1,60 @@
 # TableIntelligence
 
+## A scientific table, with a style you can save
+
+![Actual installed scientific table in dark presentation](docs/images/final-scientific-dark.png)
+
+Named light/dark themes, structure-aware defaults, readable units and exact values share the same persistent document as your table design. Preview a change, inspect its semantic diff, commit it, undo it, and reopen it in R or Python.
+
+```python
+styled = ti.style_table(
+    document,
+    expected_revision=document["revision"],
+    operation_id="scientific-dark",
+    theme="dark",
+    variant="scientific",
+    density="comfortable",
+    title="Scientific comparison",
+)
+```
+
+```r
+styled = ti_style_table(
+  document = document,
+  expected_revision = document$revision,
+  operation_id = "scientific-dark",
+  theme = "dark",
+  variant = "scientific",
+  density = "comfortable",
+  title = "Scientific comparison"
+)
+```
+
+Use an existing validated `document`; [the presentation guide](docs/PRESENTATION.md) supplies complete proposal/save/reopen examples and property discovery. [Explore actual light/dark flagships and installed comparator views](docs/VISUAL-EXPERIENCE.md). Generate them with `python -m tableintelligence.presentation_examples --output NEW_DIRECTORY` or installed R `examples/presentation.R`. Interactive screenshots use the separate authorized SC adapter, which is not bundled into this core package.
+
 **Prepared data → a table you can explore, explain, save, and safely change.**
+
+
 
 Compare scenarios in a matrix. Open supporting records beneath one member. Keep uncertainty, units, source identity and qualifications attached. Let a human and an agent continue the same saved design through guarded revisions.
 
+
+
 ![Actual native SC rendering of the supplied regional scenario matrix](docs/images/pivot.png)
+
+
 
 *Real local ShinyCapabilities rendering of an installed TI example. Six supplied observations; one separately supplied portfolio summary. No aggregation was inferred. The private SC adapter is optional and is not bundled with this standalone R/Python core.*
 
+
+
 [Eight-view gallery](docs/GALLERY.md) · [Five API categories](docs/API-LAYERS.md) · [Human + agent walkthrough](docs/COLLABORATION.md) · [Reproduce](docs/REPRODUCE.md) · [Capability index](#capability-index)
 
+
+
 ## One source, eight useful perspectives
+
+
 
 | Inspect records | See the hierarchy |
 | --- | --- |
@@ -18,50 +62,97 @@ Compare scenarios in a matrix. Open supporting records beneath one member. Keep 
 | **Follow a selected branch** | **Compare scientific results** |
 | [![Different-schema details](docs/images/nested-detail.png)](docs/GALLERY.md#different-schema-nested-detail) | [![Scientific results](docs/images/scientific.png)](docs/GALLERY.md#scientific-results) |
 
+
+
 Every view uses the same supplied source bundle. Missing pivot coordinates mean **not supplied**, never zero. A portfolio rate is explicitly supplied by its owner and remains separate from the six observations. [Open all eight views and their equivalent R/Python commands →](docs/GALLERY.md)
+
+
 
 ## First table in five minutes
 
-Install the authenticated private source with `python -m pip install .` or `R CMD INSTALL .`; see [installation and verification](TESTING.md). Python uses Polars and jsonschema; R uses data.table and jsonlite. No UI framework is required for these examples.
+
+
+Install the authenticated private source with `python -m pip install .` or `R CMD INSTALL .`; see [installation and verification](TESTING.md). Python uses Polars and jsonschema; R uses data.table, jsonlite and digest. No UI framework is required for these examples.
+
+
 
 ```python
+
 import polars as pl
+
 import tableintelligence as ti
+
 source = ti.dataset(pl.DataFrame({'id':['north','south'], 'n':[200,150]}),
+
     id='counts', key='id', grain=['id'], lineage=['Synthetic owner r1'],
+
     qualifications=['Illustrative supplied counts'])
+
 table = ti.document([source])
+
 ti.save(table, 'my-table.json')
+
 table = ti.load('my-table.json')
+
 ```
 
+
+
 ```r
+
 library(tableintelligence)
+
 source = ti_dataset(data.table::data.table(id=c('north','south'), n=c(200L,150L)),
+
     id='counts', key='id', grain='id', lineage='Synthetic owner r1',
+
     qualifications='Illustrative supplied counts')
+
 table = ti_document(list(source))
+
 ti_save(table, 'my-table.json')
+
 table = ti_load('my-table.json')
+
 ```
+
+
 
 The saved JSON is the shared TableSpec, not a screenshot or renderer configuration. Use `preview(table)` / `ti_preview(table)` for a supplied-value plan. A core preview is **not an interactive table**.
 
+
+
 ## Reproduce the entire gallery
 
+
+
 ```python
+
 from tableintelligence.gallery_examples import run
+
 run('gallery-python')  # New directory: refuses an existing output
+
 ```
 
+
+
 ```r
+
 source(system.file('examples', 'gallery.R', package='tableintelligence'))
+
 run_gallery('gallery-r')
+
 ```
+
+
 
 These installed examples create eight views, saved human/agent/undo/redo documents, recommendations and a real stale-revision refusal. [Optional SC rendering and capture instructions](docs/REPRODUCE.md) explain the additional dependency. The core examples do not download or include that adapter.
 
+
+
 ## Five API categories
+
+
 
 | Intent | Python | R |
 | --- | --- | --- |
@@ -71,19 +162,39 @@ These installed examples create eight views, saved human/agent/undo/redo documen
 | Discover, persist and continue | `discover`, `recommend`, `save`, `load`; proposal actions `undo` / `redo` | `ti_discover`, `ti_recommend`, `ti_save`, `ti_load`; the same actions |
 | Connect rendering and reporting owners | `studio`, `studio_capabilities`, `EditSession` | `ti_studio`, `ti_studio_capabilities`, `ti_edit_session` |
 
+
+
 These are documentation categories, not five separate engines. [Equivalent executable examples and exact boundaries →](docs/API-LAYERS.md)
+
+
 
 ## Human and agent, one saved design
 
+
+
 ![Agent continuation preserves the human's main-table width and unrelated assumptions branch](docs/images/agent-saved.png)
+
+
 
 A stale proposal refuses. The agent reads the latest revision, changes only the evidence branch, and preserves the human's layout and the separate assumptions branch. Undo and redo retain the supplied data. R and Python reopen the same document. [Follow the eight-step walkthrough →](docs/COLLABORATION.md)
 
+
+
 ## Discover a representation, with reasons
+
+
+
+[`discover` accepts boolean intent flags, with optional structural bindings](docs/API-LAYERS.md#discovery-uses-flags-recommendation-uses-a-goal). It does not accept a string goal.
+
+
 
 `recommend(table, 'compare', field_roles)` and `ti_recommend(table, 'compare', field_roles)` explain executable choices, required fields and missing authority. Explicitly declare which fields are rows, columns and measures. TI does not infer causal meaning or invent an aggregation rule from a column name. [See the actual generated recommendation and alternatives](docs/GALLERY.md#explained-discovery).
 
+
+
 ## Capability index
+
+
 
 | Need | Start here | Boundary |
 | --- | --- | --- |
@@ -98,8 +209,15 @@ A stale proposal refuses. The agent reads the latest revision, changes only the 
 | Complete analytical/scientific/collaboration examples | [Flagships](FLAGSHIPS.md) | Installed public APIs; no worktree dependency |
 | Correctness and reproducibility | [Core testing](TESTING.md), [gallery checks](docs/REPRODUCE.md) | Browser and owner integration explicitly separate |
 
+
+
 ## Ownership and availability
+
+
 
 TableIntelligence owns specifications, semantics, authoring and persistence. Analytical owners supply calculations. ShinyCapabilities owns UI/transport; ReportIntelligence owns composition/publication. The screenshots demonstrate the verified local SC adapter, whose private canonical destination is pending. They do not imply that `pip install` installs Studio or that the public SC repository contains these components.
 
+
+
 This private package retains its existing license status and provisional R maintainer metadata. No public registry release, universal browser/accessibility support or speed superiority is claimed. The legacy [AutoPlots README](https://github.com/AdrianAntico/AutoPlots) informed the visual navigation approach only; it is not a runtime dependency and no code or image was copied.
+

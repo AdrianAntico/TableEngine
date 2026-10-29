@@ -15,17 +15,19 @@ def run(a):
    env=dict(os.environ);env['R_LIBS']=str(Path(a.r_library).resolve())
    with (folder/'server.log').open('w',encoding='utf-8') as log:
     proc=subprocess.Popen([a.rscript,str(Path(a.source).resolve()/'examples/render-gallery.R'),str(Path(a.adapter_root).resolve()),str(doc),str(folder.resolve()/'saved.json'),str(port)],env=env,stdout=log,stderr=subprocess.STDOUT)
-    page=browser.new_page(viewport={'width':1560,'height':1060},device_scale_factor=1);errors=[];page.on('pageerror',lambda ex:errors.append(str(ex)))
+    page=browser.new_page(viewport={'width':2200,'height':1200},device_scale_factor=1);errors=[];page.on('pageerror',lambda ex:errors.append(str(ex)))
     try:
      url=f'http://127.0.0.1:{port}'
      for _ in range(200):
       try:urllib.request.urlopen(url,timeout=.2).close();break
       except Exception:time.sleep(.1)
      page.goto(url);page.wait_for_selector('#studio [data-main]');page.wait_for_timeout(350)
+     geometry=page.evaluate('() => [...document.querySelectorAll("#studio table")].map(t=>({right:t.getBoundingClientRect().right,containerRight:t.parentElement.getBoundingClientRect().right}))')
+     assert all(g['right']<=g['containerRight']+1 for g in geometry),geometry
      page.locator('#studio').screenshot(path=str(folder/'studio.png'))
      (folder/'aria.yml').write_text(page.locator('body').aria_snapshot(),encoding='utf-8')
      if errors:raise RuntimeError(errors)
-     results.append({'view':name,'document_sha256':hashlib.sha256(doc.read_bytes()).hexdigest(),'image_sha256':hashlib.sha256((folder/'studio.png').read_bytes()).hexdigest(),'passed':True})
+     results.append({'view':name,'document_sha256':hashlib.sha256(doc.read_bytes()).hexdigest(),'image_sha256':hashlib.sha256((folder/'studio.png').read_bytes()).hexdigest(),'geometry':geometry,'passed':True})
     finally:page.close();proc.terminate();proc.wait(timeout=10)
     (out/'RESULTS.json').write_text(json.dumps(results,indent=2),encoding='utf-8')
   browser.close()

@@ -1,0 +1,153 @@
+{
+  "version": "1",
+  "ownership": {
+    "contract": "TableIntelligence",
+    "rendering": "ShinyCapabilities",
+    "publication": "ReportIntelligence"
+  },
+  "schema": {
+    "type": "object",
+    "properties": {
+      "theme": {
+        "type": "string",
+        "enum": [
+          "light",
+          "dark"
+        ]
+      },
+      "variant": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "scientific",
+          "exploration",
+          "ledger"
+        ]
+      },
+      "density": {
+        "type": "string",
+        "enum": [
+          "compact",
+          "comfortable",
+          "spacious"
+        ]
+      },
+      "font": {
+        "type": "string",
+        "enum": [
+          "system",
+          "serif",
+          "mono"
+        ]
+      },
+      "accent": {
+        "type": "string",
+        "enum": [
+          "teal",
+          "blue",
+          "violet"
+        ]
+      },
+      "grid": {
+        "type": "string",
+        "enum": [
+          "horizontal",
+          "both",
+          "minimal"
+        ]
+      },
+      "numeric_alignment": {
+        "type": "string",
+        "enum": [
+          "right",
+          "left"
+        ]
+      },
+      "units": {
+        "type": "string",
+        "enum": [
+          "header",
+          "context"
+        ]
+      },
+      "uncertainty": {
+        "type": "string",
+        "enum": [
+          "emphasized",
+          "plain"
+        ]
+      },
+      "context": {
+        "type": "string",
+        "enum": [
+          "expanded",
+          "compact"
+        ]
+      },
+      "font_size": {
+        "type": "integer",
+        "minimum": 12,
+        "maximum": 22
+      },
+      "title": {
+        "type": "string"
+      },
+      "subtitle": {
+        "type": "string"
+      },
+      "rules": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "field",
+            "equals",
+            "tone",
+            "label"
+          ],
+          "properties": {
+            "field": {
+              "type": "string",
+              "minLength": 1
+            },
+            "equals": {
+              "type": "object",
+              "required": [
+                "type",
+                "raw"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "raw": {
+                  "type": [
+                    "string",
+                    "boolean",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "tone": {
+              "type": "string",
+              "enum": [
+                "highlight",
+                "positive",
+                "caution"
+              ]
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "semantics": "Presentation never changes supplied data. Equality annotations require an explicit typed value and label. Renderer support is separate from contract support."
+}

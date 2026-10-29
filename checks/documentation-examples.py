@@ -11,6 +11,8 @@ def run(source,output,rscript):
   for code in re.findall(r'```python\n(.*?)```',text,re.S):exec(compile(code,name,'exec'),scope);counts['python']+=1
   for code in re.findall(r'```r\n(.*?)```',text,re.S):
    r_code.append(re.sub(r'if\(sys.nframe\(\)==0L\).*','',code));counts['R']+=1
+ guide=(root/'docs/REPRODUCE.md').read_text(encoding='utf-8')
+ r_code.insert(0,re.findall(r'```r\n(.*?)```',guide,re.S)[0]);counts['R']+=1
  script=out/'snippets.R';script.write_text('\n'.join(r_code),encoding='utf-8')
  subprocess.run([rscript,str(script)],check=True);return counts
 if __name__=='__main__':
