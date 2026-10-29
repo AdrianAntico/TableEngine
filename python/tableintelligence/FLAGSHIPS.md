@@ -6,7 +6,15 @@ Python:
 ```text
 python -m tableintelligence.flagship_examples --output NEW_DIRECTORY
 ```
-For an isolated `--target` install, add that exact directory to the process import path before running the module (see TESTING.md). Discover the command through `tableintelligence.capabilities()['examples']`. Read this guide with `importlib.resources.files('tableintelligence').joinpath('FLAGSHIPS.md')`.
+For an isolated `--target` install, use its exact directory in this process-local Python invocation. This does not change global Python configuration:
+
+```python
+import sys
+sys.path.insert(0, r"PATH_TO_INSTALLED_TARGET")
+from tableintelligence.flagship_examples import run
+run(r"NEW_DIRECTORY")
+```
+ Discover the command through `tableintelligence.capabilities()['examples']`. Read this guide with `importlib.resources.files('tableintelligence').joinpath('FLAGSHIPS.md')`.
 
 R, after loading the intended installed library:
 ```r
@@ -30,4 +38,4 @@ The output directory must not exist; no prior experience is overwritten. Each ex
 
 `human-saved.json` contains a human-authored 240-pixel name column. A proposal made before that change refuses with STALE_REVISION. The agent reopens the current revision and changes only south_support field order and its 280-pixel support width, producing `agent-saved.json`. North_support, the human's width and all sources remain unchanged. Undo restores the human layout; redo restores the agent layout. `collaboration-continued.json` is saved and reopened again. These operations use the same public proposal/command APIs in R and Python; there is no separate agent model.
 
-The examples are readable integration recipes, not a benchmark or readiness claim. Core supplies semantics and authoring; SC supplies interactive appearance and transport; RI supplies report composition and exports. See INTENT-AUTHORING.md for adapting the operations to another schema.
+The examples are readable integration recipes, not a benchmark or readiness claim. Core supplies semantics and authoring; SC supplies interactive appearance and transport; RI supplies report composition and exports. See [INTENT-AUTHORING.md](INTENT-AUTHORING.md) for adapting the operations to another schema.
