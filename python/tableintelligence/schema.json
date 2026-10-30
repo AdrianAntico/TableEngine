@@ -931,6 +931,12 @@
         },
         "pivot_view": {
           "type": "object"
+        },
+        "views": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
         }
       },
       "required": [
@@ -1517,6 +1523,12 @@
           },
           "pivot_view": {
             "type": "object"
+          },
+          "views": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         },
         "required": [
@@ -2104,6 +2116,12 @@
           },
           "pivot_view": {
             "type": "object"
+          },
+          "views": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         },
         "required": [

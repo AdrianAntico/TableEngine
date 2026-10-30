@@ -25,3 +25,6 @@ from .pivot import propose_pivot_view
 from .reuse import clear_runtime_cache, runtime_cache_info
 
 __all__ += ['clear_runtime_cache','runtime_cache_info']
+
+from .exploration import exploration_views, propose_view, view_plan, exploration_discover
+__all__ += ["exploration_views", "propose_view", "view_plan", "exploration_discover"]

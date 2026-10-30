@@ -9,7 +9,7 @@ ti_json <- function(x) {
   json_key=NULL
   if(is.list(x)&&all(c('version','sources','layout','history','future','operations')%in%names(x))){json_key=.ti_reuse_key(x);cached=.ti_reuse_get('canonical-document',json_key);if(!is.null(cached))return(cached)}
   text=as.character(jsonlite::toJSON(ti_normalize(x),auto_unbox=TRUE,null="null",na="null",digits=NA))
-  for(key in c("operations","presentation","column_state","header_paths","scope","window","pivot_contract","pivot_view","coordinates"))text=gsub(paste0('"',key,'":\\[\\]'),paste0('"',key,'":{}'),text)
+  for(key in c("operations","presentation","column_state","header_paths","scope","window","pivot_contract","pivot_view","coordinates","overrides"))text=gsub(paste0('"',key,'":\\[\\]'),paste0('"',key,'":{}'),text)
   if(!is.null(json_key)).ti_reuse_put('canonical-document',json_key,text)
   text
 }
@@ -41,7 +41,7 @@ ti_dataset <- function(data,id,key,grain,lineage,qualifications=list(),coverage=
   if(!is.null(scope))out$scope=scope
   out
 }
-ti_defaults <- function(source) list(source=source,mode="records",rows=list(),columns=list(),values=list(),filters=list(),detail=list(),controls=list(),branches=list(),parent_field=NULL,headers=list(),column_state=list(),window=list(),pinned_rows=list(),presentation=list(),pivot_contract=list(),pivot_view=list())
+ti_defaults <- function(source) list(source=source,mode="records",rows=list(),columns=list(),values=list(),filters=list(),detail=list(),controls=list(),branches=list(),parent_field=NULL,headers=list(),column_state=list(),window=list(),pinned_rows=list(),presentation=list(),pivot_contract=list(),pivot_view=list(),views=list())
 ti_document <- function(sources,id="table",actions=NULL) {
   d=list(version="0.2",id=id,revision=0L,sources=sources,layout=ti_defaults(sources[[1]]$id),history=list(),future=list(),operations=setNames(list(),character()))
   if(!is.null(actions))d$actions=actions
@@ -113,6 +113,7 @@ ti_validate <- function(d,schema=system.file("schema/table.schema.json",package=
     ti_validate_presentation(if(is.null(l$presentation))list() else l$presentation,s)
     ti_validate_pivot(s,l)
     ti_validate_pivot_view(l$pivot_view,l)
+    .ti_validate_views(l$views,l,s)
     ti_validate_forms(d,s,l)
     .ti_reuse_put('layout-valid',layout_key,TRUE)
   }
@@ -189,4 +190,4 @@ ti_save <- function(d,path) {
   writeLines(payload,path,useBytes=TRUE);invisible(path)
 }
 ti_load <- function(path) {d=jsonlite::fromJSON(path,simplifyVector=FALSE);ti_validate(d);d}
-ti_capabilities <- function()list(runtime_reuse=list(info='ti_runtime_cache_info',clear='ti_clear_runtime_cache',identity='actual schema/source/semantic content; no revision-only trust',guide='REUSE.md'),pivot_computation=list(discover='ti_pivot_discover',measure='ti_pivot_measure',propose='ti_propose_pivot',precision='explicit binary64; supplied exact aggregates'),presentation=list(contract='1',discover='ti_style_options',construct='ti_table_style',propose='ti_propose_style',commit='ti_style_table',rendering='Separate SC adapter; RI retains settings as context'),examples=list(python='python -m tableintelligence.flagship_examples --output NEW_DIRECTORY',r='system.file("examples/flagships.R", package="tableintelligence")',guide='FLAGSHIPS.md'),authoring=as.list(c('recommend','propose','propose_branch','commit_proposal')),version="0.2",structures=c("records","grouped","pivot","hierarchy","property","comparison","sectioned"),navigation=c("member_breakdown","related_detail"),cells=c("typed_scalar","status","link","symbolic_action","validated_editor_contract"),commands=c("set","unset","undo","redo"),delivery=c("bounded_record_windows","latest_response_gate"),execution_status="Executed shared-corpus slice; broader parity not established",studio=ti_studio_capabilities())
+ti_capabilities <- function()list(exploration=list(discover='ti_exploration_discover',views='ti_exploration_views',plan='ti_view_plan',propose='ti_propose_view',guide='EXPLORATION.md'),runtime_reuse=list(info='ti_runtime_cache_info',clear='ti_clear_runtime_cache',identity='actual schema/source/semantic content; no revision-only trust',guide='REUSE.md'),pivot_computation=list(discover='ti_pivot_discover',measure='ti_pivot_measure',propose='ti_propose_pivot',precision='explicit binary64; supplied exact aggregates'),presentation=list(contract='1',discover='ti_style_options',construct='ti_table_style',propose='ti_propose_style',commit='ti_style_table',rendering='Separate SC adapter; RI retains settings as context'),examples=list(python='python -m tableintelligence.flagship_examples --output NEW_DIRECTORY',r='system.file("examples/flagships.R", package="tableintelligence")',guide='FLAGSHIPS.md'),authoring=as.list(c('recommend','propose','propose_branch','commit_proposal')),version="0.2",structures=c("records","grouped","pivot","hierarchy","property","comparison","sectioned"),navigation=c("member_breakdown","related_detail"),cells=c("typed_scalar","status","link","symbolic_action","validated_editor_contract"),commands=c("set","unset","undo","redo"),delivery=c("bounded_record_windows","latest_response_gate"),execution_status="Executed shared-corpus slice; broader parity not established",studio=ti_studio_capabilities())

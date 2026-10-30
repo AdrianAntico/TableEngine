@@ -43,3 +43,8 @@ export(ti_propose_pivot_view)
 
 export(ti_clear_runtime_cache)
 export(ti_runtime_cache_info)
+
+export(ti_exploration_views)
+export(ti_propose_view)
+export(ti_view_plan)
+export(ti_exploration_discover)

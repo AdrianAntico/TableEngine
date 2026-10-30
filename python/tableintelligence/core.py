@@ -39,7 +39,7 @@ def dataset(frame, *, id, key, grain, lineage, qualifications, coverage='complet
     return result
 
 def defaults(source):
-    return dict(source=source,mode='records',rows=[],columns=[],values=[],filters=[],detail=[],controls=[],branches=[],parent_field=None,headers=[],column_state={},window={},pinned_rows=[],presentation={},pivot_contract={},pivot_view={})
+    return dict(source=source,mode='records',rows=[],columns=[],values=[],filters=[],detail=[],controls=[],branches=[],parent_field=None,headers=[],column_state={},window={},pinned_rows=[],presentation={},pivot_contract={},pivot_view={},views=[])
 
 def document(sources, *, id='table',actions=None):
     d=dict(version='0.2',id=id,revision=0,sources=copy.deepcopy(sources),layout=defaults(sources[0]['id']),history=[],future=[],operations={})
@@ -48,7 +48,7 @@ def document(sources, *, id='table',actions=None):
 
 def capabilities():
     from .studio import studio_capabilities
-    return dict(runtime_reuse={'info':'runtime_cache_info','clear':'clear_runtime_cache','identity':'actual schema/source/semantic content; no revision-only trust','guide':'REUSE.md'},pivot_computation={'discover':'pivot_discover','measure':'pivot_measure','propose':'propose_pivot','precision':'explicit binary64; supplied exact aggregates'},presentation={'contract':'1','discover':'style_options','construct':'table_style','propose':'propose_style','commit':'style_table','rendering':'Separate SC adapter; RI retains settings as context'},examples={'python':'python -m tableintelligence.flagship_examples --output NEW_DIRECTORY','r':'system.file("examples/flagships.R", package="tableintelligence")','guide':'FLAGSHIPS.md'},authoring=['recommend','propose','propose_branch','commit_proposal'],version='0.2',structures=['records','grouped','pivot','hierarchy','property','comparison','sectioned'],navigation=['member_breakdown','related_detail'],
+    return dict(exploration={'discover':'exploration_discover','views':'exploration_views','plan':'view_plan','propose':'propose_view','guide':'EXPLORATION.md'},runtime_reuse={'info':'runtime_cache_info','clear':'clear_runtime_cache','identity':'actual schema/source/semantic content; no revision-only trust','guide':'REUSE.md'},pivot_computation={'discover':'pivot_discover','measure':'pivot_measure','propose':'propose_pivot','precision':'explicit binary64; supplied exact aggregates'},presentation={'contract':'1','discover':'style_options','construct':'table_style','propose':'propose_style','commit':'style_table','rendering':'Separate SC adapter; RI retains settings as context'},examples={'python':'python -m tableintelligence.flagship_examples --output NEW_DIRECTORY','r':'system.file("examples/flagships.R", package="tableintelligence")','guide':'FLAGSHIPS.md'},authoring=['recommend','propose','propose_branch','commit_proposal'],version='0.2',structures=['records','grouped','pivot','hierarchy','property','comparison','sectioned'],navigation=['member_breakdown','related_detail'],
                 cells=['typed_scalar','status','link','symbolic_action','validated_editor_contract'],commands=['set','unset','undo','redo'],delivery=['bounded_record_windows','latest_response_gate'],
                 unsupported=['rank_predicate','external_transaction_undo','production_SC_integration'],
                 ownership={'core':'TableIntelligence','interactive_ui':'ShinyCapabilities','placement_export':'ReportIntelligence','calculation':'TI explicit pivot reductions; upstream scientific estimates'},studio=studio_capabilities())
@@ -117,6 +117,8 @@ def validate(d):
         from .pivot import validate_pivot, validate_pivot_view
         validate_pivot(src,l)
         validate_pivot_view(l.get("pivot_view",{}),l)
+        from .exploration import validate_views
+        validate_views(l.get("views",[]),l,src)
         from .presentation import validate_presentation
         validate_presentation(l.get("presentation",{}),src)
         from .bounded import validate_bounded
