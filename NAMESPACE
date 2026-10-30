@@ -33,3 +33,13 @@ export(ti_cell_style)
 export(ti_resolve_style)
 export(ti_propose_style)
 export(ti_style_table)
+
+export(ti_pivot_measure)
+export(ti_pivot_contract)
+export(ti_pivot_discover)
+export(ti_propose_pivot)
+
+export(ti_propose_pivot_view)
+
+export(ti_clear_runtime_cache)
+export(ti_runtime_cache_info)

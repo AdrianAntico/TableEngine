@@ -925,6 +925,12 @@
             }
           },
           "additionalProperties": false
+        },
+        "pivot_contract": {
+          "type": "object"
+        },
+        "pivot_view": {
+          "type": "object"
         }
       },
       "required": [
@@ -1505,6 +1511,12 @@
               }
             },
             "additionalProperties": false
+          },
+          "pivot_contract": {
+            "type": "object"
+          },
+          "pivot_view": {
+            "type": "object"
           }
         },
         "required": [
@@ -2086,6 +2098,12 @@
               }
             },
             "additionalProperties": false
+          },
+          "pivot_contract": {
+            "type": "object"
+          },
+          "pivot_view": {
+            "type": "object"
           }
         },
         "required": [

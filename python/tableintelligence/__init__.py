@@ -17,3 +17,11 @@ __all__ += ['recommend', 'propose', 'propose_branch', 'commit_proposal']
 from .presentation import style_options, table_style, cell_style, resolve_style, propose_style, style_table
 
 __all__ += ["style_options", "table_style", "cell_style", "resolve_style", "propose_style", "style_table"]
+
+from .pivot import pivot_measure, pivot_contract, pivot_discover, propose_pivot
+
+from .pivot import propose_pivot_view
+
+from .reuse import clear_runtime_cache, runtime_cache_info
+
+__all__ += ['clear_runtime_cache','runtime_cache_info']

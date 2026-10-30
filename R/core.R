@@ -6,8 +6,11 @@ ti_normalize <- function(x) {
   };x
 }
 ti_json <- function(x) {
+  json_key=NULL
+  if(is.list(x)&&all(c('version','sources','layout','history','future','operations')%in%names(x))){json_key=.ti_reuse_key(x);cached=.ti_reuse_get('canonical-document',json_key);if(!is.null(cached))return(cached)}
   text=as.character(jsonlite::toJSON(ti_normalize(x),auto_unbox=TRUE,null="null",na="null",digits=NA))
-  for(key in c("operations","presentation","column_state","header_paths","scope","window"))text=gsub(paste0('"',key,'":\\[\\]'),paste0('"',key,'":{}'),text)
+  for(key in c("operations","presentation","column_state","header_paths","scope","window","pivot_contract","pivot_view","coordinates"))text=gsub(paste0('"',key,'":\\[\\]'),paste0('"',key,'":{}'),text)
+  if(!is.null(json_key)).ti_reuse_put('canonical-document',json_key,text)
   text
 }
 ti_clone <- function(x) jsonlite::fromJSON(ti_json(x), simplifyVector=FALSE)
@@ -38,7 +41,7 @@ ti_dataset <- function(data,id,key,grain,lineage,qualifications=list(),coverage=
   if(!is.null(scope))out$scope=scope
   out
 }
-ti_defaults <- function(source) list(source=source,mode="records",rows=list(),columns=list(),values=list(),filters=list(),detail=list(),controls=list(),branches=list(),parent_field=NULL,headers=list(),column_state=list(),window=list(),pinned_rows=list(),presentation=list())
+ti_defaults <- function(source) list(source=source,mode="records",rows=list(),columns=list(),values=list(),filters=list(),detail=list(),controls=list(),branches=list(),parent_field=NULL,headers=list(),column_state=list(),window=list(),pinned_rows=list(),presentation=list(),pivot_contract=list(),pivot_view=list())
 ti_document <- function(sources,id="table",actions=NULL) {
   d=list(version="0.2",id=id,revision=0L,sources=sources,layout=ti_defaults(sources[[1]]$id),history=list(),future=list(),operations=setNames(list(),character()))
   if(!is.null(actions))d$actions=actions
@@ -60,13 +63,18 @@ ti_validate_cell <- function(c) {
 }
 ti_validate <- function(d,schema=system.file("schema/table.schema.json",package="tableintelligence")) {
   if (!nzchar(schema)) stop("INSTALLED_SCHEMA_REQUIRED")
+  schema_value=jsonlite::fromJSON(schema,simplifyVector=FALSE)
+  validation_key=.ti_reuse_key(list(d,schema_value))
+  if(!is.null(.ti_reuse_get('validated',validation_key)))return(invisible(d))
   # jsonlite encodes empty named lists as []; operations must be an object.
   payload=ti_json(d)
   if (!length(d$operations)) payload=sub('"operations":\\[\\]','"operations":{}',payload)
-  ti_schema_validate(d,jsonlite::fromJSON(schema,simplifyVector=FALSE))
+  ti_schema_validate(d,schema_value)
   ids=vapply(d$sources,function(s)s$id,character(1))
   if(anyDuplicated(ids)) stop("DUPLICATE_SOURCE")
   for(s in d$sources) {
+    source_key=.ti_reuse_key(s)
+    if(!is.null(.ti_reuse_get('source-valid',source_key)))next
     ti_validate_annotations(s)
     fs=vapply(s$fields,function(f)f$id,character(1))
     if(anyDuplicated(fs)||!s$key %in% fs||!all(unlist(s$grain)%in%fs))stop("FIELD_GRAIN")
@@ -77,8 +85,12 @@ ti_validate <- function(d,schema=system.file("schema/table.schema.json",package=
       if(!setequal(names(r$values),fs)||r$id$type%in%c("missing","suppressed")||!ti_equal(r$id,r$values[[s$key]]))stop("ROW_IDENTITY")
       for(c in c(r$values,list(r$id)))ti_validate_cell(c)
     }
+    .ti_reuse_put('source-valid',source_key,TRUE)
   }
+  context_key=.ti_reuse_key(list(d$sources,d$actions))
   check_layout=function(l) {
+    layout_key=.ti_reuse_key(list(context_key,l))
+    if(!is.null(.ti_reuse_get('layout-valid',layout_key)))return(invisible(TRUE))
     if(!l$source%in%ids)stop("UNKNOWN_SOURCE")
     s=d$sources[[match(l$source,ids)]];ti_validate_bounded(s,l);ti_validate_pins(s,l);fs=vapply(s$fields,function(f)f$id,character(1))
     for(k in c("rows","columns","values","detail","controls"))if(!all(unlist(l[[k]])%in%fs)||anyDuplicated(unlist(l[[k]])))stop("SHELF_FIELD")
@@ -99,14 +111,20 @@ ti_validate <- function(d,schema=system.file("schema/table.schema.json",package=
     }
     if(anyDuplicated(vapply(l$branches,function(b)b$id,character(1))))stop("BRANCH_ID")
     ti_validate_presentation(if(is.null(l$presentation))list() else l$presentation,s)
+    ti_validate_pivot(s,l)
+    ti_validate_pivot_view(l$pivot_view,l)
     ti_validate_forms(d,s,l)
+    .ti_reuse_put('layout-valid',layout_key,TRUE)
   }
   for(l in c(list(d$layout),d$history,d$future))check_layout(l)
+  if(!identical(validation_key,.ti_reuse_key(list(d,schema_value))))stop('INPUT_CHANGED_DURING_VALIDATION')
+  .ti_reuse_put('validated',validation_key,TRUE)
   invisible(d)
 }
 ti_preview <- function(d,limit=100L) {
   ti_validate(d)
   if(length(limit)!=1L||is.na(limit)||limit<1||limit>10000||limit!=floor(limit))stop("PREVIEW_LIMIT")
+  plan_key=.ti_reuse_key(list(d,limit));cached=.ti_reuse_get('preview',plan_key);if(!is.null(cached))return(cached)
   l=d$layout;s=Filter(function(s)s$id==l$source,d$sources)[[1]]
   if(!is.null(s$remote))return(list(mode='records',remote=TRUE,rows=list(),matched=NULL,shown=0L,truncated=TRUE,qualifications=s$qualifications,message='Use ti_window_fetch with an explicit resolver; no resident data'))
   selected=Filter(function(r)all(vapply(l$filters,function(p)ti_equal(r$values[[p$field]],p$value),logical(1))),s$rows)
@@ -116,7 +134,9 @@ ti_preview <- function(d,limit=100L) {
     keys=vapply(shown,function(r)as.character(ti_json(r$values[unlist(l$rows)])),character(1))
     out$groups=lapply(unique(keys),function(k){rr=shown[keys==k];list(members=rr[[1]]$values[unlist(l$rows)],row_ids=lapply(rr,function(r)r$id))})
   }
-  if(l$mode=="pivot") {
+  if(l$mode=="pivot"&&length(l$pivot_contract)) {
+    computed=ti_compute_pivot(s,l,selected,limit);for(k in names(computed))out[k]=computed[k]
+  } else if(l$mode=="pivot") {
     fields=unique(unlist(c(l$rows,l$columns)))
     keys=vapply(selected,function(r)as.character(ti_json(r$values[fields])),character(1))
     if(anyDuplicated(keys))stop("AGGREGATE_REQUIRED: duplicate pivot coordinate; supply authoritative aggregates")
@@ -127,7 +147,7 @@ ti_preview <- function(d,limit=100L) {
     child=Filter(function(s)s$id==b$source,d$sources)[[1]]
     matches=Filter(function(r)ti_equal(r$values[[b$child_field]],b$member),child$rows)
     out$branches[[length(out$branches)+1L]]=list(id=b$id,column_state=if(is.null(b$column_state))list() else b$column_state,source=child$id,grain=child$grain,lineage=child$lineage,qualifications=child$qualifications,coverage=child$coverage,matched=length(matches),truncated=length(matches)>limit,rows=lapply(head(matches,limit),function(r)list(id=r$id,values=r$values[unlist(b$fields)])))
-  };out$subtotals=if(is.null(s$subtotals))list() else s$subtotals;out$pinned_rows=if(is.null(l$pinned_rows))list() else l$pinned_rows;if(length(l$presentation))out$presentation=ti_resolve_style(d);ti_enrich_plan(d,s,l,out,selected,limit)
+  };out$subtotals=if(is.null(s$subtotals))list() else s$subtotals;out$pinned_rows=if(is.null(l$pinned_rows))list() else l$pinned_rows;if(length(l$presentation))out$presentation=ti_resolve_style(d);result=ti_enrich_plan(d,s,l,out,selected,limit);if(identical(plan_key,.ti_reuse_key(list(d,limit)))).ti_reuse_put('preview',plan_key,result);result
 }
 ti_command <- function(d,expected_revision,operation_id,changes=NULL,action="set") {
   ti_validate(d)
@@ -138,6 +158,7 @@ ti_command <- function(d,expected_revision,operation_id,changes=NULL,action="set
     return(ti_clone(d))
   }
   if(expected_revision!=d$revision)stop("STALE_REVISION")
+  command_key=.ti_request_key(d,operation_id,request);cached=.ti_reuse_get('command',command_key);if(!is.null(cached))return(cached)
   out=ti_clone(d);before=out$layout
   if(action%in%c("undo","redo")) {
     if(!is.null(changes))stop("UNEXPECTED_CHANGES")
@@ -156,7 +177,9 @@ ti_command <- function(d,expected_revision,operation_id,changes=NULL,action="set
   } else stop("UNKNOWN_COMMAND")
   out$revision=out$revision+1L;out$operations[[operation_id]]=list(request=request,revision=out$revision)
   if(out$layout$mode%in%c("hierarchy","property","comparison","sectioned")||any(names(changes)%in%c("parent_field","headers","column_state")))out$version="0.2"
-  ti_validate(out);ti_preview(out);ti_clone(out)
+  ti_validate(out);ti_preview(out);out=ti_clone(out)
+  if(identical(command_key,.ti_request_key(d,operation_id,request))).ti_reuse_put('command',command_key,out)
+  out
 }
 ti_save <- function(d,path) {
   ti_validate(d)
@@ -166,4 +189,4 @@ ti_save <- function(d,path) {
   writeLines(payload,path,useBytes=TRUE);invisible(path)
 }
 ti_load <- function(path) {d=jsonlite::fromJSON(path,simplifyVector=FALSE);ti_validate(d);d}
-ti_capabilities <- function()list(presentation=list(contract='1',discover='ti_style_options',construct='ti_table_style',propose='ti_propose_style',commit='ti_style_table',rendering='Separate SC adapter; RI retains settings as context'),examples=list(python='python -m tableintelligence.flagship_examples --output NEW_DIRECTORY',r='system.file("examples/flagships.R", package="tableintelligence")',guide='FLAGSHIPS.md'),authoring=as.list(c('recommend','propose','propose_branch','commit_proposal')),version="0.2",structures=c("records","grouped","pivot","hierarchy","property","comparison","sectioned"),navigation=c("member_breakdown","related_detail"),cells=c("typed_scalar","status","link","symbolic_action","validated_editor_contract"),commands=c("set","unset","undo","redo"),delivery=c("bounded_record_windows","latest_response_gate"),execution_status="Executed shared-corpus slice; broader parity not established",studio=ti_studio_capabilities())
+ti_capabilities <- function()list(runtime_reuse=list(info='ti_runtime_cache_info',clear='ti_clear_runtime_cache',identity='actual schema/source/semantic content; no revision-only trust',guide='REUSE.md'),pivot_computation=list(discover='ti_pivot_discover',measure='ti_pivot_measure',propose='ti_propose_pivot',precision='explicit binary64; supplied exact aggregates'),presentation=list(contract='1',discover='ti_style_options',construct='ti_table_style',propose='ti_propose_style',commit='ti_style_table',rendering='Separate SC adapter; RI retains settings as context'),examples=list(python='python -m tableintelligence.flagship_examples --output NEW_DIRECTORY',r='system.file("examples/flagships.R", package="tableintelligence")',guide='FLAGSHIPS.md'),authoring=as.list(c('recommend','propose','propose_branch','commit_proposal')),version="0.2",structures=c("records","grouped","pivot","hierarchy","property","comparison","sectioned"),navigation=c("member_breakdown","related_detail"),cells=c("typed_scalar","status","link","symbolic_action","validated_editor_contract"),commands=c("set","unset","undo","redo"),delivery=c("bounded_record_windows","latest_response_gate"),execution_status="Executed shared-corpus slice; broader parity not established",studio=ti_studio_capabilities())

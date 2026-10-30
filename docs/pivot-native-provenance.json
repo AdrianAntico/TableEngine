@@ -1,0 +1,63 @@
+{
+  "core_runtime_source": "ecb7831350f78e7f87f5f9604356ccc1b25367f97cbea92c33e06aa31a6e2322",
+  "runtime_binding": "R and Python runtime files unchanged in this documentation/image successor",
+  "adapter_manifest_sha256": "bc8ea4fd0943ebe32e5dbddd5484bbdd2cd906b4ac0655c2f90e999429a033d6",
+  "grid": "AG Grid Community 36.1.0",
+  "ui_owner": "ShinyCapabilities, isolated private adapter; not included in core",
+  "images": [
+    {
+      "path": "docs/images/pivot-native-business-light.png",
+      "sha256": "2d977f1ecb85a807d832ebe51709a3f09123f190d1e6e718d5f10eca6d17a281",
+      "case": "business",
+      "theme": "light",
+      "capture": "Actual installed R/Shiny app, AG Grid Community 36.1.0; 3000 by 1250 viewport, full-page screenshot",
+      "rightmost_generated_header_inside_viewport": true
+    },
+    {
+      "path": "docs/images/pivot-native-business-dark.png",
+      "sha256": "f81123e600357ab873bd98194f0f22570ebfb9673c43713b6f61c200cd3bebdf",
+      "case": "business",
+      "theme": "dark",
+      "capture": "Actual installed R/Shiny app, AG Grid Community 36.1.0; 3000 by 1250 viewport, full-page screenshot",
+      "rightmost_generated_header_inside_viewport": true
+    },
+    {
+      "path": "docs/images/pivot-native-scientific-light.png",
+      "sha256": "678e92150db415b668c0ef821a87b27aa1ae922d1cfec44843b0bdfe9e15ce2a",
+      "case": "scientific",
+      "theme": "light",
+      "capture": "Actual installed R/Shiny app, AG Grid Community 36.1.0; 3000 by 1250 viewport, full-page screenshot",
+      "rightmost_generated_header_inside_viewport": true
+    },
+    {
+      "path": "docs/images/pivot-native-scientific-dark.png",
+      "sha256": "82f7cd458dadf8e3e6790bbe6566ec8b8f043c7000abe63b229c6f14deb41e3f",
+      "case": "scientific",
+      "theme": "dark",
+      "capture": "Actual installed R/Shiny app, AG Grid Community 36.1.0; 3000 by 1250 viewport, full-page screenshot",
+      "rightmost_generated_header_inside_viewport": true
+    },
+    {
+      "path": "docs/images/pivot-native-collaboration-light.png",
+      "sha256": "f00c76a776b90a6266626df210bd7cfad80232ad016c7e9a43d576424b526b4a",
+      "case": "collaboration",
+      "theme": "light",
+      "capture": "Actual installed R/Shiny app, AG Grid Community 36.1.0; 3000 by 1250 viewport, full-page screenshot",
+      "rightmost_generated_header_inside_viewport": true
+    },
+    {
+      "path": "docs/images/pivot-native-collaboration-dark.png",
+      "sha256": "94863014d1b7f5930ddc3566760a499174745c70dba16ece0ee6a972a93154ba",
+      "case": "collaboration",
+      "theme": "dark",
+      "capture": "Actual installed R/Shiny app, AG Grid Community 36.1.0; 3000 by 1250 viewport, full-page screenshot",
+      "rightmost_generated_header_inside_viewport": true
+    }
+  ],
+  "boundaries": [
+    "Static screenshots of actual native R output",
+    "No screen-reader or universal interaction claim",
+    "No scientific computation changes",
+    "Historical first-pivot captures preserved"
+  ]
+}

@@ -3,6 +3,7 @@ from decimal import Decimal
 from pathlib import Path
 from importlib.resources import files
 import polars as pl
+from . import reuse
 from jsonschema import Draft7Validator
 
 class TableError(ValueError):
@@ -38,7 +39,7 @@ def dataset(frame, *, id, key, grain, lineage, qualifications, coverage='complet
     return result
 
 def defaults(source):
-    return dict(source=source,mode='records',rows=[],columns=[],values=[],filters=[],detail=[],controls=[],branches=[],parent_field=None,headers=[],column_state={},window={},pinned_rows=[],presentation={})
+    return dict(source=source,mode='records',rows=[],columns=[],values=[],filters=[],detail=[],controls=[],branches=[],parent_field=None,headers=[],column_state={},window={},pinned_rows=[],presentation={},pivot_contract={},pivot_view={})
 
 def document(sources, *, id='table',actions=None):
     d=dict(version='0.2',id=id,revision=0,sources=copy.deepcopy(sources),layout=defaults(sources[0]['id']),history=[],future=[],operations={})
@@ -47,10 +48,10 @@ def document(sources, *, id='table',actions=None):
 
 def capabilities():
     from .studio import studio_capabilities
-    return dict(presentation={'contract':'1','discover':'style_options','construct':'table_style','propose':'propose_style','commit':'style_table','rendering':'Separate SC adapter; RI retains settings as context'},examples={'python':'python -m tableintelligence.flagship_examples --output NEW_DIRECTORY','r':'system.file("examples/flagships.R", package="tableintelligence")','guide':'FLAGSHIPS.md'},authoring=['recommend','propose','propose_branch','commit_proposal'],version='0.2',structures=['records','grouped','pivot','hierarchy','property','comparison','sectioned'],navigation=['member_breakdown','related_detail'],
+    return dict(runtime_reuse={'info':'runtime_cache_info','clear':'clear_runtime_cache','identity':'actual schema/source/semantic content; no revision-only trust','guide':'REUSE.md'},pivot_computation={'discover':'pivot_discover','measure':'pivot_measure','propose':'propose_pivot','precision':'explicit binary64; supplied exact aggregates'},presentation={'contract':'1','discover':'style_options','construct':'table_style','propose':'propose_style','commit':'style_table','rendering':'Separate SC adapter; RI retains settings as context'},examples={'python':'python -m tableintelligence.flagship_examples --output NEW_DIRECTORY','r':'system.file("examples/flagships.R", package="tableintelligence")','guide':'FLAGSHIPS.md'},authoring=['recommend','propose','propose_branch','commit_proposal'],version='0.2',structures=['records','grouped','pivot','hierarchy','property','comparison','sectioned'],navigation=['member_breakdown','related_detail'],
                 cells=['typed_scalar','status','link','symbolic_action','validated_editor_contract'],commands=['set','unset','undo','redo'],delivery=['bounded_record_windows','latest_response_gate'],
-                unsupported=['aggregate_calculation','rank_predicate','external_transaction_undo','production_SC_integration'],
-                ownership={'core':'TableIntelligence','interactive_ui':'ShinyCapabilities','placement_export':'ReportIntelligence','calculation':'analytical owners'},studio=studio_capabilities())
+                unsupported=['rank_predicate','external_transaction_undo','production_SC_integration'],
+                ownership={'core':'TableIntelligence','interactive_ui':'ShinyCapabilities','placement_export':'ReportIntelligence','calculation':'TI explicit pivot reductions; upstream scientific estimates'},studio=studio_capabilities())
 
 def _scalar(c):
     t,v=c['type'],c['raw']
@@ -70,12 +71,28 @@ def _scalar(c):
     elif t=='boolean' and v not in ('true','false'): raise TableError('BOOLEAN_RAW')
 
 def validate(d):
-    schema=json.loads(files('tableintelligence').joinpath('schema.json').read_text())
-    errors=list(Draft7Validator(schema).iter_errors(d))
-    if errors: raise TableError('SCHEMA: '+errors[0].message)
+    schema_text=files('tableintelligence').joinpath('schema.json').read_text()
+    validation_key=reuse.key([schema_text,d])
+    if reuse.get('validated',validation_key) is not None:return d
+    schema=json.loads(schema_text)
+    # Validate root shape and every property. Unchanged large source arrays reuse
+    # the exact schema+value certificate; new histories/layouts are still checked.
+    root=dict(schema,properties={k:{} for k in schema['properties']})
+    errors=list(Draft7Validator(root).iter_errors(d))
+    if errors:raise TableError('SCHEMA: '+errors[0].message)
+    for name,value in d.items():
+        section=schema['properties'].get(name)
+        if section is None:continue  # Root additionalProperties already checked.
+        section_key=reuse.key([section,value])
+        if reuse.get('schema-section',section_key) is None:
+            errors=list(Draft7Validator(section).iter_errors(value))
+            if errors:raise TableError('SCHEMA: '+errors[0].message)
+            reuse.put('schema-section',section_key,True)
     sources={s['id']:s for s in d['sources']}
     if len(sources)!=len(d['sources']): raise TableError('DUPLICATE_SOURCE')
     for s in d['sources']:
+        source_key=reuse.key(s)
+        if reuse.get('source-valid',source_key) is not None:continue
         fs=[f['id'] for f in s['fields']]
         for f in s['fields']:
             if f.get('renderer','raw')!='raw' or 'action' in f: raise TableError('UNREGISTERED_SYMBOL: adapter registration required')
@@ -90,9 +107,16 @@ def validate(d):
             identity=canonical(row['id'])
             if row['id']['type'] in ('missing','suppressed') or identity in ids or row['id']!=row['values'][s['key']]: raise TableError('ROW_IDENTITY')
             ids.add(identity)
+        reuse.put('source-valid',source_key,True)
+    context_key=reuse.key([d['sources'],d.get('actions')])
     def layout(l):
+        layout_key=reuse.key([context_key,l]) if context_key is not None else None
+        if reuse.get('layout-valid',layout_key) is not None:return
         if l['source'] not in sources: raise TableError('UNKNOWN_SOURCE')
         src=sources[l['source']]
+        from .pivot import validate_pivot, validate_pivot_view
+        validate_pivot(src,l)
+        validate_pivot_view(l.get("pivot_view",{}),l)
         from .presentation import validate_presentation
         validate_presentation(l.get("presentation",{}),src)
         from .bounded import validate_bounded
@@ -118,14 +142,20 @@ def validate(d):
         validate_forms(d,sources,l)
         from .scientific import validate_pins
         validate_pins(src,l)
+        reuse.put('layout-valid',layout_key,True)
     layout(d['layout'])
     for l in d['history']+d['future']:layout(l)
     canonical(d)
+    if validation_key!=reuse.key([schema_text,d]):raise TableError('INPUT_CHANGED_DURING_VALIDATION')
+    reuse.put('validated',validation_key,True)
     return d
 
 def preview(d, *, limit=100):
     validate(d)
     if type(limit)!=int or not 1<=limit<=10000: raise TableError('PREVIEW_LIMIT')
+    plan_key=reuse.key([d,limit])
+    cached=reuse.get('preview',plan_key)
+    if cached is not None:return cached
     l=d['layout'];s=next(s for s in d['sources'] if s['id']==l['source'])
     if 'remote' in s:
         return dict(mode='records',remote=True,rows=[],matched=None,shown=0,truncated=True,qualifications=s['qualifications'],message='Use window_fetch with an explicit resolver; no resident data')
@@ -138,7 +168,10 @@ def preview(d, *, limit=100):
             members={f:r['values'][f] for f in l['rows']};k=canonical(members)
             groups.setdefault(k,{'members':members,'row_ids':[]})['row_ids'].append(r['id'])
         result['groups']=list(groups.values())
-    if l['mode']=='pivot':
+    if l['mode']=='pivot' and l.get('pivot_contract'):
+        from .pivot import compute_pivot
+        result.update(compute_pivot(s,l,selected,limit))
+    elif l['mode']=='pivot':
         seen=set()
         for r in selected:
             coordinates={f:r['values'][f] for f in l['rows']+l['columns']};k=canonical(coordinates)
@@ -156,7 +189,9 @@ def preview(d, *, limit=100):
     if l.get("presentation"):
         from .presentation import resolve_style
         result["presentation"]=resolve_style(d)
-    return enrich_plan(d,s,l,result,selected,limit)
+    result=enrich_plan(d,s,l,result,selected,limit)
+    if plan_key==reuse.key([d,limit]):reuse.put('preview',plan_key,result)
+    return copy.deepcopy(result)
 
 def command(d, *, expected_revision, operation_id, changes=None, action='set'):
     validate(d)
@@ -167,6 +202,9 @@ def command(d, *, expected_revision, operation_id, changes=None, action='set'):
         if d['operations'][operation_id]['request']!=request: raise TableError('IDEMPOTENCY_CONFLICT')
         return copy.deepcopy(d)
     if expected_revision!=d['revision']: raise TableError('STALE_REVISION')
+    command_key=reuse.key([d,operation_id,request])
+    cached=reuse.get('command',command_key)
+    if cached is not None:return cached
     out=copy.deepcopy(d);before=copy.deepcopy(out['layout'])
     if action in ('undo','redo'):
         if changes is not None: raise TableError('UNEXPECTED_CHANGES')
@@ -187,6 +225,7 @@ def command(d, *, expected_revision, operation_id, changes=None, action='set'):
     if out['layout']['mode'] in ('hierarchy','property','comparison','sectioned') or any(k in (changes or {}) for k in ['parent_field','headers','column_state']):out['version']='0.2'
     out['operations'][operation_id]=dict(request=request,revision=out['revision'])
     validate(out);preview(out)
+    if command_key==reuse.key([d,operation_id,request]):reuse.put('command',command_key,out)
     return out
 
 def save(d,path):

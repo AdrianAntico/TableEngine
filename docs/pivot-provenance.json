@@ -1,0 +1,19 @@
+{
+  "adapter_files": {
+    "host.py": "75f41b8ff4272a43141dccdbbcce4905c587b8e8a582c4a37a29705db61d0c72",
+    "studio.html": "d93e17fc9c184611976db1de7b1fc77bb7e0abe515272b502a4dcff8bd952859",
+    "vendor-sc/data-grid.css": "a6fe50dff57fd40ab827690be2652ea4ec7e2957e824ba529d7facefc9598576",
+    "vendor-sc/data-grid.js": "13b51fda8ea694cacc1d05ee8a33a0549a9dd7e25ff1713b75ad6992a500c7f0",
+    "vendor-sc/direct-transport.js": "2dafd1b7cbf62e463df62dd6bc5c917420441f570295d4c6338b6a43ef14642b"
+  },
+  "loaded_assets": {
+    "data-grid.css": "a6fe50dff57fd40ab827690be2652ea4ec7e2957e824ba529d7facefc9598576",
+    "direct-transport.js": "2dafd1b7cbf62e463df62dd6bc5c917420441f570295d4c6338b6a43ef14642b",
+    "data-grid.js": "13b51fda8ea694cacc1d05ee8a33a0549a9dd7e25ff1713b75ad6992a500c7f0"
+  },
+  "images": {
+    "pivot-designer.png": "a2da41c548b30e65fcfc2cc13ebd1b0837430e04b9a03ee2ea7b6ac6472d4030",
+    "pivot-designer-filtered.png": "6f37e90c8d7064e58e13ac609a3be36b75f3f68c42d0dbc5817c6eaad5edfc1e"
+  },
+  "scope": "Actual installed Python TI with isolated SC AG Grid Community 36.1.0 wrapper. Flat composite columns; no Enterprise pivot or grouping. Full public-core persistence parity verified separately."
+}

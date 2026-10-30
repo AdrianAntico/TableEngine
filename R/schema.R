@@ -1,6 +1,6 @@
 # Validator for the exact portable schema vocabulary shipped by this package.
 # This is not a general JSON Schema implementation. Unknown keywords refuse.
-ti_schema_validate <- function(value,schema,path="$",depth=0L) {
+.ti_schema_validate_uncached <- function(value,schema,path="$",depth=0L) {
   if(depth>100L)stop("SCHEMA_DEPTH")
   allowed=c("$schema","type","properties","required","additionalProperties","items","minItems","uniqueItems","pattern","enum","const","minimum","maximum","minLength")
   if(!all(names(schema)%in%allowed))stop("UNSUPPORTED_SCHEMA_KEYWORD")
@@ -36,4 +36,13 @@ ti_schema_validate <- function(value,schema,path="$",depth=0L) {
     if(!is.null(schema$items))for(i in seq_along(value))ti_schema_validate(value[[i]],schema$items,paste0(path,"[",i,"]"),depth+1L)
   }
   invisible(TRUE)
+}
+
+# Only complete, successful schema checks are reusable. Errors are never cached.
+ti_schema_validate <- function(value,schema,path='$',depth=0L) {
+ if(depth>1L)return(.ti_schema_validate_uncached(value,schema,path,depth))
+ key=.ti_reuse_key(list(value,schema,depth))
+ if(!is.null(.ti_reuse_get('schema-section',key)))return(invisible(TRUE))
+ .ti_schema_validate_uncached(value,schema,path,depth)
+ .ti_reuse_put('schema-section',key,TRUE);invisible(TRUE)
 }
