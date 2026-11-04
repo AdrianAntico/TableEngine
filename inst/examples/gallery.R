@@ -3,10 +3,10 @@ library(TableEngine)
 run_gallery=function(output){
  if(file.exists(output))stop('OUTPUT_EXISTS');dir.create(output,recursive=TRUE)
  b=jsonlite::fromJSON(system.file('examples','gallery-input.json',package='TableEngine'),simplifyVector=FALSE)
- base=b$document;validate(base);save(base,file.path(output,'base.json'));base=load(file.path(output,'base.json'))
+ base=b$document;validate(base);save_document(base,file.path(output,'base.json'));base=load_document(file.path(output,'base.json'))
  same=function(a,b)isTRUE(all.equal(a,b,check.attributes=FALSE))
  write=function(name,value)jsonlite::write_json(value,file.path(output,paste0(name,'.json')),auto_unbox=TRUE,null='null',digits=NA,pretty=TRUE)
- persist=function(name,d){p=file.path(output,paste0(name,'.json'));save(d,p);stopifnot(same(load(p),d),same(d$sources,base$sources));write(paste0(name,'-plan'),preview(d))}
+ persist=function(name,d){p=file.path(output,paste0(name,'.json'));save_document(d,p);stopifnot(same(load_document(p),d),same(d$sources,base$sources));write(paste0(name,'-plan'),preview(d))}
  apply=function(d,op,changes)commit_proposal(d,propose(d,d$revision,op,changes))
  for(name in names(b$views))persist(name,apply(base,paste0('gallery-',name),b$views[[name]]))
  write('recommendations',recommend(base,'compare',rows='region',columns=c('period','scenario'),measures='estimate',parent='parent'))
@@ -15,7 +15,7 @@ run_gallery=function(output){
  state=d$layout$column_state;state$widths=list(id=240L)
  human=apply(d,'human-width',list(column_state=state));persist('human-saved',human)
  refused=tryCatch({commit_proposal(human,pending);FALSE},error=function(e){stopifnot(grepl('STALE_REVISION',conditionMessage(e)));write('stale-refusal',list(error=conditionMessage(e),revision_unchanged=human$revision));TRUE});stopifnot(refused)
- reopened=load(file.path(output,'human-saved.json'))
+ reopened=load_document(file.path(output,'human-saved.json'))
  proposal=propose_branch(reopened,'evidence',list(fields=list('qualification','evidence'),column_state=list(widths=list(evidence=300L))),reopened$revision,'agent-current');write('proposal',proposal)
  agent=commit_proposal(reopened,proposal);persist('agent-saved',agent)
  stopifnot(same(agent$layout$branches[[2]],human$layout$branches[[2]]),same(agent$layout$column_state,human$layout$column_state))

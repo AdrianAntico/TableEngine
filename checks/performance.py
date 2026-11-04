@@ -37,8 +37,8 @@ def measure(rows, output):
     pivoted, pivot_commit_s = once(lambda: te.commit_proposal(edited, proposal))
     plan, preview_s = once(lambda: te.preview(pivoted))
     path = output / f'bench-{rows}.json'
-    _, save_s = once(lambda: te.save(pivoted, path))
-    reopened, load_s = once(lambda: te.load(path))
+    _, save_s = once(lambda: te.save_document(pivoted, path))
+    reopened, load_s = once(lambda: te.load_document(path))
     assert reopened == pivoted
     assert plan['pivot']
     return {

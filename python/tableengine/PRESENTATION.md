@@ -38,8 +38,8 @@ proposal = ti.propose_style(
 )
 # Inspect proposal["diff"] and proposal["plan"] before committing.
 styled = ti.commit_proposal(document, proposal)
-ti.save(styled, "styled-table.json")
-reopened = ti.load("styled-table.json")
+ti.save_document(styled, "styled-table.json")
+reopened = ti.load_document("styled-table.json")
 assert reopened == styled
 ```
 
@@ -66,8 +66,8 @@ proposal = propose_style(
 )
 # Inspect proposal$diff and proposal$plan before committing.
 styled = commit_proposal(document, proposal)
-save(styled, "styled-table.json")
-reopened = load("styled-table.json")
+save_document(styled, "styled-table.json")
+reopened = load_document("styled-table.json")
 stopifnot(identical(reopened, styled))
 ```
 

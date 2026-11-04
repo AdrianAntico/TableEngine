@@ -6,15 +6,15 @@ import polars as pl
 import tableengine as ti
 ROOT=Path(__file__).resolve().parents[1]
 @pytest.fixture
-def doc():return ti.load(ROOT/'fixtures/records.json')
+def doc():return ti.load_document(ROOT/'fixtures/records.json')
 def test_common_corpus(doc):
     for i,c in enumerate(json.loads((ROOT/'fixtures/commands.json').read_text())):
-        doc=ti.command(doc,**c);assert doc==ti.load(ROOT/'fixtures'/f'step-{i+1}.json')
+        doc=ti.command(doc,**c);assert doc==ti.load_document(ROOT/'fixtures'/f'step-{i+1}.json')
     p=ti.preview(doc);assert p['branches'][0]['rows'][0]['values']=={'note':ti.cell('Supplied child A')}
     assert p['branches'][0]['grain']==['detail_id']
 def test_exact(doc,tmp_path):
     assert doc['sources'][0]['rows'][0]['values']['n']['raw']=='9007199254740993'
-    ti.save(doc,tmp_path/'saved.json');assert ti.load(tmp_path/'saved.json')==doc
+    ti.save_document(doc,tmp_path/'saved.json');assert ti.load_document(tmp_path/'saved.json')==doc
     assert ti.cell(Decimal('0.123456789012345678901'))['raw']=='0.123456789012345678901'
     assert ti.cell(None)!=ti.cell(0)!=ti.cell('0')
 def test_conflict_and_retry(doc):
@@ -27,7 +27,7 @@ def test_undo_redo_unset(doc,tmp_path):
     d=ti.command(doc,expected_revision=0,operation_id='a',changes={'rows':['region']})
     d=ti.command(d,expected_revision=1,operation_id='b',action='undo');assert not d['layout']['rows']
     d=ti.command(d,expected_revision=2,operation_id='c',action='redo');assert d['layout']['rows']==['region']
-    ti.save(d,tmp_path/'x');d=ti.load(tmp_path/'x')
+    ti.save_document(d,tmp_path/'x');d=ti.load_document(tmp_path/'x')
     d=ti.command(d,expected_revision=3,operation_id='d',action='unset',changes={'rows':None});assert not d['layout']['rows']
     with pytest.raises(ti.TableError):ti.command(d,expected_revision=4,operation_id='e',changes={'rows':None})
 @pytest.mark.parametrize('mutation',[lambda d:d['sources'][0]['rows'].append(copy.deepcopy(d['sources'][0]['rows'][0])),lambda d:d['layout'].update(source='unknown'),lambda d:d['layout'].update(rows=['unknown']),lambda d:d['sources'][0]['fields'][0].update(renderer='function(x)'),lambda d:d.update(session={'scroll':3})])

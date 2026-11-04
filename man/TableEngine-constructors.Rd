@@ -1,6 +1,6 @@
 \name{field}
 \alias{field}
-\alias{filter}
+\alias{filter_spec}
 \alias{branch}
 \alias{header}
 \alias{header_group}
@@ -16,7 +16,7 @@ Constructors for the configuration objects already stored in a TableSpec. They d
 \usage{
 field(unit = NULL, uncertainty = NULL, qualifications = NULL, format = NULL,
     definition = NULL, cell_kind = NULL, cell_action = NULL, href_field = NULL)
-filter(field, value)
+filter_spec(field, value)
 branch(id, source, parent_field, member, child_field, fields, column_state = NULL)
 header(id, label, fields)
 header_group(id, label, children)
@@ -44,5 +44,5 @@ subtotal(label, values, id, authority, scope, qualifications)
 \item{authority, scope}{Required supplied-subtotal statements.}
 }
 \details{
-Attaching TableEngine masks \code{stats::filter} as well as \code{base::load}, \code{base::save}, and \code{base::capabilities}. Call those functions with their package prefix. \code{changes} remains the persisted operation record and does not have to be assembled for these objects.
+Attaching TableEngine masks \code{stats::filter_spec} as well as \code{base::load_document}, \code{base::save_document}, and \code{base::engine_capabilities}. Call those functions with their package prefix. \code{changes} remains the persisted operation record and does not have to be assembled for these objects.
 }

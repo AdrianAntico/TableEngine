@@ -50,7 +50,7 @@ ti_validate_pivot <- function(s,l,source_key=NULL) {
 }
 pivot_discover <- function(d) {
  validate(d);s=Filter(function(s)s$id==d$layout$source,d$sources)[[1]]
- list(fields=s$fields,grain=s$grain,methods=as.list(c('sum','ratio','weighted_mean','count','distinct_count','supplied')),required=as.list(c('explicit authority per measure','disjoint observation grain','missing policy','binary64 calculation consent')),configured=d$layout$pivot_contract,supplied='No reduction; duplicate coordinates require upstream qualified aggregates',precision='Typed exact inputs retained. Decimal computation refused; use supplied aggregates.',operations=as.list(c('propose_pivot','commit_proposal','command undo/redo','save','load')))
+ list(fields=s$fields,grain=s$grain,methods=as.list(c('sum','ratio','weighted_mean','count','distinct_count','supplied')),required=as.list(c('explicit authority per measure','disjoint observation grain','missing policy','binary64 calculation consent')),configured=d$layout$pivot_contract,supplied='No reduction; duplicate coordinates require upstream qualified aggregates',precision='Typed exact inputs retained. Decimal computation refused; use supplied aggregates.',operations=as.list(c('propose_pivot','commit_proposal','command undo/redo','save_document','load_document')))
 }
 propose_pivot <- function(d,rows,columns,measures,expected_revision,operation_id,rows_are_disjoint,filters=NULL,totals=list(),measure_axis='columns') {
  s=Filter(function(s)s$id==d$layout$source,d$sources)[[1]]

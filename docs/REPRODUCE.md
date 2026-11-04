@@ -35,7 +35,7 @@ source(system.file('examples', 'api-layers.R', package='TableEngine'))
 run_api_layers('api-r')
 ```
 
-Check the installed binding with `tableengine.__file__` in Python and `find.package('TableEngine')` in R. The resource bytes, core source identity, SC asset identity, document hashes and image hashes used for this gallery are recorded in [asset-manifest.json](data/asset-manifest.json). Runtime behavior is unchanged by the documentation increment.
+Check the installed binding with `tableengine.__file__` in Python and `find.package('TableEngine')` in R. Image hashes and the earlier document hashes in [asset-manifest.json](data/asset-manifest.json) are the Studio-capture record. `proposal.json` and `recommendations.json` are the current Python gallery receipts, and those two manifest entries match these files.
 
 ## Compare the shared artifacts
 
@@ -47,9 +47,9 @@ python checks/documentation-examples.py . NEW_SNIPPET_OUTPUT --rscript RSCRIPT_E
 The first command checks thirteen whole documents, twelve plans, recommendation/proposal/refusal receipts, exact supplied decimals, separate subtotal scope, source preservation, unrelated branches, undo/redo, local links and image hashes. The second executes nine R and eight Python blocks, including the library-prepend guidance, using your installed packages. The R generator already reopens every R artifact; reopen Python output explicitly with:
 
 ```r
-d = load('gallery-python/agent-saved.json')
+d = load_document('gallery-python/agent-saved.json')
 stopifnot(d$revision == 3L)
-save(d, 'r-reopened-python.json')
+save_document(d, 'r-reopened-python.json')
 ```
 
 Python's parity check loads every R artifact through the public loader. [The runnable code](../python/tableengine/gallery_examples.py) is also installed; its R counterpart is [gallery.R](../inst/examples/gallery.R). All generation uses public APIs.

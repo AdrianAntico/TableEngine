@@ -10,7 +10,7 @@ def run(output):
     gallery(out/'gallery')
     titles={'hierarchy':'Regional scenario exploration','pivot':'Scenario matrix','scientific':'Scientific comparison','agent-saved':'Human and agent continuation'}
     for name,title in titles.items():
-        document=ti.load(out/'gallery'/f'{name}.json')
+        document=ti.load_document(out/'gallery'/f'{name}.json')
         for theme in ['light','dark']:
             styled=ti.style_table(
                 document,
@@ -23,8 +23,8 @@ def run(output):
                 accent='teal',
             )
             assert styled['sources']==document['sources']
-            ti.save(styled,out/f'{name}-{theme}.json')
-            assert ti.load(out/f'{name}-{theme}.json')==styled
+            ti.save_document(styled,out/f'{name}-{theme}.json')
+            assert ti.load_document(out/f'{name}-{theme}.json')==styled
     return out
 
 if __name__=='__main__':

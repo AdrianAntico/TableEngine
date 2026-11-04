@@ -7,11 +7,11 @@ import tableengine as ti
 def run(output):
     out=Path(output);out.mkdir(parents=True,exist_ok=False)
     bundle=json.loads(files('tableengine').joinpath('gallery-input.json').read_text(encoding='utf-8'))
-    base=bundle['document'];ti.validate(base);ti.save(base,out/'base.json');base=ti.load(out/'base.json')
+    base=bundle['document'];ti.validate(base);ti.save_document(base,out/'base.json');base=ti.load_document(out/'base.json')
     def write(name,value):
         (out/(name+'.json')).write_text(json.dumps(value,indent=2),encoding='utf-8')
     def persist(name,d):
-        ti.save(d,out/(name+'.json'));assert ti.load(out/(name+'.json'))==d
+        ti.save_document(d,out/(name+'.json'));assert ti.load_document(out/(name+'.json'))==d
         assert d['sources']==base['sources'];write(name+'-plan',ti.preview(d))
     def apply(d,op,changes):
         return ti.commit_proposal(d,ti.propose(d,expected_revision=d['revision'],operation_id=op,changes=changes))
@@ -26,7 +26,7 @@ def run(output):
     except ti.TableError as error:
         assert 'STALE_REVISION' in str(error);write('stale-refusal',{'error':str(error),'revision_unchanged':human['revision']})
     else:raise AssertionError('stale proposal accepted')
-    reopened=ti.load(out/'human-saved.json')
+    reopened=ti.load_document(out/'human-saved.json')
     proposal=ti.propose_branch(reopened,'evidence',{'fields':['qualification','evidence'],'column_state':{'widths':{'evidence':300}}},expected_revision=reopened['revision'],operation_id='agent-current')
     write('proposal',proposal)
     agent=ti.commit_proposal(reopened,proposal);persist('agent-saved',agent)

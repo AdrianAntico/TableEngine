@@ -6,7 +6,7 @@ root=normalizePath(args[[1]],mustWork=TRUE)
 entry=file.path(root,'pivot-host.R')
 if(!file.exists(entry))stop('SC_ADAPTER_REQUIRED: supply the authorized separate SC bundle')
 source(entry)
-d=load(args[[2]])
+d=load_document(args[[2]])
 app=studio(d,adapter=function(document,save_path){
   measures=document$layout$pivot_contract$measures
   catalog=setNames(measures,vapply(measures,function(m)m$field,character(1)))

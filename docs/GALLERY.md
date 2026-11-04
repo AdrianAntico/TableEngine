@@ -14,7 +14,7 @@ name = 'pivot'  # Any name in bundle['views'] below
 view = ti.commit_proposal(base, ti.propose(base,
     expected_revision=base['revision'], operation_id='view-'+name,
     changes=bundle['views'][name]))
-ti.save(view, 'selected-view.json')
+ti.save_document(view, 'selected-view.json')
 ```
 
 ```r
@@ -25,7 +25,7 @@ base = bundle$document
 name = 'pivot'  # Any name in names(bundle$views) below
 view = commit_proposal(base, propose(base, base$revision,
     paste0('view-', name), bundle$views[[name]]))
-save(view, 'selected-view.json')
+save_document(view, 'selected-view.json')
 ```
 
 The same two snippets execute every listed recipe; the generator tests all eight. They never mutate the source bundle. Exact raw decimal strings are independent of display formatting.

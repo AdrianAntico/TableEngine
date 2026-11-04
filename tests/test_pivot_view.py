@@ -21,7 +21,7 @@ def test_view_lifecycle_and_collision_refusal(tmp_path):
  p=ti.propose_pivot_view(d,expected_revision=d['revision'],operation_id='view',**changes)
  x=ti.commit_proposal(d,p);assert d==before and x['sources']==d['sources']
  changes['columns'][0]['width']=900;assert x['layout']['pivot_view']['columns'][0]['width']==320
- ti.save(x,tmp_path/'view.json');assert ti.load(tmp_path/'view.json')==x
+ ti.save_document(x,tmp_path/'view.json');assert ti.load_document(tmp_path/'view.json')==x
  undo=ti.command(x,expected_revision=x['revision'],operation_id='undo',action='undo');redo=ti.command(undo,expected_revision=undo['revision'],operation_id='redo',action='redo');assert redo['layout']==x['layout']
  for cols in [[dict(id='member',width=2)],[dict(id='member',pinned='middle')],[dict(id='x'),dict(id='x')]]:
   with pytest.raises(ValueError):ti.propose_pivot_view(d,expected_revision=d['revision'],operation_id='invalid',columns=cols)

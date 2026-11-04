@@ -64,7 +64,7 @@ def test_cancel_stale_replay_undo_redo_and_unaffected_branch(tmp_path):
  assert x['layout']['branches']==d['layout']['branches'] and x['sources']==d['sources']
  with pytest.raises(ValueError,match='IDEMPOTENCY'):ti.command(x,expected_revision=2,operation_id='apply',changes={'rows':['zone']})
  u=ti.command(x,expected_revision=3,operation_id='undo',action='undo');r=ti.command(u,expected_revision=4,operation_id='redo',action='redo');assert r['layout']==x['layout']
- ti.save(r,tmp_path/'saved.json');ti.clear_runtime_cache();assert ti.load(tmp_path/'saved.json')==r;assert total(r)==total(d)
+ ti.save_document(r,tmp_path/'saved.json');ti.clear_runtime_cache();assert ti.load_document(tmp_path/'saved.json')==r;assert total(r)==total(d)
 
 def test_eviction_changes_no_results():
  d=arranged();expected=total(d)

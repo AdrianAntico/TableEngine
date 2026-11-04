@@ -5,7 +5,7 @@ import tableengine as ti
 ROOT=Path(__file__).resolve().parents[1]
 
 def test_recommend_fields_and_missing():
- d=ti.load(ROOT/'demos/scientific.json');before=copy.deepcopy(d)
+ d=ti.load_document(ROOT/'demos/scientific.json');before=copy.deepcopy(d)
  r=ti.recommend(d,'compare',rows=['entity'],columns=['period'],measures=['estimate','sample_n'])
  comparison=next(x for x in r['recommendations'] if x['representation']=='comparison')
  assert comparison['executable'] and 'Distinct declared units' in comparison['reason']
@@ -19,7 +19,7 @@ def test_recommend_fields_and_missing():
  with pytest.raises(ti.TableError,match='FIELD_ROLES'):ti.recommend(d,'compare',measures=['unknown'])
 
 def test_proposal_branch_preserves_other_branch_and_redo(tmp_path):
- d=ti.load(ROOT/'demos/analytical.json');second=copy.deepcopy(d['layout']['branches'][0]);second.update(id='south_support',member=ti.cell('south'))
+ d=ti.load_document(ROOT/'demos/analytical.json');second=copy.deepcopy(d['layout']['branches'][0]);second.update(id='south_support',member=ti.cell('south'))
  d=ti.command(d,expected_revision=d['revision'],operation_id='second',changes={'branches':d['layout']['branches']+[second]})
  original=copy.deepcopy(d);changes={'fields':['qualification','support']}
  p=ti.propose_branch(d,'north_support',changes,expected_revision=d['revision'],operation_id='agent_scope')
@@ -31,10 +31,10 @@ def test_proposal_branch_preserves_other_branch_and_redo(tmp_path):
  undone=ti.commit_proposal(committed,undo);assert undone['layout']==d['layout']
  redo=ti.propose(undone,expected_revision=undone['revision'],operation_id='redo_scope',action='redo')
  redone=ti.commit_proposal(undone,redo);assert redone['layout']==committed['layout']
- ti.save(redone,tmp_path/'continued.json');assert ti.load(tmp_path/'continued.json')==redone
+ ti.save_document(redone,tmp_path/'continued.json');assert ti.load_document(tmp_path/'continued.json')==redone
 
 def test_proposal_binding_and_no_partial_mutation():
- d=ti.load(ROOT/'fixtures/records.json');p=ti.propose(d,expected_revision=d['revision'],operation_id='proposal',changes={'rows':['region']})
+ d=ti.load_document(ROOT/'fixtures/records.json');p=ti.propose(d,expected_revision=d['revision'],operation_id='proposal',changes={'rows':['region']})
  moved=ti.command(d,expected_revision=d['revision'],operation_id='human',changes={'values':['n']})
  with pytest.raises(ti.TableError,match='STALE_REVISION'):ti.commit_proposal(moved,p)
  altered=copy.deepcopy(d);altered['sources'][0]['qualifications'].append('new scope')

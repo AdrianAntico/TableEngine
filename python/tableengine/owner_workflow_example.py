@@ -65,7 +65,7 @@ def run(adapter_root,output):
     else:raise AssertionError('Uncertain session must not retry')
     assert len(calls)==before and ledger['lost-ack']['receipt']['source_revision']=='v3'
     request=gate.begin(updated);recovered=gate.accept(updated,refresh_handler(request))
-    ti.save(recovered,output/'continued.json');assert ti.load(output/'continued.json')==recovered
+    ti.save_document(recovered,output/'continued.json');assert ti.load_document(output/'continued.json')==recovered
     result=dict(cancel_without_owner_call=True,invalid_type_refused=True,exact_commit_receipt=ledger['commit']['receipt'],committed_retry_no_owner_call=True,conflict_propagated=True,rejection_propagated=True,uncertain_without_blind_retry=True,owner_receipt_lookup=ledger['lost-ack']['receipt'],authoritative_refresh_preserves_layout=True,other_typed_identity_unchanged=True,save_reopen=True,refresh_adapter_sha256=__import__('hashlib').sha256(module_path.read_bytes()).hexdigest())
     (output/'checks.json').write_text(json.dumps(result,indent=2));return result
 

@@ -16,7 +16,7 @@ def test_constructors_are_typed_and_round_trip(tmp_path):
     grouped = te.command(document, expected_revision=0, operation_id='shape',
         headers=[te.header('where','Where',['region'])],
         column_state=state,
-        filters=[te.filter('region','North')],
+        filters=[te.filter_spec('region','North')],
         window=te.window_spec(limit=50, columns=['region','amount'], order=[te.sort_key('region', descending=False)]),
         branches=[te.branch('notes','notes','id', te.cell('a1'), 'parent_id', ['text'], column_state=te.column_state(widths={'text':80}))])
     assert grouped['sources'][0]['fields'][2]['unit']=='visits'
@@ -27,8 +27,8 @@ def test_constructors_are_typed_and_round_trip(tmp_path):
     group = te.header_group('all','All',[te.header('where','Where',['region','amount'])])
     revised = te.command(grouped, expected_revision=grouped['revision'], operation_id='group', headers=[group])
     assert revised['layout']['headers'][0]['children'][0]['fields']==['region','amount']
-    te.save(revised, tmp_path/'clinic.json')
-    assert te.load(tmp_path/'clinic.json')==revised
+    te.save_document(revised, tmp_path/'clinic.json')
+    assert te.load_document(tmp_path/'clinic.json')==revised
 
 def test_constructor_constraints_and_signatures():
     with pytest.raises(te.TableError, match='FIELD_FORMAT'): te.field(format='currency')
@@ -36,8 +36,8 @@ def test_constructor_constraints_and_signatures():
     with pytest.raises(te.TableError, match='HEADER_SHAPE'): te.header_group('g','Group',[])
     with pytest.raises(te.TableError, match='ACTION_KIND'): te.action_spec('a','delete')
     with pytest.raises(te.TableError, match='BOUND_TYPE'): te.action_spec('edit_amount','edit', field='amount', value_type='integer', nullable=False, minimum=0)
-    for fn in (te.field, te.filter, te.branch, te.header, te.header_group, te.column_state, te.sort_key, te.window_spec, te.action_spec, te.subtotal):
+    for fn in (te.field, te.filter_spec, te.branch, te.header, te.header_group, te.column_state, te.sort_key, te.window_spec, te.action_spec, te.subtotal):
         for parameter in inspect.signature(fn).parameters.values():
             assert parameter.kind not in (inspect.Parameter.VAR_KEYWORD, inspect.Parameter.VAR_POSITIONAL)
             assert not parameter.name.startswith('ti_')
-    assert 'field' in te.capabilities()['discoverability']
+    assert 'field' in te.engine_capabilities()['discoverability']

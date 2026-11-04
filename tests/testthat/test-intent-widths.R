@@ -1,7 +1,7 @@
 library(TableEngine)
 testthat::test_that('scoped widths preserve branches and guarded continuation', {
  root=dirname(Sys.getenv('TI_CORPUS'));stopifnot(nzchar(Sys.getenv('TI_CORPUS')))
- d=load(file.path(root,'demos/collaboration.json'))
+ d=load_document(file.path(root,'demos/collaboration.json'))
  p=propose_branch(d,'north_support',list(column_state=list(widths=list(support=280L))),d$revision,'width-test')
  x=commit_proposal(d,p)
  testthat::expect_identical(x$sources,d$sources)
@@ -17,7 +17,7 @@ testthat::test_that('scoped widths preserve branches and guarded continuation', 
 })
 
 testthat::test_that('duplicate coordinates explain aggregation authority', {
- root=dirname(Sys.getenv('TI_CORPUS'));d=load(file.path(root,'demos/scientific.json'))
+ root=dirname(Sys.getenv('TI_CORPUS'));d=load_document(file.path(root,'demos/scientific.json'))
  duplicate=d$sources[[1]]$rows[[1]];duplicate$id=list(type='string',raw='duplicate');duplicate$values[[d$sources[[1]]$key]]=duplicate$id
  d$sources[[1]]$rows=append(d$sources[[1]]$rows,list(duplicate))
  result=recommend(d,'compare',rows='period',columns='status',measures='estimate')

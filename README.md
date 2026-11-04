@@ -1,42 +1,53 @@
 # TableEngine
-![Native R pivot designer with grouped Community headers](docs/images/pivot-native-business-light.png)
 
-*Actual installed R/Shiny output: grouped Community headers, multiple authorized measures, hierarchy controls and shared persistent authoring. [Explore the current light/dark pivot gallery](docs/PIVOT-STUDIO.md). Studio remains a separately supplied private SC adapter; it is not bundled with TableEngine.*
+TableEngine is the R and Python library for a portable table document. Python uses Polars. R uses data.table. Install with `python -m pip install .` or `R CMD INSTALL .`. A core `preview` is the supplied-value plan. It is not an interactive table. ShinyCapabilities and ReportIntelligence are separate owners and are not required for this path.
 
+Attaching the R package leaves `base::save`, `base::load`, `base::capabilities`, and `stats::filter` in place. The document functions are `save_document`, `load_document`, and `engine_capabilities`. An equality filter is `filter_spec`.
 
-**Authorized computational pivots:** [R/Python pivot guide](PIVOT.md). Explicit sums, ratios of sums, weighted means, counts and supplied scientific aggregates now share the persistent proposal lifecycle. Run `python -m tableengine.pivot_examples --output NEW_DIRECTORY`, or source the installed R `examples/pivot.R` and call `run_pivot(NEW_DIRECTORY)`. The isolated AG Grid Community designer is under development; it is not shipped in this core package.
+## Default, then inspect, then customize one thing
 
-## A scientific table, with a style you can save
-
-![Actual installed scientific table in dark presentation](docs/images/final-scientific-dark.png)
-
-Named light/dark themes, structure-aware defaults, readable units and exact values share the same persistent document as your table design. Preview a change, inspect its semantic diff, commit it, undo it, and reopen it in R or Python.
+`dataset` and `document` require the scientific contract you can actually state: identity, grain, lineage, and qualifications. Coverage defaults to `complete`, the document id defaults to `table`, and the layout mode defaults to `records`. Aggregation authority, missing-data treatment, rates, units, and suppression are never inferred. `construction_defaults()` returns that list. `layout_default_status(document)` shows which layout keys still match a fresh document. A value equal to a default does not record whether you passed it.
 
 ```python
-styled = ti.style_table(
-    document,
-    expected_revision=document["revision"],
-    operation_id="scientific-dark",
-    theme="dark",
-    variant="scientific",
-    density="comfortable",
-    title="Scientific comparison",
+import polars as pl
+import tableengine as te
+defaults = te.construction_defaults()
+assert "aggregation authority" in defaults["never_inferred"]
+observations = te.dataset(
+    pl.DataFrame({"id": ["a1"], "region": ["North"], "amount": [0]}),
+    id="observations", key="id", grain=["id"], lineage=["Clinic owner r1"],
+    qualifications=["Supplied observations. A zero is not missing."],
+    field_metadata={"amount": te.field(unit="visits", definition="Supplied visit count.")},
 )
+table = te.document([observations], id="clinic")
+assert te.layout_default_status(table)["differs_from_fresh_document"] == []
+styled = te.style_table(table, expected_revision=0, operation_id="density", density="compact")
+assert te.layout_default_status(styled)["differs_from_fresh_document"] == ["presentation"]
+te.save_document(styled, "clinic-compact.json")
+reopened = te.load_document("clinic-compact.json")
+assert reopened["sources"][0]["rows"][0]["values"]["amount"] == {"type": "integer", "raw": "0"}
 ```
 
 ```r
-styled = style_table(
-  document = document,
-  expected_revision = document$revision,
-  operation_id = "scientific-dark",
-  theme = "dark",
-  variant = "scientific",
-  density = "comfortable",
-  title = "Scientific comparison"
-)
+library(TableEngine)
+defaults <- construction_defaults()
+stopifnot("aggregation authority" %in% unlist(defaults$never_inferred))
+observations <- dataset(data.table::data.table(id="a1", region="North", amount=0L),
+  id="observations", key="id", grain="id", lineage="Clinic owner r1",
+  qualifications="Supplied observations. A zero is not missing.",
+  field_metadata=list(amount=field(unit="visits", definition="Supplied visit count.")))
+table <- document(list(observations), id="clinic")
+stopifnot(length(layout_default_status(table)$differs_from_fresh_document) == 0L)
+styled <- style_table(table, 0L, "density", density="compact")
+stopifnot(unlist(layout_default_status(styled)$differs_from_fresh_document) == "presentation")
+save_document(styled, "clinic-compact.json")
+reopened <- load_document("clinic-compact.json")
+stopifnot(identical(reopened$sources[[1]]$rows[[1]]$values$amount, cell(0L)))
 ```
 
-Use an existing validated `document`; [the presentation guide](docs/PRESENTATION.md) supplies complete proposal/save/reopen examples and property discovery. [Explore actual light/dark flagships and installed comparator views](docs/VISUAL-EXPERIENCE.md). Generate them with `python -m tableengine.presentation_examples --output NEW_DIRECTORY` or installed R `examples/presentation.R`. Interactive screenshots use the separate authorized SC adapter, which is not bundled into this core package.
+The same names and arguments exist in both languages. `command` applies a layout change immediately. `propose` returns a reviewable proposal. `commit_proposal` replays that proposal. `style_table` and `propose_pivot` are the typed helpers for one presentation change and one authorized pivot. `recommend` explains a declared goal. `discover` explains boolean flags. Argument lists are in [SIGNATURES.md](SIGNATURES.md). The portable JSON rules are in [PORTABLE-SCHEMA.md](PORTABLE-SCHEMA.md).
+
+**Authorized computational pivots:** [R/Python pivot guide](PIVOT.md). Pass `pivot_measure` with an authority string and a missing policy. Run `python -m tableengine.pivot_examples --output NEW_DIRECTORY`, or source the installed R `examples/pivot.R` and call `run_pivot(NEW_DIRECTORY)`.
 
 **Prepared data → a table you can explore, explain, save, and safely change.**
 
@@ -44,13 +55,21 @@ Use an existing validated `document`; [the presentation guide](docs/PRESENTATION
 
 Compare scenarios in a matrix. Open supporting records beneath one member. Keep uncertainty, units, source identity and qualifications attached. Let a human and an agent continue the same saved design through guarded revisions.
 
+## External Studio examples
 
+The pictures in this section are external ShinyCapabilities sessions. They are not produced by `pip install` or `R CMD INSTALL`, and this core path does not start a browser.
+
+![Native R pivot designer with grouped Community headers](docs/images/pivot-native-business-light.png)
+
+*External Studio example: grouped Community headers and authorized measures. [Light/dark pivot gallery](docs/PIVOT-STUDIO.md).*
+
+![Actual installed scientific table in dark presentation](docs/images/final-scientific-dark.png)
+
+*External Studio example of a saved dark presentation. The core change is `style_table`. [Presentation guide](docs/PRESENTATION.md).*
 
 ![Actual native SC rendering of the supplied regional scenario matrix](docs/images/pivot.png)
 
-
-
-*Real local ShinyCapabilities rendering of an installed TableEngine example. Six supplied observations; one separately supplied portfolio summary. No aggregation was inferred. The private SC adapter is optional and is not bundled with this standalone R/Python core.*
+*External Studio example. Six supplied observations and one separately supplied portfolio summary. No aggregation was inferred.*
 
 
 
@@ -76,7 +95,7 @@ Every view uses the same supplied source bundle. Missing pivot coordinates mean 
 
 ## Ten steps, one saved clinic table
 
-Install with `python -m pip install .` or `R CMD INSTALL .`. Python uses Polars. R uses data.table. Attaching the R package masks `base::load`, `base::save`, `base::capabilities`, and `stats::filter`. Call those with their package prefix when you need them. The walkthrough below is the installed workflow: `python -m tableengine.workflows --output NEW_DIRECTORY`, or source `system.file("examples/workflows.R", package="TableEngine")` and call `run_workflows(NEW_DIRECTORY)`. A core `preview` is the supplied-value plan. It is not an interactive table. ShinyCapabilities renders and transports the studio; ReportIntelligence places and exports reports.
+The walkthrough below is the installed workflow: `python -m tableengine.workflows --output NEW_DIRECTORY`, or source `system.file("examples/workflows.R", package="TableEngine")` and call `run_workflows(NEW_DIRECTORY)`.
 
 1. Construct the table from prepared observations. The column name is the field id. A missing amount stays missing.
 2. Discover modes, field properties, and style properties with `layout_options()`, `source_field_options()`, and `style_options()`. `recommend(..., rows=, columns=, measures=)` and `discover(..., compare=, rows=, columns=, values=)` explain the next operation.
@@ -85,8 +104,8 @@ Install with `python -m pip install .` or `R CMD INSTALL .`. Python uses Polars.
 5. Style theme, density, units, and title as arguments of `style_table`.
 6. Open the hierarchy with `mode="hierarchy"` and `parent_field`, and open supporting notes through a branch. The note source keeps its own grain.
 7. Change the subtitle without sending the theme, headers, or pivot again. `propose_branch(..., fields=)` narrows the note columns and leaves the headers in place.
-8. `save` writes the document.
-9. `load` returns the same scientific cells: the supplied zero is an integer, the summed zero is a number, and the missing amount is still missing.
+8. `save_document` writes the document.
+9. `load_document` returns the same scientific cells: the supplied zero is an integer, the summed zero is a number, and the missing amount is still missing.
 10. `studio(document, adapter, save_path)` hands the document to a caller-supplied adapter. `studio_capabilities()` names ShinyCapabilities as the interactive owner. The workflow does not claim a browser session.
 
 ```python
@@ -115,8 +134,8 @@ styled = te.style_table(pivoted, expected_revision=pivoted["revision"], operatio
                         theme="dark", density="compact", units="header", title="Clinic visits")
 revised = te.style_table(styled, expected_revision=styled["revision"], operation_id="subtitle",
                          subtitle="Missing visits stay missing")
-te.save(revised, "clinic.json")
-assert te.load("clinic.json") == revised
+te.save_document(revised, "clinic.json")
+assert te.load_document("clinic.json") == revised
 ```
 
 ```r
@@ -141,8 +160,8 @@ pivoted <- commit_proposal(designed, propose_pivot(
   totals=list(list(rows_depth=0L, columns_depth=0L))))
 styled <- style_table(pivoted, pivoted$revision, "style", theme="dark", density="compact", units="header", title="Clinic visits")
 revised <- style_table(styled, styled$revision, "subtitle", subtitle="Missing visits stay missing")
-save(revised, "clinic.json")
-stopifnot(isTRUE(all.equal(load("clinic.json"), revised, check.attributes=FALSE)))
+save_document(revised, "clinic.json")
+stopifnot(isTRUE(all.equal(load_document("clinic.json"), revised, check.attributes=FALSE)))
 ```
 
 The installed workflow also adds a note source, narrows that branch without touching headers, saves a hierarchy, and calls `studio` with an explicit adapter. Argument constraints are in [SIGNATURES.md](SIGNATURES.md).
@@ -186,7 +205,7 @@ These installed examples create eight views, saved human/agent/undo/redo documen
 | Construct from prepared data | `dataset`, `document` | `dataset`, `document` |
 | Compose structures and scoped details | `propose`, `propose_branch`, `commit_proposal`, `preview` | `propose`, `propose_branch`, `commit_proposal`, `preview` |
 | Preserve scientific meaning | `cell`, `annotate_source`, `suppressed`, `validate` | `cell`, `annotate_source`, `suppressed`, `validate` |
-| Discover, persist and continue | `discover`, `recommend`, `save`, `load`; proposal actions `undo` / `redo` | `discover`, `recommend`, `save`, `load`; the same actions |
+| Discover, persist and continue | `discover`, `recommend`, `save_document`, `load_document`; proposal actions `undo` / `redo` | `discover`, `recommend`, `save_document`, `load_document`; the same actions |
 | Connect rendering and reporting owners | `studio`, `studio_capabilities`, `EditSession` | `studio`, `studio_capabilities`, `edit_session` |
 
 

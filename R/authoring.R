@@ -14,7 +14,7 @@ propose <- function(document,expected_revision,operation_id,changes=NULL,action=
  fps=.ti_source_fps[[data.table::address(document)]]
  if(!is.null(fps)).ti_trust_arm(document,fps)
  candidate=do.call(command,c(list(d=document),request))
- binding=list(document_id=document$id,base_revision=document$revision,base_fingerprint=.ti_proposal_digest(document),command=request)
+ binding=list(document_id=document$id,base_revision=document$revision,base_fingerprint=.ti_proposal_digest(document),fingerprint_scope='language',command=request)
  keys=sort(union(names(document$layout),names(candidate$layout)))
  diff=lapply(Filter(function(k)!ti_equal(document$layout[[k]],candidate$layout[[k]]),keys),function(k)list(field=k,before=document$layout[[k]],after=candidate$layout[[k]]))
  candidate_fps=.ti_source_fps[[data.table::address(candidate)]]
@@ -25,7 +25,7 @@ commit_proposal <- function(document,proposal) {
  validate(document)
  if(!is.list(proposal)||!setequal(names(proposal),c('version','binding','checksum','diff','plan'))||!identical(proposal$version,'1'))stop('PROPOSAL_FORMAT')
  b=proposal$binding
- if(!is.list(b)||!setequal(names(b),c('document_id','base_revision','base_fingerprint','command'))||!identical(.ti_proposal_digest(b),proposal$checksum))stop('PROPOSAL_CHANGED')
+ if(!is.list(b)||!setequal(names(b),c('document_id','base_revision','base_fingerprint','fingerprint_scope','command'))||!identical(b$fingerprint_scope,'language')||!identical(.ti_proposal_digest(b),proposal$checksum))stop('PROPOSAL_CHANGED')
  if(!identical(b$document_id,document$id))stop('PROPOSAL_DOCUMENT')
  request=b$command
  if(!is.list(request)||!setequal(names(request),c('expected_revision','operation_id','changes','action'))||!identical(request$expected_revision,b$base_revision))stop('PROPOSAL_FORMAT')

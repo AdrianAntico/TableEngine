@@ -8,7 +8,7 @@ TableEngine owns the saved descriptors and computed cells. The optional private 
 
 ```python
 import tableengine as ti
-document = ti.load("pivot.json")
+document = ti.load_document("pivot.json")
 choices = ti.exploration_discover(document)
 proposal = ti.propose_view(
     document,
@@ -20,14 +20,14 @@ proposal = ti.propose_view(
 provisional_plan = proposal["plan"]
 updated = ti.commit_proposal(document, proposal)
 exact_views = ti.view_plan(updated)
-ti.save(updated, "continued.json")
+ti.save_document(updated, "continued.json")
 ```
 
 ## R continuation
 
 ```r
 library(TableEngine)
-document <- load("pivot.json")
+document <- load_document("pivot.json")
 choices <- exploration_discover(document)
 proposal <- propose_view(
   document = document,
@@ -38,7 +38,7 @@ proposal <- propose_view(
 )
 updated <- commit_proposal(document, proposal)
 exact_views <- view_plan(updated)
-save(updated, "continued.json")
+save_document(updated, "continued.json")
 ```
 
 Preview remains provisional until the guarded commit. Existing `command` / `command` undo and redo also restore view descriptors. Create supplies a complete descriptor through `create`; remove uses `remove=True` / `TRUE`. Exactly one table and at most six total views are supported. View IDs cannot change through a scoped edit. Presentation replacement is explicit: preserve existing overrides in the supplied presentation object when changing only one property.

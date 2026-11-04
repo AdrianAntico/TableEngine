@@ -32,6 +32,16 @@ studio(document, *, adapter, save_path, owner_handler=None, refresh_handler=None
 window_studio(document, *, adapter, save_path, resolvers, owner_handler=None, refresh_handler=None)
 layout_options()
 source_field_options()
+save_document(document, path)
+load_document(path)
+engine_capabilities()
+construction_defaults()
+layout_default_status(document)
+annotate_source(source, *, suppressions=None, subtotals=None)
+suppressed(reason)
+window_document(provider, *, resolver_id, lineage, field_metadata=None, id='table')
+window_fetch(document, *, resolvers, request_id, offset=0, cancelled=None)
+pivot_discover(document)
 ```
 
 R uses the same names. Shelf and role arguments are character vectors or lists of field ids. `missing()` distinguishes an omitted layout argument from an explicit null.
@@ -46,7 +56,7 @@ These compile into the existing source and layout records. `subtotal` also requi
 
 ```text
 field(*, unit=None, uncertainty=None, qualifications=None, format=None, definition=None, cell_kind=None, cell_action=None, href_field=None)
-filter(field, value)
+filter_spec(field, value)
 branch(id, source, parent_field, member, child_field, fields, column_state=None)
 header(id, label, fields)
 header_group(id, label, children)
@@ -59,6 +69,10 @@ subtotal(label, values, *, id, authority, scope, qualifications)
 
 `format` is `raw`, `number`, or `percent`. `cell_kind` is `scalar`, `status`, `link`, `action`, or `editor`. Widths are integers from 40 to 1200 on a branch and at least 40 on a table. `sort_key.descending` is boolean. Window `limit` is an integer from 1 to 10000. `action_spec.kind` is `read` or `edit`. View height is an integer from 240 to 720. View title length is 1 to 120. Heatmap `row_order` and `column_order` are complete permutations of axis member ids, or empty to reset.
 
-Attaching the R package masks `stats::filter` in addition to `base::load`, `base::save`, and `base::capabilities`.
+`save_document(document, path)` writes canonical JSON and one trailing newline. `load_document(path)` validates the reopened document and refuses corrupt text with `DOCUMENT_JSON`. `engine_capabilities()` is the package inventory. `construction_defaults()` lists administrative defaults and the scientific decisions that are never inferred. `layout_default_status(document)` reports which layout keys differ from a fresh document. A stored value equal to a default does not record whether the caller supplied it.
+
+`filter_spec(field, value)` is the equality-filter constructor. Attaching the package leaves `base::save`, `base::load`, `base::capabilities`, and `stats::filter` in place.
+
+Proposal version `1` includes `binding.fingerprint_scope` = `language`. `base_fingerprint` and `checksum` are replay guards inside the language that created the proposal. They are not a cross-language identity. The saved document is the portable object. Recommendation shelves `rows`, `columns`, and `values` are JSON arrays, including when the shelf has one field id.
 
 `changes` remains the persisted operation record used by guarded replay. Ordinary calls pass constructor results to the layout arguments instead of assembling that record. ReportIntelligence publishing is deferred and is not a TableEngine constructor.

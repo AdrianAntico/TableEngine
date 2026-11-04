@@ -14,7 +14,7 @@ sys.path.insert(0, r"PATH_TO_INSTALLED_TARGET")
 from tableengine.flagship_examples import run
 run(r"NEW_DIRECTORY")
 ```
- Discover the command through `tableengine.capabilities()['examples']`. Read this guide with `importlib.resources.files('tableengine').joinpath('FLAGSHIPS.md')`.
+ Discover the command through `tableengine.engine_capabilities()['examples']`. Read this guide with `importlib.resources.files('tableengine').joinpath('FLAGSHIPS.md')`.
 
 R, after loading the intended installed library:
 ```r
@@ -22,7 +22,7 @@ library(TableEngine)
 source(system.file('examples/flagships.R', package='TableEngine'))
 run_flagships('NEW_DIRECTORY')
 ```
-`capabilities()$examples` exposes that installed script. The script also accepts one fresh output path when invoked with Rscript. Read the installed guide at `system.file('doc/FLAGSHIPS.md', package='TableEngine')`.
+`engine_capabilities()$examples` exposes that installed script. The script also accepts one fresh output path when invoked with Rscript. Read the installed guide at `system.file('doc/FLAGSHIPS.md', package='TableEngine')`.
 
 The output directory must not exist; no prior experience is overwritten. Each experience writes TableSpec JSON plus a supplied-value preview plan. `RESULTS.json` records the completed workflow. These are usable core documents, not an embedded UI: open a saved file with `load` / `load`, inspect `preview` / `preview`, continue through guarded proposals, or provide it to your separately installed SC renderer or RI-owned consumer. No production owner adapter is silently downloaded.
 

@@ -27,7 +27,7 @@ field <- function(unit=NULL,uncertainty=NULL,qualifications=NULL,format=NULL,def
   .te_omit(list(unit=unit,uncertainty=uncertainty,qualifications=qualifications,format=format,definition=definition,cell=cell_contract))
 }
 
-filter <- function(field,value) list(field=.te_id(field,"FILTER_FIELD"),value=.te_cell_value(value))
+filter_spec <- function(field,value) list(field=.te_id(field,"FILTER_FIELD"),value=.te_cell_value(value))
 
 branch <- function(id,source,parent_field,member,child_field,fields,column_state=NULL) {
   result=list(id=.te_id(id,"BRANCH_ID"),source=.te_id(source,"BRANCH_SOURCE"),parent_field=.te_id(parent_field,"BRANCH_SOURCE"),member=.te_cell_value(member),child_field=.te_id(child_field,"CHILD_SCHEMA"),fields=as.list(.te_names(fields,"CHILD_SCHEMA")))

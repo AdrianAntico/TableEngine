@@ -41,15 +41,15 @@
       "supported": true,
       "command": {
         "expected_revision": 0,
-        "operation_id": "discover_pivot_0_4433f432e73a",
+        "operation_id": "discover_pivot_0_0686aca4b570",
         "changes": {
           "mode": "pivot",
           "rows": [
             "region"
           ],
           "columns": [
-            "scenario",
-            "period"
+            "period",
+            "scenario"
           ],
           "values": [
             "estimate"
@@ -68,8 +68,8 @@
           "region"
         ],
         "columns": [
-          "scenario",
-          "period"
+          "period",
+          "scenario"
         ],
         "values": [
           "estimate"
@@ -129,11 +129,11 @@
         "label": "Year"
       },
       {
+        "definition": "Prepared scenario rate; nonadditive",
         "id": "estimate",
         "label": "Estimate",
-        "unit": "fraction",
-        "definition": "Prepared scenario rate; nonadditive",
-        "uncertainty": "Supplied illustrative 95% range; no inference performed"
+        "uncertainty": "Supplied illustrative 95% range; no inference performed",
+        "unit": "fraction"
       },
       {
         "id": "lower",
@@ -146,18 +146,18 @@
         "unit": "fraction"
       },
       {
+        "definition": "Supplied record count, not a weighting rule",
         "id": "n",
         "label": "Records",
-        "unit": "observations",
-        "definition": "Supplied record count, not a weighting rule"
+        "unit": "observations"
       },
       {
-        "id": "note",
-        "label": "Review note",
         "cell": {
-          "kind": "editor",
-          "action": "review-note"
-        }
+          "action": "review-note",
+          "kind": "editor"
+        },
+        "id": "note",
+        "label": "Review note"
       }
     ],
     "notes": [
@@ -234,9 +234,9 @@
       "period"
     ],
     "scope": {
-      "population": "Synthetic regional scenarios",
-      "denominator": "Owner-defined population for each scenario; n is not an aggregation weight",
       "aggregation_authority": "Prepared values only; no calculation authorized",
+      "denominator": "Owner-defined population for each scenario; n is not an aggregation weight",
+      "population": "Synthetic regional scenarios",
       "total_scope": "Portfolio rate supplied separately; never counted as an observation"
     },
     "qualifications": [
@@ -251,8 +251,8 @@
     "recommend",
     "propose",
     "commit_proposal",
-    "save",
-    "load",
+    "save_document",
+    "load_document",
     "propose_branch"
   ]
 }

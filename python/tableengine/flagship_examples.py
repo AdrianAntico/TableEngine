@@ -10,7 +10,7 @@ def run(output):
     def fixture(name):
         d=json.loads(files('tableengine').joinpath('flagship-'+name+'.json').read_text(encoding='utf-8'));ti.validate(d);return d
     def persist(d,name):
-        path=output/(name+'.json');ti.save(d,path);assert ti.load(path)==d
+        path=output/(name+'.json');ti.save_document(d,path);assert ti.load_document(path)==d
         (output/(name+'-plan.json')).write_text(json.dumps(ti.preview(d),indent=2),encoding='utf-8')
     def apply(d,op,changes):
         return ti.commit_proposal(d,ti.propose(d,expected_revision=d['revision'],operation_id=op,changes=changes))
@@ -37,11 +37,11 @@ def run(output):
     except ti.TableError as error:
         if 'STALE_REVISION' not in str(error):raise
     else:raise AssertionError('stale proposal accepted')
-    reopened=ti.load(output/'human-saved.json')
+    reopened=ti.load_document(output/'human-saved.json')
     proposal=ti.propose_branch(reopened,'south_support',{'fields':['qualification','support'],'column_state':{'widths':{'support':280}}},expected_revision=reopened['revision'],operation_id='agent-current')
     agent=ti.commit_proposal(reopened,proposal);persist(agent,'agent-saved')
     assert agent['layout']['branches'][0]==human['layout']['branches'][0] and agent['layout']['column_state']==human['layout']['column_state'] and agent['sources']==d['sources']
-    restored=ti.load(output/'agent-saved.json')
+    restored=ti.load_document(output/'agent-saved.json')
     undo=ti.commit_proposal(restored,ti.propose(restored,expected_revision=restored['revision'],operation_id='human-undo',action='undo'))
     redo=ti.commit_proposal(undo,ti.propose(undo,expected_revision=undo['revision'],operation_id='human-redo',action='redo'))
     assert undo['layout']==human['layout'] and redo['layout']==agent['layout'];persist(redo,'collaboration-continued')

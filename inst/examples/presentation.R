@@ -6,7 +6,7 @@ run_presentation=function(output){
  run_gallery(file.path(output,'gallery'))
  titles=c(hierarchy='Regional scenario exploration',pivot='Scenario matrix',scientific='Scientific comparison',`agent-saved`='Human and agent continuation')
  for(name in names(titles)){
-  document=load(file.path(output,'gallery',paste0(name,'.json')))
+  document=load_document(file.path(output,'gallery',paste0(name,'.json')))
   for(theme in c('light','dark')){
    styled=style_table(
     document=document,
@@ -20,8 +20,8 @@ run_presentation=function(output){
    )
    stopifnot(identical(styled$sources,document$sources))
    path=file.path(output,paste0(name,'-',theme,'.json'))
-   save(styled,path)
-   stopifnot(identical(load(path),styled))
+   save_document(styled,path)
+   stopifnot(identical(load_document(path),styled))
   }
  }
  invisible(output)

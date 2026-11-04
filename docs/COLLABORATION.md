@@ -21,32 +21,32 @@ The installed gallery executes this sequence in both languages. The screenshots 
 
 ![Agent saved document](images/agent-saved.png)
 
-Only `evidence.fields` and `evidence.column_state.widths.evidence` change in the design. The exact generated proposal is [inspectable JSON](data/proposal.json). The actual refusal is [preserved here](data/stale-refusal.json).
+Only `evidence.fields` and `evidence.column_state.widths.evidence` change in the design. The Python gallery receipt is [inspectable JSON](data/proposal.json). Its `binding.fingerprint_scope` is `language`, and its checksum authorizes replay in Python. The actual refusal is [preserved here](data/stale-refusal.json).
 
 ### Python continuation
 
 ```python
 import tableengine as ti
-d = ti.load('gallery-python/human-saved.json')
+d = ti.load_document('gallery-python/human-saved.json')
 p = ti.propose_branch(d, 'evidence', {
     'fields':['qualification','evidence'],
     'column_state':{'widths':{'evidence':300}}},
     expected_revision=d['revision'], operation_id='agent-current')
 changed = ti.commit_proposal(d, p)
-ti.save(changed, 'continued-python.json')
+ti.save_document(changed, 'continued-python.json')
 ```
 
 ### R continuation
 
 ```r
 library(TableEngine)
-d = load('gallery-r/human-saved.json')
+d = load_document('gallery-r/human-saved.json')
 p = propose_branch(d, 'evidence', list(
     fields=list('qualification','evidence'),
     column_state=list(widths=list(evidence=300L))),
     d$revision, 'agent-current')
 changed = commit_proposal(d, p)
-save(changed, 'continued-r.json')
+save_document(changed, 'continued-r.json')
 ```
 
 ## Actual keyboard authoring

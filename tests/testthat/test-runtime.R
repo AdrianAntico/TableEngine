@@ -1,5 +1,5 @@
 library(TableEngine)
-base_doc=function()load(file.path(Sys.getenv("TI_CORPUS"),"records.json"))
+base_doc=function()load_document(file.path(Sys.getenv("TI_CORPUS"),"records.json"))
 testthat::test_that("typed identities, guarded commands and save/reload work", {
   d=base_doc()
   testthat::expect_equal(d$sources[[1]]$rows[[1]]$values$n$raw,"9007199254740993")
@@ -10,8 +10,8 @@ testthat::test_that("typed identities, guarded commands and save/reload work", {
   testthat::expect_error(command(d,0,"a",list(rows=list("period"))),"IDEMPOTENCY_CONFLICT")
   d=command(d,1,"undo",action="undo");testthat::expect_length(d$layout$rows,0)
   d=command(d,2,"redo",action="redo");testthat::expect_equal(d$layout$rows,list("region"))
-  p=tempfile(fileext=".json");on.exit(unlink(p));save(d,p);testthat::expect_equal(load(p),d)
-  testthat::expect_error(save(d,p),"DESTINATION_EXISTS")
+  p=tempfile(fileext=".json");on.exit(unlink(p));save_document(d,p);testthat::expect_equal(load_document(p),d)
+  testthat::expect_error(save_document(d,p),"DESTINATION_EXISTS")
   d=command(d,3,"unset",changes=list(rows=NULL),action="unset");testthat::expect_length(d$layout$rows,0)
 })
 testthat::test_that("supplied cells and unsupported schema refuse correctly", {

@@ -1,5 +1,5 @@
 args=commandArgs(TRUE);root=args[[1]];.libPaths(c(file.path(root,'r-library'),.libPaths()));library(TableEngine)
-d=load(file.path(root,'test-output','r-scientific.json'));source(file.path(root,'pivot-host.R'))
+d=load_document(file.path(root,'test-output','r-scientific.json'));source(file.path(root,'pivot-host.R'))
 measures=d$layout$pivot_contract$measures
 catalog=setNames(measures,vapply(measures,function(m)m$field,character(1)))
 src=Filter(function(s)s$id==d$layout$source,d$sources)[[1]]

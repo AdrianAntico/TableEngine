@@ -1,3 +1,8 @@
+.ti_json_shelf <- function(x) {
+ if(is.null(x)||!length(x)) return(list())
+ if(is.list(x)) return(unname(x))
+ unname(as.list(x))
+}
 .ti_role_names <- function(x) {
  if(is.null(x)||!length(x))return(character())
  if(is.list(x))x=unlist(x,use.names=FALSE)
@@ -33,11 +38,11 @@ recommend <- function(document,goal,dimensions=character(),rows=character(),colu
   if(mode=='related_detail'&&!length(bindings$branches))missing=append(missing,'Author a typed member relation to a child source.')
   item$required_information=missing
   if(length(missing)){item$executable=FALSE;item$command=NULL}
-  item$field_usage=list(rows=if(mode%in%c('pivot','grouped','sectioned'))rows else list(),columns=if(mode=='pivot')columns else list(),values=if(mode%in%c('pivot','property','comparison'))measures else list(),parent_field=if(mode=='hierarchy')bindings$parent_field else NULL)
+  item$field_usage=list(rows=if(mode%in%c('pivot','grouped','sectioned')).ti_json_shelf(rows) else list(),columns=if(mode=='pivot').ti_json_shelf(columns) else list(),values=if(mode%in%c('pivot','property','comparison')).ti_json_shelf(measures) else list(),parent_field=if(mode=='hierarchy')bindings$parent_field else NULL)
   if(mode=='comparison'&&length(units)>1)item$reason=paste0(item$reason,' Distinct declared units remain on individual attributes.')
   item$aggregation_rule='None. Use supplied coordinates; duplicate pivot coordinates refuse.';result$recommendations[[i]]=item
  }
  result$goal=goal;result$declared_roles=lapply(ids[ids%in%names(field_roles)],function(id)list(field=id,role=field_roles[[id]]));result$layout_convention='Explicit row/column roles take priority; otherwise the first declared dimension in source order becomes rows and remaining dimensions become columns.'
  result$scientific_context=setNames(lapply(c('grain','scope','qualifications','lineage','revision'),function(k)source[[k]]),c('grain','scope','qualifications','lineage','revision'))
- result$public_workflow=as.list(c('recommend','propose','commit_proposal','save','load','propose_branch'));ti_clone(result)
+ result$public_workflow=as.list(c('recommend','propose','commit_proposal','save_document','load_document','propose_branch'));ti_clone(result)
 }

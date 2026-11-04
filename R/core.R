@@ -422,12 +422,30 @@ command <- function(d,expected_revision,operation_id,changes=NULL,action="set",s
   if(.ti_row_count(out)<=4000L&&identical(command_key,.ti_request_key(d,operation_id,request))).ti_reuse_put('command',command_key,out)
   out
 }
-save <- function(d,path) {
+save_document <- function(d,path) {
   validate(d)
   # Conservative R first slice: never replace an existing file with uncertain platform rename semantics.
   if(file.exists(path))stop("DESTINATION_EXISTS: choose a new snapshot path")
   payload=ti_json(d);if(!length(d$operations))payload=sub('"operations":\\[\\]','"operations":{}',payload)
-  writeLines(payload,path,useBytes=TRUE);invisible(path)
+  con=file(path, open="wb");on.exit(close(con), add=TRUE)
+  writeLines(enc2utf8(payload), con, sep="\n", useBytes=TRUE);invisible(path)
 }
-load <- function(path) {d=jsonlite::fromJSON(path,simplifyVector=FALSE);validate(d);d}
-capabilities <- function()list(exploration=list(discover='exploration_discover',views='exploration_views',plan='view_plan',propose='propose_view',guide='EXPLORATION.md'),runtime_reuse=list(info='runtime_cache_info',clear='clear_runtime_cache',identity='actual schema/source/semantic content; no revision-only trust',guide='REUSE.md'),pivot_computation=list(discover='pivot_discover',measure='pivot_measure',propose='propose_pivot',precision='explicit binary64; supplied exact aggregates'),presentation=list(contract='1',discover='style_options',construct='table_style',propose='propose_style',commit='style_table',rendering='Separate SC adapter; RI retains settings as context'),examples=list(python='python -m tableengine.flagship_examples --output NEW_DIRECTORY',r='system.file("examples/flagships.R", package="TableEngine")',guide='FLAGSHIPS.md'),authoring=as.list(c('recommend','propose','propose_branch','commit_proposal')),version="0.2",package_version="1.1.0",discoverability=list("layout_options","source_field_options","style_options","pivot_discover","exploration_discover","field","filter","branch","header","header_group","column_state","sort_key","window_spec","action_spec","subtotal"),structures=c("records","grouped","pivot","hierarchy","property","comparison","sectioned"),navigation=c("member_breakdown","related_detail"),cells=c("typed_scalar","status","link","symbolic_action","validated_editor_contract"),commands=c("set","unset","undo","redo"),delivery=c("bounded_record_windows","latest_response_gate"),execution_status="Executed shared-corpus slice; broader parity not established",ownership=list(core="TableEngine",interactive_ui="ShinyCapabilities",placement_export="ReportIntelligence",calculation="TableEngine explicit pivot reductions; upstream scientific estimates",report_publishing="Deferred. ReportIntelligence is not a TableEngine dependency."),studio=studio_capabilities())
+load_document <- function(path) {
+  parsed=tryCatch(jsonlite::fromJSON(path,simplifyVector=FALSE), error=function(e) e)
+  if(inherits(parsed,"error")) stop(paste0("DOCUMENT_JSON: ", conditionMessage(parsed)), call.=FALSE)
+  validate(parsed);parsed
+}
+construction_defaults <- function() list(
+  document=list(id="table", version="0.2", revision=0L, actions=NULL, layout_mode="records"),
+  dataset=list(coverage="complete", revision=NULL, scope=NULL),
+  style=list(theme="light", variant="auto", density="comfortable", font="system", font_size=14L, accent="teal", grid="horizontal", numeric_alignment="right", units="header", uncertainty="emphasized", context="expanded", title="", subtitle="", rules=list()),
+  never_inferred=list("aggregation authority", "missing-data treatment", "rate or ratio method", "grain", "source owner", "units", "qualifications", "suppression"),
+  note="Administrative defaults apply when the argument is omitted. A stored value equal to a default does not record whether the caller supplied it. Scientific authority is never inferred."
+)
+layout_default_status <- function(document) {
+  validate(document)
+  fresh=ti_defaults(document$layout$source)
+  differs=Filter(function(key) !ti_equal(document$layout[[key]], fresh[[key]]), names(fresh))
+  list(differs_from_fresh_document=as.list(differs), equal_to_fresh_document=as.list(setdiff(names(fresh), differs)), note=construction_defaults()$note)
+}
+engine_capabilities <- function()list(exploration=list(discover='exploration_discover',views='exploration_views',plan='view_plan',propose='propose_view',guide='EXPLORATION.md'),runtime_reuse=list(info='runtime_cache_info',clear='clear_runtime_cache',identity='actual schema/source/semantic content; no revision-only trust',guide='REUSE.md'),pivot_computation=list(discover='pivot_discover',measure='pivot_measure',propose='propose_pivot',precision='explicit binary64; supplied exact aggregates'),presentation=list(contract='1',discover='style_options',construct='table_style',propose='propose_style',commit='style_table',rendering='Separate SC adapter; RI retains settings as context'),examples=list(python='python -m tableengine.flagship_examples --output NEW_DIRECTORY',r='system.file("examples/flagships.R", package="TableEngine")',guide='FLAGSHIPS.md'),authoring=as.list(c('recommend','propose','propose_branch','commit_proposal')),version="0.2",package_version="1.1.0",discoverability=list("layout_options","source_field_options","style_options","pivot_discover","exploration_discover","construction_defaults","layout_default_status","field","filter_spec","branch","header","header_group","column_state","sort_key","window_spec","action_spec","subtotal"),structures=c("records","grouped","pivot","hierarchy","property","comparison","sectioned"),navigation=c("member_breakdown","related_detail"),cells=c("typed_scalar","status","link","symbolic_action","validated_editor_contract"),commands=c("set","unset","undo","redo"),delivery=c("bounded_record_windows","latest_response_gate"),execution_status="Executed shared-corpus slice; broader parity not established",ownership=list(core="TableEngine",interactive_ui="ShinyCapabilities",placement_export="ReportIntelligence",calculation="TableEngine explicit pivot reductions; upstream scientific estimates",report_publishing="Deferred. ReportIntelligence is not a TableEngine dependency."),studio=studio_capabilities())
