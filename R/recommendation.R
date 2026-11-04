@@ -1,16 +1,29 @@
-ti_recommend <- function(document,goal,field_roles) {
- ti_validate(document)
+.ti_role_names <- function(x) {
+ if(is.null(x)||!length(x))return(character())
+ if(is.list(x))x=unlist(x,use.names=FALSE)
+ if(!is.character(x)||anyNA(x)||any(!nzchar(x))||anyDuplicated(x))stop('FIELD_ROLES')
+ x
+}
+recommend <- function(document,goal,dimensions=character(),rows=character(),columns=character(),measures=character(),parent=NULL) {
+ validate(document)
  if(length(goal)!=1L||!goal%in%c('inspect','compare','explore'))stop('INTENT_GOAL')
  source=Filter(function(s)s$id==document$layout$source,document$sources)[[1]];ids=vapply(source$fields,function(f)f$id,'')
- if(!is.list(field_roles)||length(field_roles)&&is.null(names(field_roles))||!all(names(field_roles)%in%ids)||anyDuplicated(names(field_roles))||!all(vapply(field_roles,function(v)is.character(v)&&length(v)==1L&&!is.na(v)&&v%in%c('dimension','row','column','measure','parent'),logical(1))))stop('FIELD_ROLES')
- names_for=function(role)as.list(ids[vapply(ids,function(id)identical(field_roles[[id]],role),logical(1))])
- dimensions=names_for('dimension');rows=names_for('row');columns=names_for('column');measures=names_for('measure');parents=names_for('parent')
+ dimensions=.ti_role_names(dimensions);rows=.ti_role_names(rows);columns=.ti_role_names(columns);measures=.ti_role_names(measures)
+ if(!is.null(parent)&&(!is.character(parent)||length(parent)!=1L||is.na(parent)||!nzchar(parent)))stop('FIELD_ROLES')
+ parents=if(is.null(parent))character() else parent
+ declared=list();seen=character()
+ for(pair in list(list(dimensions,'dimension'),list(rows,'row'),list(columns,'column'),list(measures,'measure'),list(parents,'parent'))){
+  for(id in pair[[1]]){if(!id%in%ids||id%in%seen)stop('FIELD_ROLES');seen=c(seen,id);declared[[id]]=pair[[2]]}
+ }
+ field_roles=declared
  if(length(parents)>1L)stop('ONE_PARENT_FIELD')
- if(!length(rows)&&length(dimensions)){rows=dimensions[1];dimensions=dimensions[-1]};columns=c(columns,dimensions)
+ role_rows=rows;role_columns=columns;role_dimensions=dimensions
+ if(!length(role_rows)&&length(role_dimensions)){role_rows=role_dimensions[1];role_dimensions=role_dimensions[-1]};role_columns=c(role_columns,role_dimensions)
+ rows=role_rows;columns=role_columns;dimensions=role_dimensions
  units=unique(vapply(measures,function(id){f=source$fields[[match(id,ids)]];if(is.null(f$unit))'' else as.character(f$unit)},''))
  flags=list(compare=goal=='compare',hierarchical=goal=='explore'||length(parents)>0,attributes=goal=='compare'&&length(measures)>1,supporting_detail=goal=='explore'||length(document$layout$branches)>0,nonadditive=goal=='explore'&&length(rows)>0,inspect_records=TRUE)
- bindings=list(rows=rows,columns=columns,values=measures,parent_field=if(length(parents))parents[[1]] else NULL,branches=document$layout$branches)
- result=ti_discover(document,flags,bindings)
+ bindings=list(rows=as.list(rows),columns=as.list(columns),values=as.list(measures),parent_field=if(length(parents))parents[[1]] else NULL,branches=document$layout$branches)
+ result=discover(document,compare=isTRUE(flags$compare),inspect_records=TRUE,supporting_detail=isTRUE(flags$supporting_detail),hierarchical=isTRUE(flags$hierarchical),nonadditive=isTRUE(flags$nonadditive),attributes=isTRUE(flags$attributes),sections=isTRUE(flags$sections),rows=bindings$rows,columns=bindings$columns,values=bindings$values,parent_field=bindings$parent_field,branches=bindings$branches)
  for(i in seq_along(result$recommendations)) {
   item=result$recommendations[[i]];mode=item$representation;missing=list()
   if(mode%in%c('pivot','grouped','sectioned')&&!length(rows))missing=append(missing,'Declare a row or dimension field.')

@@ -7,35 +7,35 @@ The images are actual browser screenshots of the separate, authorized SC native 
 Use an authenticated private checkout or verified source archive. Follow [TESTING.md](../TESTING.md) for isolated R/Python installation; no UI dependencies are needed for generation. Do not run from a source directory that accidentally shadows the installed Python package. Choose fresh output directories.
 
 ```sh
-python -m tableintelligence.gallery_examples --output gallery-python
-python -m tableintelligence.api_examples --output api-python
+python -m tableengine.gallery_examples --output gallery-python
+python -m tableengine.api_examples --output api-python
 ```
 
 In R, prepend the target library while retaining normal dependency libraries. Set the process environment variable `TI_R_LIBRARY` to your existing isolated library directory, or let this example use the currently discoverable installation. Do not replace `R_LIBS_USER` with the isolated TI directory; that can hide already installed dependencies.
 
 ```r
 ti_library = Sys.getenv('TI_R_LIBRARY')
-if (!nzchar(ti_library)) ti_library = dirname(find.package('tableintelligence'))
+if (!nzchar(ti_library)) ti_library = dirname(find.package('TableEngine'))
 ti_library = normalizePath(ti_library, mustWork=TRUE)
 dependency_libraries = .libPaths()
 .libPaths(c(ti_library, dependency_libraries))
 stopifnot(all(dependency_libraries %in% .libPaths()))
-library(tableintelligence)
-stopifnot(normalizePath(dirname(find.package('tableintelligence'))) == ti_library)
+library(TableEngine)
+stopifnot(normalizePath(dirname(find.package('TableEngine'))) == ti_library)
 ```
 
 This changes the current R process's search path only. It does not install dependencies or modify global configuration. Then run:
 
 
 ```r
-library(tableintelligence)
-source(system.file('examples', 'gallery.R', package='tableintelligence'))
+library(TableEngine)
+source(system.file('examples', 'gallery.R', package='TableEngine'))
 run_gallery('gallery-r')
-source(system.file('examples', 'api-layers.R', package='tableintelligence'))
+source(system.file('examples', 'api-layers.R', package='TableEngine'))
 run_api_layers('api-r')
 ```
 
-Check the installed binding with `tableintelligence.__file__` in Python and `find.package('tableintelligence')` in R. The resource bytes, core source identity, SC asset identity, document hashes and image hashes used for this gallery are recorded in [asset-manifest.json](data/asset-manifest.json). Runtime behavior is unchanged by the documentation increment.
+Check the installed binding with `tableengine.__file__` in Python and `find.package('TableEngine')` in R. The resource bytes, core source identity, SC asset identity, document hashes and image hashes used for this gallery are recorded in [asset-manifest.json](data/asset-manifest.json). Runtime behavior is unchanged by the documentation increment.
 
 ## Compare the shared artifacts
 
@@ -47,12 +47,12 @@ python checks/documentation-examples.py . NEW_SNIPPET_OUTPUT --rscript RSCRIPT_E
 The first command checks thirteen whole documents, twelve plans, recommendation/proposal/refusal receipts, exact supplied decimals, separate subtotal scope, source preservation, unrelated branches, undo/redo, local links and image hashes. The second executes nine R and eight Python blocks, including the library-prepend guidance, using your installed packages. The R generator already reopens every R artifact; reopen Python output explicitly with:
 
 ```r
-d = ti_load('gallery-python/agent-saved.json')
+d = load('gallery-python/agent-saved.json')
 stopifnot(d$revision == 3L)
-ti_save(d, 'r-reopened-python.json')
+save(d, 'r-reopened-python.json')
 ```
 
-Python's parity check loads every R artifact through the public loader. [The runnable code](../python/tableintelligence/gallery_examples.py) is also installed; its R counterpart is [gallery.R](../inst/examples/gallery.R). All generation uses public APIs.
+Python's parity check loads every R artifact through the public loader. [The runnable code](../python/tableengine/gallery_examples.py) is also installed; its R counterpart is [gallery.R](../inst/examples/gallery.R). All generation uses public APIs.
 
 ## Optional live native Studio
 

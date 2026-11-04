@@ -1,20 +1,20 @@
 # Existing owner edit and refresh workflow
 
-TableIntelligence validates the representation and edit intent. The caller's owner callback authorizes and commits data changes. ShinyCapabilities owns controls and refresh transport. Layout undo never reverses an owner transaction. An absent callback means no owner is connected; it is not a failed commit.
+TableEngine validates the representation and edit intent. The caller's owner callback authorizes and commits data changes. ShinyCapabilities owns controls and refresh transport. Layout undo never reverses an owner transaction. An absent callback means no owner is connected; it is not a failed commit.
 
 ## Find and run the installed examples
 
-Python: `tableintelligence.studio_capabilities()['owner_editing']` describes the paths. Read this guide from `importlib.resources.files('tableintelligence').joinpath('OWNER-WORKFLOW.md')`. Run the installed example:
+Python: `tableengine.studio_capabilities()['owner_editing']` describes the paths. Read this guide from `importlib.resources.files('tableengine').joinpath('OWNER-WORKFLOW.md')`. Run the installed example:
 
 ```text
-python -m tableintelligence.owner_workflow_example --adapter-root PATH_TO_AUTHENTICATED_SOURCE --output NEW_OUTPUT_DIRECTORY
+python -m tableengine.owner_workflow_example --adapter-root PATH_TO_AUTHENTICATED_SOURCE --output NEW_OUTPUT_DIRECTORY
 ```
 
-R: `ti_studio_capabilities()$owner_editing` and `help('ti_edit_session', package='tableintelligence')` provide the same workflow. Locate the installed example and guide:
+R: `studio_capabilities()$owner_editing` and `help('edit_session', package='TableEngine')` provide the same workflow. Locate the installed example and guide:
 
 ```r
-system.file('examples/owner-workflow.R', package='tableintelligence')
-system.file('doc/OWNER-WORKFLOW.md', package='tableintelligence')
+system.file('examples/owner-workflow.R', package='TableEngine')
+system.file('doc/OWNER-WORKFLOW.md', package='TableEngine')
 ```
 
 Run the example script with Rscript, passing the explicit authenticated adapter root, a fresh output directory, and the isolated installed R library as three arguments. The separately supplied SC adapter root is required; these are integration examples, not core-only tests. The examples import installed TI, load only the explicitly selected SC refresh helper, and write `continued.json` plus `checks.json`. They use a controlled in-memory owner to teach the seam; that owner is not durable production storage or a new package service.
@@ -23,14 +23,14 @@ Run the example script with Rscript, passing the explicit authenticated adapter 
 
 | Step | Python | R |
 |---|---|---|
-| Author source and register action | `dataset`, field `cell={'kind':'editor','action':...}`, `document(..., actions=[...])` | `ti_dataset`, field `cell=list(kind='editor',action=...)`, `ti_document(..., actions=list(...))` |
-| Bind source revision and typed row identity | `EditSession(document, source_id=..., row_id=..., field=..., action_id=..., expected_source_revision=..., operation_id=...)` | `ti_edit_session(document, source_id, row_id, field, action_id, expected_source_revision, operation_id)` |
+| Author source and register action | `dataset`, field `cell={'kind':'editor','action':...}`, `document(..., actions=[...])` | `dataset`, field `cell=list(kind='editor',action=...)`, `document(..., actions=list(...))` |
+| Bind source revision and typed row identity | `EditSession(document, source_id=..., row_id=..., field=..., action_id=..., expected_source_revision=..., operation_id=...)` | `edit_session(document, source_id, row_id, field, action_id, expected_source_revision, operation_id)` |
 | Validate raw value | `session.propose({'type':'decimal','raw':'0.333333333333333333'})` | `session$propose(list(type='decimal',raw='0.333333333333333333'))` |
 | Cancel without owner call | `session.cancel()` | `session$cancel()` |
 | Explicit owner commit | `session.commit(owner_handler)` | `session$commit(owner_handler)` |
 | Inspect outcome | `session.state` | `session$state()` |
 | Authoritative refresh | SC `RefreshGate.begin/accept` from `sc-owned-studio/refresh.py` | SC `sc_refresh_gate()$begin/$accept` from `sc-owned-studio/refresh.R` |
-| Continue design and persist | `command`, `save`, `load` | `ti_command`, `ti_save`, `ti_load` |
+| Continue design and persist | `command`, `save`, `load` | `command`, `save`, `load` |
 
 TI's raw decimal encoding is exact text, not a formatted display value. Numeric bounds belong to the supported binary64 number contract; exact decimal business/range rules belong to the owner. Nullability and explicit choices are available in registered actions. Suppression is an explicit source annotation, not an editable missing value. Never change an identity through a measure editor.
 
@@ -53,7 +53,7 @@ sc_table_studio(document, save_path, adapter_root,
 
 It exposes Validate, Commit through owner, Cancel and Refresh supplied sources. The controlled example defines handlers suitable for illustration; pass application-owned handlers for a real connection.
 
-Python's existing resident host is `sc-owned-studio/host.py:server(document, path, owner_handler=None)`, passed through `tableintelligence.studio(..., adapter=server, save_path=..., owner_handler=...)`. It has edit controls but **does not accept a `refresh_handler` keyword or expose a live refresh button**. Use the public SC refresh gate programmatically, save the resulting document and reopen the host with that document. Do not claim live-refresh UI parity. The installed example exercises this existing programmatic path without replacing the renderer or adding a new engine.
+Python's existing resident host is `sc-owned-studio/host.py:server(document, path, owner_handler=None)`, passed through `tableengine.studio(..., adapter=server, save_path=..., owner_handler=...)`. It has edit controls but **does not accept a `refresh_handler` keyword or expose a live refresh button**. Use the public SC refresh gate programmatically, save the resulting document and reopen the host with that document. Do not claim live-refresh UI parity. The installed example exercises this existing programmatic path without replacing the renderer or adding a new engine.
 
 ## Supported scope and explicit boundaries
 

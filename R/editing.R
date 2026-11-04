@@ -1,5 +1,5 @@
-ti_edit_session <- function(document,source_id,row_id,field,action_id,expected_source_revision,operation_id) {
-  ti_validate(document)
+edit_session <- function(document,source_id,row_id,field,action_id,expected_source_revision,operation_id) {
+  validate(document)
   sources=Filter(function(s)s$id==source_id,document$sources)
   if(length(sources)!=1L||is.null(sources[[1]]$revision)||sources[[1]]$revision!=expected_source_revision)stop("STALE_SOURCE")
   source=sources[[1]];rows=Filter(function(r)ti_equal(r$id,row_id),source$rows)

@@ -2,24 +2,24 @@
 from pathlib import Path
 from importlib.resources import files
 import argparse, copy, json
-import tableintelligence as ti
+import tableengine as ti
 
 
 def run(output):
     output=Path(output);output.mkdir(parents=True,exist_ok=False)
     def fixture(name):
-        d=json.loads(files('tableintelligence').joinpath('flagship-'+name+'.json').read_text(encoding='utf-8'));ti.validate(d);return d
+        d=json.loads(files('tableengine').joinpath('flagship-'+name+'.json').read_text(encoding='utf-8'));ti.validate(d);return d
     def persist(d,name):
         path=output/(name+'.json');ti.save(d,path);assert ti.load(path)==d
         (output/(name+'-plan.json')).write_text(json.dumps(ti.preview(d),indent=2),encoding='utf-8')
     def apply(d,op,changes):
         return ti.commit_proposal(d,ti.propose(d,expected_revision=d['revision'],operation_id=op,changes=changes))
     a=fixture('analytical');sources=copy.deepcopy(a['sources'])
-    choices=ti.recommend(a,'explore',{'parent':'parent','baseline':'measure','scenario':'measure'})
+    choices=ti.recommend(a,'explore',parent='parent',measures=['baseline','scenario'])
     choice=next(x for x in choices['recommendations'] if x['representation']=='hierarchy' and x['executable'])
     hierarchy=ti.commit_proposal(a,ti.propose(a,**choice['command']));persist(hierarchy,'analytical-hierarchy')
     basis=apply(hierarchy,'scenario-source',{'source':'allocation_scenarios','mode':'records','rows':[],'columns':[],'values':[],'filters':[],'branches':[],'parent_field':None,'headers':[],'column_state':{}})
-    choices=ti.recommend(basis,'compare',{'entity':'row','scenario':'column','amount':'measure'})
+    choices=ti.recommend(basis,'compare',rows=['entity'],columns=['scenario'],measures=['amount'])
     choice=next(x for x in choices['recommendations'] if x['representation']=='pivot' and x['executable'])
     pivot=ti.commit_proposal(basis,ti.propose(basis,**choice['command']))
     branch=copy.deepcopy(a['layout']['branches'][0]);branch['parent_field']='entity'
@@ -27,7 +27,7 @@ def run(output):
     detail=ti.commit_proposal(pivot,ti.propose_branch(pivot,'selected_support',{'member':ti.cell('south')},expected_revision=pivot['revision'],operation_id='select-south'))
     persist(detail,'analytical-selected-detail');assert detail['sources']==sources
     assert [r['values']['support']['raw'] for r in ti.preview(detail)['branches'][0]['rows']]==['Service mix']
-    science=fixture('scientific');choices=ti.recommend(science,'compare',{'entity':'row','period':'column','estimate':'measure','lower':'measure','upper':'measure','sample_n':'measure'})
+    science=fixture('scientific');choices=ti.recommend(science,'compare',rows=['entity'],columns=['period'],measures=['estimate','lower','upper','sample_n'])
     choice=next(x for x in choices['recommendations'] if x['representation']=='comparison' and x['executable'])
     comparison=ti.commit_proposal(science,ti.propose(science,**choice['command']));assert comparison['sources']==science['sources'];persist(comparison,'scientific-comparison')
     d=fixture('collaboration');pending=ti.propose_branch(d,'south_support',{'fields':['qualification','support'],'column_state':{'widths':{'support':280}}},expected_revision=d['revision'],operation_id='agent-old')

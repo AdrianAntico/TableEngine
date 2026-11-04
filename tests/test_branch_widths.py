@@ -1,7 +1,7 @@
 import copy
 from pathlib import Path
 import pytest
-import tableintelligence as ti
+import tableengine as ti
 ROOT=Path(__file__).resolve().parents[1]
 def test_scoped_widths_roundtrip_and_clear(tmp_path):
  d=ti.load(ROOT/'demos/collaboration.json');before=copy.deepcopy(d)

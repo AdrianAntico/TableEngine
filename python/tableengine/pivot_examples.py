@@ -2,16 +2,16 @@
 import argparse,json
 from pathlib import Path
 from importlib.resources import files
-import tableintelligence as ti
+import tableengine as ti
 
 def run(output):
  out=Path(output);out.mkdir(parents=True,exist_ok=False)
- d=json.loads(files('tableintelligence').joinpath('pivot-business-input.json').read_text())
+ d=json.loads(files('tableengine').joinpath('pivot-business-input.json').read_text())
  measures=[ti.pivot_measure('amount','sum',authority='Finance additive amounts',missing='propagate'),ti.pivot_measure('rate','ratio',authority='Rate owner',missing='exclude',numerator='num',denominator='den'),ti.pivot_measure('score','weighted_mean',authority='Score owner',missing='exclude',weight='weight'),ti.pivot_measure('customer','distinct_count',authority='Customer count owner',missing='exclude')]
  p=ti.propose_pivot(d,rows=['zone'],columns=['period'],measures=measures,rows_are_disjoint=True,expected_revision=0,operation_id='pivot',totals=[{'rows_depth':0,'columns_depth':0}])
  business=ti.commit_proposal(d,p);business=ti.style_table(business,expected_revision=1,operation_id='business-style',theme='light',title='Regional business pivot')
  ti.save(business,out/'business.json')
- science=json.loads(files('tableintelligence').joinpath('flagship-scientific.json').read_text())
+ science=json.loads(files('tableengine').joinpath('flagship-scientific.json').read_text())
  supplied=[ti.pivot_measure(f,'supplied',authority='Scientific source owner: prepared estimates',missing='propagate') for f in ['estimate','lower','upper','sample_n']]
  proposal=ti.propose_pivot(science,rows=['entity'],columns=['period'],measures=supplied,rows_are_disjoint=True,expected_revision=science['revision'],operation_id='scientific-pivot')
  scientific=ti.commit_proposal(science,proposal);ti.save(scientific,out/'scientific.json')

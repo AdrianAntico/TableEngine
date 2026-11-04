@@ -1,6 +1,6 @@
 # Current pivot Studio: light and dark
 
-These are real captures from installed R TableIntelligence with the isolated
+These are real captures from installed R TableEngine with the isolated
 ShinyCapabilities adapter and AG Grid Community 36.1.0. No Enterprise pivoting,
 new grid renderer, generated mockup or user reference image is used.
 The images use a wide viewport to include the rightmost generated column.
@@ -39,12 +39,12 @@ Source-bound checks cover stale revision refusal, guarded edits and reopening.
 The installed core constructs all three documents without any UI dependency:
 
 ```sh
-python -m tableintelligence.pivot_examples --output NEW_DIRECTORY
+python -m tableengine.pivot_examples --output NEW_DIRECTORY
 ```
 
 ```r
-library(tableintelligence)
-source(system.file("examples/pivot.R", package = "tableintelligence"))
+library(TableEngine)
+source(system.file("examples/pivot.R", package = "tableengine"))
 run_pivot("NEW_DIRECTORY")
 ```
 
@@ -56,7 +56,7 @@ Rscript start-example.R CORE_LIBRARY ADAPTER_ROOT OUTPUT_DIRECTORY business 8733
 ```
 
 Replace `business` with `scientific` or `collaboration`. This script calls the
-installed example and `ti_studio(..., adapter = sc_pivot_studio, ...)`; it does
+installed example and `studio(..., adapter = sc_pivot_studio, ...)`; it does
 not start Python. The adapter has no verified private publication destination
 yet. Installing core alone does not install this UI. See [the pivot API guide](../PIVOT.md).
 

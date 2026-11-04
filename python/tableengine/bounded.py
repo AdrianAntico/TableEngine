@@ -55,10 +55,14 @@ def _window_fetch(d, *, resolvers, request_id, offset=0, cancelled=None):
     return response
 
 
-def window_studio(document, *, adapter, save_path, resolvers, **options):
+def window_studio(document, *, adapter, save_path, resolvers, owner_handler=None, refresh_handler=None):
+    """Open a bounded record window through an explicit adapter and resolver registry."""
     validate(document)
     if not callable(adapter):raise TableError('STUDIO_ADAPTER_REQUIRED')
-    return adapter(copy.deepcopy(document),save_path,resolvers=resolvers,**options)
+    forwarded=dict(resolvers=resolvers)
+    if owner_handler is not None:forwarded['owner_handler']=owner_handler
+    if refresh_handler is not None:forwarded['refresh_handler']=refresh_handler
+    return adapter(copy.deepcopy(document),save_path,**forwarded)
 
 def window_fetch(d, *, resolvers, request_id, offset=0, cancelled=None):
     validate(d)

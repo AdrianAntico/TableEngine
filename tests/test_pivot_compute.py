@@ -1,7 +1,7 @@
 import copy
 import polars as pl
 import pytest
-import tableintelligence as ti
+import tableengine as ti
 
 def source():
  return ti.document([ti.dataset(pl.DataFrame({'id':[1,2,3,4],'zone':['A','A','B','B'],'period':['T','T','T','U'],'amount':[10.,30.,5.,8.],'rate':[.1,.3,.5,.8],'num':[1.,9.,5.,8.],'den':[10.,30.,10.,10.],'score':[2.,8.,4.,6.],'weight':[1.,3.,2.,1.],'customer':['x','x','y','z']}),id='sales',key='id',grain=['id'],lineage=['supplied-r1'],qualifications=['Synthetic; supplied observations'],revision='r1')])

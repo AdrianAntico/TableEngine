@@ -12,13 +12,13 @@ ti_validate_pivot_view <- function(view,l) {
   if(!is.null(x$pinned)&&!x$pinned%in%c('left','right'))stop('PIVOT_COLUMN_PIN')
  };invisible(TRUE)
 }
-ti_propose_pivot_view <- function(document,expected_revision,operation_id,collapsed=NULL,row_order=NULL,columns=NULL){view=document$layout$pivot_view;if(is.null(view))view=list();for(k in c('collapsed','row_order','columns'))if(!is.null(get(k)))view[k]=list(get(k));ti_propose(document,expected_revision,operation_id,changes=list(pivot_view=view))}
-ti_pivot_measure <- function(field,method,authority,missing,numerator=NULL,denominator=NULL,weight=NULL) {
+propose_pivot_view <- function(document,expected_revision,operation_id,collapsed=NULL,row_order=NULL,columns=NULL){view=document$layout$pivot_view;if(is.null(view))view=list();for(k in c('collapsed','row_order','columns'))if(!is.null(get(k)))view[k]=list(get(k));propose(document,expected_revision,operation_id,changes=list(pivot_view=view))}
+pivot_measure <- function(field,method,authority,missing,numerator=NULL,denominator=NULL,weight=NULL) {
  m=list(field=field,method=method,authority=authority,missing=missing)
  for(k in c('numerator','denominator','weight'))if(!is.null(get(k)))m[[k]]=get(k)
  m
 }
-ti_pivot_contract <- function(grain,measures,rows_are_disjoint,precision='binary64',totals=list(),measure_axis='columns')list(grain=as.list(grain),measures=measures,rows_are_disjoint=rows_are_disjoint,precision=precision,totals=totals,measure_axis=measure_axis)
+pivot_contract <- function(grain,measures,rows_are_disjoint,precision='binary64',totals=list(),measure_axis='columns')list(grain=as.list(grain),measures=measures,rows_are_disjoint=rows_are_disjoint,precision=precision,totals=totals,measure_axis=measure_axis)
 ti_validate_pivot <- function(s,l) {
  c=l$pivot_contract;if(!length(c))return(invisible(TRUE))
  if(!setequal(names(c),c('grain','measures','rows_are_disjoint','precision','totals','measure_axis')))stop('PIVOT_CONTRACT_KEYS')
@@ -46,16 +46,16 @@ ti_validate_pivot <- function(s,l) {
  }
  invisible(TRUE)
 }
-ti_pivot_discover <- function(d) {
- ti_validate(d);s=Filter(function(s)s$id==d$layout$source,d$sources)[[1]]
- list(fields=s$fields,grain=s$grain,methods=as.list(c('sum','ratio','weighted_mean','count','distinct_count','supplied')),required=as.list(c('explicit authority per measure','disjoint observation grain','missing policy','binary64 calculation consent')),configured=d$layout$pivot_contract,supplied='No reduction; duplicate coordinates require upstream qualified aggregates',precision='Typed exact inputs retained. Decimal computation refused; use supplied aggregates.',operations=as.list(c('ti_propose_pivot','ti_commit_proposal','ti_command undo/redo','ti_save','ti_load')))
+pivot_discover <- function(d) {
+ validate(d);s=Filter(function(s)s$id==d$layout$source,d$sources)[[1]]
+ list(fields=s$fields,grain=s$grain,methods=as.list(c('sum','ratio','weighted_mean','count','distinct_count','supplied')),required=as.list(c('explicit authority per measure','disjoint observation grain','missing policy','binary64 calculation consent')),configured=d$layout$pivot_contract,supplied='No reduction; duplicate coordinates require upstream qualified aggregates',precision='Typed exact inputs retained. Decimal computation refused; use supplied aggregates.',operations=as.list(c('propose_pivot','commit_proposal','command undo/redo','save','load')))
 }
-ti_propose_pivot <- function(d,rows,columns,measures,expected_revision,operation_id,rows_are_disjoint,filters=NULL,totals=list(),measure_axis='columns') {
+propose_pivot <- function(d,rows,columns,measures,expected_revision,operation_id,rows_are_disjoint,filters=NULL,totals=list(),measure_axis='columns') {
  s=Filter(function(s)s$id==d$layout$source,d$sources)[[1]]
- changes=list(mode='pivot',rows=as.list(rows),columns=as.list(columns),values=lapply(measures,function(m)m$field),pivot_contract=ti_pivot_contract(s$grain,measures,rows_are_disjoint,totals=totals,measure_axis=measure_axis))
+ changes=list(mode='pivot',rows=as.list(rows),columns=as.list(columns),values=lapply(measures,function(m)m$field),pivot_contract=pivot_contract(s$grain,measures,rows_are_disjoint,totals=totals,measure_axis=measure_axis))
  if(!is.null(filters))changes$filters=filters
  if(length(d$layout$pivot_view)){view=d$layout$pivot_view;view$row_order=Filter(function(x)x$field%in%rows,view$row_order);changes$pivot_view=view}
- ti_propose(d,expected_revision,operation_id,changes)
+ propose(d,expected_revision,operation_id,changes)
 }
 ti_pivot_reduce <- function(rows,m) {
  fields=if(m$method=='ratio')c(m$numerator,m$denominator) else c(m$field,if(m$method=='weighted_mean')m$weight)
@@ -63,11 +63,11 @@ ti_pivot_reduce <- function(rows,m) {
  if(any(vapply(cells,function(cs)any(vapply(cs,function(x)x$type=='suppressed',logical(1))),logical(1))))stop('PIVOT_SUPPRESSED_INPUT')
  missing=vapply(cells,function(cs)any(vapply(cs,function(x)x$type=='missing',logical(1))),logical(1))
  if(m$method=='supplied'){if(length(rows)!=1L)stop('PIVOT_SUPPLIED_AGGREGATE_REQUIRED');return(cells[[1]][[1]])}
- if(any(missing)&&m$missing=='propagate')return(ti_cell(NA_real_))
+ if(any(missing)&&m$missing=='propagate')return(cell(NA_real_))
  cells=cells[!missing]
- if(m$method=='count')return(ti_cell(as.integer(length(cells))))
- if(m$method=='distinct_count')return(ti_cell(as.integer(length(unique(vapply(cells,function(cs)ti_json(cs[[1]]),character(1)))))))
- if(!length(cells))return(ti_cell(NA_real_))
+ if(m$method=='count')return(cell(as.integer(length(cells))))
+ if(m$method=='distinct_count')return(cell(as.integer(length(unique(vapply(cells,function(cs)ti_json(cs[[1]]),character(1)))))))
+ if(!length(cells))return(cell(NA_real_))
  flat=unlist(cells,recursive=FALSE)
  if(any(!vapply(flat,function(x)x$type%in%c('integer','number'),logical(1))))stop('PIVOT_BINARY64_INPUT_REQUIRED: exact decimals require supplied aggregates')
  if(any(vapply(flat,function(x)x$type=='integer'&&abs(as.numeric(x$raw))>2^53,logical(1))))stop('PIVOT_INTEGER_PRECISION')
@@ -76,7 +76,7 @@ ti_pivot_reduce <- function(rows,m) {
  else if(m$method=='ratio'){parts=dt[,list(n=sum(v1),d=sum(v2))];value=if(parts$d==0)NA_real_ else parts$n/parts$d}
  else {if(any(dt$v2<0))stop('PIVOT_NEGATIVE_WEIGHT');parts=dt[,list(n=sum(v1*v2),d=sum(v2))];value=if(parts$d==0)NA_real_ else parts$n/parts$d}
  if(is.nan(value)||(!is.na(value)&&!is.finite(value)))stop('PIVOT_NONFINITE_RESULT')
- ti_cell(as.numeric(value))
+ cell(as.numeric(value))
 }
 .ti_compute_pivot_uncached <- function(s,l,selected,limit) {
  c=l$pivot_contract;ti_validate_pivot(s,l);scopes=c(list(list(rows_depth=length(l$rows),columns_depth=length(l$columns))),c$totals);out=list()
@@ -88,7 +88,7 @@ ti_pivot_reduce <- function(rows,m) {
   for(i in seq_len(nrow(parts))) {
    rows=selected[parts$indices[[i]]];coords=rows[[1]]$values[dims];if(!length(coords))coords=setNames(list(),character())
    values=setNames(lapply(c$measures,function(m)ti_pivot_reduce(rows,m)),vapply(c$measures,function(m)m$field,character(1)))
-   out[[length(out)+1L]]=list(coordinates=coords,values=values,row_id=ti_cell(ti_json(list(scope,parts$coordinate[i]))),scope=scope,kind=if(ti_equal(scope,scopes[[1]]))'detail' else 'total',observation_count=length(rows))
+   out[[length(out)+1L]]=list(coordinates=coords,values=values,row_id=cell(ti_json(list(scope,parts$coordinate[i]))),scope=scope,kind=if(ti_equal(scope,scopes[[1]]))'detail' else 'total',observation_count=length(rows))
   }
  }
  if(length(out))out=out[order(vapply(out,function(x)ti_json(list(x$scope,x$coordinates)),character(1)),method='radix')]

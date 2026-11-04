@@ -1,7 +1,7 @@
 import copy
 import pytest
-import tableintelligence as ti
-import tableintelligence.pivot as pivot
+import tableengine as ti
+import tableengine.pivot as pivot
 from test_pivot_compute import source,arranged,measures
 
 @pytest.fixture(autouse=True)

@@ -1,6 +1,6 @@
 import copy
 import pytest
-import tableintelligence as ti
+import tableengine as ti
 from test_pivot_compute import arranged
 
 def test_discovery_owns_every_nested_result():

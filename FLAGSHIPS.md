@@ -1,30 +1,30 @@
-# Three installed TableIntelligence experiences
+# Three installed TableEngine experiences
 
 Install the R or Python core with its existing dependencies. No checkout, SC adapter, RI package, browser or network is needed to run these examples. All inputs are installed, supplied synthetic data; both languages use identical fixture bytes.
 
 Python:
 ```text
-python -m tableintelligence.flagship_examples --output NEW_DIRECTORY
+python -m tableengine.flagship_examples --output NEW_DIRECTORY
 ```
 For an isolated `--target` install, use its exact directory in this process-local Python invocation. This does not change global Python configuration:
 
 ```python
 import sys
 sys.path.insert(0, r"PATH_TO_INSTALLED_TARGET")
-from tableintelligence.flagship_examples import run
+from tableengine.flagship_examples import run
 run(r"NEW_DIRECTORY")
 ```
- Discover the command through `tableintelligence.capabilities()['examples']`. Read this guide with `importlib.resources.files('tableintelligence').joinpath('FLAGSHIPS.md')`.
+ Discover the command through `tableengine.capabilities()['examples']`. Read this guide with `importlib.resources.files('tableengine').joinpath('FLAGSHIPS.md')`.
 
 R, after loading the intended installed library:
 ```r
-library(tableintelligence)
-source(system.file('examples/flagships.R', package='tableintelligence'))
+library(TableEngine)
+source(system.file('examples/flagships.R', package='TableEngine'))
 run_flagships('NEW_DIRECTORY')
 ```
-`ti_capabilities()$examples` exposes that installed script. The script also accepts one fresh output path when invoked with Rscript. Read the installed guide at `system.file('doc/FLAGSHIPS.md', package='tableintelligence')`.
+`capabilities()$examples` exposes that installed script. The script also accepts one fresh output path when invoked with Rscript. Read the installed guide at `system.file('doc/FLAGSHIPS.md', package='TableEngine')`.
 
-The output directory must not exist; no prior experience is overwritten. Each experience writes TableSpec JSON plus a supplied-value preview plan. `RESULTS.json` records the completed workflow. These are usable core documents, not an embedded UI: open a saved file with `load` / `ti_load`, inspect `preview` / `ti_preview`, continue through guarded proposals, or provide it to your separately installed SC renderer or RI-owned consumer. No production owner adapter is silently downloaded.
+The output directory must not exist; no prior experience is overwritten. Each experience writes TableSpec JSON plus a supplied-value preview plan. `RESULTS.json` records the completed workflow. These are usable core documents, not an embedded UI: open a saved file with `load` / `load`, inspect `preview` / `preview`, continue through guarded proposals, or provide it to your separately installed SC renderer or RI-owned consumer. No production owner adapter is silently downloaded.
 
 ## Analytical exploration
 

@@ -1,4 +1,4 @@
-import tableintelligence as ti
+import tableengine as ti
 
 def test_public_studio_discovery_names_general_owner_entry():
     info=ti.studio_capabilities()

@@ -1,7 +1,7 @@
 """Compare installed R/Python gallery outputs, exact sources and published assets."""
 import argparse,json,re,hashlib
 from pathlib import Path
-import tableintelligence as ti
+import tableengine as ti
 
 def check(root,python_output,r_output):
  root=Path(root);py=Path(python_output);r=Path(r_output)

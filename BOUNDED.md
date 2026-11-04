@@ -5,7 +5,7 @@ This successor adds a generic SC-owned bounded-record Studio in both languages. 
 ## Public Python path
 
 ```python
-import tableintelligence as ti
+import tableengine as ti
 import polars as pl
 provider = ti.WindowSource(
     pl.DataFrame({'specimen': ['a', 'b'], 'estimate': [0.0, 1.25]}),
@@ -25,25 +25,25 @@ Import `server` from the explicitly selected local SC adapter `sc-owned-studio/b
 ## Public R path
 
 ```r
-library(tableintelligence)
-provider <- ti_window_source(
+library(TableEngine)
+provider <- window_source(
   data.table::data.table(specimen=c('a','b'), estimate=c(0,1.25)),
   source_id='assay', revision='v1', key='specimen', grain='specimen',
   qualifications='Supplied estimates; no causal inference', max_window=25L)
-document <- ti_window_document(provider, 'assay_owner', 'Assay owner v1')
-response <- ti_window_fetch(document, list(assay_owner=provider), '1')
+document <- window_document(provider, 'assay_owner', 'Assay owner v1')
+response <- window_fetch(document, list(assay_owner=provider), '1')
 source(file.path(adapter_root, 'sc-owned-studio/bounded-host.R'))
 app <- sc_window_studio(document, save_path, list(assay_owner=provider), adapter_root)
 shiny::runApp(app)
 ```
 
-The neutral entry is `ti_window_studio(document, adapter, save_path, resolvers, ...)`. The real native Shiny example is `demos/bounded.R`. No Python host or full row payload is used by that R application. Save uses the existing immutable revision archives; R deliberately does not overwrite a shared current-file pointer. Reopen an exact archive through `ti_load`/`load` and pass its resolver registry to Studio. Current-page selection is transient, stays typed across page changes and is never a saved default.
+The neutral entry is `window_studio(document, adapter, save_path, resolvers, ...)`. The real native Shiny example is `demos/bounded.R`. No Python host or full row payload is used by that R application. Save uses the existing immutable revision archives; R deliberately does not overwrite a shared current-file pointer. Reopen an exact archive through `load`/`load` and pass its resolver registry to Studio. Current-page selection is transient, stays typed across page changes and is never a saved default.
 
 Both interfaces expose projection, one sort key plus automatic identity tie-break, exact typed filter, page size, previous/next, selection, design undo/redo and save. Public commands support multiple sort keys and filters. Raw integer filter text is preserved until native decoding; R integer filters currently require native 32-bit integer range. Empty results retain honest full/filtered counts. Non-record remote layouts refuse rather than pretending a partial page is a full pivot/tree.
 
 ## Scientific annotations
 
-`suppressed(reason)` / `ti_suppressed(reason)` encode `{type: 'suppressed', raw: null, reason: ...}`. They are distinct from missing and zero; the suppressed raw value is not retained in the annotated source. Use `annotate_source` / `ti_annotate_source` with typed row identity, field and reason. Identity suppression refuses. This is an explicit caller decision, never an inferred privacy rule.
+`suppressed(reason)` / `suppressed(reason)` encode `{type: 'suppressed', raw: null, reason: ...}`. They are distinct from missing and zero; the suppressed raw value is not retained in the annotated source. Use `annotate_source` / `annotate_source` with typed row identity, field and reason. Identity suppression refuses. This is an explicit caller decision, never an inferred privacy rule.
 
 Supply `subtotals` on that same operation as records with `id`, `label`, `authority`, `scope`, `qualifications` and a `values` map of typed scalars. They are not observations, never participate in grouping/pivots/counts, and retain original scope under filters. Native R and Python Studio display them separately with an explicit “not recomputed” disclosure. The consumer must supply valid scientific totals; TI calculates none.
 

@@ -5,8 +5,8 @@ The installed gallery executes this sequence in both languages. The screenshots 
 | Step | Operation and observed outcome |
 | --- | --- |
 | 1. Human creates and saves | Two different-schema branches; human pins and sets the Member width to 240. `human-saved.json`, revision 2. |
-| 2. Agent reopens | `load` / `ti_load` reads the latest shared document. |
-| 3. Agent proposes | `propose_branch` / `ti_propose_branch` targets only `evidence`: reorder fields and width 300. |
+| 2. Agent reopens | `load` / `load` reads the latest shared document. |
+| 3. Agent proposes | `propose_branch` / `propose_branch` targets only `evidence`: reorder fields and width 300. |
 | 4. Old revision refuses | The proposal made before the human's width change raises `STALE_REVISION`; revision and sources are unchanged. |
 | 5. Read and retry | Reopen the latest document and create a fresh proposal against its revision. No automatic overwrite or guessed merge. |
 | 6. Commit | Evidence changes; assumptions branch, human width, source values and qualifications remain exactly unchanged. |
@@ -26,7 +26,7 @@ Only `evidence.fields` and `evidence.column_state.widths.evidence` change in the
 ### Python continuation
 
 ```python
-import tableintelligence as ti
+import tableengine as ti
 d = ti.load('gallery-python/human-saved.json')
 p = ti.propose_branch(d, 'evidence', {
     'fields':['qualification','evidence'],
@@ -39,14 +39,14 @@ ti.save(changed, 'continued-python.json')
 ### R continuation
 
 ```r
-library(tableintelligence)
-d = ti_load('gallery-r/human-saved.json')
-p = ti_propose_branch(d, 'evidence', list(
+library(TableEngine)
+d = load('gallery-r/human-saved.json')
+p = propose_branch(d, 'evidence', list(
     fields=list('qualification','evidence'),
     column_state=list(widths=list(evidence=300L))),
     d$revision, 'agent-current')
-changed = ti_commit_proposal(d, p)
-ti_save(changed, 'continued-r.json')
+changed = commit_proposal(d, p)
+save(changed, 'continued-r.json')
 ```
 
 ## Actual keyboard authoring

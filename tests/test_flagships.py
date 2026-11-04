@@ -1,5 +1,5 @@
-from tableintelligence.flagship_examples import run
-from tableintelligence import load,preview,capabilities
+from tableengine.flagship_examples import run
+from tableengine import load,preview,capabilities
 import pytest
 
 def test_installed_flagship_workflows(tmp_path):

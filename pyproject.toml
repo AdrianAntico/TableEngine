@@ -2,12 +2,12 @@
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 [project]
-name = "tableintelligence"
-version = "0.2.0"
+name = "tableengine"
+version = "1.0.0"
 description = "Portable table semantics and guarded authoring"
 requires-python = ">=3.11"
 dependencies = ["polars>=1", "jsonschema>=4"]
 [tool.setuptools.packages.find]
 where = ["python"]
 [tool.setuptools.package-data]
-tableintelligence = ["*.json", "*.html", "*.md"]
+tableengine = ["*.json", "*.html", "*.md"]

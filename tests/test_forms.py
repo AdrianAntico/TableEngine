@@ -1,7 +1,7 @@
 import copy
 from pathlib import Path
 import pytest
-import tableintelligence as ti
+import tableengine as ti
 ROOT=Path(__file__).resolve().parents[1]
 def load(name='analytical'):return ti.load(ROOT/'demos'/f'{name}.json')
 def test_hierarchy_headers_and_scientific_scope():

@@ -1,9 +1,9 @@
 # Persistent views over TI cells; VI owns chart construction and rendering.
-ti_exploration_views <- function() lapply(c('table','bar','heatmap'),function(kind)list(id=switch(kind,table='table',bar='bars',heatmap='matrix'),kind=kind,measure=NULL,scope=if(kind=='table')'pivot' else 'detail',presentation=list()))
+exploration_views <- function() lapply(c('table','bar','heatmap'),function(kind)list(id=switch(kind,table='table',bar='bars',heatmap='matrix'),kind=kind,measure=NULL,scope=if(kind=='table')'pivot' else 'detail',presentation=list()))
 
-ti_exploration_discover <- function(document) {
- ti_validate(document);l=document$layout;views=l$views;if(!length(views))views=ti_exploration_views()
- ti_clone(list(views=views,kinds=as.list(c('table','bar','heatmap')),maximum_views=6L,required_table_views=1L,dimensions=list(rows=l$rows,columns=l$columns),measures=l$pivot_contract$measures,scope=list(table='pivot',bar='detail',heatmap='detail'),operations=list(inspect='ti_view_plan',propose='ti_propose_view',apply='ti_commit_proposal',history='ti_command',persist=as.list(c('ti_save','ti_load'))),presentation=list(theme=as.list(c('inherit','studio','aurora','nocturne')),height=list(240L,720L),labels='boolean',title='1 to 120 characters',orientation=as.list(c('horizontal','vertical')),row_order='heatmap: complete permutation of axis_members.rows ids; [] resets',column_order='heatmap: complete permutation of axis_members.columns ids; [] resets'),boundary='TI selects exact computed cells. Optional VI renders charts. No inferred contributing observation identities.'))
+exploration_discover <- function(document) {
+ validate(document);l=document$layout;views=l$views;if(!length(views))views=exploration_views()
+ ti_clone(list(views=views,kinds=as.list(c('table','bar','heatmap')),maximum_views=6L,required_table_views=1L,dimensions=list(rows=l$rows,columns=l$columns),measures=l$pivot_contract$measures,scope=list(table='pivot',bar='detail',heatmap='detail'),operations=list(inspect='view_plan',propose='propose_view',apply='commit_proposal',history='command',persist=as.list(c('save','load'))),presentation=list(theme=as.list(c('inherit','studio','aurora','nocturne')),height=list(240L,720L),labels='boolean',title='1 to 120 characters',orientation=as.list(c('horizontal','vertical')),row_order='heatmap: complete permutation of axis_members.rows ids; [] resets',column_order='heatmap: complete permutation of axis_members.columns ids; [] resets'),boundary='TI selects exact computed cells. Optional VI renders charts. No inferred contributing observation identities.'))
 }
 
 .ti_axis_members <- function(rows,fields) {
@@ -47,9 +47,18 @@ ti_exploration_discover <- function(document) {
  invisible(TRUE)
 }
 
-ti_propose_view <- function(document,view_id,expected_revision,operation_id,changes=NULL,create=NULL,remove=FALSE) {
- ti_validate(document)
- views=ti_clone(document$layout$views);if(!length(views))views=ti_exploration_views()
+propose_view <- function(document,view_id,expected_revision,operation_id,changes=NULL,create=NULL,remove=FALSE,measure,title,theme,height,labels,orientation,row_order,column_order,kind,scope) {
+ validate(document)
+ presentation=.ti_supplied(c('title','theme','height','labels','orientation','row_order','column_order'))
+ formal=!missing(measure)||length(presentation)||!missing(kind)||!missing(scope)
+ if(formal&&(!missing(changes)||!missing(create)||isTRUE(remove)))stop('CHANGES_OR_FORMALS')
+ if(!missing(kind)||!missing(scope)){
+  if(missing(kind))stop('VIEW_KIND_SCOPE')
+  create=list(id=view_id,kind=kind,measure=if(missing(measure))NULL else measure,scope=if(missing(scope)) if(identical(kind,'table'))'pivot' else 'detail' else scope,presentation=presentation)
+ } else if(formal){
+  changes=list();if(!missing(measure))changes['measure']=list(measure);if(length(presentation))changes$presentation=presentation
+ }
+ views=ti_clone(document$layout$views);if(!length(views))views=exploration_views()
  hits=which(vapply(views,function(v)identical(v$id,view_id),logical(1)))
  if(sum(c(!is.null(changes),!is.null(create),isTRUE(remove)))!=1L)stop('VIEW_OPERATION')
  if(!is.null(create)){
@@ -62,13 +71,13 @@ ti_propose_view <- function(document,view_id,expected_revision,operation_id,chan
    for(k in names(changes))views[[hits]][k]=ti_clone(changes[k])
   }
  }
- ti_propose(document,expected_revision,operation_id,changes=list(views=views))
+ propose(document,expected_revision,operation_id,changes=list(views=views))
 }
 
-ti_view_plan <- function(document) {
- ti_validate(document);layout=document$layout;views=layout$views;if(!length(views))views=ti_exploration_views()
+view_plan <- function(document) {
+ validate(document);layout=document$layout;views=layout$views;if(!length(views))views=exploration_views()
  .ti_validate_views(views,layout)
- plan=ti_preview(document,limit=10000)
+ plan=preview(document,limit=10000)
  if(isTRUE(plan$truncated)||length(plan$pivot)>=10000L)stop('VIEW_PARTIAL_PIVOT')
  source=Filter(function(s)s$id==layout$source,document$sources)[[1]]
  fields=setNames(source$fields,vapply(source$fields,function(f)f$id,character(1)))

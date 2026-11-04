@@ -1,13 +1,19 @@
 """Portable reviewable proposals over the existing guarded command engine."""
 import copy, hashlib
-from .core import validate, command, preview, canonical, TableError
+from .core import validate, command, preview, canonical, TableError, collect_layout, _MISSING
 
 def _digest(value):
     return hashlib.sha256(canonical(value).encode()).hexdigest()
 
-def propose(document, *, expected_revision, operation_id, changes=None, action='set'):
+def propose(document, *, expected_revision, operation_id, changes=None, action='set', source=_MISSING, mode=_MISSING, rows=_MISSING, columns=_MISSING, values=_MISSING, filters=_MISSING, detail=_MISSING, controls=_MISSING, branches=_MISSING, parent_field=_MISSING, headers=_MISSING, column_state=_MISSING, window=_MISSING, pinned_rows=_MISSING, presentation=_MISSING, pivot_contract=_MISSING, pivot_view=_MISSING, views=_MISSING):
+    """Review one layout command before commit. Layout keys are real arguments.
+
+    The stored proposal keeps ``changes`` as the operation record so commit can
+    replay it. Do not pass ``changes`` together with layout arguments.
+    """
     validate(document)
     if expected_revision != document['revision']:raise TableError('STALE_REVISION')
+    changes=collect_layout(changes, source=source, mode=mode, rows=rows, columns=columns, values=values, filters=filters, detail=detail, controls=controls, branches=branches, parent_field=parent_field, headers=headers, column_state=column_state, window=window, pinned_rows=pinned_rows, presentation=presentation, pivot_contract=pivot_contract, pivot_view=pivot_view, views=views)
     request=dict(expected_revision=expected_revision,operation_id=operation_id,changes=copy.deepcopy(changes),action=action)
     candidate=command(document,**request)
     binding=dict(document_id=document['id'],base_revision=document['revision'],base_fingerprint=_digest(document),command=request)
@@ -28,8 +34,12 @@ def commit_proposal(document, proposal):
     if b['base_fingerprint']!=_digest(document):raise TableError('PROPOSAL_BASE_CHANGED')
     return command(document,**copy.deepcopy(request))
 
-def propose_branch(document, branch_id, changes, *, expected_revision, operation_id):
+def propose_branch(document, branch_id, changes=None, *, expected_revision, operation_id, source=_MISSING, parent_field=_MISSING, member=_MISSING, child_field=_MISSING, fields=_MISSING, column_state=_MISSING):
+    """Change one detail branch. Pass source, parent_field, member, child_field, fields, or column_state."""
     validate(document)
+    named={k:copy.deepcopy(v) for k,v in dict(source=source,parent_field=parent_field,member=member,child_field=child_field,fields=fields,column_state=column_state).items() if v is not _MISSING}
+    if named and changes is not None:raise TableError('CHANGES_OR_FORMALS')
+    if named:changes=named
     if not isinstance(changes,dict) or not changes or not set(changes)<={'source','parent_field','member','child_field','fields','column_state'}:raise TableError('BRANCH_CHANGES')
     branches=copy.deepcopy(document['layout']['branches'])
     matches=[b for b in branches if b['id']==branch_id]

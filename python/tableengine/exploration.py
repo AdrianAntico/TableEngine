@@ -5,7 +5,7 @@ It never reduces cells, infers contributing observations, or fills absent values
 """
 import copy
 import hashlib
-from .core import TableError, canonical, validate, preview
+from .core import TableError, canonical, validate, preview, _MISSING
 from .authoring import propose
 
 
@@ -61,9 +61,26 @@ def validate_views(views, layout, source=None):
     if views and sum(v['kind']=='table' for v in views)!=1:raise TableError('VIEW_ONE_TABLE_REQUIRED')
 
 
-def propose_view(document, view_id, *, expected_revision, operation_id, changes=None, create=None, remove=False):
-    """Edit one view while preserving every unrelated descriptor and analytical field."""
+def propose_view(document, view_id, *, expected_revision, operation_id, changes=None, create=None, remove=False, measure=_MISSING, title=_MISSING, theme=_MISSING, height=_MISSING, labels=_MISSING, orientation=_MISSING, row_order=_MISSING, column_order=_MISSING, kind=_MISSING, scope=_MISSING):
+    """Edit one view while preserving every unrelated descriptor and analytical field.
+
+    Pass measure and presentation properties directly. title is 1–120 characters.
+    theme is inherit, studio, aurora, or nocturne. height is an integer from 240
+    to 720. labels is boolean. orientation is horizontal or vertical for bars.
+    row_order and column_order are complete heatmap permutations, or empty to reset.
+    Pass kind to create a view (table, bar, or heatmap). remove=True deletes one view.
+    """
     validate(document)
+    presentation={k:copy.deepcopy(v) for k,v in dict(title=title,theme=theme,height=height,labels=labels,orientation=orientation,row_order=row_order,column_order=column_order).items() if v is not _MISSING}
+    formal=measure is not _MISSING or bool(presentation) or kind is not _MISSING or scope is not _MISSING
+    if formal and (changes is not None or create is not None or remove is True):raise TableError('CHANGES_OR_FORMALS')
+    if kind is not _MISSING or scope is not _MISSING:
+        if kind is _MISSING:raise TableError('VIEW_KIND_SCOPE')
+        create=dict(id=view_id,kind=kind,measure=None if measure is _MISSING else copy.deepcopy(measure),scope=scope if scope is not _MISSING else ('pivot' if kind=='table' else 'detail'),presentation=presentation)
+    elif formal:
+        changes={}
+        if measure is not _MISSING:changes['measure']=copy.deepcopy(measure)
+        if presentation:changes['presentation']=presentation
     views=copy.deepcopy(document['layout'].get('views') or exploration_views())
     hits=[i for i,v in enumerate(views) if v['id']==view_id]
     if sum((changes is not None,create is not None,remove is True))!=1:raise TableError('VIEW_OPERATION')

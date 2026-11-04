@@ -2,7 +2,7 @@
 from pathlib import Path
 import argparse,json
 import polars as pl
-import tableintelligence as ti
+import tableengine as ti
 
 def run(output):
     out=Path(output);out.mkdir(parents=True,exist_ok=False)
@@ -17,7 +17,7 @@ def run(output):
     assert grouped['sources'][0]['fields'][2]['unit']=='observations'
     # 4. Persist and continue through the same guarded public contract.
     ti.save(grouped,out/'grouped.json');reopened=ti.load(out/'grouped.json')
-    choices=ti.recommend(reopened,'compare',{'region':'row','n':'measure'})
+    choices=ti.recommend(reopened,'compare',rows=['region'],measures=['n'])
     undo=ti.commit_proposal(reopened,ti.propose(reopened,expected_revision=1,operation_id='undo',action='undo'))
     redo=ti.commit_proposal(undo,ti.propose(undo,expected_revision=2,operation_id='redo',action='redo'))
     assert redo['layout']==grouped['layout'];ti.save(redo,out/'continued.json')

@@ -1,11 +1,21 @@
 """Explainable representation suggestions; no scientific rule selection."""
-from .core import validate,command,preview,canonical
+from .core import validate,command,preview,canonical,_MISSING
 import copy
 import hashlib
-def discover(document,intent,bindings=None):
+def discover(document,*,compare=False,inspect_records=False,supporting_detail=False,hierarchical=False,nonadditive=False,attributes=False,sections=False,rows=_MISSING,columns=_MISSING,values=_MISSING,parent_field=_MISSING,branches=_MISSING):
+    """Suggest representations from explicit intent flags and optional shelves.
+
+    Flags are compare, inspect_records, supporting_detail, hierarchical,
+    nonadditive, attributes, and sections. Pass rows, columns, values,
+    parent_field, or branches to attach an executable command for each suggestion.
+    """
     validate(document)
-    allowed={'compare','inspect_records','supporting_detail','hierarchical','nonadditive','attributes','sections'}
-    if not isinstance(intent,dict) or not set(intent)<=allowed or any(type(v)!=bool for v in intent.values()):raise ValueError('INTENT_FLAGS')
+    intent=dict(compare=compare,inspect_records=inspect_records,supporting_detail=supporting_detail,hierarchical=hierarchical,nonadditive=nonadditive,attributes=attributes,sections=sections)
+    if any(type(v)!=bool for v in intent.values()):raise ValueError('INTENT_FLAGS')
+    supplied={k:copy.deepcopy(v) for k,v in dict(rows=rows,columns=columns,values=values,parent_field=parent_field,branches=branches).items() if v is not _MISSING}
+    bindings=None
+    if supplied:
+        bindings={k:copy.deepcopy(supplied[k]) if k in supplied else copy.deepcopy(document['layout'][k]) for k in ('rows','columns','values','parent_field','branches')}
     suggestions=[]
     def add(mode,reason,requires=None,supported=True):suggestions.append(dict(representation=mode,reason=reason,requires=requires or [],supported=supported))
     if intent.get('hierarchical'):add('hierarchy','Preserves explicit parent-child identity and aligned measures.',['declared parent field','valid parent identities'])

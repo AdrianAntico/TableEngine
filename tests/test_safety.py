@@ -1,7 +1,7 @@
 import copy,json
 from pathlib import Path
 import pytest
-import tableintelligence as ti
+import tableengine as ti
 ROOT=Path(__file__).resolve().parents[1]
 def test_persist_retry_after_later_user_change(tmp_path):
     d=ti.load(ROOT/'fixtures/records.json')
@@ -12,7 +12,7 @@ def test_persist_retry_after_later_user_change(tmp_path):
     assert ti.command(d,**cmd)==d
     assert d['layout']['values']==['n']
 def test_atomic_save_failure_preserves_old(tmp_path,monkeypatch):
-    import tableintelligence.core as core
+    import tableengine.core as core
     d=ti.load(ROOT/'fixtures/records.json');p=tmp_path/'d';ti.save(d,p);before=p.read_bytes()
     def refuse(*args):raise OSError('synthetic replace failure')
     monkeypatch.setattr(core.os,'replace',refuse)

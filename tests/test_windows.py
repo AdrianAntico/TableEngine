@@ -1,8 +1,8 @@
 import threading
 import polars as pl
 import pytest
-from tableintelligence.windows import WindowSource,WindowSession
-from tableintelligence import TableError
+from tableengine.windows import WindowSource,WindowSession
+from tableengine import TableError
 def source():return WindowSource(pl.DataFrame({'id':[3,1,2,4],'group':['a','a','b','b'],'v':[0.0,0.0,None,2.0]}),source_id='s',revision='r1',key='id',grain=['id'],qualifications=['Synthetic'],max_window=2)
 def test_windows_deterministic_bounded_cached():
     s=source();q=s.query(order=[{'field':'group','descending':False}],columns=['v'])

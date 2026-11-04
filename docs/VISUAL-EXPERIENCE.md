@@ -1,6 +1,6 @@
 # Persistent presentation, real output
 
-These are actual screenshots from installed TableIntelligence documents rendered by the separately maintained SC native adapter. TI owns the saved semantics and named authoring contract; SC owns rendering. No private SC runtime is distributed here.
+These are actual screenshots from installed TableEngine documents rendered by the separately maintained SC native adapter. TI owns the saved semantics and named authoring contract; SC owns rendering. No private SC runtime is distributed here.
 
 ## Scientific comparison
 
@@ -24,7 +24,7 @@ The installed example reuses the scoped continuation document: reordered support
 
 ## Reproduce
 
-Run `python -m tableintelligence.presentation_examples --output NEW_DIRECTORY`, or source installed `examples/presentation.R` and call `run_presentation("NEW_DIRECTORY")`. Eight light/dark documents cover the three experiences and the matrix. See [named properties and equivalent R/Python authoring](PRESENTATION.md). Actual interactive rendering requires a compatible separately authorized SC adapter; the core produces persistent specifications and preview plans.
+Run `python -m tableengine.presentation_examples --output NEW_DIRECTORY`, or source installed `examples/presentation.R` and call `run_presentation("NEW_DIRECTORY")`. Eight light/dark documents cover the three experiences and the matrix. See [named properties and equivalent R/Python authoring](PRESENTATION.md). Actual interactive rendering requires a compatible separately authorized SC adapter; the core produces persistent specifications and preview plans.
 
 Native Studio's named presentation controls use Preview, Apply and Cancel. Cancel restores the current saved design; Apply creates a semantic revision. Undo/redo and save/reopen preserve the presentation alongside the existing design. Keyboard checks covered numeric-cell traversal and hierarchy Enter/Space; this is not screen-reader certification or a claim about every device.
 

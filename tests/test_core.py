@@ -3,7 +3,7 @@ from decimal import Decimal
 from pathlib import Path
 import pytest
 import polars as pl
-import tableintelligence as ti
+import tableengine as ti
 ROOT=Path(__file__).resolve().parents[1]
 @pytest.fixture
 def doc():return ti.load(ROOT/'fixtures/records.json')

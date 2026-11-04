@@ -1,14 +1,14 @@
 """Three saved experiences through installed public TI APIs; no renderer adapter."""
 from pathlib import Path
 import copy,json,sys
-import tableintelligence as ti
+import tableengine as ti
 
 def build(root,output):
  root=Path(root);output=Path(output);output.mkdir(exist_ok=False);receipts={}
  for name in ['analytical','scientific']:
   d=ti.load(root/'demos'/f'{name}.json')
-  roles={'parent':'parent','baseline':'measure','scenario':'measure'} if name=='analytical' else {'entity':'row','period':'column','estimate':'measure','lower':'measure','upper':'measure','sample_n':'measure'}
-  found=ti.recommend(d,'explore' if name=='analytical' else 'compare',roles)
+  kwargs=dict(parent='parent',measures=['baseline','scenario']) if name=='analytical' else dict(rows=['entity'],columns=['period'],measures=['estimate','lower','upper','sample_n'])
+  found=ti.recommend(d,'explore' if name=='analytical' else 'compare',**kwargs)
   mode='hierarchy' if name=='analytical' else 'comparison';choice=next(x for x in found['recommendations'] if x['representation']==mode and x['executable'])
   proposal=ti.propose(d,**choice['command']);next_doc=ti.commit_proposal(d,proposal)
   assert next_doc['sources']==d['sources']

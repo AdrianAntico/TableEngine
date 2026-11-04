@@ -3,22 +3,22 @@
 Generate the light/dark flagship documents through installed public APIs:
 
 ```sh
-python -m tableintelligence.presentation_examples --output NEW_DIRECTORY
+python -m tableengine.presentation_examples --output NEW_DIRECTORY
 ```
 
 ```r
-source(system.file("examples", "presentation.R", package = "tableintelligence"))
+source(system.file("examples", "presentation.R", package = "tableengine"))
 run_presentation("NEW_DIRECTORY")
 ```
 
 These produce identical R/Python documents for hierarchy, pivot, scientific comparison and saved human-agent continuation. Render them only through a separately authorized compatible adapter.
 
-Use a reusable named style, or propose individual changes to an existing table. Settings are saved in `layout.presentation`; source values, units, qualifications, supplied totals and identities remain unchanged. `style_options()` / `ti_style_options()` return the portable property schema. No rendering dependency is needed to author or reopen a styled document.
+Use a reusable named style, or propose individual changes to an existing table. Settings are saved in `layout.presentation`; source values, units, qualifications, supplied totals and identities remain unchanged. `style_options()` / `style_options()` return the portable property schema. No rendering dependency is needed to author or reopen a styled document.
 
 ## Python
 
 ```python
-import tableintelligence as ti
+import tableengine as ti
 
 style = ti.table_style(
     theme="dark",
@@ -46,9 +46,9 @@ assert reopened == styled
 ## R
 
 ```r
-library(tableintelligence)
+library(TableEngine)
 
-style = ti_table_style(
+style = table_style(
   theme = "dark",
   variant = "scientific",
   density = "comfortable",
@@ -58,16 +58,16 @@ style = ti_table_style(
   title = "Scientific comparison",
   subtitle = "Supplied estimates, ranges and qualifications"
 )
-proposal = ti_propose_style(
+proposal = propose_style(
   document = document,
   expected_revision = document$revision,
   operation_id = "presentation-dark",
   style = style
 )
 # Inspect proposal$diff and proposal$plan before committing.
-styled = ti_commit_proposal(document, proposal)
-ti_save(styled, "styled-table.json")
-reopened = ti_load("styled-table.json")
+styled = commit_proposal(document, proposal)
+save(styled, "styled-table.json")
+reopened = load("styled-table.json")
 stopifnot(identical(reopened, styled))
 ```
 
@@ -77,7 +77,7 @@ stopifnot(identical(reopened, styled))
 
 Themes: light/dark. Purpose variants: auto/scientific/exploration/ledger. Density: compact/comfortable/spacious. Fonts: system/serif/mono. Font size: 12–22. Accents: teal/blue/violet. Grid: horizontal/both/minimal. Numerical alignment: left/right. Units: header/context. Declared uncertainty: emphasized/plain. Context: expanded/compact. Context compaction never removes qualifications.
 
-Conditional annotations use an explicitly supplied typed equality and a human-readable label, through `cell_style` / `ti_cell_style`. They do not infer thresholds, statistical significance, or aggregation rules. The same exact decimal and identifier encodings remain in the document.
+Conditional annotations use an explicitly supplied typed equality and a human-readable label, through `cell_style` / `cell_style`. They do not infer thresholds, statistical significance, or aggregation rules. The same exact decimal and identifier encodings remain in the document.
 
 The isolated SC successor consumes these settings in native R Studio, resident Python Studio, and bounded-record R/Python hosts. All use the same presentation renderer and saved TableSpec. Bounded Preview, Apply and Cancel reuse the current bound page without a provider query; Query/Page/Resync keep their existing provider validation. Styling cached rows is not a source refresh. Remote representations remain records only. These SC assets are not distributed in this core package, and a canonical private SC installation is still pending. Other adapters and Office writers must negotiate presentation support separately. Current RI consumer preserves presentation settings in its scientific-context companion; this does not promise equivalent Office appearance or interactive controls. No SC runtime asset is included here.
 

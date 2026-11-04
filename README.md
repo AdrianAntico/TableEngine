@@ -1,10 +1,10 @@
-# TableIntelligence
+# TableEngine
 ![Native R pivot designer with grouped Community headers](docs/images/pivot-native-business-light.png)
 
-*Actual installed R/Shiny output: grouped Community headers, multiple authorized measures, hierarchy controls and shared persistent authoring. [Explore the current light/dark pivot gallery](docs/PIVOT-STUDIO.md). Studio remains a separately supplied private SC adapter; it is not bundled with TI.*
+*Actual installed R/Shiny output: grouped Community headers, multiple authorized measures, hierarchy controls and shared persistent authoring. [Explore the current light/dark pivot gallery](docs/PIVOT-STUDIO.md). Studio remains a separately supplied private SC adapter; it is not bundled with TableEngine.*
 
 
-**Authorized computational pivots:** [R/Python pivot guide](PIVOT.md). Explicit sums, ratios of sums, weighted means, counts and supplied scientific aggregates now share the persistent proposal lifecycle. Run `python -m tableintelligence.pivot_examples --output NEW_DIRECTORY`, or source the installed R `examples/pivot.R` and call `run_pivot(NEW_DIRECTORY)`. The isolated AG Grid Community designer is under development; it is not shipped in this core package.
+**Authorized computational pivots:** [R/Python pivot guide](PIVOT.md). Explicit sums, ratios of sums, weighted means, counts and supplied scientific aggregates now share the persistent proposal lifecycle. Run `python -m tableengine.pivot_examples --output NEW_DIRECTORY`, or source the installed R `examples/pivot.R` and call `run_pivot(NEW_DIRECTORY)`. The isolated AG Grid Community designer is under development; it is not shipped in this core package.
 
 ## A scientific table, with a style you can save
 
@@ -25,7 +25,7 @@ styled = ti.style_table(
 ```
 
 ```r
-styled = ti_style_table(
+styled = style_table(
   document = document,
   expected_revision = document$revision,
   operation_id = "scientific-dark",
@@ -36,9 +36,9 @@ styled = ti_style_table(
 )
 ```
 
-Use an existing validated `document`; [the presentation guide](docs/PRESENTATION.md) supplies complete proposal/save/reopen examples and property discovery. [Explore actual light/dark flagships and installed comparator views](docs/VISUAL-EXPERIENCE.md). Generate them with `python -m tableintelligence.presentation_examples --output NEW_DIRECTORY` or installed R `examples/presentation.R`. Interactive screenshots use the separate authorized SC adapter, which is not bundled into this core package.
+Use an existing validated `document`; [the presentation guide](docs/PRESENTATION.md) supplies complete proposal/save/reopen examples and property discovery. [Explore actual light/dark flagships and installed comparator views](docs/VISUAL-EXPERIENCE.md). Generate them with `python -m tableengine.presentation_examples --output NEW_DIRECTORY` or installed R `examples/presentation.R`. Interactive screenshots use the separate authorized SC adapter, which is not bundled into this core package.
 
-**Prepared data ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ a table you can explore, explain, save, and safely change.**
+**Prepared data → a table you can explore, explain, save, and safely change.**
 
 
 
@@ -50,11 +50,11 @@ Compare scenarios in a matrix. Open supporting records beneath one member. Keep 
 
 
 
-*Real local ShinyCapabilities rendering of an installed TI example. Six supplied observations; one separately supplied portfolio summary. No aggregation was inferred. The private SC adapter is optional and is not bundled with this standalone R/Python core.*
+*Real local ShinyCapabilities rendering of an installed TableEngine example. Six supplied observations; one separately supplied portfolio summary. No aggregation was inferred. The private SC adapter is optional and is not bundled with this standalone R/Python core.*
 
 
 
-[Eight-view gallery](docs/GALLERY.md) Ãƒâ€šÃ‚Â· [Five API categories](docs/API-LAYERS.md) Ãƒâ€šÃ‚Â· [Human + agent walkthrough](docs/COLLABORATION.md) Ãƒâ€šÃ‚Â· [Reproduce](docs/REPRODUCE.md) Ãƒâ€šÃ‚Â· [Capability index](#capability-index)
+[Eight-view gallery](docs/GALLERY.md) · [Five API categories](docs/API-LAYERS.md) · [Human + agent walkthrough](docs/COLLABORATION.md) · [Reproduce](docs/REPRODUCE.md) · [Capability index](#capability-index)
 
 
 
@@ -70,61 +70,82 @@ Compare scenarios in a matrix. Open supporting records beneath one member. Keep 
 
 
 
-Every view uses the same supplied source bundle. Missing pivot coordinates mean **not supplied**, never zero. A portfolio rate is explicitly supplied by its owner and remains separate from the six observations. [Open all eight views and their equivalent R/Python commands ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢](docs/GALLERY.md)
+Every view uses the same supplied source bundle. Missing pivot coordinates mean **not supplied**, never zero. A portfolio rate is explicitly supplied by its owner and remains separate from the six observations. [Open all eight views and their equivalent R/Python commands →](docs/GALLERY.md)
 
 
 
-## First table in five minutes
+## Ten steps, one saved clinic table
 
+Install with `python -m pip install .` or `R CMD INSTALL .`. Python uses Polars. R uses data.table. Attaching the R package masks `base::load`, `base::save`, and `base::capabilities`; call those with the `base::` prefix when you need them. The walkthrough below is the installed workflow: `python -m tableengine.workflows --output NEW_DIRECTORY`, or source `system.file("examples/workflows.R", package="TableEngine")` and call `run_workflows(NEW_DIRECTORY)`. A core `preview` is the supplied-value plan. It is not an interactive table. ShinyCapabilities renders and transports the studio; ReportIntelligence places and exports reports.
 
-
-Install the authenticated private source with `python -m pip install .` or `R CMD INSTALL .`; see [installation and verification](TESTING.md). Python uses Polars and jsonschema; R uses data.table, jsonlite and digest. No UI framework is required for these examples.
-
-
+1. Construct the table from prepared observations. The column name is the field id. A missing amount stays missing.
+2. Discover modes, field properties, and style properties with `layout_options()`, `source_field_options()`, and `style_options()`. `recommend(..., rows=, columns=, measures=)` and `discover(..., compare=, rows=, columns=, values=)` explain the next operation.
+3. Configure column order, widths, and headers as arguments of `propose`.
+4. Build an authorized pivot with `pivot_measure` and `propose_pivot`. The authority string and the missing policy are required. This walkthrough excludes missing visits from the sum and does not treat them as zero.
+5. Style theme, density, units, and title as arguments of `style_table`.
+6. Open the hierarchy with `mode="hierarchy"` and `parent_field`, and open supporting notes through a branch. The note source keeps its own grain.
+7. Change the subtitle without sending the theme, headers, or pivot again. `propose_branch(..., fields=)` narrows the note columns and leaves the headers in place.
+8. `save` writes the document.
+9. `load` returns the same scientific cells: the supplied zero is an integer, the summed zero is a number, and the missing amount is still missing.
+10. `studio(document, adapter, save_path)` hands the document to a caller-supplied adapter. `studio_capabilities()` names ShinyCapabilities as the interactive owner. The workflow does not claim a browser session.
 
 ```python
-
 import polars as pl
-
-import tableintelligence as ti
-
-source = ti.dataset(pl.DataFrame({'id':['north','south'], 'n':[200,150]}),
-
-    id='counts', key='id', grain=['id'], lineage=['Synthetic owner r1'],
-
-    qualifications=['Illustrative supplied counts'])
-
-table = ti.document([source])
-
-ti.save(table, 'my-table.json')
-
-table = ti.load('my-table.json')
-
+import tableengine as te
+observations = te.dataset(
+    pl.DataFrame({"id": ["a1", "a2", "b1"], "region": ["North", "North", "South"],
+                  "period": ["2024", "2025", "2024"], "amount": [10, None, 0],
+                  "parent": [None, "a1", None]}),
+    id="observations", key="id", grain=["id"], lineage=["Clinic owner r1"],
+    qualifications=["Supplied observations. Missing amount is not zero."],
+    field_metadata={"amount": {"unit": "visits", "definition": "Supplied visit count."}})
+table = te.document([observations], id="clinic")
+te.layout_options(); te.source_field_options(); te.style_options()
+te.recommend(table, "compare", rows=["region"], columns=["period"], measures=["amount"])
+designed = te.commit_proposal(table, te.propose(
+    table, expected_revision=0, operation_id="design",
+    column_state={"order": ["region", "period", "amount", "id", "parent"], "widths": {"amount": 160}},
+    headers=[{"id": "where", "label": "Where", "fields": ["region", "period"]}]))
+measure = te.pivot_measure("amount", "sum", authority="Clinic owner authorized an additive visit sum", missing="exclude")
+pivoted = te.commit_proposal(designed, te.propose_pivot(
+    designed, rows=["region"], columns=["period"], measures=[measure],
+    expected_revision=designed["revision"], operation_id="pivot", rows_are_disjoint=True,
+    totals=[{"rows_depth": 0, "columns_depth": 0}]))
+styled = te.style_table(pivoted, expected_revision=pivoted["revision"], operation_id="style",
+                        theme="dark", density="compact", units="header", title="Clinic visits")
+revised = te.style_table(styled, expected_revision=styled["revision"], operation_id="subtitle",
+                         subtitle="Missing visits stay missing")
+te.save(revised, "clinic.json")
+assert te.load("clinic.json") == revised
 ```
-
-
 
 ```r
-
-library(tableintelligence)
-
-source = ti_dataset(data.table::data.table(id=c('north','south'), n=c(200L,150L)),
-
-    id='counts', key='id', grain='id', lineage='Synthetic owner r1',
-
-    qualifications='Illustrative supplied counts')
-
-table = ti_document(list(source))
-
-ti_save(table, 'my-table.json')
-
-table = ti_load('my-table.json')
-
+library(TableEngine)
+observations <- dataset(data.table::data.table(
+  id=c("a1","a2","b1"), region=c("North","North","South"), period=c("2024","2025","2024"),
+  amount=c(10L, NA_integer_, 0L), parent=c(NA_character_, "a1", NA_character_)),
+  id="observations", key="id", grain="id", lineage="Clinic owner r1",
+  qualifications="Supplied observations. Missing amount is not zero.",
+  field_metadata=list(amount=list(unit="visits", definition="Supplied visit count.")))
+table <- document(list(observations), id="clinic")
+layout_options(); source_field_options(); style_options()
+recommend(table, "compare", rows="region", columns="period", measures="amount")
+designed <- commit_proposal(table, propose(
+  table, 0L, "design",
+  column_state=list(order=list("region","period","amount","id","parent"), widths=list(amount=160L)),
+  headers=list(list(id="where", label="Where", fields=list("region","period")))))
+measure <- pivot_measure("amount", "sum", authority="Clinic owner authorized an additive visit sum", missing="exclude")
+pivoted <- commit_proposal(designed, propose_pivot(
+  designed, rows=list("region"), columns=list("period"), measures=list(measure),
+  expected_revision=designed$revision, operation_id="pivot", rows_are_disjoint=TRUE,
+  totals=list(list(rows_depth=0L, columns_depth=0L))))
+styled <- style_table(pivoted, pivoted$revision, "style", theme="dark", density="compact", units="header", title="Clinic visits")
+revised <- style_table(styled, styled$revision, "subtitle", subtitle="Missing visits stay missing")
+save(revised, "clinic.json")
+stopifnot(isTRUE(all.equal(load("clinic.json"), revised, check.attributes=FALSE)))
 ```
 
-
-
-The saved JSON is the shared TableSpec, not a screenshot or renderer configuration. Use `preview(table)` / `ti_preview(table)` for a supplied-value plan. A core preview is **not an interactive table**.
+The installed workflow also adds a note source, narrows that branch without touching headers, saves a hierarchy, and calls `studio` with an explicit adapter. Argument constraints are in [SIGNATURES.md](SIGNATURES.md).
 
 
 
@@ -134,7 +155,7 @@ The saved JSON is the shared TableSpec, not a screenshot or renderer configurati
 
 ```python
 
-from tableintelligence.gallery_examples import run
+from tableengine.gallery_examples import run
 
 run('gallery-python')  # New directory: refuses an existing output
 
@@ -144,7 +165,7 @@ run('gallery-python')  # New directory: refuses an existing output
 
 ```r
 
-source(system.file('examples', 'gallery.R', package='tableintelligence'))
+source(system.file('examples', 'gallery.R', package='TableEngine'))
 
 run_gallery('gallery-r')
 
@@ -162,15 +183,15 @@ These installed examples create eight views, saved human/agent/undo/redo documen
 
 | Intent | Python | R |
 | --- | --- | --- |
-| Construct from prepared data | `dataset`, `document` | `ti_dataset`, `ti_document` |
-| Compose structures and scoped details | `propose`, `propose_branch`, `commit_proposal`, `preview` | `ti_propose`, `ti_propose_branch`, `ti_commit_proposal`, `ti_preview` |
-| Preserve scientific meaning | `cell`, `annotate_source`, `suppressed`, `validate` | `ti_cell`, `ti_annotate_source`, `ti_suppressed`, `ti_validate` |
-| Discover, persist and continue | `discover`, `recommend`, `save`, `load`; proposal actions `undo` / `redo` | `ti_discover`, `ti_recommend`, `ti_save`, `ti_load`; the same actions |
-| Connect rendering and reporting owners | `studio`, `studio_capabilities`, `EditSession` | `ti_studio`, `ti_studio_capabilities`, `ti_edit_session` |
+| Construct from prepared data | `dataset`, `document` | `dataset`, `document` |
+| Compose structures and scoped details | `propose`, `propose_branch`, `commit_proposal`, `preview` | `propose`, `propose_branch`, `commit_proposal`, `preview` |
+| Preserve scientific meaning | `cell`, `annotate_source`, `suppressed`, `validate` | `cell`, `annotate_source`, `suppressed`, `validate` |
+| Discover, persist and continue | `discover`, `recommend`, `save`, `load`; proposal actions `undo` / `redo` | `discover`, `recommend`, `save`, `load`; the same actions |
+| Connect rendering and reporting owners | `studio`, `studio_capabilities`, `EditSession` | `studio`, `studio_capabilities`, `edit_session` |
 
 
 
-These are documentation categories, not five separate engines. [Equivalent executable examples and exact boundaries ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢](docs/API-LAYERS.md)
+These are documentation categories, not five separate engines. [Equivalent executable examples and exact boundaries →](docs/API-LAYERS.md)
 
 
 
@@ -182,7 +203,7 @@ These are documentation categories, not five separate engines. [Equivalent execu
 
 
 
-A stale proposal refuses. The agent reads the latest revision, changes only the evidence branch, and preserves the human's layout and the separate assumptions branch. Undo and redo retain the supplied data. R and Python reopen the same document. [Follow the eight-step walkthrough ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢](docs/COLLABORATION.md)
+A stale proposal refuses. The agent reads the latest revision, changes only the evidence branch, and preserves the human's layout and the separate assumptions branch. Undo and redo retain the supplied data. R and Python reopen the same document. [Follow the eight-step walkthrough →](docs/COLLABORATION.md)
 
 
 
@@ -194,7 +215,7 @@ A stale proposal refuses. The agent reads the latest revision, changes only the 
 
 
 
-`recommend(table, 'compare', field_roles)` and `ti_recommend(table, 'compare', field_roles)` explain executable choices, required fields and missing authority. Explicitly declare which fields are rows, columns and measures. TI does not infer causal meaning or invent an aggregation rule from a column name. [See the actual generated recommendation and alternatives](docs/GALLERY.md#explained-discovery).
+`recommend(table, "compare", rows=, columns=, measures=, parent=)` explains executable choices. Declare field ids for each role. TableEngine does not infer a role or an aggregation from a column name. [See the generated recommendation](docs/GALLERY.md#explained-discovery).
 
 
 
@@ -221,7 +242,7 @@ A stale proposal refuses. The agent reads the latest revision, changes only the 
 
 
 
-TableIntelligence owns specifications, semantics, authoring and persistence. TI performs explicitly authorized pivot reductions; analytical owners supply scientific estimates and qualified aggregates. ShinyCapabilities owns UI/transport; ReportIntelligence owns composition/publication. The screenshots demonstrate the verified local SC adapter, whose private canonical destination is pending. They do not imply that `pip install` installs Studio or that the public SC repository contains these components.
+TableEngine owns specifications, semantics, authoring and persistence. TableEngine performs explicitly authorized pivot reductions; analytical owners supply scientific estimates and qualified aggregates. ShinyCapabilities owns UI/transport; ReportIntelligence owns composition/publication. The screenshots demonstrate the verified local SC adapter, whose private canonical destination is pending. They do not imply that `pip install` installs Studio or that the public SC repository contains these components.
 
 
 
@@ -229,6 +250,6 @@ This private package retains its existing license status and provisional R maint
 
 
 For authorized calculations from prepared observations, use `pivot_discover()` /
-`ti_pivot_discover()`, then `propose_pivot()` / `ti_propose_pivot()`. See [the pivot guide](PIVOT.md).
+`pivot_discover()`, then `propose_pivot()` / `propose_pivot()`. See [the pivot guide](PIVOT.md).
 
 Runtime reuse preserves the guarded authoring contract; see [REUSE.md](REUSE.md) for content identity, ownership, invalidation and cold/warm measurement boundaries.

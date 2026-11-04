@@ -1,7 +1,7 @@
 """Installed public authoring examples; optional renderers consume saved documents."""
 from pathlib import Path
 import argparse
-import tableintelligence as ti
+import tableengine as ti
 from .gallery_examples import run as gallery
 
 def run(output):

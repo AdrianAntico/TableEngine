@@ -1,8 +1,8 @@
 # Authorized computational pivots
 
-`propose_pivot()` / `ti_propose_pivot()` use the existing TableSpec proposal and commit lifecycle. They do not change prepared observations. `pivot_discover()` / `ti_pivot_discover()` expose field metadata, grain, required authority and method choices. Method availability is not itself authorization.
+`propose_pivot()` / `propose_pivot()` use the existing TableSpec proposal and commit lifecycle. They do not change prepared observations. `pivot_discover()` / `pivot_discover()` expose field metadata, grain, required authority and method choices. Method availability is not itself authorization.
 
-Declare each measure with `pivot_measure()` / `ti_pivot_measure()`: `field`, `method`, `authority`, and `missing` are required. Methods are `sum`, `ratio` (requires `numerator` and `denominator`), `weighted_mean` (requires `weight`), `count` (nonmissing field count), `distinct_count` (typed identities), and `supplied` (one qualified aggregate per coordinate). `missing='propagate'` returns missing if any required component is missing; `exclude` drops the complete input pair for ratios and weighted means. Zero denominators produce missing, never infinity. Negative weights refuse.
+Declare each measure with `pivot_measure()` / `pivot_measure()`: `field`, `method`, `authority`, and `missing` are required. Methods are `sum`, `ratio` (requires `numerator` and `denominator`), `weighted_mean` (requires `weight`), `count` (nonmissing field count), `distinct_count` (typed identities), and `supplied` (one qualified aggregate per coordinate). `missing='propagate'` returns missing if any required component is missing; `exclude` drops the complete input pair for ratios and weighted means. Zero denominators produce missing, never infinity. Negative weights refuse.
 
 The caller must explicitly assert `rows_are_disjoint=True` / `TRUE`. Contract grain must equal source grain, and duplicate grain refuses. This assertion is the upstream owner's declaration, not TI independently discovering observational independence. Do not provide parent totals mixed with their observations. Source qualifications, lineage and revision remain intact.
 
@@ -15,7 +15,7 @@ Calculated numeric reductions use Polars in Python and data.table in R with expl
 ## Python
 
 ```python
-import tableintelligence as ti
+import tableengine as ti
 measure = ti.pivot_measure(
     field='revenue',
     method='sum',
@@ -37,13 +37,13 @@ updated = ti.commit_proposal(document, proposal)
 ## R
 
 ```r
-measure <- ti_pivot_measure(
+measure <- pivot_measure(
   field = 'revenue',
   method = 'sum',
   authority = 'Finance: additive transaction revenue',
   missing = 'propagate'
 )
-proposal <- ti_propose_pivot(
+proposal <- propose_pivot(
   document,
   rows = 'region',
   columns = 'period',
@@ -52,7 +52,7 @@ proposal <- ti_propose_pivot(
   expected_revision = document$revision,
   operation_id = 'arrange-revenue'
 )
-updated <- ti_commit_proposal(document, proposal)
+updated <- commit_proposal(document, proposal)
 ```
 
 These snippets continue an existing prepared document whose fields are named accordingly. The installed executable example constructs its own synthetic source. No grid or reporting dependency is required by this core API.
@@ -66,16 +66,16 @@ RI can consume the portable `preview()` plan, whose `pivot` entries separate exa
 ## Start with computation, not a precomputed matrix
 
 For prepared observations, start with `pivot_discover(document)` in Python or
-`ti_pivot_discover(document)` in R. Declare each authorized measure with
-`pivot_measure()` / `ti_pivot_measure()`, then call `propose_pivot()` /
-`ti_propose_pivot()`. Commit the returned proposal through `commit_proposal()` /
-`ti_commit_proposal()`. This computes authorized Polars/data.table reductions;
+`pivot_discover(document)` in R. Declare each authorized measure with
+`pivot_measure()` / `pivot_measure()`, then call `propose_pivot()` /
+`propose_pivot()`. Commit the returned proposal through `commit_proposal()` /
+`commit_proposal()`. This computes authorized Polars/data.table reductions;
 you do not need to prepare a separate summary first. Use method `supplied` when
 an upstream scientific owner has already provided each coordinate's estimate.
 
 ## Persistent pivot presentation
 
-`propose_pivot_view()` / `ti_propose_pivot_view()` changes presentation without
+`propose_pivot_view()` / `propose_pivot_view()` changes presentation without
 changing calculations. Named arguments are `collapsed`, `row_order`, and
 `columns`, alongside the usual `expected_revision` and `operation_id`.
 `row_order` is an empty list or one `{field, descending}` record naming a Rows
@@ -94,9 +94,9 @@ row grouping, aggregation, or server-side row model is required.
 ## Native R hosting
 
 The private SC adapter's `sc_pivot_studio()` runs calculations in installed R
-TableIntelligence/data.table and transports updates through Shiny. It uses the
+TableEngine/data.table and transports updates through Shiny. It uses the
 same Community grid and field designer as the Python host; no Python process is
-needed to serve the R app. Call the public `ti_studio(document, adapter, save_path,
+needed to serve the R app. Call the public `studio(document, adapter, save_path,
 ...)` with this explicit adapter. `start-example.R` in the separately distributed
 adapter demonstrates installed R-only business, scientific and collaboration
 startup. This adapter is not included in the TI core archive.

@@ -18,8 +18,8 @@
  .ti_reuse$entries[[k]]=v;.ti_reuse$bytes=.ti_reuse$bytes+n;.ti_reuse$stats['stores']=.ti_reuse$stats['stores']+1
  invisible(NULL)
 }
-ti_clear_runtime_cache <- function(){.ti_reuse$entries=list();.ti_reuse$bytes=0;.ti_reuse$stats[]=0;invisible(NULL)}
-ti_runtime_cache_info <- function()c(as.list(.ti_reuse$stats),list(entries=length(.ti_reuse$entries),bytes=.ti_reuse$bytes,max_entries=128,max_bytes=32*1024*1024))
+clear_runtime_cache <- function(){.ti_reuse$entries=list();.ti_reuse$bytes=0;.ti_reuse$stats[]=0;invisible(NULL)}
+runtime_cache_info <- function()c(as.list(.ti_reuse$stats),list(entries=length(.ti_reuse$entries),bytes=.ti_reuse$bytes,max_entries=128,max_bytes=32*1024*1024))
 
 # Portable proposals reorder named fields and JSON normalizes integer storage.
 # Normalize request identity only; preserve every original request/data value.

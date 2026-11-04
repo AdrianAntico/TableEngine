@@ -1,7 +1,7 @@
 import copy,threading
 import polars as pl
 import pytest
-import tableintelligence as ti
+import tableengine as ti
 
 def setup():
     p=ti.WindowSource(pl.DataFrame({'sample':['c','a','b','d'],'cohort':['x','x','y',None],'estimate':[1.0,1.0,0.0,None]}),source_id='observations',revision='r1',key='sample',grain=['sample'],qualifications=['Supplied estimates; no causal inference'],max_window=2)
@@ -50,5 +50,5 @@ def test_preserve_caller_query_and_heterogeneous_types():
     assert ti.window_fetch(filtered,resolvers={'warehouse':p},request_id='two')['rows'][0]['id']==ti.cell(2)
     empty=ti.command(d,expected_revision=0,operation_id='empty',changes={'filters':[{'field':'amount','value':ti.cell(99)}]})
     assert ti.window_fetch(empty,resolvers={'warehouse':p},request_id='three')['count']==0
-    suggestions=ti.discover(d,{'compare':True})['recommendations']
+    suggestions=ti.discover(d,compare=True)['recommendations']
     assert not next(s for s in suggestions if s['representation']=='pivot')['supported']

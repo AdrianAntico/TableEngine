@@ -1,6 +1,6 @@
 import polars as pl
 import pytest
-import tableintelligence as ti
+import tableengine as ti
 
 def test_supplied_annotations_and_pins(tmp_path):
     source=ti.dataset(pl.DataFrame({'id':['a','b','c'],'rate':[0.0,None,0.4]}),id='trial',key='id',grain=['id'],lineage=['owner'],qualifications=['Not causal'])

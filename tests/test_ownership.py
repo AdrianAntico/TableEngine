@@ -1,6 +1,6 @@
 import copy
 from pathlib import Path
-import tableintelligence as ti
+import tableengine as ti
 ROOT=Path(__file__).resolve().parents[1]
 def test_nested_command_owned_and_durable(tmp_path):
     original=ti.load(ROOT/'fixtures/records.json')

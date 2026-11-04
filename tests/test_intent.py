@@ -1,22 +1,22 @@
 import copy,json
 from pathlib import Path
 import pytest
-import tableintelligence as ti
+import tableengine as ti
 ROOT=Path(__file__).resolve().parents[1]
 
 def test_recommend_fields_and_missing():
  d=ti.load(ROOT/'demos/scientific.json');before=copy.deepcopy(d)
- r=ti.recommend(d,'compare',{'entity':'row','period':'column','estimate':'measure','sample_n':'measure'})
+ r=ti.recommend(d,'compare',rows=['entity'],columns=['period'],measures=['estimate','sample_n'])
  comparison=next(x for x in r['recommendations'] if x['representation']=='comparison')
  assert comparison['executable'] and 'Distinct declared units' in comparison['reason']
  assert comparison['field_usage']['values']==['estimate','sample_n']
  for item in r['recommendations']:
   if item['executable']:assert ti.command(d,**item['command'])['sources']==d['sources']
- missing=ti.recommend(d,'compare',{})
+ missing=ti.recommend(d,'compare')
  assert next(x for x in missing['recommendations'] if x['representation']=='pivot')['required_information']
  assert 'command' not in next(x for x in missing['recommendations'] if x['representation']=='pivot')
  r['scientific_context']['qualifications'].append('mutated');assert d==before
- with pytest.raises(ti.TableError,match='FIELD_ROLES'):ti.recommend(d,'compare',{'unknown':'measure'})
+ with pytest.raises(ti.TableError,match='FIELD_ROLES'):ti.recommend(d,'compare',measures=['unknown'])
 
 def test_proposal_branch_preserves_other_branch_and_redo(tmp_path):
  d=ti.load(ROOT/'demos/analytical.json');second=copy.deepcopy(d['layout']['branches'][0]);second.update(id='south_support',member=ti.cell('south'))

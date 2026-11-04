@@ -2,11 +2,11 @@
 from pathlib import Path
 from importlib.resources import files
 import argparse, copy, json
-import tableintelligence as ti
+import tableengine as ti
 
 def run(output):
     out=Path(output);out.mkdir(parents=True,exist_ok=False)
-    bundle=json.loads(files('tableintelligence').joinpath('gallery-input.json').read_text(encoding='utf-8'))
+    bundle=json.loads(files('tableengine').joinpath('gallery-input.json').read_text(encoding='utf-8'))
     base=bundle['document'];ti.validate(base);ti.save(base,out/'base.json');base=ti.load(out/'base.json')
     def write(name,value):
         (out/(name+'.json')).write_text(json.dumps(value,indent=2),encoding='utf-8')
@@ -17,8 +17,7 @@ def run(output):
         return ti.commit_proposal(d,ti.propose(d,expected_revision=d['revision'],operation_id=op,changes=changes))
     for name,changes in bundle['views'].items():
         d=apply(base,'gallery-'+name,changes);persist(name,d)
-    roles={'region':'row','period':'column','scenario':'column','estimate':'measure','parent':'parent'}
-    write('recommendations',ti.recommend(base,'compare',roles))
+    write('recommendations',ti.recommend(base,'compare',rows=['region'],columns=['period','scenario'],measures=['estimate'],parent='parent'))
     d=apply(base,'human-detail',{'branches':bundle['branches']})
     pending=ti.propose_branch(d,'evidence',{'fields':['qualification','evidence'],'column_state':{'widths':{'evidence':300}}},expected_revision=d['revision'],operation_id='agent-old')
     state=copy.deepcopy(d['layout']['column_state']);state['widths']={'id':240}

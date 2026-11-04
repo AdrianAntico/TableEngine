@@ -6,7 +6,7 @@ from .core import TableError,validate,cell
 
 def style_options():
     """Return named properties, defaults, enums and ownership; no renderer required."""
-    return json.loads(files('tableintelligence').joinpath('presentation.json').read_text(encoding='utf-8'))
+    return json.loads(files('tableengine').joinpath('presentation.json').read_text(encoding='utf-8'))
 
 def table_style(*,theme='light',variant='auto',density='comfortable',font='system',font_size=14,accent='teal',grid='horizontal',numeric_alignment='right',units='header',uncertainty='emphasized',context='expanded',title='',subtitle='',rules=None):
     """Reusable style. Raw values, sources and scientific definitions never change."""
@@ -47,7 +47,12 @@ def propose_style(document,*,expected_revision,operation_id,style=None,theme=Non
     value.update(copy.deepcopy({k:v for k,v in overrides.items() if v is not None}));validate_presentation(value)
     return propose(document,expected_revision=expected_revision,operation_id=operation_id,changes={'presentation':value})
 
-def style_table(document,*,expected_revision,operation_id,**named_properties):
-    """Commit a style proposal through the ordinary guarded authoring contract."""
+def style_table(document,*,expected_revision,operation_id,style=None,theme=None,variant=None,density=None,font=None,font_size=None,accent=None,grid=None,numeric_alignment=None,units=None,uncertainty=None,context=None,title=None,subtitle=None,rules=None):
+    """Commit a style proposal. Every presentation property is a real argument.
+
+    theme: light|dark. variant: auto|scientific|exploration|ledger.
+    density: compact|comfortable|spacious. font_size is a number.
+    Omitted arguments keep the current style. See style_options() for the schema.
+    """
     from .authoring import commit_proposal
-    return commit_proposal(document,propose_style(document,expected_revision=expected_revision,operation_id=operation_id,**named_properties))
+    return commit_proposal(document,propose_style(document,expected_revision=expected_revision,operation_id=operation_id,style=style,theme=theme,variant=variant,density=density,font=font,font_size=font_size,accent=accent,grid=grid,numeric_alignment=numeric_alignment,units=units,uncertainty=uncertainty,context=context,title=title,subtitle=subtitle,rules=rules))

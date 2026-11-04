@@ -1,13 +1,13 @@
 """Executable installed documentation, not a production owner or edit engine.
 
-Run: python -m tableintelligence.owner_workflow_example --adapter-root PATH --output NEW_DIR
+Run: python -m tableengine.owner_workflow_example --adapter-root PATH --output NEW_DIR
 The caller-owned in-memory callbacks below illustrate the existing public seam.
 They make no external writes and do not provide durable transaction recovery.
 """
 import argparse,copy,importlib.util,json
 from pathlib import Path
 import polars as pl
-import tableintelligence as ti
+import tableengine as ti
 
 
 def run(adapter_root,output):

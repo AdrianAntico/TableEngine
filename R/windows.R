@@ -1,4 +1,4 @@
-ti_window_source <- function(data,source_id,revision,key,grain,qualifications=list(),max_window=1000L) {
+window_source <- function(data,source_id,revision,key,grain,qualifications=list(),max_window=1000L) {
   if(!data.table::is.data.table(data))stop("DATA_TABLE_REQUIRED")
   if(!key%in%names(data)||anyNA(data[[key]])||anyDuplicated(data[[key]]))stop("ROW_IDENTITY")
   if(!is.character(revision)||length(revision)!=1L||!nzchar(revision)||!length(grain)||!all(grain%in%names(data)))stop("SOURCE_CONTRACT")
@@ -22,7 +22,7 @@ ti_window_source <- function(data,source_id,revision,key,grain,qualifications=li
         if(is.null(value))keep=is.na(column)
         else {
           if(length(value)!=1L||is.na(value)||typeof(value)!=typeof(column))stop("FILTER_TYPE")
-          ti_cell(value);keep=!is.na(column)&column==value
+          cell(value);keep=!is.na(column)&column==value
         }
         selected=selected[which(keep)]
       }
@@ -43,7 +43,7 @@ ti_window_source <- function(data,source_id,revision,key,grain,qualifications=li
     start=proc.time()[["elapsed"]];entry=get(query_id,envir=cache,inherits=FALSE);count=nrow(entry$data)
     indices=if(offset>=count)integer() else seq.int(offset+1L,min(count,offset+limit))
     rows=lapply(indices,function(i) {
-      values=setNames(lapply(names(entry$data),function(f)ti_cell(entry$data[[f]][i])),names(entry$data))
+      values=setNames(lapply(names(entry$data),function(f)cell(entry$data[[f]][i])),names(entry$data))
       list(id=values[[key]],values=values)
     })
     metrics$windows<<-metrics$windows+1L;metrics$window_seconds<<-metrics$window_seconds+proc.time()[["elapsed"]]-start
@@ -54,7 +54,7 @@ ti_window_source <- function(data,source_id,revision,key,grain,qualifications=li
   list(describe=describe,retained_queries=function()ls(cache),query=query,window=window,release=function(query_id){if(exists(query_id,envir=cache,inherits=FALSE))rm(list=query_id,envir=cache)},metrics=function()ti_clone(metrics))
 }
 
-ti_window_session <- function() {
+window_session <- function() {
   sequence=0L;pending=NULL;current=NULL
   begin=function(query) {
     sequence<<-sequence+1L

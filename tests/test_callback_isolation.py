@@ -1,7 +1,7 @@
 import copy
 from pathlib import Path
 import pytest
-import tableintelligence as ti
+import tableengine as ti
 
 def session():
     document=ti.load(Path(__file__).resolve().parents[1]/'demos/analytical.json')

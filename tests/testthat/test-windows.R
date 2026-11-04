@@ -1,7 +1,7 @@
-library(tableintelligence)
+library(TableEngine)
 testthat::test_that("native windows remain bounded and deterministic", {
   original=data.table::data.table(id=c(3L,1L,2L,4L),group=c("a","a","b","b"),v=c(0,0,NA_real_,2))
-  s=ti_window_source(original,"s","r1","id","id",list("Synthetic"),max_window=2L)
+  s=window_source(original,"s","r1","id","id",list("Synthetic"),max_window=2L)
   original[,id:=id+10L]
   q=s$query(order=list(list(field="group",descending=FALSE)),columns="v")
   testthat::expect_equal(q$count,4)
@@ -14,7 +14,7 @@ testthat::test_that("native windows remain bounded and deterministic", {
   testthat::expect_error(s$window(q$query_id,"r1","x",limit=3L),"WINDOW_BOUND")
   testthat::expect_error(s$window(q$query_id,"r0","x",limit=2L),"STALE_SOURCE")
   testthat::expect_error(s$window(q$query_id,"r1","x",limit=2L,cancelled=function()TRUE),"CANCELLED")
-  session=ti_window_session();req1=session$begin(q);req2=session$begin(q)
+  session=window_session();req1=session$begin(q);req2=session$begin(q)
   testthat::expect_false(session$accept(do.call(s$window,c(req1,list(limit=2L)))))
   testthat::expect_true(session$accept(do.call(s$window,c(req2,list(limit=2L)))))
   req3=session$begin(q);session$cancel();testthat::expect_false(session$accept(do.call(s$window,c(req3,list(limit=2L)))))

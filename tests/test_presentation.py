@@ -1,7 +1,7 @@
 import copy
 import polars as pl
 import pytest
-import tableintelligence as ti
+import tableengine as ti
 
 def doc():
     return ti.document([ti.dataset(pl.DataFrame({'id':['a','b'],'value':[0,2]}),id='s',key='id',grain=['id'],lineage=['synthetic:1'],qualifications=['Supplied, not estimated.'])],id='styles')

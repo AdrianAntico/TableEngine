@@ -35,16 +35,16 @@ not a sandbox against hostile runtime code or an external authorization grant.
 Python exotic non-JSON object types do not inherit JSON validation certificates.
 
 ```python
-import tableintelligence as ti
+import tableengine as ti
 # First use pays validation/computation costs; repeated exact content may reuse.
 info = ti.runtime_cache_info()
 ti.clear_runtime_cache()  # useful before a cold preparation measurement
 ```
 
 ```r
-library(tableintelligence)
-info <- ti_runtime_cache_info()
-ti_clear_runtime_cache()
+library(TableEngine)
+info <- runtime_cache_info()
+clear_runtime_cache()
 ```
 
 Prepare and first-computation costs must be included when measuring a complete

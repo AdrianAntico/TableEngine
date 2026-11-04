@@ -1,11 +1,11 @@
-ti_suppressed <- function(reason){c=list(type='suppressed',raw=NULL,reason=reason);ti_validate_cell(c);c}
-ti_annotate_source <- function(source,suppressions=list(),subtotals=NULL) {
+suppressed <- function(reason){c=list(type='suppressed',raw=NULL,reason=reason);ti_validate_cell(c);c}
+annotate_source <- function(source,suppressions=list(),subtotals=NULL) {
   s=ti_clone(source)
   for(item in suppressions){
     if(item$field==s$key)stop('IDENTITY_SUPPRESSION')
     indices=which(vapply(s$rows,function(r)ti_equal(r$id,item$row_id),logical(1)))
     if(length(indices)!=1L||!item$field%in%names(s$rows[[indices]]$values))stop('SUPPRESSION_TARGET')
-    s$rows[[indices]]$values[[item$field]]=ti_suppressed(item$reason)
+    s$rows[[indices]]$values[[item$field]]=suppressed(item$reason)
   }
   if(!is.null(subtotals))s$subtotals=ti_clone(subtotals)
   ti_validate_annotations(s);s

@@ -1,7 +1,7 @@
 import copy
 import pytest
 import polars as pl
-import tableintelligence as ti
+import tableengine as ti
 
 def test_scoped_heatmap_permutation(tmp_path):
     d=ti.document([ti.dataset(pl.DataFrame({'id':[1,2,3],'region':['N','S','S'],'period':['A','A','B'],'value':[0.,2.,3.]}),id='source',key='id',grain=['id'],lineage=['synthetic'],qualifications=['Supplied test observations'])])

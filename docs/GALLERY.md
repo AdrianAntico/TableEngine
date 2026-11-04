@@ -2,13 +2,13 @@
 
 Six synthetic region/scenario/year observations, two distinct child schemas, and one explicitly supplied portfolio summary. Every screenshot below is actual native SC output from the installed public R gallery. Python produces the same saved documents and plans. These are full-width static screenshots of an optional renderer, not embedded interactive widgets or composites. Rightmost columns are included; open an image at native resolution for readable detail.
 
-Run the installed generators shown in the [README](../README.md#reproduce-the-entire-gallery). Both scripts use the same installed `gallery-input.json`, public proposals and `preview` / `ti_preview`. To make one view from that resource:
+Run the installed generators shown in the [README](../README.md#reproduce-the-entire-gallery). Both scripts use the same installed `gallery-input.json`, public proposals and `preview` / `preview`. To make one view from that resource:
 
 ```python
 import json
 from importlib.resources import files
-import tableintelligence as ti
-bundle = json.loads(files('tableintelligence').joinpath('gallery-input.json').read_text())
+import tableengine as ti
+bundle = json.loads(files('tableengine').joinpath('gallery-input.json').read_text())
 base = bundle['document']
 name = 'pivot'  # Any name in bundle['views'] below
 view = ti.commit_proposal(base, ti.propose(base,
@@ -18,14 +18,14 @@ ti.save(view, 'selected-view.json')
 ```
 
 ```r
-library(tableintelligence)
+library(TableEngine)
 bundle = jsonlite::fromJSON(system.file('examples', 'gallery-input.json',
-    package='tableintelligence'), simplifyVector=FALSE)
+    package='TableEngine'), simplifyVector=FALSE)
 base = bundle$document
 name = 'pivot'  # Any name in names(bundle$views) below
-view = ti_commit_proposal(base, ti_propose(base, base$revision,
+view = commit_proposal(base, propose(base, base$revision,
     paste0('view-', name), bundle$views[[name]]))
-ti_save(view, 'selected-view.json')
+save(view, 'selected-view.json')
 ```
 
 The same two snippets execute every listed recipe; the generator tests all eight. They never mutate the source bundle. Exact raw decimal strings are independent of display formatting.
@@ -269,17 +269,17 @@ Preview and Apply restrict the record view to North. The supplied whole-portfoli
 ## Explained discovery
 
 ```python
-choices = ti.recommend(base, 'compare', {
-    'region':'row', 'period':'column', 'scenario':'column',
-    'estimate':'measure', 'parent':'parent'})
+choices = ti.recommend(base, 'compare',
+    rows=['region'], columns=['period', 'scenario'],
+    measures=['estimate'], parent='parent')
 ```
 
 ```r
-choices = ti_recommend(base, 'compare', list(
-    region='row', period='column', scenario='column',
-    estimate='measure', parent='parent'))
+choices = recommend(base, 'compare',
+    rows='region', columns=c('period', 'scenario'),
+    measures='estimate', parent='parent')
 ```
 
 The generated `recommendations.json` records the actual alternatives, explanations and executable command proposals. Goals are the supported `inspect`, `compare`, `explore` vocabulary, with explicit permitted field roles; this is not an unbounded natural-language scientific inference engine. Duplicate coordinates refuse a pivot with `AGGREGATE_REQUIRED`, asking for authoritative aggregates. The hierarchy and comparison alternatives preserve the same prepared values.
 
-See [the generated recommendation](data/recommendations.json) and [the actual recipes](../python/tableintelligence/gallery-input.json). Filtering changes displayed observations; it does not silently recalculate the separately supplied whole-portfolio rate of `0.14`.
+See [the generated recommendation](data/recommendations.json) and [the actual recipes](../python/tableengine/gallery-input.json). Filtering changes displayed observations; it does not silently recalculate the separately supplied whole-portfolio rate of `0.14`.

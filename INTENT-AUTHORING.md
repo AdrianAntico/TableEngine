@@ -1,11 +1,9 @@
 # Intent, field semantics and scoped continuation
 
-`recommend(document, goal, field_roles)` / `ti_recommend(document, goal, field_roles)` accepts `inspect`, `compare` or `explore` and an explicit mapping from existing field IDs to `dimension`, `row`, `column`, `measure` or `parent`. Roles are caller declarations, never inferred from names or observed values. Source order supplies a disclosed layout convention for generic dimensions. Existing units, grain, qualifications, source revision and denominator/authority scope are returned alongside alternatives. Recommendations explain field use, missing information and whether the existing public command can execute. Missing roles do not become guessed analytical rules. Duplicate pivot coordinates still refuse; grouped layouts do not calculate summaries. Remote shape restrictions remain unchanged.
+`recommend(document, goal, *, dimensions, rows, columns, measures, parent)` accepts `inspect`, `compare` or `explore`. Each argument is a list of existing field ids. `parent` is one field id. Roles are caller declarations, never inferred from names or observed values. Source order supplies a disclosed layout convention for generic dimensions. Existing units, grain, qualifications, source revision and denominator/authority scope are returned alongside alternatives. Recommendations explain field use, missing information and whether the existing public command can execute. Missing roles do not become guessed analytical rules. Duplicate pivot coordinates still refuse; grouped layouts do not calculate summaries. Remote shape restrictions remain unchanged.
 
 ```python
-choices = ti.recommend(doc, 'compare', {
-    'entity': 'row', 'period': 'column',
-    'estimate': 'measure', 'sample_n': 'measure'})
+choices = te.recommend(doc, 'compare', rows=['entity'], columns=['period'], measures=['estimate', 'sample_n'])
 choice = next(x for x in choices['recommendations']
               if x['representation'] == 'comparison' and x['executable'])
 proposal = ti.propose(doc, **choice['command'])
@@ -13,9 +11,9 @@ proposal = ti.propose(doc, **choice['command'])
 continued = ti.commit_proposal(doc, proposal)
 ```
 
-R uses `ti_propose(document, expected_revision, operation_id, changes, action)` and `ti_commit_proposal(document, proposal)`. `do.call(ti_propose, c(list(document=doc), choice$command))` applies the same recommendation. Save the resulting document with public save/load; a proposal itself is ordinary JSON and may cross languages before commit.
+R uses `propose(document, expected_revision, operation_id, changes, action)` and `commit_proposal(document, proposal)`. `do.call(propose, c(list(document=doc), choice$command))` applies the same recommendation. Save the resulting document with public save/load; a proposal itself is ordinary JSON and may cross languages before commit.
 
-`propose_branch(document, branch_id, changes, expected_revision=..., operation_id=...)` / `ti_propose_branch` edits one existing named relation. It preserves all other branches, filters, formatting and source data. Allowed branch fields are source, parent_field, member, child_field, fields and column_state; the branch ID is stable. Creating a new relation still uses the existing guarded command and its complete explicit relation. Validation refuses missing members or incompatible child fields.
+`propose_branch(document, branch_id, changes, expected_revision=..., operation_id=...)` / `propose_branch` edits one existing named relation. It preserves all other branches, filters, formatting and source data. Allowed branch fields are source, parent_field, member, child_field, fields and column_state; the branch ID is stable. Creating a new relation still uses the existing guarded command and its complete explicit relation. Validation refuses missing members or incompatible child fields.
 
 Proposals bind document ID, revision, complete base fingerprint and exact command. Commit refuses stale revisions or changed base contents; it does not silently rebase across human work. Reopen the current document and propose again after inspecting the conflict. Identical committed operation IDs reuse the existing durable command ledger. `action='undo'` and `action='redo'` use existing history; new design changes invalidate the redo branch as before.
 
@@ -36,10 +34,10 @@ continued = commit_proposal(document, proposal)
 
 R:
 ```r
-proposal <- ti_propose_branch(document, "north_support",
+proposal <- propose_branch(document, "north_support",
   list(column_state=list(widths=list(support=280L))),
   expected_revision=document$revision, operation_id="north-width-280")
-continued <- ti_commit_proposal(document, proposal)
+continued <- commit_proposal(document, proposal)
 ```
 
 Inspect the semantic diff before committing. The normal undo/redo and save/reopen contracts apply. Removing a displayed field with a saved width requires updating its branch column state in the same proposal; an orphan width refuses atomically.

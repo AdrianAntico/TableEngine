@@ -1,8 +1,8 @@
-Package: tableintelligence
+Package: TableEngine
 Type: Package
 Title: Portable Table Specifications and Guarded Authoring
-Version: 0.2.0
-Authors@R: person("TableIntelligence", "Contributors", role = c("aut", "cre"), email = "unconfigured@example.invalid")
+Version: 1.0.0
+Authors@R: person("TableEngine", "Contributors", role = c("aut", "cre"), email = "unconfigured@example.invalid")
 Description: Neutral table specifications, supplied-value table plans and guarded layout commands. Analytical calculations and interactive rendering belong to their respective owners.
 Encoding: UTF-8
 Imports: data.table, jsonlite, digest
