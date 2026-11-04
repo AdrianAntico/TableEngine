@@ -1,4 +1,5 @@
-import copy, hashlib, json, math, os, pickle, re, tempfile
+import copy, hashlib, json, math, os, pickle, re, tempfile, weakref
+from collections import OrderedDict
 from decimal import Decimal
 from pathlib import Path
 from importlib.resources import files
@@ -65,7 +66,7 @@ def _clone(value):
     return pickle.loads(pickle.dumps(value, protocol=pickle.HIGHEST_PROTOCOL))
 
 def document(sources, *, id='table',actions=None):
-    d=dict(version='0.2',id=id,revision=0,sources=_clone(sources),layout=defaults(sources[0]['id']),history=[],future=[],operations={})
+    d=_Document(version='0.2',id=id,revision=0,sources=_clone(sources),layout=defaults(sources[0]['id']),history=[],future=[],operations={})
     if actions is not None:d['actions']=copy.deepcopy(actions)
     validate(d);return d
 
@@ -138,46 +139,323 @@ def _scalar(c):
     elif t=='boolean' and v not in ('true','false'): raise TableError('BOOLEAN_RAW')
 
 _SHELL = None
-_FINGERPRINTS = {}
-_SOURCE_FPS = {}
-_LIVE = {}
+# Receipts are (weakref, validation key, source fingerprints, generation).
+# The document is not retained. A dead weakref cannot authorize another object.
+_RECEIPTS = OrderedDict()
+_IDENTITY_MAX_ENTRIES = 64
+_IDENTITY_MAX_BYTES = 256 * 1024
+
+def _clock_bump(clock):
+    if clock is not None:
+        clock[0] += 1
+
+def _wrap(obj, clock, seen=None):
+    """Return containers whose writes advance ``clock``. Built-in dict and list cannot change class."""
+    if clock is None or obj is None or isinstance(obj, (str, int, float, bool)):
+        return obj
+    if seen is None:
+        seen = {}
+    ident = id(obj)
+    if ident in seen:
+        return seen[ident]
+    if isinstance(obj, _Document):
+        seen[ident] = obj
+        for key, value in list(obj.items()):
+            wrapped = _wrap(value, clock, seen)
+            if wrapped is not value:
+                dict.__setitem__(obj, key, wrapped)
+        return obj
+    if isinstance(obj, dict):
+        if isinstance(obj, _Node) and getattr(obj, "_clock", None) is clock:
+            seen[ident] = obj
+            return obj
+        node = obj if isinstance(obj, _Node) else _Node()
+        if node is not obj:
+            for key, value in obj.items():
+                dict.__setitem__(node, key, value)
+        seen[ident] = node
+        seen[id(node)] = node
+        previous = getattr(node, "_clock", None)
+        if previous is not None and previous is not clock:
+            _clock_bump(previous)
+        node._clock = clock
+        for key, value in list(node.items()):
+            wrapped = _wrap(value, clock, seen)
+            if wrapped is not value:
+                dict.__setitem__(node, key, wrapped)
+        return node
+    if isinstance(obj, list):
+        if isinstance(obj, _Nodes) and getattr(obj, "_clock", None) is clock:
+            seen[ident] = obj
+            return obj
+        node = obj if isinstance(obj, _Nodes) else _Nodes()
+        if node is not obj:
+            for value in obj:
+                list.append(node, value)
+        seen[ident] = node
+        seen[id(node)] = node
+        previous = getattr(node, "_clock", None)
+        if previous is not None and previous is not clock:
+            _clock_bump(previous)
+        node._clock = clock
+        for index, value in enumerate(list(node)):
+            wrapped = _wrap(value, clock, seen)
+            if wrapped is not value:
+                list.__setitem__(node, index, wrapped)
+        return node
+    return obj
+
+def _wrap_updates(mapping, clock, args, kwargs):
+    if clock is None:
+        return
+    if args:
+        other = args[0]
+        items = other.items() if isinstance(other, dict) else other
+        for key, value in items:
+            wrapped = _wrap(value, clock)
+            if wrapped is not value:
+                dict.__setitem__(mapping, key, wrapped)
+    for key, value in kwargs.items():
+        wrapped = _wrap(value, clock)
+        if wrapped is not value:
+            dict.__setitem__(mapping, key, wrapped)
+
+class _Node(dict):
+    """Nested document node. A write advances the root generation."""
+    def __deepcopy__(self, memo):
+        cloned = {}
+        memo[id(self)] = cloned
+        for key, value in self.items():
+            cloned[copy.deepcopy(key, memo)] = copy.deepcopy(value, memo)
+        return cloned
+    def _bump(self):
+        _clock_bump(getattr(self, "_clock", None))
+    def __setitem__(self, key, value):
+        dict.__setitem__(self, key, _wrap(value, getattr(self, "_clock", None)))
+        self._bump()
+    def __delitem__(self, key):
+        dict.__delitem__(self, key); self._bump()
+    def update(self, *args, **kwargs):
+        dict.update(self, *args, **kwargs)
+        _wrap_updates(self, getattr(self, "_clock", None), args, kwargs)
+        self._bump()
+    def pop(self, *args):
+        value = dict.pop(self, *args); self._bump(); return value
+    def popitem(self):
+        value = dict.popitem(self); self._bump(); return value
+    def clear(self):
+        dict.clear(self); self._bump()
+    def setdefault(self, key, default=None):
+        missing = key not in self
+        if missing:
+            default = _wrap(default, getattr(self, "_clock", None))
+        value = dict.setdefault(self, key, default)
+        if missing:
+            self._bump()
+        return value
+    def __ior__(self, other):
+        dict.__ior__(self, other)
+        _wrap_updates(self, getattr(self, "_clock", None), (other,), {})
+        self._bump()
+        return self
+
+class _Nodes(list):
+    """Nested document list. A structural write advances the root generation."""
+    def __deepcopy__(self, memo):
+        cloned = []
+        memo[id(self)] = cloned
+        cloned.extend(copy.deepcopy(value, memo) for value in self)
+        return cloned
+    def _bump(self):
+        _clock_bump(getattr(self, "_clock", None))
+    def __setitem__(self, index, value):
+        clock = getattr(self, "_clock", None)
+        if isinstance(index, slice):
+            value = [_wrap(item, clock) for item in value]
+        else:
+            value = _wrap(value, clock)
+        list.__setitem__(self, index, value)
+        self._bump()
+    def __delitem__(self, index):
+        list.__delitem__(self, index); self._bump()
+    def append(self, value):
+        list.append(self, _wrap(value, getattr(self, "_clock", None)))
+        self._bump()
+    def extend(self, values):
+        clock = getattr(self, "_clock", None)
+        list.extend(self, [_wrap(value, clock) for value in values])
+        self._bump()
+    def insert(self, index, value):
+        list.insert(self, index, _wrap(value, getattr(self, "_clock", None)))
+        self._bump()
+    def pop(self, index=-1):
+        value = list.pop(self, index); self._bump(); return value
+    def clear(self):
+        list.clear(self); self._bump()
+    def remove(self, value):
+        list.remove(self, value); self._bump()
+    def reverse(self):
+        list.reverse(self); self._bump()
+    def sort(self, *args, **kwargs):
+        list.sort(self, *args, **kwargs); self._bump()
+    def __iadd__(self, values):
+        clock = getattr(self, "_clock", None)
+        list.extend(self, [_wrap(value, clock) for value in values])
+        self._bump()
+        return self
+    def __imul__(self, count):
+        list.__imul__(self, count); self._bump(); return self
+
+class _Document(dict):
+    """Top-level governed document. The validation cache does not retain it."""
+    def __init__(self, *args, **kwargs):
+        # dict.__init__ writes through this subclass, so the clock exists first.
+        self._clock = [0]
+        self._te_adopted = False
+        super().__init__(*args, **kwargs)
+    def __deepcopy__(self, memo):
+        cloned = _Document()
+        memo[id(self)] = cloned
+        for key, value in self.items():
+            dict.__setitem__(cloned, key, copy.deepcopy(value, memo))
+        cloned._clock = [0]
+        cloned._te_adopted = False
+        return cloned
+    def _bump(self):
+        _clock_bump(getattr(self, "_clock", None))
+    def __setitem__(self, key, value):
+        if getattr(self, "_te_adopted", False):
+            value = _wrap(value, self._clock)
+        dict.__setitem__(self, key, value)
+        self._bump()
+    def __delitem__(self, key):
+        dict.__delitem__(self, key); self._bump()
+    def update(self, *args, **kwargs):
+        dict.update(self, *args, **kwargs)
+        if getattr(self, "_te_adopted", False):
+            _wrap_updates(self, self._clock, args, kwargs)
+        self._bump()
+    def pop(self, *args):
+        value = dict.pop(self, *args); self._bump(); return value
+    def popitem(self):
+        value = dict.popitem(self); self._bump(); return value
+    def clear(self):
+        dict.clear(self); self._bump()
+    def setdefault(self, key, default=None):
+        missing = key not in self
+        if missing and getattr(self, "_te_adopted", False):
+            default = _wrap(default, self._clock)
+        value = dict.setdefault(self, key, default)
+        if missing:
+            self._bump()
+        return value
+    def __ior__(self, other):
+        dict.__ior__(self, other)
+        if getattr(self, "_te_adopted", False):
+            _wrap_updates(self, self._clock, (other,), {})
+        self._bump()
+        return self
+
+def _adopt(d):
+    """Point nested writes at this document's generation. One walk, then O(1) checks."""
+    if not isinstance(d, _Document) or getattr(d, "_te_adopted", False):
+        return
+    if getattr(d, "_clock", None) is None:
+        d._clock = [0]
+    _wrap(d, d._clock)
+    d._te_adopted = True
+
+def _generation(d):
+    clock = getattr(d, "_clock", None)
+    return None if clock is None else clock[0]
+
+def _receipt_bytes(slot):
+    return len(slot[1]) + sum(len(item) for item in slot[2])
+
+def _identity_bytes():
+    return sum(_receipt_bytes(slot) for slot in _RECEIPTS.values())
+
+def _purge_dead():
+    dead = [ident for ident, slot in _RECEIPTS.items() if slot[0]() is None]
+    for ident in dead:
+        _RECEIPTS.pop(ident, None)
 
 class _Trust:
-    """One-shot proof for one live document object. The object itself is held so its id cannot be recycled while the proof is armed."""
-    doc = None
-    fps = None
+    """One-shot proof. A weak reference cannot keep the document alive."""
+    def __init__(self):
+        self._ref = None
+        self.fps = None
+        self.gen = None
+    @property
+    def doc(self):
+        return None if self._ref is None else self._ref()
+    @doc.setter
+    def doc(self, value):
+        if value is None:
+            self._ref = None
+        else:
+            try:
+                self._ref = weakref.ref(value)
+            except TypeError:
+                self._ref = None
+            self.gen = _generation(value)
 
 _trust = _Trust()
 
 def _forget_identity():
-    _FINGERPRINTS.clear()
-    _SOURCE_FPS.clear()
-    _LIVE.clear()
+    _RECEIPTS.clear()
     _trust.doc = None
     _trust.fps = None
+    _trust.gen = None
+
+def identity_cache_info():
+    """Bounded metadata for live-document receipts. Documents themselves are not owned."""
+    _purge_dead()
+    return {
+        "identity_entries": len(_RECEIPTS),
+        "identity_bytes": _identity_bytes(),
+        "identity_max_entries": _IDENTITY_MAX_ENTRIES,
+        "identity_max_bytes": _IDENTITY_MAX_BYTES,
+    }
+
+def _content_key(d):
+    """Validation key for cache identity. A miss recomputes; it never collapses to a shared empty key."""
+    key = _identity(d)[0]
+    if key is None:
+        key = document_fingerprint(d)
+    return key
 
 def _identity(d):
-    """Cached validation key and source fingerprints for this object, or misses when the id was recycled."""
-    if _LIVE.get(id(d)) is not d:
-        _FINGERPRINTS.pop(id(d), None)
-        _SOURCE_FPS.pop(id(d), None)
-        _LIVE.pop(id(d), None)
+    """Cached validation key and source fingerprints, or a miss when the object or its generation changed."""
+    slot = _RECEIPTS.get(id(d))
+    if slot is None:
         return None, None
-    return _FINGERPRINTS.get(id(d)), _SOURCE_FPS.get(id(d))
+    if slot[0]() is not d or _generation(d) != slot[3]:
+        _RECEIPTS.pop(id(d), None)
+        return None, None
+    _RECEIPTS.move_to_end(id(d))
+    return slot[1], slot[2]
 
 def _trust_next(d):
     _key, fps = _identity(d)
-    _trust.doc = d if fps is not None else None
-    _trust.fps = fps
-
-def _take_trust(d):
-    if _trust.doc is d and _trust.fps is not None:
-        fps = _trust.fps
+    if fps is None:
         _trust.doc = None
         _trust.fps = None
-        return fps
+        _trust.gen = None
+        return
+    _trust.doc = d
+    _trust.fps = fps
+    _trust.gen = _generation(d)
+
+def _take_trust(d):
+    doc = _trust.doc
+    fps = _trust.fps
+    gen = _trust.gen
     _trust.doc = None
     _trust.fps = None
+    _trust.gen = None
+    if doc is d and fps is not None and _generation(d) == gen:
+        return fps
     return None
 
 def _shell_validator():
@@ -261,12 +539,20 @@ def _fingerprint_source(s, structural):
     return digest
 
 def _remember(d, validation_key, source_fps):
-    _FINGERPRINTS[id(d)]=validation_key
-    _SOURCE_FPS[id(d)]=tuple(source_fps)
-    _LIVE[id(d)]=d
-    if len(_FINGERPRINTS)>64:
-        oldest=next(iter(_FINGERPRINTS))
-        _FINGERPRINTS.pop(oldest,None);_SOURCE_FPS.pop(oldest,None);_LIVE.pop(oldest,None)
+    """Store a receipt. Plain dicts are not weak-referenceable and are not retained."""
+    if not isinstance(d, _Document):
+        return
+    _adopt(d)
+    _purge_dead()
+    fps = tuple(source_fps)
+    try:
+        ref = weakref.ref(d)
+    except TypeError:
+        return
+    _RECEIPTS[id(d)] = (ref, validation_key, fps, _generation(d))
+    _RECEIPTS.move_to_end(id(d))
+    while _RECEIPTS and (len(_RECEIPTS) > _IDENTITY_MAX_ENTRIES or _identity_bytes() > _IDENTITY_MAX_BYTES):
+        _RECEIPTS.popitem(last=False)
 
 def document_fingerprint(d):
     """Content digest of a document. A repeated call reads rows and does not rebuild the document."""
@@ -424,7 +710,7 @@ def command(d, *, expected_revision, operation_id, changes=None, action='set', s
         if d['operations'][operation_id]['request']!=request: raise TableError('IDEMPOTENCY_CONFLICT')
         return _clone(d)
     if expected_revision!=d['revision']: raise TableError('STALE_REVISION')
-    command_key=hashlib.sha256(canonical([_identity(d)[0],operation_id,request]).encode()).hexdigest()
+    command_key=hashlib.sha256(canonical([_content_key(d),operation_id,request]).encode()).hexdigest()
     cached=reuse.get('command',command_key)
     if cached is not None:return cached
     out=_clone(d);before=copy.deepcopy(out['layout'])
@@ -470,7 +756,10 @@ def save_document(d,path):
 def load_document(path):
     """Read one document and validate it. Corrupt text is refused before use."""
     try:
-        d=json.loads(Path(path).read_text(encoding='utf-8'))
+        parsed=json.loads(Path(path).read_text(encoding='utf-8'))
     except (OSError, UnicodeError, json.JSONDecodeError) as error:
         raise TableError('DOCUMENT_JSON: '+str(error)) from error
+    if not isinstance(parsed, dict):
+        raise TableError('SCHEMA: sources')
+    d=_Document(parsed)
     validate(d);return d

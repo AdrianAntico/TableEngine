@@ -1,45 +1,92 @@
 .ti_reuse <- new.env(parent=emptyenv())
 .ti_bound <- new.env(parent=emptyenv())
 .ti_source_fps <- new.env(parent=emptyenv())
-.ti_live <- new.env(parent=emptyenv())
+.ti_receipt_gen <- new.env(parent=emptyenv())
+.ti_gen <- new.env(parent=emptyenv())
+.ti_state <- new.env(parent=emptyenv())
+.ti_state$order <- character()
+.ti_identity_max_entries <- 64L
+.ti_identity_max_bytes <- 256L * 1024L
 .ti_trust <- new.env(parent=emptyenv())
-.ti_remember_bound <- function(d, validation_key, source_fps=NULL) {
-  if(length(.ti_bound)>64L) {
-    rm(list=ls(.ti_bound), envir=.ti_bound)
-    rm(list=ls(.ti_source_fps), envir=.ti_source_fps)
-    rm(list=ls(.ti_live), envir=.ti_live)
-  }
-  addr <- data.table::address(d)
-  .ti_bound[[addr]] <- validation_key
-  .ti_live[[addr]] <- d
-  if(!is.null(source_fps)) .ti_source_fps[[addr]] <- source_fps
+.ti_watch_gen <- function(watch) {
+  if(is.null(watch) || !exists(watch, envir=.ti_gen, inherits=FALSE)) 0L else .ti_gen[[watch]]
 }
-# The address is reusable after collection. A hit requires the pinned object.
-.ti_live_address <- function(d) {
-  addr <- data.table::address(d)
-  live <- .ti_live[[addr]]
-  if(!is.null(live) && identical(data.table::address(live), addr)) return(addr)
+.ti_note_write <- function(x) {
+  watch <- attr(x, "te.watch", exact=TRUE)
+  if(is.null(watch)) return(invisible(NULL))
+  .ti_gen[[watch]] <- .ti_watch_gen(watch) + 1L
+  invisible(NULL)
+}
+# A nested replacement still calls the outer `$<-` / `[[<-` / `[<-`.
+`$<-.te_node` <- function(x, name, value) { .ti_note_write(x); NextMethod() }
+`[[<-.te_node` <- function(x, ..., value) { .ti_note_write(x); NextMethod() }
+`[<-.te_node` <- function(x, ..., value) { .ti_note_write(x); NextMethod() }
+.ti_drop_receipt <- function(addr) {
+  .ti_state$order <- .ti_state$order[.ti_state$order != addr]
+  watch <- if(exists(addr, envir=.ti_bound, inherits=FALSE)) .ti_bound[[addr]] else NULL
   if(exists(addr, envir=.ti_bound, inherits=FALSE)) rm(list=addr, envir=.ti_bound)
   if(exists(addr, envir=.ti_source_fps, inherits=FALSE)) rm(list=addr, envir=.ti_source_fps)
-  if(exists(addr, envir=.ti_live, inherits=FALSE)) rm(list=addr, envir=.ti_live)
-  NULL
+  if(exists(addr, envir=.ti_receipt_gen, inherits=FALSE)) rm(list=addr, envir=.ti_receipt_gen)
+  if(!is.null(watch) && exists(watch, envir=.ti_gen, inherits=FALSE)) rm(list=watch, envir=.ti_gen)
 }
-# One-shot proof. Holding the document keeps its address from being recycled.
+.ti_identity_bytes <- function() {
+  total <- 0
+  for(addr in .ti_state$order) {
+    key <- .ti_bound[[addr]]
+    if(is.character(key)) total <- total + sum(nchar(key, type="bytes", keepNA=FALSE))
+    fps <- if(exists(addr, envir=.ti_source_fps, inherits=FALSE)) .ti_source_fps[[addr]] else NULL
+    if(is.list(fps)) for(item in fps) if(is.character(item)) total <- total + sum(nchar(item, type="bytes", keepNA=FALSE))
+  }
+  total
+}
+.ti_evict_receipts <- function() {
+  while(length(.ti_state$order) && (length(.ti_state$order) > .ti_identity_max_entries || .ti_identity_bytes() > .ti_identity_max_bytes)) {
+    .ti_drop_receipt(.ti_state$order[[1L]])
+  }
+}
+.ti_remember_bound <- function(d, validation_key, source_fps=NULL) {
+  if(!is.list(d)) return(invisible(NULL))
+  # The watch is the content key. Root attributes are excluded from the validation digest.
+  data.table::setattr(d, "te.watch", validation_key)
+  data.table::setattr(d, "class", "te_node")
+  addr <- data.table::address(d)
+  .ti_state$order <- c(.ti_state$order[.ti_state$order != addr], addr)
+  .ti_bound[[addr]] <- validation_key
+  if(!is.null(source_fps)) .ti_source_fps[[addr]] <- source_fps
+  .ti_receipt_gen[[addr]] <- .ti_watch_gen(validation_key)
+  .ti_evict_receipts()
+  invisible(NULL)
+}
+# Address reuse cannot satisfy a hit: the content watch and its write generation must match.
+.ti_live_address <- function(d) {
+  if(!is.list(d)) return(NULL)
+  addr <- data.table::address(d)
+  if(!exists(addr, envir=.ti_bound, inherits=FALSE)) return(NULL)
+  watch <- attr(d, "te.watch", exact=TRUE)
+  if(!identical(watch, .ti_bound[[addr]]) || !identical(.ti_watch_gen(watch), .ti_receipt_gen[[addr]])) {
+    .ti_drop_receipt(addr)
+    return(NULL)
+  }
+  .ti_state$order <- c(.ti_state$order[.ti_state$order != addr], addr)
+  addr
+}
+# One-shot proof for a clone still referenced by the caller. It does not retain the document.
 .ti_trust_arm <- function(d, source_fps) {
-  .ti_trust$doc <- d
+  .ti_trust$addr <- data.table::address(d)
+  .ti_trust$watch <- attr(d, "te.watch", exact=TRUE)
+  .ti_trust$gen <- .ti_watch_gen(.ti_trust$watch)
   .ti_trust$fps <- source_fps
 }
 .ti_trust_take <- function(d) {
-  armed <- .ti_trust$doc
-  if(!is.null(armed) && identical(data.table::address(armed), data.table::address(d)) && !is.null(.ti_trust$fps)) {
-    fps <- .ti_trust$fps
-    .ti_trust$doc <- NULL
-    .ti_trust$fps <- NULL
-    return(fps)
-  }
-  .ti_trust$doc <- NULL
+  fps <- NULL
+  if(!is.null(.ti_trust$fps) && identical(.ti_trust$addr, data.table::address(d)) &&
+     identical(.ti_trust$watch, attr(d, "te.watch", exact=TRUE)) &&
+     identical(.ti_trust$gen, .ti_watch_gen(.ti_trust$watch))) fps <- .ti_trust$fps
+  .ti_trust$addr <- NULL
+  .ti_trust$watch <- NULL
+  .ti_trust$gen <- NULL
   .ti_trust$fps <- NULL
-  NULL
+  fps
 }
 .ti_reuse$entries=list();.ti_reuse$bytes=0;.ti_reuse$stats=c(hits=0,misses=0,stores=0,evictions=0)
 .ti_reuse_key <- function(value) digest::digest(serialize(value,NULL,version=2),algo='sha256',serialize=FALSE)
@@ -64,12 +111,16 @@ clear_runtime_cache <- function(){
   .ti_reuse$entries=list();.ti_reuse$bytes=0;.ti_reuse$stats[]=0
   rm(list=ls(.ti_bound), envir=.ti_bound)
   rm(list=ls(.ti_source_fps), envir=.ti_source_fps)
-  rm(list=ls(.ti_live), envir=.ti_live)
-  .ti_trust$doc <- NULL
+  rm(list=ls(.ti_receipt_gen), envir=.ti_receipt_gen)
+  rm(list=ls(.ti_gen), envir=.ti_gen)
+  .ti_state$order <- character()
+  .ti_trust$addr <- NULL
+  .ti_trust$watch <- NULL
+  .ti_trust$gen <- NULL
   .ti_trust$fps <- NULL
   invisible(NULL)
 }
-runtime_cache_info <- function()c(as.list(.ti_reuse$stats),list(entries=length(.ti_reuse$entries),bytes=.ti_reuse$bytes,max_entries=128,max_bytes=32*1024*1024))
+runtime_cache_info <- function()c(as.list(.ti_reuse$stats),list(entries=length(.ti_reuse$entries),bytes=.ti_reuse$bytes,max_entries=128,max_bytes=32*1024*1024,identity_entries=length(.ti_state$order),identity_bytes=.ti_identity_bytes(),identity_max_entries=.ti_identity_max_entries,identity_max_bytes=.ti_identity_max_bytes))
 
 # Portable proposals reorder named fields and JSON normalizes integer storage.
 # Normalize request identity only; preserve every original request/data value.

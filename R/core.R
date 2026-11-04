@@ -192,7 +192,12 @@ ti_defaults <- function(source) list(source=source,mode="records",rows=list(),co
 document <- function(sources,id="table",actions=NULL) {
   d=list(version="0.2",id=id,revision=0L,sources=sources,layout=ti_defaults(sources[[1]]$id),history=list(),future=list(),operations=setNames(list(),character()))
   if(!is.null(actions))d$actions=actions
-  validate(d);.ti_materialize(d)
+  validate(d)
+  # Normalization returns a new list. Stamp that list from its own content.
+  out=.ti_materialize(d)
+  .ti_drop_receipt(data.table::address(d))
+  validate(out)
+  out
 }
 ti_validate_cell <- function(c) {
   if(!is.list(c)||is.null(names(c))||!all(names(c)%in%c("type","raw","reason"))||!"type"%in%names(c)||!"raw"%in%names(c))stop("SCHEMA cell")
@@ -332,13 +337,18 @@ ti_validate_cell <- function(c) {
   invisible(TRUE)
 }
 .ti_source_fingerprint <- function(s) digest::digest(list(ti_normalize(s[setdiff(names(s),"rows")]),.ti_bare_rows(s$rows)),algo="xxhash64",serialize=TRUE)
+# Root watch and class record the receipt. They are not part of the content digest.
+.ti_validation_body <- function(d, fingerprints) {
+  meta <- d[names(d)]
+  meta$sources <- lapply(d$sources, function(s) { s$rows <- NULL; s })
+  list(meta, fingerprints)
+}
 validate <- function(d,schema=system.file("schema/table.schema.json",package="TableEngine")) {
   if (!nzchar(schema)) stop("INSTALLED_SCHEMA_REQUIRED")
   trusted=.ti_trust_take(d)
   if(!is.null(trusted) && length(trusted)!=length(d$sources)) trusted=NULL
   if(is.null(trusted)) fingerprints=lapply(d$sources,.ti_source_fingerprint) else fingerprints=trusted
-  meta=d;meta$sources=lapply(d$sources,function(s){s$rows=NULL;s})
-  validation_key=digest::digest(list(meta,fingerprints),algo="sha256",serialize=TRUE)
+  validation_key=digest::digest(.ti_validation_body(d, fingerprints),algo="sha256",serialize=TRUE)
   if(!is.null(.ti_reuse_get('validated',validation_key))){.ti_remember_bound(d,validation_key,fingerprints);return(invisible(d))}
   schema_value=jsonlite::fromJSON(schema,simplifyVector=FALSE)
   shell=d;shell$sources=lapply(d$sources,function(s){s$rows=list();s})
@@ -387,8 +397,8 @@ validate <- function(d,schema=system.file("schema/table.schema.json",package="Ta
   }
   for(l in c(list(d$layout),d$history,d$future))check_layout(l)
   if(is.null(trusted)) {
-    again=lapply(d$sources,.ti_source_fingerprint);meta2=d;meta2$sources=lapply(d$sources,function(s){s$rows=NULL;s})
-    if(!identical(validation_key,digest::digest(list(meta2,again),algo="sha256",serialize=TRUE)))stop('INPUT_CHANGED_DURING_VALIDATION')
+    again=lapply(d$sources,.ti_source_fingerprint)
+    if(!identical(validation_key,digest::digest(.ti_validation_body(d, again),algo="sha256",serialize=TRUE)))stop('INPUT_CHANGED_DURING_VALIDATION')
   }
   .ti_reuse_put('validated',validation_key,TRUE)
   .ti_remember_bound(d,validation_key,fingerprints)
@@ -441,7 +451,9 @@ command <- function(d,expected_revision,operation_id,changes=NULL,action="set",s
   trusted_addr=.ti_live_address(d);trusted=if(is.null(trusted_addr)) NULL else .ti_source_fps[[trusted_addr]]
   if(!is.null(d$operations[[operation_id]])) {
     if(!ti_equal(d$operations[[operation_id]]$request,request))stop("IDEMPOTENCY_CONFLICT")
-    return(.ti_materialize(d))
+    out=.ti_materialize(d)
+    validate(out)
+    return(out)
   }
   if(expected_revision!=d$revision)stop("STALE_REVISION")
   command_key=.ti_request_key(d,operation_id,request);cached=.ti_reuse_get('command',command_key);if(!is.null(cached))return(cached)
@@ -467,9 +479,8 @@ command <- function(d,expected_revision,operation_id,changes=NULL,action="set",s
   validate(out)
   if(!is.null(trusted)).ti_trust_arm(out,trusted)
   preview(out)
-  held_addr=.ti_live_address(out);held=if(is.null(held_addr)) NULL else .ti_bound[[held_addr]];fps=if(!is.null(trusted)) trusted else if(is.null(held_addr)) NULL else .ti_source_fps[[held_addr]]
   out=.ti_materialize(out)
-  if(!is.null(held)).ti_remember_bound(out,held,fps)
+  validate(out)
   if(.ti_row_count(out)<=4000L&&identical(command_key,.ti_request_key(d,operation_id,request))).ti_reuse_put('command',command_key,out)
   out
 }

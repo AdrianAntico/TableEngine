@@ -259,16 +259,22 @@ test_that("a foreign trust proof is recomputed and the fallback window is explic
     dataset(data.table::data.table(id="b"), id="t", key="id", grain="id", lineage="owner", qualifications="supplied")
   ))
   trust <- TableEngine:::.ti_trust
-  trust$doc <- two
+  trust$addr <- data.table::address(two)
+  trust$watch <- attr(two, "te.watch", exact=TRUE)
+  trust$gen <- TableEngine:::.ti_watch_gen(trust$watch)
   trust$fps <- list("stale-only")
   expect_identical(preview(two)$matched, 1L)
-  trust$doc <- one
+  trust$addr <- data.table::address(one)
+  trust$watch <- attr(one, "te.watch", exact=TRUE)
+  trust$gen <- TableEngine:::.ti_watch_gen(trust$watch)
   trust$fps <- list("stale-a", "stale-b")
   expect_identical(preview(two)$matched, 1L)
   addr <- data.table::address(two)
   source_fps <- TableEngine:::.ti_source_fps
   source_fps[[addr]] <- list("stale")
-  rm(list=addr, envir=TableEngine:::.ti_live)
+  watch <- attr(two, "te.watch", exact=TRUE)
+  gens <- TableEngine:::.ti_gen
+  gens[[watch]] <- TableEngine:::.ti_watch_gen(watch) + 1L
   expect_null(TableEngine:::.ti_live_address(two))
   expect_identical(preview(two)$matched, 1L)
   dir <- tempfile("te-fallback-")

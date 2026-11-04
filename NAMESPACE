@@ -44,6 +44,9 @@ export(propose_pivot_view)
 
 export(clear_runtime_cache)
 export(runtime_cache_info)
+S3method("$<-",te_node)
+S3method("[[<-",te_node)
+S3method("[<-",te_node)
 
 export(exploration_views)
 export(propose_view)
