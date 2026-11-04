@@ -185,7 +185,7 @@ Python 100,000-row cold reopen moved from 2.614 s to 1.967 s (trials 1.960, 1.96
 
 ## Core finish line
 
-Base is `f5e02bcc0484e4ac61a7cfd13c485659fd3755c1`, tree `560e4fc8dbdd93880e92b95cd69cbedd81a5340d`. The gap list is commit `0700fa25087edba41ba00ffc249c74c83c02ce30`, tree `cb0415e6f414c2d67eccf4d0eb02cf4d74a7f4ca`, file `CORE-GAPS.md` only. The behavior, tests, documentation, and this section are the commit immediately after `0700fa2` on `grok/core-finish-line`. That branch is for review. `origin/main` stays at `f5e02bc`. Studio, ReportIntelligence, PlotEngine, and the published ShinyCapabilities adapter `4abada4` were not modified.
+Base is `f5e02bcc0484e4ac61a7cfd13c485659fd3755c1`, tree `560e4fc8dbdd93880e92b95cd69cbedd81a5340d`. The gap list is commit `0700fa25087edba41ba00ffc249c74c83c02ce30`, tree `cb0415e6f414c2d67eccf4d0eb02cf4d74a7f4ca`, file `CORE-GAPS.md` only. The behavior commit is `786b00c91d5f85b9f52ffec6a6f40551d1d34a5e`, tree `0d2fa24406d3be9d4b9089faf902c2234ca925ad`, immediately after `0700fa2` on `grok/core-finish-line`. That branch is for review. `origin/main` stays at `f5e02bc`. This paragraph is the only change in the following evidence note. Studio, ReportIntelligence, PlotEngine, and the published ShinyCapabilities adapter `4abada4` were not modified.
 
 Package version remains 1.1.0. Document schema versions remain `0.1` and `0.2`. Proposal version remains `1`, with one added binding key.
 
