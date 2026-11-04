@@ -3,7 +3,7 @@ s=dataset(data.table::data.table(id=c('a','b','c'),rate=c(0,NA_real_,0.4)),id='t
 s=annotate_source(s,suppressions=list(list(row_id=cell('c'),field='rate',reason='Small sample')),subtotals=list(list(id='all',label='Supplied population estimate',authority='Scientific owner v1',scope='Whole supplied population; denominator 72',qualifications=list('Nonadditive rate'),values=list(rate=cell(0.125)))))
 d=command(document(list(s)),0L,'pin',changes=list(pinned_rows=list(cell('c'))))
 p=preview(d);stopifnot(p$matched==3L,length(p$rows)==3L,length(p$subtotals)==1L,p$rows[[3]]$values$rate$type=='suppressed',is.null(p$rows[[3]]$values$rate$raw))
-if(length(args)<3L)stop('OUTPUT_PATH_REQUIRED');save(d,args[[3]])
+if(length(args)<3L)stop('OUTPUT_PATH_REQUIRED');save_document(d,args[[3]])
 d=command(d,1L,'filter',changes=list(filters=list(list(field='id',value=cell('a')))))
 stopifnot(preview(d)$matched==1L,identical(preview(d)$subtotals,p$subtotals))
 cat('PASS installed R suppression, supplied subtotal isolation/scope, pinned identities and saved spec\n')

@@ -84,9 +84,9 @@ def run(output):
     assert plan['branches'][0]['rows'][0]['values']['text']['raw'] == 'Follow-up scheduled'
     assert 'extra' not in plan['branches'][0]['rows'][0]['values']
     assert te.preview(hierarchy)['hierarchy']
-    te.save(revised, output / 'clinic.json')
-    te.save(hierarchy, output / 'hierarchy.json')
-    reopened = te.load(output / 'clinic.json')
+    te.save_document(revised, output / 'clinic.json')
+    te.save_document(hierarchy, output / 'hierarchy.json')
+    reopened = te.load_document(output / 'clinic.json')
     assert reopened == revised
     assert reopened['sources'][0]['rows'][1]['values']['amount']['type'] == 'missing'
 

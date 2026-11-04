@@ -1,6 +1,6 @@
 # TableEngine 1.1.0 evidence
 
-This file records what was executed on the `grok/product-ready-8` worktree. It does not assign readiness scores.
+This file records what was executed. It does not assign readiness scores. The sections through Remaining gaps describe commits through `f5e02bc` on `grok/product-ready-8` and keep the function names and timings of those commits. The core finish-line section is the current candidate on `grok/core-finish-line`.
 
 The worktree parent is `a55095110a38bd8a7679ca6dbd5b2e941cd8a03b` (`Publish TableEngine 1.0 with named public arguments`, tree `c26fe86a9654d9b80912fc732ab15686557b4c06`). Package version in `DESCRIPTION` and `pyproject.toml` is `1.1.0`. Document schema versions remain `0.1` and `0.2`. TableIntelligence was not modified. ReportIntelligence was not modified and is not a TableEngine dependency. `capabilities()$ownership$report_publishing` is `Deferred. ReportIntelligence is not a TableEngine dependency.`
 
@@ -181,4 +181,101 @@ Python 100,000-row cold reopen moved from 2.614 s to 1.967 s (trials 1.960, 1.96
 - R pivot refresh does not wait for the iframe. Python pivot refresh does.
 - Gallery `proposal.json` fingerprints differ across languages, and `recommendations.json` encodes a length-1 shelf differently. The saved documents matched.
 - ReportIntelligence integration was not attempted.
+- No readiness score is assigned.
+
+## Core finish line
+
+Base is `f5e02bcc0484e4ac61a7cfd13c485659fd3755c1`, tree `560e4fc8dbdd93880e92b95cd69cbedd81a5340d`. The gap list is commit `0700fa25087edba41ba00ffc249c74c83c02ce30`, tree `cb0415e6f414c2d67eccf4d0eb02cf4d74a7f4ca`, file `CORE-GAPS.md` only. The behavior, tests, documentation, and this section are the commit immediately after `0700fa2` on `grok/core-finish-line`. That branch is for review. `origin/main` stays at `f5e02bc`. Studio, ReportIntelligence, PlotEngine, and the published ShinyCapabilities adapter `4abada4` were not modified.
+
+Package version remains 1.1.0. Document schema versions remain `0.1` and `0.2`. Proposal version remains `1`, with one added binding key.
+
+### API
+
+`save_document`, `load_document`, `engine_capabilities`, and `filter_spec` replace the four names that masked `base::save`, `base::load`, `base::capabilities`, and `stats::filter`. There is no alias. The stored layout key remains `filters`. Operation ids that say `filter` stay operation ids. `studio_capabilities` stays. `construction_defaults()` and `layout_default_status(document)` expose administrative defaults and which layout keys differ from a fresh document. A stored value equal to a default does not record whether the caller passed it. Aggregation authority, missing-data treatment, rate or ratio method, grain, source owner, units, qualifications, and suppression stay in `never_inferred`.
+
+Python `__all__` includes `window_document`, `window_fetch`, `window_studio`, `annotate_source`, `suppressed`, `pivot_measure`, `pivot_contract`, `pivot_discover`, `propose_pivot`, `propose_pivot_view`, `construction_defaults`, and `layout_default_status`. The installed signature test rejects the four old names. `tests/testthat/test-signatures.R` checks `identical(filter, stats::filter)`, `identical(load, base::load)`, `identical(save, base::save)`, and `identical(capabilities, base::capabilities)` after `library(TableEngine)`.
+
+`command`, `propose`, `commit_proposal`, `style_table`, `propose_pivot`, `recommend`, and `discover` stay the public verbs. `SIGNATURES.md` lists the formals. `PORTABLE-SCHEMA.md` states the shared JSON rules.
+
+### Portability and science
+
+Recommendation shelves `rows`, `columns`, and `values` are JSON arrays, including a shelf of one field id. Proposal `binding.fingerprint_scope` is `language`. `base_fingerprint` and `checksum` authorize replay in the language that created the proposal. The saved document is the portable object.
+
+`save_document` writes canonical JSON plus one LF and no CR. On Windows, `writeLines` to a path was emitting CRLF. The R writer now uses a binary connection. `checks/portable-roundtrip.py` with Python `te-py-115` and R `te-rlib-115` printed `PASS R round trip` and `{"python_to_r_to_python": true, "r_to_python_to_r": true, "bytes_equal": true, "shelves_are_arrays": true}`. The fixture carries integer zero, missing amount, signed zero raw `-0` and `0`, a quote, and a newline inside a note. Both directions matched bytes.
+
+Installed gallery generation wrote 13 documents. `checks/gallery-parity.py` reported `documents_equal` 13, exact sources, recommendation equality with list shelves, proposal equality after the language-private fingerprint and checksum were set aside, `fingerprint_scope` `language` on both receipts, equal `stale-refusal.json` and `RESULTS.json`, 97 links, and 16 image hashes. `docs/data/proposal.json` and `docs/data/recommendations.json` are the current Python receipts. Their manifest hashes match those files. Image hashes remain the earlier Studio capture.
+
+`tests/test_pivot_compute.py` checks that a ratio of sums is distinct from the mean of the ratios, and that `count` with `missing='propagate'` yields a missing cell when one row in the group is missing. The existing authorized-math tests still cover sum, ratio, weighted mean, and distinct count.
+
+### What ran
+
+R 4.5.2, library `C:\Users\Bizon\AppData\Local\Temp\te-rlib-115`, installed from this worktree after the binary writer. `checks/test-installed.R` completed: canonical-rows, constructors, corpus, flagships, forms, intent-widths, json-reuse, portability, reuse, row-admission, runtime, signatures, windows, workflows. `tests/scientific.R`, `tests/bounded.R`, and `tests/view-order.R` passed on that library. The portability file requires the saved bytes to end in LF and to contain no CR.
+
+Python 3.12.6, target `C:\Users\Bizon\AppData\Local\Temp\te-py-115`. `checks/test-installed.py` reported 95 passed in 1.89s. The same target generated the gallery and served the round trip.
+
+`checks/documentation-examples.py` executed the fenced examples in `README.md`, `docs/GALLERY.md`, `docs/COLLABORATION.md`, `docs/API-LAYERS.md`, and the first R fence of `docs/REPRODUCE.md`. Result: `{'python': 9, 'R': 10}`. `TI_R_LIBRARY` was `te-rlib-115`.
+
+### Confirmation timings
+
+Scripts: `checks/performance.py` and `checks/performance.R`, three cold trials and one warm trial, same row protocol. Python imported the installed target. R resolved `TableEngine` from `te-rlib-115` through `R_LIBS`. Pivot cells stayed 5. Missing amounts stayed 59 / 1,177 / 5,883. The scripts do not record memory. Files: `checks/evidence/performance/python-1.1.0-core-finish.json` and `r-1.1.0-core-finish.json`. These do not replace `python-1.1.0-source-digest.json` or `r-1.1.0-source-cache.json`.
+
+The hot path is the `a8776d8` source-valid cache and columnar admission. This commit adds `fingerprint_scope` on propose and writes the document newline through a binary connection. R `proc.time` values in this file are reported at 0.01 s. Seconds below are medians.
+
+R confirmation, cold then warm.
+
+| Rows | Condition | build | document | group edit | pivot propose | pivot commit | preview | save | reopen |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,000 | cold | 0.01 | 0.55 | 1.25 | 1.27 | 0.01 | 0.02 | 0.48 | 0.03 |
+| 1,000 | warm | 0.00 | 0.03 | 0.02 | 0.07 | 0.02 | 0.00 | 0.01 | 0.04 |
+| 20,000 | cold | 0.59 | 0.35 | 0.63 | 1.71 | 0.67 | 0.08 | 0.60 | 1.89 |
+| 20,000 | warm | 0.44 | 0.25 | 0.67 | 0.47 | 0.42 | 0.08 | 0.58 | 0.31 |
+| 100,000 | cold | 3.27 | 1.91 | 2.86 | 8.05 | 3.44 | 0.41 | 3.06 | 8.72 |
+| 100,000 | warm | 2.53 | 2.25 | 2.29 | 2.35 | 2.79 | 0.49 | 3.02 | 1.45 |
+
+R 100,000-row cold reopen trials were 8.07, 8.72, and 9.21 s. The `a8776d8` trials were 8.94, 9.19, and 10.17 s. Cold pivot commit trials were 3.44, 3.55, and 2.49 s, beside the earlier median 2.72 s. Cold build trials were 3.27, 2.43, and 3.59 s, beside the earlier median 3.58 s.
+
+Python confirmation, cold then warm.
+
+| Rows | Condition | build | document | group edit | pivot propose | pivot commit | preview | save | reopen |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,000 | cold | 0.003 | 0.018 | 0.020 | 0.035 | 0.006 | 0.003 | 0.008 | 0.023 |
+| 1,000 | warm | 0.003 | 0.006 | 0.005 | 0.010 | 0.005 | 0.003 | 0.008 | 0.014 |
+| 20,000 | cold | 0.084 | 0.285 | 0.161 | 0.353 | 0.157 | 0.057 | 0.144 | 0.294 |
+| 20,000 | warm | 0.083 | 0.155 | 0.150 | 0.175 | 0.150 | 0.057 | 0.142 | 0.119 |
+| 100,000 | cold | 0.347 | 1.690 | 1.038 | 2.224 | 0.984 | 0.289 | 0.713 | 1.865 |
+| 100,000 | warm | 0.339 | 1.022 | 0.996 | 1.549 | 1.006 | 0.286 | 0.723 | 0.606 |
+
+Python 100,000-row cold reopen trials were 1.865, 1.864, and 1.909 s. The `a8776d8` median was 1.967 s. The 1.0.0 same-script median remains 1.308 s. Clean R 1.0.0 still has no three-trial run.
+
+### Dimension evidence
+
+No score is assigned. UIV is outside this core review. A finite suite supports the bounded claims below and does not support a universal guarantee.
+
+**BRD.** The installed path is prepared rows, `dataset`, `document`, inspect defaults, one `style_table` change, preview, propose, commit, undo, save, and reopen. Authorized pivot, suppression, supplied subtotals, windows, and stale revision are in the suites that passed. Studio and ReportIntelligence remain separate owners.
+
+**UXC.** The README opens on Default, Inspect, Customize in both languages, and `checks/documentation-examples.py` ran those fences. `construction_defaults` and `layout_default_status` are exported. `engine_capabilities()$discoverability` names them. What remains: a stored value equal to a default does not record that the caller typed it, and a proposal checksum from one language is refused by the other.
+
+**PKG.** Installed R and Python suites passed on `te-rlib-115` and `te-py-115`, including the export inventory and the mask checks. Version 1.1.0 is unchanged. Help aliases cover `save_document`, `load_document`, `engine_capabilities`, `filter_spec`, `construction_defaults`, and `layout_default_status`.
+
+**ARC.** One document schema, one proposal version, and the existing five categories. The new binding key is `fingerprint_scope`. Replay still requires the language that signed the proposal. Report publishing stays outside TableEngine.
+
+**SCI.** Integer zero, signed zero, missing, and suppressed stay distinct in the portability fixture and the canonical-row suite. The new pivot oracle separates a ratio of sums from the mean of ratios, and count-plus-propagate refuses a partial group. Authority strings and missing policies remain required arguments.
+
+**REL.** The portability tests cover a second commit returning the same document, a tampered checksum (`PROPOSAL_CHANGED`), a stale revision (`STALE_REVISION`), corrupt text and a missing file (`DOCUMENT_JSON`), and an extra document key (`SCHEMA`). R still refuses to replace an existing snapshot (`DESTINATION_EXISTS`). Python replaces through a temporary file and `os.replace`. Gallery stale refusal still leaves the revision unchanged.
+
+**PRF.** The cost that blocks a performance claim is still the cold reopen. R 100,000-row cold reopen is 8.72 s on this run and 9.19 s on `a8776d8`. Python 100,000-row cold reopen is 1.865 s on this run and 1.967 s on `a8776d8`, both above the 1.0.0 median of 1.308 s. The first load still parses the file, checks every cell, and digests the content twice so a mutation during validation is refused. Cold build remains the dataset fingerprint, 3.27 s here and 3.58 s on `a8776d8`. Memory was not measured.
+
+**MNT.** Documents of 4,000 rows or fewer stay on the JSON clone. `clear_runtime_cache` still drops reuse entries. A proposal written before `fingerprint_scope` fails `PROPOSAL_CHANGED`. No compatibility alias was added.
+
+**Integration and portability.** R to Python to R and Python to R to Python matched bytes on the round-trip fixture. Thirteen gallery documents matched bytes. Recommendation shelves matched as arrays. Proposal hex digests remain language-private on purpose. ReportIntelligence was not called.
+
+### What remains
+
+- R 100,000-row cold reopen is still about 9 s because the first load checks every cell. Warm reopen of the same content is 1.45 s on this run.
+- Python 100,000-row cold reopen is 1.865 s here, above the 1.0.0 same-script median of 1.308 s. The second content digest stays.
+- Clean R 1.0.0 was not timed.
+- Proposal checksums are language-private. Cross-language identity is the saved document.
+- R `save_document` refuses an existing path. Python replaces that path.
+- A value stored equal to a default does not record whether the caller supplied it.
+- Studio and ReportIntelligence were not part of this candidate. UIV is not scored.
 - No readiness score is assigned.

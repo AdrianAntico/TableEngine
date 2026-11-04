@@ -9,6 +9,6 @@ r=window_fetch(document,list(lab=provider),'two');stopifnot(r$count==2L,r$full_c
 refuse=function(expr,pattern){e=tryCatch({force(expr);NULL},error=function(e)conditionMessage(e));stopifnot(!is.null(e),grepl(pattern,e,fixed=TRUE))}
 refuse(window_fetch(document,list(),'no'),'RESOLVER_UNAVAILABLE');refuse(window_fetch(document,list(lab=provider),'cancel',cancelled=function()TRUE),'CANCELLED')
 for(i in 1:40)stopifnot(window_fetch(document,list(lab=provider),as.character(i))$count==2L)
-if(length(args)<3L)stop('OUTPUT_PATH_REQUIRED');saved=args[[3]];save(document,saved);stopifnot(identical(load(saved),document))
+if(length(args)<3L)stop('OUTPUT_PATH_REQUIRED');saved=args[[3]];save_document(document,saved);stopifnot(identical(load_document(saved),document))
 library(data.table);stopifnot(window_fetch(document,list(lab=provider),'attached')$count==2L)
 cat('PASS installed R: bounded, ties, counts, empty, cancelled, unavailable, repeated, attached/unattached, save/reopen\n')

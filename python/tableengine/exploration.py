@@ -20,7 +20,7 @@ def exploration_discover(document):
     l=document['layout']
     return copy.deepcopy(dict(views=l.get('views') or exploration_views(),kinds=['table','bar','heatmap'],maximum_views=6,required_table_views=1,
         dimensions={'rows':l['rows'],'columns':l['columns']},measures=l['pivot_contract'].get('measures',[]),scope={'table':'pivot','bar':'detail','heatmap':'detail'},
-        operations={'inspect':'view_plan','propose':'propose_view','apply':'commit_proposal','history':'command','persist':['save','load']},
+        operations={'inspect':'view_plan','propose':'propose_view','apply':'commit_proposal','history':'command','persist':['save_document','load_document']},
         presentation={'theme':['inherit','studio','aurora','nocturne'],'height':[240,720],'labels':'boolean','title':'1 to 120 characters','orientation':['horizontal','vertical'],'row_order':'heatmap: complete permutation of axis_members.rows ids; [] resets','column_order':'heatmap: complete permutation of axis_members.columns ids; [] resets'},
         boundary='TI selects exact computed cells. Optional VI renders charts. No inferred contributing observation identities.'))
 

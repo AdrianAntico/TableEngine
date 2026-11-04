@@ -42,6 +42,6 @@ uncertain=edit(updated,'lost-ack');uncertain$propose(list(type='decimal',raw='0.
 lost_ack=function(i){owner_handler(i);stop('Simulated acknowledgement loss after owner commit')}
 refuse(uncertain$commit(lost_ack),'Simulated acknowledgement loss');stopifnot(uncertain$state()=='uncertain')
 before=length(calls);refuse(uncertain$commit(owner_handler),'EDIT_STATE');stopifnot(length(calls)==before,ledger[['lost-ack']]$receipt$source_revision=='v3')
-request=gate$begin(updated);recovered=gate$accept(updated,refresh_handler(request));save(recovered,file.path(output,'continued.json'));stopifnot(equal(load(file.path(output,'continued.json')),recovered))
+request=gate$begin(updated);recovered=gate$accept(updated,refresh_handler(request));save_document(recovered,file.path(output,'continued.json'));stopifnot(equal(load_document(file.path(output,'continued.json')),recovered))
 result=list(cancel_without_owner_call=TRUE,invalid_type_refused=TRUE,exact_commit_receipt=ledger$commit$receipt,committed_retry_no_owner_call=TRUE,conflict_propagated=TRUE,rejection_propagated=TRUE,uncertain_without_blind_retry=TRUE,owner_receipt_lookup=ledger[['lost-ack']]$receipt,authoritative_refresh_preserves_layout=TRUE,other_typed_identity_unchanged=TRUE,save_reopen=TRUE,refresh_adapter_sha256=digest::digest(file=file.path(root,'sc-owned-studio/refresh.R'),algo='sha256',serialize=FALSE))
 jsonlite::write_json(result,file.path(output,'checks.json'),auto_unbox=TRUE,pretty=TRUE);cat('PASS installed R controlled owner workflow\n')

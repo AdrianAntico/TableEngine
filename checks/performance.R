@@ -39,8 +39,8 @@ measure <- function(rows, dest) {
   pivoted <- once(function() commit_proposal(edited$value, proposed$value))
   plan <- once(function() preview(pivoted$value))
   path <- file.path(dest, sprintf("bench-%d.json", rows))
-  saved <- once(function() save(pivoted$value, path))
-  reopened <- once(function() load(path))
+  saved <- once(function() save_document(pivoted$value, path))
+  reopened <- once(function() load_document(path))
   stopifnot(identical(reopened$value$revision, pivoted$value$revision), length(plan$value$pivot) > 0L)
   list(
     rows=rows,

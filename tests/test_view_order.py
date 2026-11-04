@@ -14,5 +14,5 @@ def test_scoped_heatmap_permutation(tmp_path):
     for bad in [order[:-1],order+[order[0]],['unknown'],[1],None]:
         with pytest.raises(ValueError,match='VIEW_ORDER'):ti.propose_view(d,'matrix',expected_revision=d['revision'],operation_id='bad',changes={'presentation':{'column_order':bad}})
     with pytest.raises(ValueError,match='VIEW_ORDER'):ti.command(x,expected_revision=x['revision'],operation_id='filter',changes={'filters':[{'field':'period','value':ti.cell('A')}]})
-    path=tmp_path/'ordered.json';ti.save(x,path);assert ti.load(path)==x
+    path=tmp_path/'ordered.json';ti.save_document(x,path);assert ti.load_document(path)==x
     undone=ti.command(x,expected_revision=x['revision'],operation_id='undo',action='undo');redone=ti.command(undone,expected_revision=undone['revision'],operation_id='redo',action='redo');assert redone['layout']==x['layout']

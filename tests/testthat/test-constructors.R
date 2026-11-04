@@ -8,7 +8,7 @@ test_that("typed constructors compile into the document contract", {
   shaped <- command(document, 0L, "shape",
     headers=list(header("where","Where","region")),
     column_state=column_state(order=c("region","amount","id"), pinned="region", widths=list(amount=160L), formats=list(amount="raw")),
-    filters=list(filter("region","North")),
+    filters=list(filter_spec("region","North")),
     window=window_spec(limit=50L, columns=c("region","amount"), order=list(sort_key("region", FALSE))),
     branches=list(branch("notes","notes","id", cell("a1"), "parent_id", "text", column_state=column_state(widths=list(text=80L)))))
   expect_identical(shaped$sources[[1]]$fields[[3]]$unit, "visits")
@@ -18,8 +18,8 @@ test_that("typed constructors compile into the document contract", {
   expect_identical(grouped$layout$headers[[1]]$children[[1]]$fields, list("region","amount"))
   path <- file.path(Sys.getenv("TI_TEST_OUTPUT"), paste0("constructors-", as.integer(Sys.time()), ".json"))
   dir.create(dirname(path), recursive=TRUE, showWarnings=FALSE)
-  save(grouped, path)
-  expect_true(isTRUE(all.equal(load(path), grouped, check.attributes=FALSE)))
+  save_document(grouped, path)
+  expect_true(isTRUE(all.equal(load_document(path), grouped, check.attributes=FALSE)))
   expect_error(field(format="currency"), "FIELD_FORMAT")
-  expect_true(all(c("field","filter","branch","header","header_group","column_state","sort_key","window_spec","action_spec","subtotal") %in% getNamespaceExports("TableEngine")))
+  expect_true(all(c("field","filter_spec","branch","header","header_group","column_state","sort_key","window_spec","action_spec","subtotal") %in% getNamespaceExports("TableEngine")))
 })

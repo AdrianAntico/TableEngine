@@ -7,7 +7,7 @@ The categories organize the public interface. They do not imply five runtimes or
 | Construction | `dataset` / `dataset`, `document` / `document` | Polars/data.table inputs with declared identity, grain and provenance |
 | Composition | `propose` / `propose`, `propose_branch` / `propose_branch`, `commit_proposal` / `commit_proposal` | Change structures and one typed member's details without reconstructing unrelated design |
 | Scientific semantics | `cell` / `cell`, `annotate_source` / `annotate_source`, `suppressed` / `suppressed`, `validate` / `validate` | Raw values separate from display; supplied scope, units, uncertainty and qualifications |
-| Persistent authoring | `discover` / `discover`, `recommend` / `recommend`, `save` / `save`, `load` / `load` | Explain choices, propose/preview/commit, revision guards, undo/redo and reopen |
+| Persistent authoring | `discover` / `discover`, `recommend` / `recommend`, `save_document` / `save_document`, `load_document` / `load_document` | Explain choices, propose/preview/commit, revision guards, undo/redo and reopen |
 | Rendering/integration | `studio` / `studio`, `studio_capabilities` / `studio_capabilities`, `EditSession` / `edit_session` | Explicit optional adapter and owner callbacks; core does not render or publish Office files |
 
 ## Run the equivalent examples
@@ -45,11 +45,11 @@ def run(output):
     assert grouped['sources'][0]['rows'][0]['values']['n']==ti.cell(200)
     assert grouped['sources'][0]['fields'][2]['unit']=='observations'
     # 4. Persist and continue through the same guarded public contract.
-    ti.save(grouped,out/'grouped.json');reopened=ti.load(out/'grouped.json')
+    ti.save_document(grouped,out/'grouped.json');reopened=ti.load_document(out/'grouped.json')
     choices=ti.recommend(reopened,'compare',rows=['region'],measures=['n'])
     undo=ti.commit_proposal(reopened,ti.propose(reopened,expected_revision=1,operation_id='undo',action='undo'))
     redo=ti.commit_proposal(undo,ti.propose(undo,expected_revision=2,operation_id='redo',action='redo'))
-    assert redo['layout']==grouped['layout'];ti.save(redo,out/'continued.json')
+    assert redo['layout']==grouped['layout'];ti.save_document(redo,out/'continued.json')
     # 5. Inspect the optional owner's interface without loading a UI framework.
     integration=ti.studio_capabilities();assert integration['owner']=='ShinyCapabilities'
     (out/'recommendations.json').write_text(json.dumps(choices,indent=2),encoding='utf-8')
@@ -74,11 +74,11 @@ run_api_layers=function(output){
  validate(grouped);plan=preview(grouped)
  stopifnot(identical(grouped$sources[[1]]$rows[[1]]$values$n,cell(200L)),grouped$sources[[1]]$fields[[3]]$unit=='observations')
  # 4. Persist and continue through the same guarded public contract.
- save(grouped,file.path(output,'grouped.json'));reopened=load(file.path(output,'grouped.json'))
+ save_document(grouped,file.path(output,'grouped.json'));reopened=load_document(file.path(output,'grouped.json'))
  choices=recommend(reopened,'compare',rows='region',measures='n')
  undo=commit_proposal(reopened,propose(reopened,1L,'undo',action='undo'))
  redo=commit_proposal(undo,propose(undo,2L,'redo',action='redo'))
- stopifnot(isTRUE(all.equal(redo$layout,grouped$layout)));save(redo,file.path(output,'continued.json'))
+ stopifnot(isTRUE(all.equal(redo$layout,grouped$layout)));save_document(redo,file.path(output,'continued.json'))
  # 5. Inspect the optional owner's interface without loading a UI framework.
  integration=studio_capabilities();stopifnot(integration$owner=='ShinyCapabilities')
  jsonlite::write_json(choices,file.path(output,'recommendations.json'),auto_unbox=TRUE,null='null',pretty=TRUE)
@@ -134,7 +134,7 @@ view = ti.commit_proposal(base, ti.propose(base, **pivot['command']))
 assert view['sources'] == base['sources']
 with open('discovery-choices.json', 'w', encoding='utf-8') as output:
     json.dump(choices, output, indent=2)
-ti.save(view, 'discovered-pivot.json')
+ti.save_document(view, 'discovered-pivot.json')
 ```
 
 ```r
@@ -142,8 +142,8 @@ library(TableEngine)
 bundle = jsonlite::fromJSON(system.file('examples', 'gallery-input.json',
     package='TableEngine'), simplifyVector=FALSE)
 base = bundle$document
-save(base, 'discovery-base.json')
-base = load('discovery-base.json')
+save_document(base, 'discovery-base.json')
+base = load_document('discovery-base.json')
 choices = discover(base,
     compare=TRUE, hierarchical=TRUE, nonadditive=TRUE,
     rows=list('region'), columns=list('period','scenario'),
@@ -155,7 +155,7 @@ view = commit_proposal(base, do.call(propose,
 stopifnot(identical(view$sources[[1]]$rows, base$sources[[1]]$rows))
 jsonlite::write_json(choices, 'discovery-choices.json',
     auto_unbox=TRUE, null='null', pretty=TRUE)
-save(view, 'discovered-pivot.json')
+save_document(view, 'discovered-pivot.json')
 ```
 
 These shelves use the same supplied scenario values as the gallery. The operation does not aggregate rates or calculate bounds. `recommend(base, 'compare', rows=, columns=, measures=, parent=)` takes the explicit string goal and declared field ids; see the [recommendation example](GALLERY.md#explained-discovery).

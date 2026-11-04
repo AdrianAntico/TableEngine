@@ -16,8 +16,8 @@ doc = ti.command(
     doc, expected_revision=0, operation_id='page-design',
     window=ti.window_spec(limit=10, columns=['specimen', 'estimate'], order=[ti.sort_key('estimate')]))
 response = ti.window_fetch(doc, resolvers={'assay_owner': provider}, request_id='1')
-ti.save(doc, 'assay.json')
-doc = ti.load('assay.json')
+ti.save_document(doc, 'assay.json')
+doc = ti.load_document('assay.json')
 ```
 
 Import `server` from the explicitly selected local SC adapter `sc-owned-studio/bounded_host.py`, then call `ti.window_studio(doc, adapter=server, save_path=path, resolvers=registry)` and serve the returned HTTP server. This adapter is local pending canonical SC packaging. The SC adapter is a separately supplied integration prerequisite; see [TESTING.md](TESTING.md).

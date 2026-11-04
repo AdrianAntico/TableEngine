@@ -1,7 +1,7 @@
 from pathlib import Path
 import tableengine as ti
 def test_explainable_alternatives_no_aggregation():
-    d=ti.load(Path(__file__).resolve().parents[1]/'fixtures/records.json')
+    d=ti.load_document(Path(__file__).resolve().parents[1]/'fixtures/records.json')
     r=ti.discover(d,compare=True,nonadditive=True,supporting_detail=True,hierarchical=True)
     assert r['recommendations'][0]['representation']=='grouped'
     assert next(x for x in r['recommendations'] if x['representation']=='hierarchy')['supported']
@@ -11,7 +11,7 @@ def test_explainable_alternatives_no_aggregation():
     assert d['sources'][0]['fields'][0]['id']=='id'
 
 def test_real_executable_alternatives():
-    root=Path(__file__).resolve().parents[1];d=ti.load(root/'demos/scientific.json')
+    root=Path(__file__).resolve().parents[1];d=ti.load_document(root/'demos/scientific.json')
     found=ti.discover(d,compare=True,attributes=True,hierarchical=True,rows=['period'],columns=['entity'],values=['estimate'])
     for suggestion in found['recommendations']:
         if suggestion['executable']:

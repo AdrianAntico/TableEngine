@@ -3,7 +3,8 @@
   "binding": {
     "document_id": "Regional_scenarios",
     "base_revision": 2,
-    "base_fingerprint": "72f960d7c59bc25514cf5d408c7600f185a23ae72c9299f47f05f5428f413776",
+    "base_fingerprint": "7930cc4f471966acbe1a005ab8da206f333e2cec6012335e789faa5255941f0e",
+    "fingerprint_scope": "language",
     "command": {
       "expected_revision": 2,
       "operation_id": "agent-current",
@@ -48,7 +49,7 @@
       "action": "set"
     }
   },
-  "checksum": "2946694e3ee9857bbc2f50756b81725e96d55a4900e8134c83ca365bd6c60387",
+  "checksum": "a8473935b27b805f097aa8593f55b3a0e75868f6b4931d01bf12f3b63879f2b5",
   "diff": [
     {
       "field": "branches",

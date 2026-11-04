@@ -1,11 +1,11 @@
 """Neutral table documents. No analytical aggregation or UI runtime ownership."""
-from .core import TableError, cell, dataset, document, validate, preview, command, save, load, capabilities, layout_options, source_field_options
-from .constructors import field, filter, branch, header, header_group, column_state, sort_key, window_spec, action_spec, subtotal
+from .core import TableError, cell, dataset, document, validate, preview, command, save_document, load_document, engine_capabilities, layout_options, source_field_options, construction_defaults, layout_default_status
+from .constructors import field, filter_spec, branch, header, header_group, column_state, sort_key, window_spec, action_spec, subtotal
 from .discovery import discover
 from .windows import WindowSource, WindowSession
 from .editing import EditSession
 from .studio import studio, studio_capabilities
-__all__ = ['TableError','cell','dataset','document','validate','preview','command','save','load','capabilities','layout_options','source_field_options','discover','WindowSource','WindowSession','EditSession','studio','studio_capabilities','field','filter','branch','header','header_group','column_state','sort_key','window_spec','action_spec','subtotal']
+__all__ = ['TableError','cell','dataset','document','validate','preview','command','save_document','load_document','engine_capabilities','layout_options','source_field_options','discover','WindowSource','WindowSession','EditSession','studio','studio_capabilities','field','filter_spec','branch','header','header_group','column_state','sort_key','window_spec','action_spec','subtotal']
 
 from .bounded import window_document, window_fetch, window_studio
 
@@ -29,3 +29,4 @@ __all__ += ['clear_runtime_cache','runtime_cache_info']
 
 from .exploration import exploration_views, propose_view, view_plan, exploration_discover
 __all__ += ["exploration_views", "propose_view", "view_plan", "exploration_discover"]
+__all__ += ["window_document", "window_fetch", "window_studio", "annotate_source", "suppressed", "pivot_measure", "pivot_contract", "pivot_discover", "propose_pivot", "propose_pivot_view", "construction_defaults", "layout_default_status"]

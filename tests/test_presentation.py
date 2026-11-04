@@ -20,7 +20,7 @@ def test_named_style_ownership_and_revision(tmp_path):
     undone=ti.command(out,expected_revision=1,operation_id='undo',action='undo')
     redone=ti.command(undone,expected_revision=2,operation_id='redo',action='redo')
     assert redone['layout']==out['layout']
-    ti.save(redone,tmp_path/'styled.json');assert ti.load(tmp_path/'styled.json')==redone
+    ti.save_document(redone,tmp_path/'styled.json');assert ti.load_document(tmp_path/'styled.json')==redone
 
 @pytest.mark.parametrize('changes',[{'font_size':True},{'font_size':23},{'theme':'arbitrary-css'},{'rules':[{'field':'missing','equals':ti.cell(0),'tone':'caution','label':'Explicit'}]}])
 def test_invalid_style_does_not_change_document(changes):

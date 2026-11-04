@@ -11,11 +11,11 @@ run_api_layers=function(output){
  validate(grouped);plan=preview(grouped)
  stopifnot(identical(grouped$sources[[1]]$rows[[1]]$values$n,cell(200L)),grouped$sources[[1]]$fields[[3]]$unit=='observations')
  # 4. Persist and continue through the same guarded public contract.
- save(grouped,file.path(output,'grouped.json'));reopened=load(file.path(output,'grouped.json'))
+ save_document(grouped,file.path(output,'grouped.json'));reopened=load_document(file.path(output,'grouped.json'))
  choices=recommend(reopened,'compare',rows='region',measures='n')
  undo=commit_proposal(reopened,propose(reopened,1L,'undo',action='undo'))
  redo=commit_proposal(undo,propose(undo,2L,'redo',action='redo'))
- stopifnot(isTRUE(all.equal(redo$layout,grouped$layout)));save(redo,file.path(output,'continued.json'))
+ stopifnot(isTRUE(all.equal(redo$layout,grouped$layout)));save_document(redo,file.path(output,'continued.json'))
  # 5. Inspect the optional owner's interface without loading a UI framework.
  integration=studio_capabilities();stopifnot(integration$owner=='ShinyCapabilities')
  jsonlite::write_json(choices,file.path(output,'recommendations.json'),auto_unbox=TRUE,null='null',pretty=TRUE)

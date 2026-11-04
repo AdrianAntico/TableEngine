@@ -71,7 +71,7 @@ def field(*, unit=None, uncertainty=None, qualifications=None, format=None, defi
     return result
 
 
-def filter(field, value):
+def filter_spec(field, value):
     """One equality filter. ``value`` is a scalar or an existing typed cell."""
     return {'field': _ident(field, 'FILTER_FIELD'), 'value': _cell_value(value)}
 

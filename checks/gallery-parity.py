@@ -8,10 +8,22 @@ def check(root,python_output,r_output):
  names=['base','records','grouped','hierarchy','pivot','selective-breakdown','nested-detail','comparison','scientific','human-saved','agent-saved','undo','redo']
  docs={}
  for name in names:
-  a=ti.load(py/(name+'.json'));b=ti.load(r/(name+'.json'));assert a==b,name;docs[name]=a
-  assert a['sources']==ti.load(py/'base.json')['sources'],name
+  a=ti.load_document(py/(name+'.json'));b=ti.load_document(r/(name+'.json'));assert a==b,name;docs[name]=a
+  assert a['sources']==ti.load_document(py/'base.json')['sources'],name
   if name!='base':assert json.loads((py/(name+'-plan.json')).read_text())==json.loads((r/(name+'-plan.json')).read_text()),name
- for name in ['recommendations','proposal','stale-refusal','RESULTS']:
+ for name in names:
+  assert (py/(name+'.json')).read_bytes()==(r/(name+'.json')).read_bytes(),name+' bytes'
+ recommendations=json.loads((py/'recommendations.json').read_text())
+ assert recommendations==json.loads((r/'recommendations.json').read_text())
+ for item in recommendations['recommendations']:
+  for shelf in ('rows','columns','values'):
+   assert isinstance(item['field_usage'][shelf], list), shelf
+ proposal_py=json.loads((py/'proposal.json').read_text());proposal_r=json.loads((r/'proposal.json').read_text())
+ for proposal in (proposal_py, proposal_r):
+  assert proposal['binding']['fingerprint_scope']=='language'
+  proposal['binding']['base_fingerprint']=None;proposal['checksum']=None
+ assert proposal_py==proposal_r
+ for name in ['stale-refusal','RESULTS']:
   assert json.loads((py/(name+'.json')).read_text())==json.loads((r/(name+'.json')).read_text()),name
  source=docs['base']['sources'][0]
  assert [row['values']['estimate']['raw'] for row in source['rows']]==['0.12','0.16','0.10','0.15','0.19','0.13']

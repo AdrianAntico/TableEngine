@@ -14,7 +14,7 @@ def test_authorized_math_and_totals():
  total=next(r for r in rows if r['kind']=='total');assert total['values']['amount']['raw']=='53';assert float(total['values']['rate']['raw'])==23/60;assert total['values']['customer']['raw']=='3'
  assert len(rows)==4 # missing A/U coordinate stays absent
 def test_shared_lifecycle(tmp_path):
- d=source();old=copy.deepcopy(d);x=arranged(d);assert d==old and x['sources']==d['sources'];path=tmp_path/'pivot.json';ti.save(x,path);assert ti.load(path)==x
+ d=source();old=copy.deepcopy(d);x=arranged(d);assert d==old and x['sources']==d['sources'];path=tmp_path/'pivot.json';ti.save_document(x,path);assert ti.load_document(path)==x
  u=ti.command(x,expected_revision=1,operation_id='undo',action='undo');assert u['layout']==d['layout'];r=ti.command(u,expected_revision=2,operation_id='redo',action='redo');assert r['layout']==x['layout']
  with pytest.raises(ValueError,match='STALE'):ti.propose_pivot(x,rows=['zone'],columns=['period'],measures=measures(),rows_are_disjoint=True,expected_revision=0,operation_id='stale')
 def test_authority_and_grain_refusal():
@@ -34,5 +34,14 @@ def test_negative_weights_and_decimal_precision_refuse():
  with pytest.raises(ValueError,match='NEGATIVE_WEIGHT'):arranged(d)
  d=source();d['sources'][0]['rows'][0]['values']['amount']={'type':'decimal','raw':'0.123456789012345678901'}
  with pytest.raises(ValueError,match='BINARY64'):arranged(d)
+def test_ratio_of_sums_is_not_the_mean_and_count_propagate_does_not_count_partial_rows():
+    detail=next(r for r in ti.preview(arranged())['pivot'] if r['kind']=='detail' and r['coordinates']['zone']['raw']=='A' and r['coordinates']['period']['raw']=='T')
+    assert detail['values']['rate']['raw']=='0.25'
+    assert abs(((0.1+0.3)/2)-0.25)>1e-12
+    d=source();d['sources'][0]['rows'][0]['values']['customer']=ti.cell(None)
+    measure=ti.pivot_measure('customer','count',authority='Customer count owner',missing='propagate')
+    pivoted=ti.commit_proposal(d, ti.propose_pivot(d, rows=['zone'], columns=['period'], measures=[measure], rows_are_disjoint=True, expected_revision=0, operation_id='count-missing', totals=[{'rows_depth':0,'columns_depth':0}]))
+    group=next(r for r in ti.preview(pivoted)['pivot'] if r['kind']=='detail' and r['coordinates']['zone']['raw']=='A')
+    assert group['values']['customer']==ti.cell(None)
 def test_filtered_totals_recompute():
  d=arranged();x=ti.command(d,expected_revision=1,operation_id='filter',changes={'filters':[{'field':'zone','value':ti.cell('A')}]});t=next(r for r in ti.preview(x)['pivot'] if r['kind']=='total');assert t['values']['amount']['raw']=='40' and t['observation_count']==2

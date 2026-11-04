@@ -22,7 +22,7 @@ def propose(document, *, expected_revision, operation_id, changes=None, action='
     request=dict(expected_revision=expected_revision,operation_id=operation_id,changes=copy.deepcopy(changes),action=action)
     _trust_next(document)
     candidate=command(document,**request)
-    binding=dict(document_id=document['id'],base_revision=document['revision'],base_fingerprint=_digest(document),command=request)
+    binding=dict(document_id=document['id'],base_revision=document['revision'],base_fingerprint=_digest(document),fingerprint_scope='language',command=request)
     diff=[dict(field=k,before=copy.deepcopy(document['layout'].get(k)),after=copy.deepcopy(candidate['layout'].get(k))) for k in sorted(set(document['layout'])|set(candidate['layout'])) if document['layout'].get(k)!=candidate['layout'].get(k)]
     _trust_next(candidate)
     return copy.deepcopy(dict(version='1',binding=binding,checksum=_digest(binding),diff=diff,plan=preview(candidate)))
@@ -31,7 +31,7 @@ def commit_proposal(document, proposal):
     validate(document)
     if not isinstance(proposal,dict) or set(proposal)!={'version','binding','checksum','diff','plan'} or proposal['version']!='1':raise TableError('PROPOSAL_FORMAT')
     b=proposal['binding']
-    if not isinstance(b,dict) or set(b)!={'document_id','base_revision','base_fingerprint','command'} or _digest(b)!=proposal['checksum']:raise TableError('PROPOSAL_CHANGED')
+    if not isinstance(b,dict) or set(b)!={'document_id','base_revision','base_fingerprint','fingerprint_scope','command'} or b.get('fingerprint_scope')!='language' or _digest(b)!=proposal['checksum']:raise TableError('PROPOSAL_CHANGED')
     if b['document_id']!=document['id']:raise TableError('PROPOSAL_DOCUMENT')
     request=b['command']
     if not isinstance(request,dict) or set(request)!={'expected_revision','operation_id','changes','action'} or request['expected_revision']!=b['base_revision']:raise TableError('PROPOSAL_FORMAT')

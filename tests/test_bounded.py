@@ -13,7 +13,7 @@ def test_bounded_design_and_roundtrip(tmp_path):
     r=ti.window_fetch(d,resolvers={'lab':p},request_id='1')
     assert [x['id']['raw'] for x in r['rows']]==['b','a']
     assert r['count']==r['full_count']==4 and r['has_more']
-    path=tmp_path/'saved.json';ti.save(d,path);assert ti.load(path)==d
+    path=tmp_path/'saved.json';ti.save_document(d,path);assert ti.load_document(path)==d
     assert before['sources']==d['sources'] and not d['sources'][0]['rows']
     d=ti.command(d,expected_revision=1,operation_id='filter',changes={'filters':[{'field':'cohort','value':ti.cell('x')}]})
     r=ti.window_fetch(d,resolvers={'lab':p},request_id='2');assert r['count']==2 and r['full_count']==4

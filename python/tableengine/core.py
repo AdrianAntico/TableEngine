@@ -81,12 +81,41 @@ def source_field_options():
     field=schema['properties']['sources']['items']['properties']['fields']['items']['properties']
     return dict(identity='Column name is the field id and the initial label. id and label cannot be overridden.',properties={k:v for k,v in field.items() if k not in ('id','label')},refused_on_resident_fields=['renderer','action'],cell_kind=field['cell']['properties']['kind']['enum'],format=field['format']['enum'])
 
-def capabilities():
+def engine_capabilities():
     from .studio import studio_capabilities
-    return dict(exploration={'discover':'exploration_discover','views':'exploration_views','plan':'view_plan','propose':'propose_view','guide':'EXPLORATION.md'},runtime_reuse={'info':'runtime_cache_info','clear':'clear_runtime_cache','identity':'actual schema/source/semantic content; no revision-only trust','guide':'REUSE.md'},pivot_computation={'discover':'pivot_discover','measure':'pivot_measure','propose':'propose_pivot','precision':'explicit binary64; supplied exact aggregates'},presentation={'contract':'1','discover':'style_options','construct':'table_style','propose':'propose_style','commit':'style_table','rendering':'Separate SC adapter; RI retains settings as context'},examples={'python':'python -m tableengine.flagship_examples --output NEW_DIRECTORY','r':'system.file("examples/flagships.R", package="TableEngine")','guide':'FLAGSHIPS.md'},authoring=['recommend','propose','propose_branch','commit_proposal'],version='0.2',package_version='1.1.0',discoverability=['layout_options','source_field_options','style_options','pivot_discover','exploration_discover','field','filter','branch','header','header_group','column_state','sort_key','window_spec','action_spec','subtotal'],structures=['records','grouped','pivot','hierarchy','property','comparison','sectioned'],navigation=['member_breakdown','related_detail'],
+    return dict(exploration={'discover':'exploration_discover','views':'exploration_views','plan':'view_plan','propose':'propose_view','guide':'EXPLORATION.md'},runtime_reuse={'info':'runtime_cache_info','clear':'clear_runtime_cache','identity':'actual schema/source/semantic content; no revision-only trust','guide':'REUSE.md'},pivot_computation={'discover':'pivot_discover','measure':'pivot_measure','propose':'propose_pivot','precision':'explicit binary64; supplied exact aggregates'},presentation={'contract':'1','discover':'style_options','construct':'table_style','propose':'propose_style','commit':'style_table','rendering':'Separate SC adapter; RI retains settings as context'},examples={'python':'python -m tableengine.flagship_examples --output NEW_DIRECTORY','r':'system.file("examples/flagships.R", package="TableEngine")','guide':'FLAGSHIPS.md'},authoring=['recommend','propose','propose_branch','commit_proposal'],version='0.2',package_version='1.1.0',discoverability=['layout_options','source_field_options','style_options','pivot_discover','exploration_discover','construction_defaults','layout_default_status','field','filter_spec','branch','header','header_group','column_state','sort_key','window_spec','action_spec','subtotal'],structures=['records','grouped','pivot','hierarchy','property','comparison','sectioned'],navigation=['member_breakdown','related_detail'],
                 cells=['typed_scalar','status','link','symbolic_action','validated_editor_contract'],commands=['set','unset','undo','redo'],delivery=['bounded_record_windows','latest_response_gate'],
                 unsupported=['rank_predicate','external_transaction_undo','production_SC_integration'],
                 ownership={'core':'TableEngine','interactive_ui':'ShinyCapabilities','placement_export':'ReportIntelligence','calculation':'TableEngine explicit pivot reductions; upstream scientific estimates','report_publishing':'Deferred. ReportIntelligence is not a TableEngine dependency.'},studio=studio_capabilities())
+
+def construction_defaults():
+    """Administrative defaults. Scientific authority is never inferred."""
+    return {
+        'document': {'id': 'table', 'version': '0.2', 'revision': 0, 'actions': None, 'layout_mode': 'records'},
+        'dataset': {'coverage': 'complete', 'revision': None, 'scope': None},
+        'style': {
+            'theme': 'light', 'variant': 'auto', 'density': 'comfortable', 'font': 'system',
+            'font_size': 14, 'accent': 'teal', 'grid': 'horizontal', 'numeric_alignment': 'right',
+            'units': 'header', 'uncertainty': 'emphasized', 'context': 'expanded',
+            'title': '', 'subtitle': '', 'rules': [],
+        },
+        'never_inferred': [
+            'aggregation authority', 'missing-data treatment', 'rate or ratio method',
+            'grain', 'source owner', 'units', 'qualifications', 'suppression',
+        ],
+        'note': 'Administrative defaults apply when the argument is omitted. A stored value equal to a default does not record whether the caller supplied it. Scientific authority is never inferred.',
+    }
+
+def layout_default_status(document):
+    """Compare one layout with a fresh document. This does not infer science."""
+    validate(document)
+    fresh = defaults(document['layout']['source'])
+    differs = sorted(key for key in fresh if document['layout'].get(key) != fresh[key])
+    return {
+        'differs_from_fresh_document': differs,
+        'equal_to_fresh_document': sorted(key for key in fresh if key not in differs),
+        'note': construction_defaults()['note'],
+    }
 
 def _scalar(c):
     if not isinstance(c,dict) or not {'type','raw'}<=set(c) or set(c)-{'type','raw','reason'}: raise TableError('SCHEMA: cell')
@@ -398,14 +427,21 @@ def command(d, *, expected_revision, operation_id, changes=None, action='set', s
     if sum(len(s['rows']) for s in out['sources'])<=4000:reuse.put('command',command_key,out)
     return out
 
-def save(d,path):
+def save_document(d,path):
+    """Write canonical JSON plus one trailing newline. A failed replace leaves the previous file."""
     validate(d);path=Path(path)
     fd,tmp=tempfile.mkstemp(prefix='.'+path.name,dir=path.parent)
     try:
-        with os.fdopen(fd,'w',encoding='utf-8') as f:f.write(canonical(d));f.flush();os.fsync(f.fileno())
+        with os.fdopen(fd,'w',encoding='utf-8',newline='\n') as f:
+            f.write(canonical(d));f.write('\n');f.flush();os.fsync(f.fileno())
         os.replace(tmp,path)
     finally:
         if os.path.exists(tmp):os.unlink(tmp)
 
-def load(path):
-    d=json.loads(Path(path).read_text(encoding='utf-8'));validate(d);return d
+def load_document(path):
+    """Read one document and validate it. Corrupt text is refused before use."""
+    try:
+        d=json.loads(Path(path).read_text(encoding='utf-8'))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise TableError('DOCUMENT_JSON: '+str(error)) from error
+    validate(d);return d

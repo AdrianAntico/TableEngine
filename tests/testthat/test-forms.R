@@ -1,5 +1,5 @@
 library(TableEngine)
-demo=function(name="analytical")load(file.path(dirname(Sys.getenv("TI_CORPUS")),"demos",paste0(name,".json")))
+demo=function(name="analytical")load_document(file.path(dirname(Sys.getenv("TI_CORPUS")),"demos",paste0(name,".json")))
 testthat::test_that("rich forms preserve hierarchy and field semantics", {
   p=preview(demo());testthat::expect_equal(vapply(p$hierarchy,function(n)n$level,numeric(1)),c(0,1,2,2,1))
   testthat::expect_equal(p$header_paths$baseline,list("Allocation","Supplied scenarios"))

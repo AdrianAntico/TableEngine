@@ -16,11 +16,11 @@ def run(output):
     assert grouped['sources'][0]['rows'][0]['values']['n']==ti.cell(200)
     assert grouped['sources'][0]['fields'][2]['unit']=='observations'
     # 4. Persist and continue through the same guarded public contract.
-    ti.save(grouped,out/'grouped.json');reopened=ti.load(out/'grouped.json')
+    ti.save_document(grouped,out/'grouped.json');reopened=ti.load_document(out/'grouped.json')
     choices=ti.recommend(reopened,'compare',rows=['region'],measures=['n'])
     undo=ti.commit_proposal(reopened,ti.propose(reopened,expected_revision=1,operation_id='undo',action='undo'))
     redo=ti.commit_proposal(undo,ti.propose(undo,expected_revision=2,operation_id='redo',action='redo'))
-    assert redo['layout']==grouped['layout'];ti.save(redo,out/'continued.json')
+    assert redo['layout']==grouped['layout'];ti.save_document(redo,out/'continued.json')
     # 5. Inspect the optional owner's interface without loading a UI framework.
     integration=ti.studio_capabilities();assert integration['owner']=='ShinyCapabilities'
     (out/'recommendations.json').write_text(json.dumps(choices,indent=2),encoding='utf-8')
