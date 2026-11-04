@@ -1,6 +1,6 @@
 # TableEngine public signatures
 
-Package version 1.2.0. Document schema versions remain `0.1` and `0.2`. R and Python share these names. Arguments below are the real formals an IDE completes. Accepted values that already have a schema are returned by the named options functions.
+Package version 2.0.0. Document schema versions remain `0.1` and `0.2`. R and Python share these names. Arguments below are the real formals an IDE completes. Accepted values that already have a schema are returned by the named options functions.
 
 `changes` on `command` and `propose` is the persisted operation record. `commit_proposal` replays that record. Pass layout arguments or `changes`, not both (`CHANGES_OR_FORMALS`).
 

@@ -11,7 +11,7 @@ import tableengine as te
 
 ROOT = Path(__file__).resolve().parents[1]
 PIN = "a44d2988333ed5a86762453b75086a9eb6221be2"
-SHA = "ad9a548ea4a24b66cc23744bd55e389e2c4220e6557d0915c7b648992063eabe"
+SHA = "bc6244635defa88eea3d2211d92e3f1ed13251b6f1ffef61999c389b2d8a45a6"
 
 
 def frame():
@@ -19,13 +19,40 @@ def frame():
 
 
 def test_design_pin_matches_both_packaged_copies():
+    from tableengine import table as table_mod
     packaged = files("tableengine").joinpath("plotengine-curated-1.0.json").read_bytes()
     pin = json.loads(files("tableengine").joinpath("PLOTENGINE-PIN.json").read_text(encoding="utf-8"))
-    assert hashlib.sha256(packaged).hexdigest() == pin["sha256"] == SHA
+    canonical = table_mod._canonical_newlines(packaged)
+    assert hashlib.sha256(canonical).hexdigest() == pin["sha256"] == SHA
+    assert len(canonical) == pin["bytes"] == 517857 and pin["canonical"] == "lf"
     assert pin["commit"] == PIN and pin["themes"] == 32 and pin["default"] == "nocturne"
-    source = ROOT / "inst" / "designs" / "plotengine-curated-1.0.json"
-    if source.exists():
-        assert source.read_bytes() == packaged
+    crlf = canonical.replace(b"\n", b"\r\n")
+    assert hashlib.sha256(crlf).hexdigest() == "ad9a548ea4a24b66cc23744bd55e389e2c4220e6557d0915c7b648992063eabe"
+    assert table_mod._catalog_from_bytes(crlf)["entries"]["nocturne"]["native"]["backgroundColor"] == "#100C2A"
+    assert table_mod._catalog_from_bytes(canonical.replace(b"\n", b"\r", 1))["contract"] == "plotengine.designs"
+    flipped = bytearray(canonical)
+    flipped[80] ^= 1
+    with pytest.raises(te.TableError, match="DESIGN_PIN"):
+        table_mod._catalog_from_bytes(bytes(flipped))
+    with pytest.raises(te.TableError, match="DESIGN_PIN"):
+        table_mod._catalog_from_bytes(b"")
+    with pytest.raises(te.TableError, match="DESIGN_PIN"):
+        table_mod._catalog_from_bytes(b"\xef\xbb\xbf" + canonical)
+    catalogs = []
+    pins = []
+    for relative in (Path("inst/designs/plotengine-curated-1.0.json"), Path("python/tableengine/plotengine-curated-1.0.json")):
+        source = ROOT / relative
+        if source.exists():
+            catalogs.append(table_mod._canonical_newlines(source.read_bytes()))
+    for relative in (Path("inst/designs/PLOTENGINE-PIN.json"), Path("python/tableengine/PLOTENGINE-PIN.json")):
+        source = ROOT / relative
+        if source.exists():
+            pins.append(table_mod._canonical_newlines(source.read_bytes()))
+    if catalogs:
+        assert catalogs == [canonical] * len(catalogs)
+    if len(pins) == 2:
+        assert pins[0] == pins[1]
+        assert json.loads(pins[0])["sha256"] == SHA
 
 
 def test_public_table_formals_are_explicit():
@@ -35,7 +62,7 @@ def test_public_table_formals_are_explicit():
         assert "..." not in str(inspect.signature(getattr(te, name)))
         assert "kwargs" not in inspect.signature(getattr(te, name)).parameters
     caps = te.engine_capabilities()
-    assert caps["package_version"] == "1.2.0"
+    assert caps["package_version"] == "2.0.0"
     assert caps["table"]["default_theme"] == "nocturne"
     assert "Table" in caps["discoverability"]
     assert "save" not in te.__all__
@@ -51,6 +78,7 @@ def test_nocturne_tokens_are_the_pinned_plotengine_identity():
     assert tokens["grid"] == "#363448" and tokens["radius"] == 10 and tokens["dark"] is True
     assert tokens["design_commit"] == PIN
     assert te.table_defaults()["theme"] == "nocturne"
+    assert te.table_defaults()["design_sha256"] == SHA
 
 
 def test_every_theme_keeps_readable_contrast_and_chart_grid_is_recorded():

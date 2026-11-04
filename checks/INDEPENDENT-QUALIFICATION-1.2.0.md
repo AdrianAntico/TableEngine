@@ -4,7 +4,9 @@ This document is the procedure for an acceptor who did not implement TableEngine
 
 The candidate under test is commit `8eb5cbe92f224c263875b43a1fcc1995ccf026f9`, tree `92b5c22876c65ae2ecff87e1711661ce92349cc2`. Its parents are `ae77383c17ef22ede9bf1bd91da69d2f8f625406` (the merge of pull request 4) and `981c135f8b068ad1c65ab0384a884509332c0b3f` (the evidence head). The product tree inside that merge is `f3d8e9a962c4e2db070f427366ed5776cf5778d1`, commit `602116625884fb8522710d40149f99bac483768e`. Later commits may add this handoff. Install the packages from `8eb5cbe` or from a descendant whose only added path is this file. Record the commit you installed.
 
-Package version is 1.2.0. Issue 3 stays open until the acceptance requirements in that issue are satisfied. Studio and ReportIntelligence integration waits for that acceptance. Do not modify PlotEngine, TextEngine, SupervisedLearningIntelligence, ForecastIntelligence, ReportIntelligence, or Studio while you qualify TableEngine.
+Package version is 1.2.0 for the candidate named above. Issue 3 stays open until the acceptance requirements in that issue are satisfied. Studio and ReportIntelligence integration waits for that acceptance. Do not modify PlotEngine, TextEngine, SupervisedLearningIntelligence, ForecastIntelligence, ReportIntelligence, or Studio while you qualify TableEngine.
+
+The design pin on descendants of this handoff is no longer the 1.2.0 CRLF image. Qualify those descendants with the canonical LF contract in the checkout section below. The scoring bands in this file are the 1.2.0 bands. A later handoff is what raises what a 9 and a 10 require. Do not award a score from this file.
 
 ## Scoring rules
 
@@ -30,14 +32,18 @@ The design pin hashes a specific byte image of the catalog.
 | Git blob of `inst/designs/plotengine-curated-1.0.json` and `python/tableengine/plotengine-curated-1.0.json` at this commit | 517,857 | `bc6244635defa88eea3d2211d92e3f1ed13251b6f1ffef61999c389b2d8a45a6` |
 | Those same bytes with CR restored before each LF | 538,465 | `ad9a548ea4a24b66cc23744bd55e389e2c4220e6557d0915c7b648992063eabe` |
 
-`PLOTENGINE-PIN.json` records the second row: 538,465 bytes and `ad9a548e…`. `theme_tokens()` hashes the installed file with `digest::digest(..., serialize=FALSE)` in R and the equivalent raw digest in Python. A mismatch raises `DESIGN_PIN` before a theme loads.
+TableEngine 1.2.0 at `8eb5cbe` recorded the second row in `PLOTENGINE-PIN.json` and hashed the installed file with no newline normalization. That pin is historical. It is the portability failure this contract removes.
 
-Perform both installs:
+On this branch the identity is the first row. CRLF and lone CR normalize to LF before SHA-256. The digest and the length are then required to equal `bc6244635defa88eea3d2211d92e3f1ed13251b6f1ffef61999c389b2d8a45a6` and 517,857. Those constants live in the R and Python theme loaders. Editing only `PLOTENGINE-PIN.json` cannot authorize a different catalog. `theme_tokens()` and `table_defaults()` report that canonical digest as `design_sha256`. A missing, truncated, BOM-prefixed, NUL-containing, or otherwise changed catalog raises `DESIGN_PIN` before a theme loads. A CRLF copy is accepted only because it canonicalizes to the same bytes.
 
-1. Platform checkout. On this Windows development machine `core.autocrlf=true`, so a normal checkout rewrites the LF blobs to CRLF and the installed catalog matches the pin. Use that checkout for the functional suites below.
-2. Byte-exact checkout. Materialize the git blobs with conversion disabled and install again. Confirm the catalog digest and whether `DESIGN_PIN` is raised. Record the result under PKG and under R/Python portability. A pass that exists only after CRLF conversion does not by itself satisfy a 9 on cross-platform installation.
+`.gitattributes` checks the two catalogs and the two pin files out as LF. A source distribution, a wheel, an installed R resource, and a Python package resource must canonicalize to the same identity. The raw CRLF hash `ad9a548e…` is transport, not identity.
 
-Confirm the two catalog copies inside one install are byte-identical. Pin commit `a44d2988333ed5a86762453b75086a9eb6221be2`, tree `3f63dfcdfa7078475b5881ed7ae11bba84d45aea`, contract `plotengine.designs` version 1.0, 32 themes, default `nocturne`. PlotEngine itself stays unmodified.
+Perform both installs of the commit you are qualifying:
+
+1. Byte-exact checkout. Materialize the git blobs with conversion disabled and install. The catalog is already the LF image. `design_sha256` is `bc624463…`.
+2. Checkout with line-ending conversion. A normal Windows checkout, and a separate install whose catalog bytes are the CRLF image, must report the same `design_sha256` and must load all 32 themes.
+
+`DESIGN_PIN` on either install is a failure. Confirm the two catalog copies inside one install canonicalize to the same bytes. Pin commit `a44d2988333ed5a86762453b75086a9eb6221be2`, tree `3f63dfcdfa7078475b5881ed7ae11bba84d45aea`, contract `plotengine.designs` version 1.0, 32 themes, default `nocturne`. PlotEngine itself stays unmodified. Change one payload byte and confirm `DESIGN_PIN`. Acceptance of every hash is not integrity.
 
 ## Install and the functional suites
 
@@ -121,7 +127,7 @@ A kill during `MoveFileExW` has not been run. REL does not treat native crash-at
 
 **UIV.** You inspect the 32 theme pages and the family pages at desktop and mobile widths. You check keyboard order, the in-viewport wide column, contrast, missing and suppressed text, and visual coherence with the five PlotEngine comparison themes (nocturne, studio, editorial, journal, clinical). Chart chrome on the PlotEngine side is expected. Table pages do not copy it. Screen-reader behavior is required for a 9.
 
-**PKG.** Both language installs load from the clean library. The five-process suites pass on the platform checkout. The byte-exact checkout result is recorded. Version, exports, and the absence of the forbidden names hold. A 9 requires another operating system or a pin that matches the bytes a no-conversion install actually loads.
+**PKG.** Both language installs load from the clean library. The five-process suites pass. The byte-exact checkout and the line-ending-converted checkout both resolve canonical identity `bc624463…` / 517,857 bytes. `DESIGN_PIN` on either install fails this dimension. Version, exports, and the absence of the forbidden names hold. A 9 requires another operating system in addition to that pin.
 
 **ARC.** One ordinary table contract and one governed document. The document schema versions stay 0.1 and 0.2. Proposal version stays 1. `changes=` stays the replay key. The five API categories stay. Native frames stay data.table and Polars. PlotEngine's API philosophy stays the standard. TableEngine does not import PlotEngine and does not assign into its namespace. The two presentation records stay separate.
 
@@ -133,7 +139,7 @@ A kill during `MoveFileExW` has not been run. REL does not treat native crash-at
 
 **MNT.** The public names and schema versions above stay stable. `clear_runtime_cache()` remains the supported reset. New evidence is appended or written to new files. Historical `QUALIFICATION.md` paragraphs stay in place. The handoff you were given is this file.
 
-**R/Python portability.** Tokens, one integer archive, its HTML, and the 37-page gallery are byte-equal and free of CR. The digests above match. Proposal fingerprints may stay language-private; cross-language identity is the saved document. The CRLF-only design pin is a portability finding and is scored here as well as under PKG. Qualified coexistence with PlotEngine holds in R. Python calls are already module-qualified.
+**R/Python portability.** Tokens, one integer archive, its HTML, and the 37-page gallery are byte-equal and free of CR. The digests above match. Proposal fingerprints may stay language-private; cross-language identity is the saved document. The design identity is the LF byte image `bc624463…`. The CRLF transport hash `ad9a548e…` is not an identity. Both installs must accept their catalog bytes and refuse a modified catalog. Qualified coexistence with PlotEngine holds in R. Python calls are already module-qualified.
 
 ## What you return
 

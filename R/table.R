@@ -6,6 +6,15 @@
 .te_currency <- c(USD="$", EUR="€", GBP="£")
 .te_aligns <- c("left", "right", "center")
 .te_grids <- c("solid", "dashed", "dotted")
+# Canonical identity is the LF byte image. CRLF and lone CR are transport only.
+.te_canonical_sha256 <- "bc6244635defa88eea3d2211d92e3f1ed13251b6f1ffef61999c389b2d8a45a6"
+.te_canonical_bytes <- 517857L
+.te_theme_order <- c(
+  "studio", "nocturne", "editorial", "aurora", "copper", "ink", "laboratory", "fieldnotes",
+  "blueprint", "observatory", "clinical", "journal", "gazette", "folio", "atlas", "letterpress",
+  "contrast-light", "contrast-dark", "signal", "vellum", "swiss", "graphite", "silence", "porcelain",
+  "linen", "arctic", "slate", "velvet", "ember", "circuit", "bauhaus", "orchid"
+)
 
 .te_pin <- function() {
   if (!is.null(.te_state$pin)) return(.te_state$pin)
@@ -14,24 +23,55 @@
   .te_state$pin <- jsonlite::fromJSON(path, simplifyVector=FALSE)
   .te_state$pin
 }
+# Newline canonicalization only. A changed color, name, or byte still fails the digest.
+.te_canonical_newlines <- function(raw) {
+  if (!is.raw(raw) || any(raw == as.raw(0L))) stop("DESIGN_PIN", call.=FALSE)
+  if (length(raw) >= 3L && identical(raw[seq_len(3L)], as.raw(c(0xef, 0xbb, 0xbf)))) stop("DESIGN_PIN", call.=FALSE)
+  cr <- as.raw(13L)
+  lf <- as.raw(10L)
+  if (!length(raw) || !any(raw == cr)) return(raw)
+  nxt <- c(raw[-1L], as.raw(0L))
+  kept <- raw[!(raw == cr & nxt == lf)]
+  kept[kept == cr] <- lf
+  kept
+}
+.te_catalog_from_raw <- function(raw) {
+  canonical <- .te_canonical_newlines(raw)
+  if (!identical(length(canonical), .te_canonical_bytes)) stop("DESIGN_PIN", call.=FALSE)
+  if (!identical(digest::digest(canonical, algo="sha256", serialize=FALSE), .te_canonical_sha256)) stop("DESIGN_PIN", call.=FALSE)
+  pin <- .te_pin()
+  if (!identical(pin$sha256, .te_canonical_sha256) || !identical(as.integer(pin$bytes), .te_canonical_bytes) || !identical(pin$canonical, "lf")) stop("DESIGN_PIN", call.=FALSE)
+  if (!identical(pin$commit, "a44d2988333ed5a86762453b75086a9eb6221be2") || !identical(pin$contract, "plotengine.designs") || !identical(as.integer(pin$themes), 32L)) stop("DESIGN_PIN", call.=FALSE)
+  text <- rawToChar(canonical)
+  Encoding(text) <- "UTF-8"
+  catalog <- jsonlite::fromJSON(text, simplifyVector=FALSE)
+  if (!identical(catalog$contract, "plotengine.designs") || !identical(catalog$version, "1.0")) stop("DESIGN_PIN", call.=FALSE)
+  if (!identical(names(catalog$entries), .te_theme_order)) stop("DESIGN_PIN", call.=FALSE)
+  if (!identical(catalog$entries$nocturne$native$backgroundColor, "#100C2A")) stop("DESIGN_PIN", call.=FALSE)
+  for (name in .te_theme_order) {
+    entry <- catalog$entries[[name]]
+    if (!identical(entry$name, name) || is.null(entry$native) || !length(entry$settings$colors)) stop("DESIGN_PIN", call.=FALSE)
+  }
+  catalog
+}
 .te_catalog <- function() {
   if (!is.null(.te_state$catalog)) return(.te_state$catalog)
   path <- system.file("designs", "plotengine-curated-1.0.json", package="TableEngine")
   if (!nzchar(path)) stop("DESIGN_PIN", call.=FALSE)
-  raw <- readBin(path, "raw", file.info(path)$size)
-  if (!identical(digest::digest(raw, algo="sha256", serialize=FALSE), .te_pin()$sha256)) stop("DESIGN_PIN", call.=FALSE)
-  catalog <- jsonlite::fromJSON(path, simplifyVector=FALSE)
-  if (!identical(catalog$contract, "plotengine.designs") || length(catalog$entries) != 32L) stop("DESIGN_PIN", call.=FALSE)
-  .te_state$catalog <- catalog
-  catalog
+  size <- file.info(path)$size
+  raw <- readBin(path, "raw", size)
+  if (!identical(length(raw), as.integer(size))) stop("DESIGN_PIN", call.=FALSE)
+  .te_state$catalog <- .te_catalog_from_raw(raw)
+  .te_state$catalog
 }
 theme_names <- function() names(.te_catalog()$entries)
 table_defaults <- function() {
+  .te_catalog()
   pin <- .te_pin()
   list(
     theme="nocturne", density="comfortable", numeric_align="right", text_align="left",
     missing_display="missing", suppressed_display="suppressed", currency_digits=2L,
-    design_commit=pin$commit, design_sha256=pin$sha256,
+    design_commit=pin$commit, design_sha256=.te_canonical_sha256,
     chart_grid_translation="A table always draws a 1px separator in the theme grid color. chart_grid records whether the chart itself showed that line.",
     never_inferred=list("aggregation authority", "currency conversion", "favorable outcome", "significance", "suppression", "thresholds", "uncertainty intervals", "units")
   )

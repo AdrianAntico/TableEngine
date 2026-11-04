@@ -24,6 +24,15 @@ from .scientific import validate_annotations
 
 _UNSET = object()
 _PIN_COMMIT = "a44d2988333ed5a86762453b75086a9eb6221be2"
+# Canonical identity is the LF byte image. CRLF and lone CR are transport only.
+_CANONICAL_SHA256 = "bc6244635defa88eea3d2211d92e3f1ed13251b6f1ffef61999c389b2d8a45a6"
+_CANONICAL_BYTES = 517857
+_THEME_ORDER = (
+    "studio", "nocturne", "editorial", "aurora", "copper", "ink", "laboratory", "fieldnotes",
+    "blueprint", "observatory", "clinical", "journal", "gazette", "folio", "atlas", "letterpress",
+    "contrast-light", "contrast-dark", "signal", "vellum", "swiss", "graphite", "silence", "porcelain",
+    "linen", "arctic", "slate", "velvet", "ember", "circuit", "bauhaus", "orchid",
+)
 _OPERATORS = ("gt", "gte", "lt", "lte", "eq", "neq", "between")
 _FORBIDDEN = {"significant", "significance", "favorable", "favourable", "good", "bad", "positive", "threshold"}
 _CURRENCY = {"USD": "$", "EUR": "€", "GBP": "£"}
@@ -41,18 +50,51 @@ def _pin():
     return _PIN
 
 
+def _canonical_newlines(raw):
+    """LF byte image. CRLF and lone CR normalize; any other change still fails the digest."""
+    if not isinstance(raw, (bytes, bytearray)) or b"\x00" in raw or raw.startswith(b"\xef\xbb\xbf"):
+        raise TableError("DESIGN_PIN")
+    if b"\r" not in raw:
+        return bytes(raw)
+    return bytes(raw).replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+
+
+def _catalog_from_bytes(raw):
+    canonical = _canonical_newlines(raw)
+    if len(canonical) != _CANONICAL_BYTES or hashlib.sha256(canonical).hexdigest() != _CANONICAL_SHA256:
+        raise TableError("DESIGN_PIN")
+    pin = _pin()
+    if pin.get("sha256") != _CANONICAL_SHA256 or pin.get("bytes") != _CANONICAL_BYTES or pin.get("canonical") != "lf":
+        raise TableError("DESIGN_PIN")
+    if pin.get("commit") != _PIN_COMMIT or pin.get("contract") != "plotengine.designs" or pin.get("themes") != 32:
+        raise TableError("DESIGN_PIN")
+    try:
+        catalog = json.loads(canonical.decode("utf-8"))
+    except (UnicodeError, json.JSONDecodeError):
+        raise TableError("DESIGN_PIN") from None
+    entries = catalog.get("entries")
+    if catalog.get("contract") != "plotengine.designs" or catalog.get("version") != "1.0":
+        raise TableError("DESIGN_PIN")
+    if not isinstance(entries, dict) or tuple(entries) != _THEME_ORDER:
+        raise TableError("DESIGN_PIN")
+    nocturne = entries.get("nocturne")
+    native = nocturne.get("native") if isinstance(nocturne, dict) else None
+    if not isinstance(native, dict) or native.get("backgroundColor") != "#100C2A":
+        raise TableError("DESIGN_PIN")
+    for name, entry in entries.items():
+        colors = entry.get("settings", {}).get("colors") if isinstance(entry, dict) else None
+        if not isinstance(entry, dict) or entry.get("name") != name or not isinstance(entry.get("native"), dict) or not isinstance(colors, list) or not colors:
+            raise TableError("DESIGN_PIN")
+    return catalog
+
+
 def _catalog():
     global _CATALOG
     if _CATALOG is None:
         path = Path(__file__).with_name("plotengine-curated-1.0.json")
-        pin = _pin()
-        raw = path.read_bytes()
-        if hashlib.sha256(raw).hexdigest() != pin["sha256"]:
+        if not path.is_file():
             raise TableError("DESIGN_PIN")
-        catalog = json.loads(raw.decode("utf-8"))
-        if catalog.get("contract") != "plotengine.designs" or len(catalog.get("entries", {})) != 32:
-            raise TableError("DESIGN_PIN")
-        _CATALOG = catalog
+        _CATALOG = _catalog_from_bytes(path.read_bytes())
     return _CATALOG
 
 
@@ -62,6 +104,7 @@ def theme_names():
 
 
 def table_defaults():
+    _catalog()
     pin = _pin()
     return {
         "theme": "nocturne",
@@ -72,7 +115,7 @@ def table_defaults():
         "suppressed_display": "suppressed",
         "currency_digits": 2,
         "design_commit": pin["commit"],
-        "design_sha256": pin["sha256"],
+        "design_sha256": _CANONICAL_SHA256,
         "chart_grid_translation": "A table always draws a 1px separator in the theme grid color. chart_grid records whether the chart itself showed that line.",
         "never_inferred": [
             "aggregation authority",
