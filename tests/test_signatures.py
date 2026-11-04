@@ -5,6 +5,8 @@ PUBLIC = [
     te.command, te.propose, te.discover, te.recommend, te.style_table, te.studio,
     te.window_studio, te.propose_branch, te.propose_view, te.dataset, te.pivot_measure,
     te.propose_pivot, te.table_style,
+    te.field, te.filter, te.branch, te.header, te.header_group, te.column_state,
+    te.sort_key, te.window_spec, te.action_spec, te.subtotal,
 ]
 
 def test_public_signatures_have_real_parameters():

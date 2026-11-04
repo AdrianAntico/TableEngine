@@ -23,8 +23,9 @@ def validate_annotations(s):
         for c in total['values'].values():_scalar(c)
 
 def validate_pins(s,l):
-    pins=l.get('pinned_rows',[])
-    if pins and ('remote' in s or l['mode'] not in ('records','grouped','sectioned')):raise TableError('PINNED_ROWS_RESIDENT_RECORDS_REQUIRED')
+    pins=l.get('pinned_rows') or []
+    if not pins: return
+    if 'remote' in s or l['mode'] not in ('records','grouped','sectioned'):raise TableError('PINNED_ROWS_RESIDENT_RECORDS_REQUIRED')
     identities={canonical(r['id']) for r in s['rows']}
     for pin in pins:
         _scalar(pin)

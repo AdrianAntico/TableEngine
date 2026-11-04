@@ -56,9 +56,36 @@ def measure(rows, output):
     }
 
 
+def summarize(samples):
+    ordered = sorted(samples)
+    mid = ordered[len(ordered) // 2]
+    return {'trials': samples, 'min': ordered[0], 'median': mid, 'max': ordered[-1]}
+
+
+def repeated(rows, output, trials=3):
+    cold = []
+    warm = []
+    for trial in range(trials):
+        te.clear_runtime_cache()
+        cold_dir = output / f'cold-{rows}-{trial}'
+        warm_dir = output / f'warm-{rows}-{trial}'
+        cold_dir.mkdir(parents=True, exist_ok=True)
+        warm_dir.mkdir(parents=True, exist_ok=True)
+        cold.append(measure(rows, cold_dir))
+        warm.append(measure(rows, warm_dir))
+    keys = [key for key in cold[0] if key.endswith('_s')]
+    return {
+        'rows': rows,
+        'cold': {key: summarize([sample[key] for sample in cold]) for key in keys},
+        'warm': {key: summarize([sample[key] for sample in warm]) for key in keys},
+        'pivot_cells': cold[-1]['pivot_cells'],
+        'missing_source_cells': cold[-1]['missing_source_cells'],
+    }
+
+
 if __name__ == '__main__':
     out = Path(__import__('sys').argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    te.clear_runtime_cache()
-    report = [measure(1000, out), measure(20000, out), measure(100000, out)]
+    report = [repeated(1000, out), repeated(20000, out), repeated(100000, out)]
+    (out / 'performance.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
     print(json.dumps(report, indent=2))

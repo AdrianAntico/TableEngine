@@ -1,0 +1,43 @@
+import inspect
+import polars as pl
+import pytest
+import tableengine as te
+
+def test_constructors_are_typed_and_round_trip(tmp_path):
+    amount = te.field(unit='visits', uncertainty='supplied count', qualifications=['owner-stated'], format='raw', definition='Supplied visit count.', cell_kind='scalar')
+    frame = pl.DataFrame({'id':['a1','b1'],'region':['North','South'],'amount':[10,0]})
+    source = te.dataset(frame, id='observations', key='id', grain=['id'], lineage=['owner'], qualifications=['supplied'], field_metadata={'amount': amount})
+    notes = te.dataset(pl.DataFrame({'parent_id':['a1'],'text':['Follow-up']}), id='notes', key='parent_id', grain=['parent_id'], lineage=['owner'], qualifications=['notes'])
+    total = te.subtotal('Clinic', {'amount': 10}, id='clinic', authority='Clinic owner', scope='both regions', qualifications=['supplied aggregate'])
+    source = te.annotate_source(source, subtotals=[total])
+    action = te.action_spec('edit_amount', 'edit', field='amount', value_type='number', nullable=False, minimum=0, maximum=1000)
+    document = te.document([source, notes], id='clinic', actions=[action])
+    state = te.column_state(order=['region','amount','id'], pinned=['region'], widths={'amount': 160}, formats={'amount':'raw'})
+    grouped = te.command(document, expected_revision=0, operation_id='shape',
+        headers=[te.header('where','Where',['region'])],
+        column_state=state,
+        filters=[te.filter('region','North')],
+        window=te.window_spec(limit=50, columns=['region','amount'], order=[te.sort_key('region', descending=False)]),
+        branches=[te.branch('notes','notes','id', te.cell('a1'), 'parent_id', ['text'], column_state=te.column_state(widths={'text':80}))])
+    assert grouped['sources'][0]['fields'][2]['unit']=='visits'
+    assert grouped['sources'][0]['subtotals'][0]['values']['amount']['raw']=='10'
+    assert grouped['layout']['filters'][0]['value']=={'type':'string','raw':'North'}
+    assert grouped['layout']['headers'][0]['fields']==['region']
+    assert grouped['layout']['window']['order']==[{'field':'region','descending':False}]
+    group = te.header_group('all','All',[te.header('where','Where',['region','amount'])])
+    revised = te.command(grouped, expected_revision=grouped['revision'], operation_id='group', headers=[group])
+    assert revised['layout']['headers'][0]['children'][0]['fields']==['region','amount']
+    te.save(revised, tmp_path/'clinic.json')
+    assert te.load(tmp_path/'clinic.json')==revised
+
+def test_constructor_constraints_and_signatures():
+    with pytest.raises(te.TableError, match='FIELD_FORMAT'): te.field(format='currency')
+    with pytest.raises(te.TableError, match='COLUMN_WIDTH'): te.column_state(widths={'amount': 12})
+    with pytest.raises(te.TableError, match='HEADER_SHAPE'): te.header_group('g','Group',[])
+    with pytest.raises(te.TableError, match='ACTION_KIND'): te.action_spec('a','delete')
+    with pytest.raises(te.TableError, match='BOUND_TYPE'): te.action_spec('edit_amount','edit', field='amount', value_type='integer', nullable=False, minimum=0)
+    for fn in (te.field, te.filter, te.branch, te.header, te.header_group, te.column_state, te.sort_key, te.window_spec, te.action_spec, te.subtotal):
+        for parameter in inspect.signature(fn).parameters.values():
+            assert parameter.kind not in (inspect.Parameter.VAR_KEYWORD, inspect.Parameter.VAR_POSITIONAL)
+            assert not parameter.name.startswith('ti_')
+    assert 'field' in te.capabilities()['discoverability']

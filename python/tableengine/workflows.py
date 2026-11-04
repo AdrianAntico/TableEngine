@@ -23,7 +23,7 @@ def run(output):
         id='observations', key='id', grain=['id'],
         lineage=['Clinic owner r1'],
         qualifications=['Supplied observations. Missing amount is not zero.'],
-        field_metadata={'amount': {'unit': 'visits', 'definition': 'Supplied visit count. No silent zero fill.'}},
+        field_metadata={'amount': te.field(unit='visits', definition='Supplied visit count. No silent zero fill.')},
     )
     notes = te.dataset(
         pl.DataFrame({
@@ -47,9 +47,9 @@ def run(output):
     assert 'pivot' in discovered['modes'] and 'hierarchy' in discovered['modes']
     designed = te.commit_proposal(table, te.propose(
         table, expected_revision=0, operation_id='design',
-        column_state={'order': ['region', 'period', 'amount', 'id', 'parent'], 'widths': {'amount': 160}},
-        headers=[{'id': 'where', 'label': 'Where', 'fields': ['region', 'period']}, {'id': 'measure', 'label': 'Amount', 'fields': ['amount']}],
-        branches=[{'id': 'notes', 'source': 'notes', 'parent_field': 'id', 'member': te.cell('a1'), 'child_field': 'parent_id', 'fields': ['text', 'extra']}],
+        column_state=te.column_state(order=['region', 'period', 'amount', 'id', 'parent'], widths={'amount': 160}),
+        headers=[te.header('where', 'Where', ['region', 'period']), te.header('measure', 'Amount', ['amount'])],
+        branches=[te.branch('notes', 'notes', 'id', te.cell('a1'), 'parent_id', ['text', 'extra'])],
     ))
     narrowed = te.commit_proposal(designed, te.propose_branch(
         designed, 'notes', expected_revision=designed['revision'], operation_id='narrow-notes', fields=['text'],

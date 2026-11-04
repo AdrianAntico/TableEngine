@@ -1,6 +1,6 @@
 # TableEngine public signatures
 
-Package version 1.0.0. Document schema versions remain `0.1` and `0.2`. R and Python share these names. Arguments below are the real formals an IDE completes. Accepted values that already have a schema are returned by the named options functions.
+Package version 1.1.0. Document schema versions remain `0.1` and `0.2`. R and Python share these names. Arguments below are the real formals an IDE completes. Accepted values that already have a schema are returned by the named options functions.
 
 `changes` on `command` and `propose` is the persisted operation record. `commit_proposal` replays that record. Pass layout arguments or `changes`, not both (`CHANGES_OR_FORMALS`).
 
@@ -38,23 +38,27 @@ R uses the same names. Shelf and role arguments are character vectors or lists o
 
 `layout_options()` returns modes `records`, `grouped`, `pivot`, `hierarchy`, `property`, `comparison`, `sectioned`, command actions `set`, `unset`, `undo`, `redo`, and the layout property schemas. `source_field_options()` returns `unit`, `uncertainty`, `qualifications`, `format` (`raw`, `number`, `percent`), `definition`, and `cell.kind` (`scalar`, `status`, `link`, `action`, `editor`). `style_options()` returns the presentation schema. `pivot_discover()` returns methods `sum`, `ratio`, `weighted_mean`, `count`, `distinct_count`, `supplied`.
 
-`dataset` still takes `field_metadata` because a field constructor is a founder decision. The column name is the field id and the initial label. Callers cannot override `id` or `label`.
+`dataset` takes `field_metadata` as a named collection of `field()` objects. The column name is the field id and the initial label. Callers cannot override `id` or `label`.
 
-## Founder decision: constructors not added
+## Constructors
 
-These names are not implemented. They are the concise signatures implied by the current schema and operations. Shipping them would be a second configuration layer, so they wait for an explicit decision. Until then, pass the existing objects to the layout arguments above.
+These compile into the existing source and layout records. `subtotal` also requires the source-contract properties `id`, `authority`, `scope`, and `qualifications`.
 
 ```text
-field(unit, uncertainty, qualifications, format, definition, cell_kind, cell_action, href_field)
+field(*, unit=None, uncertainty=None, qualifications=None, format=None, definition=None, cell_kind=None, cell_action=None, href_field=None)
 filter(field, value)
-branch(id, source, parent_field, member, child_field, fields, column_state)
+branch(id, source, parent_field, member, child_field, fields, column_state=None)
 header(id, label, fields)
 header_group(id, label, children)
-column_state(order, pinned, widths, formats)
-sort_key(field, descending)
-window_spec(limit, columns, order)
-action_spec(id, kind, field, value_type, nullable, choices, minimum, maximum)
-subtotal(label, values)
+column_state(order=None, pinned=None, widths=None, formats=None)
+sort_key(field, descending=False)
+window_spec(limit=None, columns=None, order=None)
+action_spec(id, kind, field=None, value_type=None, nullable=None, choices=None, minimum=None, maximum=None)
+subtotal(label, values, *, id, authority, scope, qualifications)
 ```
 
-Widths are integers from 40 to 1200 on a branch and at least 40 on a table. View height is an integer from 240 to 720. View title length is 1 to 120. Heatmap `row_order` and `column_order` are complete permutations of axis member ids, or empty to reset.
+`format` is `raw`, `number`, or `percent`. `cell_kind` is `scalar`, `status`, `link`, `action`, or `editor`. Widths are integers from 40 to 1200 on a branch and at least 40 on a table. `sort_key.descending` is boolean. Window `limit` is an integer from 1 to 10000. `action_spec.kind` is `read` or `edit`. View height is an integer from 240 to 720. View title length is 1 to 120. Heatmap `row_order` and `column_order` are complete permutations of axis member ids, or empty to reset.
+
+Attaching the R package masks `stats::filter` in addition to `base::load`, `base::save`, and `base::capabilities`.
+
+`changes` remains the persisted operation record used by guarded replay. Ordinary calls pass constructor results to the layout arguments instead of assembling that record. ReportIntelligence publishing is deferred and is not a TableEngine constructor.

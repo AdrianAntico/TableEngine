@@ -15,7 +15,7 @@ proposal = ti.propose_view(
     "bars",
     expected_revision=document["revision"],
     operation_id="human-agent-bars-theme",
-    changes={"presentation": {"theme": "nocturne"}},
+    theme="nocturne",
 )
 provisional_plan = proposal["plan"]
 updated = ti.commit_proposal(document, proposal)
@@ -34,7 +34,7 @@ proposal <- propose_view(
   view_id = "bars",
   expected_revision = document$revision,
   operation_id = "human-agent-bars-theme",
-  changes = list(presentation = list(theme = "nocturne"))
+  theme = "nocturne"
 )
 updated <- commit_proposal(document, proposal)
 exact_views <- view_plan(updated)

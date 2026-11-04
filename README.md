@@ -76,7 +76,7 @@ Every view uses the same supplied source bundle. Missing pivot coordinates mean 
 
 ## Ten steps, one saved clinic table
 
-Install with `python -m pip install .` or `R CMD INSTALL .`. Python uses Polars. R uses data.table. Attaching the R package masks `base::load`, `base::save`, and `base::capabilities`; call those with the `base::` prefix when you need them. The walkthrough below is the installed workflow: `python -m tableengine.workflows --output NEW_DIRECTORY`, or source `system.file("examples/workflows.R", package="TableEngine")` and call `run_workflows(NEW_DIRECTORY)`. A core `preview` is the supplied-value plan. It is not an interactive table. ShinyCapabilities renders and transports the studio; ReportIntelligence places and exports reports.
+Install with `python -m pip install .` or `R CMD INSTALL .`. Python uses Polars. R uses data.table. Attaching the R package masks `base::load`, `base::save`, `base::capabilities`, and `stats::filter`. Call those with their package prefix when you need them. The walkthrough below is the installed workflow: `python -m tableengine.workflows --output NEW_DIRECTORY`, or source `system.file("examples/workflows.R", package="TableEngine")` and call `run_workflows(NEW_DIRECTORY)`. A core `preview` is the supplied-value plan. It is not an interactive table. ShinyCapabilities renders and transports the studio; ReportIntelligence places and exports reports.
 
 1. Construct the table from prepared observations. The column name is the field id. A missing amount stays missing.
 2. Discover modes, field properties, and style properties with `layout_options()`, `source_field_options()`, and `style_options()`. `recommend(..., rows=, columns=, measures=)` and `discover(..., compare=, rows=, columns=, values=)` explain the next operation.
@@ -98,14 +98,14 @@ observations = te.dataset(
                   "parent": [None, "a1", None]}),
     id="observations", key="id", grain=["id"], lineage=["Clinic owner r1"],
     qualifications=["Supplied observations. Missing amount is not zero."],
-    field_metadata={"amount": {"unit": "visits", "definition": "Supplied visit count."}})
+    field_metadata={"amount": te.field(unit="visits", definition="Supplied visit count.")})
 table = te.document([observations], id="clinic")
 te.layout_options(); te.source_field_options(); te.style_options()
 te.recommend(table, "compare", rows=["region"], columns=["period"], measures=["amount"])
 designed = te.commit_proposal(table, te.propose(
     table, expected_revision=0, operation_id="design",
-    column_state={"order": ["region", "period", "amount", "id", "parent"], "widths": {"amount": 160}},
-    headers=[{"id": "where", "label": "Where", "fields": ["region", "period"]}]))
+    column_state=te.column_state(order=["region", "period", "amount", "id", "parent"], widths={"amount": 160}),
+    headers=[te.header("where", "Where", ["region", "period"])]))
 measure = te.pivot_measure("amount", "sum", authority="Clinic owner authorized an additive visit sum", missing="exclude")
 pivoted = te.commit_proposal(designed, te.propose_pivot(
     designed, rows=["region"], columns=["period"], measures=[measure],
@@ -126,14 +126,14 @@ observations <- dataset(data.table::data.table(
   amount=c(10L, NA_integer_, 0L), parent=c(NA_character_, "a1", NA_character_)),
   id="observations", key="id", grain="id", lineage="Clinic owner r1",
   qualifications="Supplied observations. Missing amount is not zero.",
-  field_metadata=list(amount=list(unit="visits", definition="Supplied visit count.")))
+  field_metadata=list(amount=field(unit="visits", definition="Supplied visit count.")))
 table <- document(list(observations), id="clinic")
 layout_options(); source_field_options(); style_options()
 recommend(table, "compare", rows="region", columns="period", measures="amount")
 designed <- commit_proposal(table, propose(
   table, 0L, "design",
-  column_state=list(order=list("region","period","amount","id","parent"), widths=list(amount=160L)),
-  headers=list(list(id="where", label="Where", fields=list("region","period")))))
+  column_state=column_state(order=c("region","period","amount","id","parent"), widths=list(amount=160L)),
+  headers=list(header("where","Where",c("region","period")))))
 measure <- pivot_measure("amount", "sum", authority="Clinic owner authorized an additive visit sum", missing="exclude")
 pivoted <- commit_proposal(designed, propose_pivot(
   designed, rows=list("region"), columns=list("period"), measures=list(measure),

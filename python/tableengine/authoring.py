@@ -1,8 +1,13 @@
 """Portable reviewable proposals over the existing guarded command engine."""
 import copy, hashlib
-from .core import validate, command, preview, canonical, TableError, collect_layout, _MISSING
+from .core import validate, command, preview, canonical, TableError, collect_layout, _MISSING, _trust_next
 
 def _digest(value):
+    if isinstance(value, dict) and isinstance(value.get('sources'), list) and 'layout' in value:
+        from .core import document_fingerprint, _FINGERPRINTS
+        cached=_FINGERPRINTS.get(id(value))
+        if cached is not None: return cached
+        return document_fingerprint(value)
     return hashlib.sha256(canonical(value).encode()).hexdigest()
 
 def propose(document, *, expected_revision, operation_id, changes=None, action='set', source=_MISSING, mode=_MISSING, rows=_MISSING, columns=_MISSING, values=_MISSING, filters=_MISSING, detail=_MISSING, controls=_MISSING, branches=_MISSING, parent_field=_MISSING, headers=_MISSING, column_state=_MISSING, window=_MISSING, pinned_rows=_MISSING, presentation=_MISSING, pivot_contract=_MISSING, pivot_view=_MISSING, views=_MISSING):
@@ -15,9 +20,11 @@ def propose(document, *, expected_revision, operation_id, changes=None, action='
     if expected_revision != document['revision']:raise TableError('STALE_REVISION')
     changes=collect_layout(changes, source=source, mode=mode, rows=rows, columns=columns, values=values, filters=filters, detail=detail, controls=controls, branches=branches, parent_field=parent_field, headers=headers, column_state=column_state, window=window, pinned_rows=pinned_rows, presentation=presentation, pivot_contract=pivot_contract, pivot_view=pivot_view, views=views)
     request=dict(expected_revision=expected_revision,operation_id=operation_id,changes=copy.deepcopy(changes),action=action)
+    _trust_next(document)
     candidate=command(document,**request)
     binding=dict(document_id=document['id'],base_revision=document['revision'],base_fingerprint=_digest(document),command=request)
     diff=[dict(field=k,before=copy.deepcopy(document['layout'].get(k)),after=copy.deepcopy(candidate['layout'].get(k))) for k in sorted(set(document['layout'])|set(candidate['layout'])) if document['layout'].get(k)!=candidate['layout'].get(k)]
+    _trust_next(candidate)
     return copy.deepcopy(dict(version='1',binding=binding,checksum=_digest(binding),diff=diff,plan=preview(candidate)))
 
 def commit_proposal(document, proposal):
@@ -32,6 +39,7 @@ def commit_proposal(document, proposal):
     if request['operation_id'] in document['operations']:return command(document,**copy.deepcopy(request))
     if b['base_revision']!=document['revision']:raise TableError('STALE_REVISION')
     if b['base_fingerprint']!=_digest(document):raise TableError('PROPOSAL_BASE_CHANGED')
+    _trust_next(document)
     return command(document,**copy.deepcopy(request))
 
 def propose_branch(document, branch_id, changes=None, *, expected_revision, operation_id, source=_MISSING, parent_field=_MISSING, member=_MISSING, child_field=_MISSING, fields=_MISSING, column_state=_MISSING):

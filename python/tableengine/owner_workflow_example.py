@@ -12,10 +12,10 @@ import tableengine as ti
 
 def run(adapter_root,output):
     output=Path(output);output.mkdir(parents=True,exist_ok=False)
-    source=ti.dataset(pl.DataFrame({'id':['001','1'],'reading':['0.125000000000000001','0']}),id='measurements',key='id',grain=['id'],lineage=['example-owner-v1'],qualifications=['Supplied observations; no inferred calculation'],revision='v1',field_metadata={'reading':{'cell':{'kind':'editor','action':'edit_reading'}}})
+    source=ti.dataset(pl.DataFrame({'id':['001','1'],'reading':['0.125000000000000001','0']}),id='measurements',key='id',grain=['id'],lineage=['example-owner-v1'],qualifications=['Supplied observations; no inferred calculation'],revision='v1',field_metadata={'reading':ti.field(cell_kind='editor',cell_action='edit_reading')})
     for row in source['rows']:row['values']['reading']={'type':'decimal','raw':row['values']['reading']['raw']}
-    document=ti.document([source],actions=[dict(id='edit_reading',kind='edit',field='reading',value_type='decimal',nullable=True)])
-    document=ti.command(document,expected_revision=0,operation_id='human-order',changes={'column_state':{'order':['reading','id']}})
+    document=ti.document([source],actions=[ti.action_spec('edit_reading','edit',field='reading',value_type='decimal',nullable=True)])
+    document=ti.command(document,expected_revision=0,operation_id='human-order',column_state=ti.column_state(order=['reading','id']))
     owner=copy.deepcopy(source);ledger={};calls=[]
     def owner_handler(intent):
         """Example policy: registered field, exact old value/revision and identity."""

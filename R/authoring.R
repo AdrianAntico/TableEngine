@@ -1,14 +1,24 @@
-.ti_proposal_digest <- function(value) digest::digest(as.character(ti_json(value)),algo='sha256',serialize=FALSE)
+.ti_proposal_digest <- function(value) {
+ if(is.list(value)&&!is.null(value$sources)&&!is.null(value$layout)&&!is.null(value$version)) {
+  key=.ti_bound[[data.table::address(value)]]
+  if(!is.null(key)) return(key)
+ }
+ digest::digest(as.character(ti_json(value)),algo='sha256',serialize=FALSE)
+}
 propose <- function(document,expected_revision,operation_id,changes=NULL,action='set',source,mode,rows,columns,values,filters,detail,controls,branches,parent_field,headers,column_state,window,pinned_rows,presentation,pivot_contract,pivot_view,views) {
  validate(document);if(expected_revision!=document$revision)stop('STALE_REVISION')
  built=.ti_supplied(c('source','mode','rows','columns','values','filters','detail','controls','branches','parent_field','headers','column_state','window','pinned_rows','presentation','pivot_contract','pivot_view','views'))
  if(length(built)&&!missing(changes))stop('CHANGES_OR_FORMALS')
  if(length(built))changes=built
  request=list(expected_revision=expected_revision,operation_id=operation_id,changes=changes,action=action)
+ fps=.ti_source_fps[[data.table::address(document)]]
+ if(!is.null(fps)).ti_trust_arm(document,fps)
  candidate=do.call(command,c(list(d=document),request))
  binding=list(document_id=document$id,base_revision=document$revision,base_fingerprint=.ti_proposal_digest(document),command=request)
  keys=sort(union(names(document$layout),names(candidate$layout)))
  diff=lapply(Filter(function(k)!ti_equal(document$layout[[k]],candidate$layout[[k]]),keys),function(k)list(field=k,before=document$layout[[k]],after=candidate$layout[[k]]))
+ candidate_fps=.ti_source_fps[[data.table::address(candidate)]]
+ if(!is.null(candidate_fps)).ti_trust_arm(candidate,candidate_fps)
  ti_clone(list(version='1',binding=binding,checksum=.ti_proposal_digest(binding),diff=diff,plan=preview(candidate)))
 }
 commit_proposal <- function(document,proposal) {
@@ -19,9 +29,13 @@ commit_proposal <- function(document,proposal) {
  if(!identical(b$document_id,document$id))stop('PROPOSAL_DOCUMENT')
  request=b$command
  if(!is.list(request)||!setequal(names(request),c('expected_revision','operation_id','changes','action'))||!identical(request$expected_revision,b$base_revision))stop('PROPOSAL_FORMAT')
- if(!is.null(document$operations[[request$operation_id]]))return(do.call(command,c(list(d=document),request)))
+ if(!is.null(document$operations[[request$operation_id]])) {
+  fps=.ti_source_fps[[data.table::address(document)]];if(!is.null(fps)).ti_trust_arm(document,fps)
+  return(do.call(command,c(list(d=document),request)))
+ }
  if(b$base_revision!=document$revision)stop('STALE_REVISION')
  if(!identical(b$base_fingerprint,.ti_proposal_digest(document)))stop('PROPOSAL_BASE_CHANGED')
+ fps=.ti_source_fps[[data.table::address(document)]];if(!is.null(fps)).ti_trust_arm(document,fps)
  do.call(command,c(list(d=document),request))
 }
 propose_branch <- function(document,branch_id,changes=NULL,expected_revision,operation_id,source,parent_field,member,child_field,fields,column_state) {

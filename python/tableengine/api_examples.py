@@ -7,10 +7,10 @@ import tableengine as ti
 def run(output):
     out=Path(output);out.mkdir(parents=True,exist_ok=False)
     # 1. Construction: supplied observations, declared identity and grain.
-    source=ti.dataset(pl.DataFrame({'id':['north','south'],'region':['North','South'],'n':[200,150]}),id='counts',key='id',grain=['region'],lineage=['Synthetic owner r1'],qualifications=['Illustrative supplied counts'],field_metadata={'n':{'unit':'observations','definition':'Prepared count; no aggregation requested'}})
+    source=ti.dataset(pl.DataFrame({'id':['north','south'],'region':['North','South'],'n':[200,150]}),id='counts',key='id',grain=['region'],lineage=['Synthetic owner r1'],qualifications=['Illustrative supplied counts'],field_metadata={'n':ti.field(unit='observations',definition='Prepared count; no aggregation requested')})
     table=ti.document([source],id='first_table')
     # 2. Composition: partition records; this does not calculate group totals.
-    grouped=ti.commit_proposal(table,ti.propose(table,expected_revision=0,operation_id='group-region',changes={'mode':'grouped','rows':['region']}))
+    grouped=ti.commit_proposal(table,ti.propose(table,expected_revision=0,operation_id='group-region',mode='grouped',rows=['region']))
     # 3. Scientific meaning is available in both the spec and its supplied-value plan.
     ti.validate(grouped);plan=ti.preview(grouped)
     assert grouped['sources'][0]['rows'][0]['values']['n']==ti.cell(200)

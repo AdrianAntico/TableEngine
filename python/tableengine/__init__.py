@@ -1,10 +1,11 @@
 """Neutral table documents. No analytical aggregation or UI runtime ownership."""
 from .core import TableError, cell, dataset, document, validate, preview, command, save, load, capabilities, layout_options, source_field_options
+from .constructors import field, filter, branch, header, header_group, column_state, sort_key, window_spec, action_spec, subtotal
 from .discovery import discover
 from .windows import WindowSource, WindowSession
 from .editing import EditSession
 from .studio import studio, studio_capabilities
-__all__ = ['TableError','cell','dataset','document','validate','preview','command','save','load','capabilities','layout_options','source_field_options','discover','WindowSource','WindowSession','EditSession','studio','studio_capabilities']
+__all__ = ['TableError','cell','dataset','document','validate','preview','command','save','load','capabilities','layout_options','source_field_options','discover','WindowSource','WindowSession','EditSession','studio','studio_capabilities','field','filter','branch','header','header_group','column_state','sort_key','window_spec','action_spec','subtotal']
 
 from .bounded import window_document, window_fetch, window_studio
 

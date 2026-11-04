@@ -8,10 +8,10 @@ clone=function(x)unserialize(serialize(x,NULL))
 # JSON object key order is not semantic; array/row order remains significant.
 normalize=function(x){if(is.list(x)){if(!is.null(names(x)))x=x[order(names(x),method='radix')];x=lapply(x,normalize)};x}
 equal=function(a,b)isTRUE(all.equal(normalize(a),normalize(b),check.attributes=FALSE))
-source=dataset(data.table::data.table(id=c('001','1'),reading=c('0.125000000000000001','0')),id='measurements',key='id',grain='id',lineage='example-owner-v1',qualifications='Supplied observations; no inferred calculation',revision='v1',field_metadata=list(reading=list(cell=list(kind='editor',action='edit_reading'))))
+source=dataset(data.table::data.table(id=c('001','1'),reading=c('0.125000000000000001','0')),id='measurements',key='id',grain='id',lineage='example-owner-v1',qualifications='Supplied observations; no inferred calculation',revision='v1',field_metadata=list(reading=field(cell_kind='editor',cell_action='edit_reading')))
 for(i in seq_along(source$rows))source$rows[[i]]$values$reading=list(type='decimal',raw=source$rows[[i]]$values$reading$raw)
-document=document(list(source),actions=list(list(id='edit_reading',kind='edit',field='reading',value_type='decimal',nullable=TRUE)))
-document=command(document,0L,'human-order',changes=list(column_state=list(order=list('reading','id'))))
+document=document(list(source),actions=list(action_spec('edit_reading','edit',field='reading',value_type='decimal',nullable=TRUE)))
+document=command(document,0L,'human-order',column_state=column_state(order=c('reading','id')))
 owner=clone(source);ledger=list();calls=character()
 owner_handler=function(intent){
  request=clone(intent);op=request$operation_id;calls<<-c(calls,op)

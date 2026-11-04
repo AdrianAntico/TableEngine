@@ -53,7 +53,7 @@ sc_table_studio(document, save_path, adapter_root,
 
 It exposes Validate, Commit through owner, Cancel and Refresh supplied sources. The controlled example defines handlers suitable for illustration; pass application-owned handlers for a real connection.
 
-Python's existing resident host is `sc-owned-studio/host.py:server(document, path, owner_handler=None)`, passed through `tableengine.studio(..., adapter=server, save_path=..., owner_handler=...)`. It has edit controls but **does not accept a `refresh_handler` keyword or expose a live refresh button**. Use the public SC refresh gate programmatically, save the resulting document and reopen the host with that document. Do not claim live-refresh UI parity. The installed example exercises this existing programmatic path without replacing the renderer or adding a new engine.
+The private Python host is `host.py:server(document, path, *, dimensions, measure_catalog, owner_handler=None, refresh_handler=None)`, passed through `tableengine.studio(..., adapter=server, save_path=..., owner_handler=..., refresh_handler=...)`. Its Refresh control calls `refresh_handler` through `sc-owned-studio/refresh.py`. The gate admits a new design revision only when the owner snapshot matches the outstanding request, document revision, source set, grain, and fields, and when each source revision changed. Layout, history, and authored presentation stay on the document. A refused refresh leaves the prior document unchanged. The same gate is what the installed example calls directly.
 
 ## Supported scope and explicit boundaries
 

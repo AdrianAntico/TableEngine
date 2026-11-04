@@ -12,9 +12,9 @@ provider = ti.WindowSource(
     source_id='assay', revision='v1', key='specimen', grain=['specimen'],
     qualifications=['Supplied estimates; no causal inference'], max_window=25)
 doc = ti.window_document(provider, resolver_id='assay_owner', lineage=['Assay owner v1'])
-doc = ti.command(doc, expected_revision=0, operation_id='page-design', changes={
-    'window': {'limit': 10, 'columns': ['specimen', 'estimate'],
-               'order': [{'field': 'estimate', 'descending': False}]}})
+doc = ti.command(
+    doc, expected_revision=0, operation_id='page-design',
+    window=ti.window_spec(limit=10, columns=['specimen', 'estimate'], order=[ti.sort_key('estimate')]))
 response = ti.window_fetch(doc, resolvers={'assay_owner': provider}, request_id='1')
 ti.save(doc, 'assay.json')
 doc = ti.load('assay.json')

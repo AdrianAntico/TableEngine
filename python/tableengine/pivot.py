@@ -38,7 +38,7 @@ def pivot_measure(field, method, *, authority, missing, numerator=None, denomina
 def pivot_contract(*, grain, measures, rows_are_disjoint, precision='binary64', totals=None, measure_axis='columns'):
     return copy.deepcopy(dict(grain=list(grain),measures=measures,rows_are_disjoint=rows_are_disjoint,precision=precision,totals=totals or [],measure_axis=measure_axis))
 
-def validate_pivot(source, layout):
+def validate_pivot(source, layout, source_fp=None):
     c=layout.get('pivot_contract')
     if not c:return
     if set(c)!={'grain','measures','rows_are_disjoint','precision','totals','measure_axis'}:raise TableError('PIVOT_CONTRACT_KEYS')
@@ -49,11 +49,18 @@ def validate_pivot(source, layout):
     if len(set(dims))!=len(dims):raise TableError('PIVOT_DIMENSION_COLLISION')
     if not isinstance(c['measures'],list) or not c['measures']:raise TableError('PIVOT_MEASURES_REQUIRED')
     if [m.get('field') for m in c['measures']]!=layout['values']:raise TableError('PIVOT_MEASURE_SHELF')
-    keys=set()
-    for r in source['rows']:
-        k=canonical([r['values'][f] for f in c['grain']])
-        if k in keys:raise TableError('PIVOT_DUPLICATE_GRAIN')
-        keys.add(k)
+    grain_key=None if source_fp is None else source_fp+'\x1f'+'\x1f'.join(c['grain'])
+    from . import reuse
+    proven_key=list(c['grain'])==[source.get('key')] and source_fp is not None and reuse.get('source-valid', source_fp) is not None
+    if not proven_key and (grain_key is None or reuse.get('grain-ok', grain_key) is None):
+        keys=set()
+        for r in source['rows']:
+            token=tuple((r['values'][f]['type'], r['values'][f].get('raw')) for f in c['grain'])
+            if token in keys:raise TableError('PIVOT_DUPLICATE_GRAIN')
+            keys.add(token)
+        if grain_key is not None: reuse.put('grain-ok', grain_key, True)
+    elif grain_key is not None and reuse.get('grain-ok', grain_key) is None:
+        reuse.put('grain-ok', grain_key, True)
     for m in c['measures']:
         method=m.get('method');needed={'ratio':{'numerator','denominator'},'weighted_mean':{'weight'}}.get(method,set())
         if set(m)!={'field','method','authority','missing'}|needed or method not in METHODS:raise TableError('PIVOT_MEASURE_CONTRACT')
@@ -106,27 +113,137 @@ def _reduce(rows,m):
     if value is not None and not math.isfinite(value):raise TableError('PIVOT_NONFINITE_RESULT')
     return cell(value)
 
-def _compute_pivot_uncached(source,layout,selected,limit):
-    c=layout['pivot_contract'];validate_pivot(source,layout);scopes=[dict(rows_depth=len(layout['rows']),columns_depth=len(layout['columns']))]+c['totals'];out=[]
-    for scope in scopes:
-        dims=layout['rows'][:scope['rows_depth']]+layout['columns'][:scope['columns_depth']]
-        # Native Polars partitions preserve typed coordinate keys without scalar coercion.
-        if not selected:continue
-        keys=[canonical([r['values'][f] for f in dims]) for r in selected]
-        parts=pl.DataFrame({'coordinate':keys,'index':range(len(keys))}).group_by('coordinate',maintain_order=True).agg(pl.col('index'))
-        for key,indices in parts.iter_rows():
-            rows=[selected[i] for i in indices];coordinates={f:rows[0]['values'][f] for f in dims}
-            out.append(dict(coordinates=copy.deepcopy(coordinates),values={m['field']:_reduce(rows,m) for m in c['measures']},row_id=cell(canonical([scope,key])),scope=copy.deepcopy(scope),kind='detail' if scope==scopes[0] else 'total',observation_count=len(rows)))
+def _scope_keys(selected, dims):
+    """Group identity for one scope. The key matches canonical(coordinate cells)."""
+    if not selected: return [], {}
+    if not dims:
+        key=canonical([]);return [key]*len(selected), {key:{}}
+    keys=[];reps={};cache={}
+    dim_t=tuple(dims)
+    for row in selected:
+        token=tuple((row['values'][f]['type'], row['values'][f].get('raw'), row['values'][f].get('reason')) for f in dims)
+        hit=cache.get(token)
+        if hit is None:
+            cells=[row['values'][f] for f in dims]
+            hit=canonical(cells)
+            cache[token]=hit
+            reps[hit]={f:cells[i] for i,f in enumerate(dims)}
+        keys.append(hit)
+    return keys, reps
+
+def _py_float(value):
+    if value is None: return None
+    return float(value)
+
+def _finite_cell(value):
+    if value is None: return cell(None)
+    if not math.isfinite(value): raise TableError('PIVOT_NONFINITE_RESULT')
+    return cell(value)
+
+def _reduce_groups(selected, keys, measure):
+    """One Polars aggregation for every coordinate in this scope."""
+    method=measure['method'];policy=measure['missing']
+    if method=='supplied':
+        found={}
+        for row,key in zip(selected,keys):
+            if key in found: raise TableError('PIVOT_SUPPLIED_AGGREGATE_REQUIRED')
+            found[key]=copy.deepcopy(row['values'][measure['field']])
+        return found
+    if method=='ratio': fields=[measure['numerator'],measure['denominator']]
+    elif method=='weighted_mean': fields=[measure['field'],measure['weight']]
+    else: fields=[measure['field']]
+    state=[0]*len(selected)
+    cols=[[None]*len(selected) for _ in fields]
+    canons=[None]*len(selected) if method=='distinct_count' else None
+    for i,row in enumerate(selected):
+        cells=[row['values'][name] for name in fields]
+        if any(c['type']=='suppressed' for c in cells):
+            state[i]=2;continue
+        if any(c['type']=='missing' for c in cells):
+            state[i]=1;continue
+        if method in ('count','distinct_count'):
+            if method=='distinct_count': canons[i]=canonical(cells[0])
+            continue
+        numbers=[];bad=False;big=False
+        for c in cells:
+            if c['type']=='integer':
+                iv=int(c['raw'])
+                if abs(iv)>2**53: big=True;break
+                numbers.append(float(iv))
+            elif c['type']=='number': numbers.append(float(c['raw']))
+            else: bad=True;break
+        if big: state[i]=4
+        elif bad: state[i]=3
+        else:
+            for j,number in enumerate(numbers): cols[j][i]=number
+    frame={'k':keys,'state':state}
+    for j in range(len(fields)): frame['v%d'%j]=cols[j]
+    if canons is not None: frame['canon']=canons
+    aggs=[(pl.col('state')==2).any().alias('suppressed'),(pl.col('state')==1).sum().alias('missing_n'),(pl.col('state')==3).any().alias('bad'),(pl.col('state')==4).any().alias('big'),(pl.col('state')==0).sum().alias('used')]
+    if method in ('sum','ratio','weighted_mean'):
+        for j in range(len(fields)): aggs.append(pl.col('v%d'%j).sum().alias('s%d'%j))
+    if method=='weighted_mean':
+        aggs.append((pl.col('v1')<0).fill_null(False).any().alias('neg'))
+        aggs.append((pl.col('v0')*pl.col('v1')).sum().alias('weighted'))
+    if method=='distinct_count': aggs.append(pl.col('canon').drop_nulls().n_unique().alias('distinct'))
+    out={}
+    for row in pl.DataFrame(frame).group_by('k',maintain_order=True).agg(aggs).iter_rows(named=True):
+        if row['suppressed']: raise TableError('PIVOT_SUPPRESSED_INPUT')
+        if policy=='propagate' and row['missing_n']:
+            out[row['k']]=cell(None);continue
+        if row['bad']: raise TableError('PIVOT_BINARY64_INPUT_REQUIRED: exact decimals require supplied aggregates')
+        if row['big']: raise TableError('PIVOT_INTEGER_PRECISION')
+        if method=='count': out[row['k']]=cell(int(row['used']))
+        elif method=='distinct_count': out[row['k']]=cell(int(row['distinct']))
+        elif method=='sum':
+            value=_py_float(row['s0']);out[row['k']]=_finite_cell(None if row['used']==0 else value)
+        elif method=='ratio':
+            num,den=_py_float(row['s0']),_py_float(row['s1'])
+            out[row['k']]=_finite_cell(None if row['used']==0 or den in (None,0.0) else num/den)
+        else:
+            if row['neg']: raise TableError('PIVOT_NEGATIVE_WEIGHT')
+            den=_py_float(row['s1']);weighted=_py_float(row['weighted'])
+            out[row['k']]=_finite_cell(None if row['used']==0 or den in (None,0.0) else weighted/den)
+    return out
+
+def _compute_pivot_uncached(source,layout,selected,limit,source_fp=None):
+    c=layout['pivot_contract'];validate_pivot(source,layout,source_fp);scopes=[dict(rows_depth=len(layout['rows']),columns_depth=len(layout['columns']))]+c['totals'];out=[]
+    prepared=[]
+    if selected:
+        for scope in scopes:
+            dims=layout['rows'][:scope['rows_depth']]+layout['columns'][:scope['columns_depth']]
+            prepared.append((scope,)+_scope_keys(selected,dims))
+    for scope,keys,reps in prepared:
+        reduced=[_reduce_groups(selected,keys,m) for m in c['measures']]
+        counts={}
+        for key in keys: counts[key]=counts.get(key,0)+1
+        for key,coordinates in reps.items():
+            out.append(dict(coordinates=copy.deepcopy(coordinates),values={m['field']:reduced[i][key] for i,m in enumerate(c['measures'])},row_id=cell(canonical([scope,key])),scope=copy.deepcopy(scope),kind='detail' if scope==scopes[0] else 'total',observation_count=counts[key]))
     out.sort(key=lambda x:canonical([x['scope'],x['coordinates']]))
     return dict(pivot=out[:limit],pivot_matched=len(out),shown=min(limit,len(out)),truncated=len(out)>limit,aggregation=copy.deepcopy(c),source_identity=dict(id=source['id'],revision=source.get('revision')),calculation='Polars; explicitly authorized binary64 reductions; totals from filtered observations')
 
 
-def compute_pivot(source,layout,selected,limit):
+def compute_pivot(source,layout,selected,limit,source_fp=None):
     from . import reuse
+    from .core import _fingerprint_source, canonical
+    import hashlib
     semantic={k:layout[k] for k in ('rows','columns','values','filters','pivot_contract')}
-    identity=reuse.key([source,semantic,selected,limit])
+    def token():
+        chosen=hashlib.sha256()
+        for row in selected:
+            ident=row['id'];raw=ident.get('raw')
+            chosen.update(str(ident.get('type','')).encode());chosen.update(b'\x1f')
+            if raw is not None:chosen.update(str(raw).encode())
+            chosen.update(b'\n')
+        return chosen.hexdigest()
+    def identity_for(marker,fp):return hashlib.sha256(canonical([fp,semantic,marker,limit]).encode()).hexdigest()
+    fp=source_fp if source_fp is not None else _fingerprint_source(source,False)
+    marker=token()
+    identity=identity_for(marker,fp)
     cached=reuse.get('pivot-result',identity)
     if cached is not None:return cached
-    result=_compute_pivot_uncached(source,layout,selected,limit)
-    if identity==reuse.key([source,semantic,selected,limit]):reuse.put('pivot-result',identity,result)
+    result=_compute_pivot_uncached(source,layout,selected,limit,fp)
+    after=token()
+    after_fp=fp if source_fp is not None and after==marker else (_fingerprint_source(source,False) if source_fp is None else None)
+    if after_fp is not None and identity==identity_for(after, after_fp): reuse.put('pivot-result',identity,result)
     return copy.deepcopy(result)

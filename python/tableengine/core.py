@@ -1,4 +1,4 @@
-import copy, json, math, os, re, tempfile
+import copy, hashlib, json, math, os, pickle, re, tempfile
 from decimal import Decimal
 from pathlib import Path
 from importlib.resources import files
@@ -42,12 +42,9 @@ def dataset(frame, *, id, key, grain, lineage, qualifications, coverage='complet
     """Build a resident source from a Polars frame.
 
     The column name is the field id and the initial label. ``field_metadata``
-    maps a column name to the properties returned by ``source_field_options``:
-    unit, uncertainty, qualifications, format (raw|number|percent), definition,
-    and cell (kind scalar|status|link|action|editor, plus action or href_field).
-    id and label cannot be overridden. coverage is complete|sample|partial|top_n.
-    A proposed ``field()`` constructor is recorded in SIGNATURES.md and is not
-    a second configuration system.
+    maps a column name to a ``field()`` object: unit, uncertainty, qualifications,
+    format (raw|number|percent), definition, and cell kind. id and label cannot
+    be overridden. coverage is complete|sample|partial|top_n.
     """
     if not isinstance(frame,pl.DataFrame): raise TableError('POLARS_REQUIRED')
     if key not in frame.columns or not grain or not lineage: raise TableError('SOURCE_CONTRACT')
@@ -63,8 +60,12 @@ def dataset(frame, *, id, key, grain, lineage, qualifications, coverage='complet
 def defaults(source):
     return dict(source=source,mode='records',rows=[],columns=[],values=[],filters=[],detail=[],controls=[],branches=[],parent_field=None,headers=[],column_state={},window={},pinned_rows=[],presentation={},pivot_contract={},pivot_view={},views=[])
 
+def _clone(value):
+    """Independent plain-data copy. Faster than deepcopy for large resident sources."""
+    return pickle.loads(pickle.dumps(value, protocol=pickle.HIGHEST_PROTOCOL))
+
 def document(sources, *, id='table',actions=None):
-    d=dict(version='0.2',id=id,revision=0,sources=copy.deepcopy(sources),layout=defaults(sources[0]['id']),history=[],future=[],operations={})
+    d=dict(version='0.2',id=id,revision=0,sources=_clone(sources),layout=defaults(sources[0]['id']),history=[],future=[],operations={})
     if actions is not None:d['actions']=copy.deepcopy(actions)
     validate(d);return d
 
@@ -82,12 +83,13 @@ def source_field_options():
 
 def capabilities():
     from .studio import studio_capabilities
-    return dict(exploration={'discover':'exploration_discover','views':'exploration_views','plan':'view_plan','propose':'propose_view','guide':'EXPLORATION.md'},runtime_reuse={'info':'runtime_cache_info','clear':'clear_runtime_cache','identity':'actual schema/source/semantic content; no revision-only trust','guide':'REUSE.md'},pivot_computation={'discover':'pivot_discover','measure':'pivot_measure','propose':'propose_pivot','precision':'explicit binary64; supplied exact aggregates'},presentation={'contract':'1','discover':'style_options','construct':'table_style','propose':'propose_style','commit':'style_table','rendering':'Separate SC adapter; RI retains settings as context'},examples={'python':'python -m tableengine.flagship_examples --output NEW_DIRECTORY','r':'system.file("examples/flagships.R", package="TableEngine")','guide':'FLAGSHIPS.md'},authoring=['recommend','propose','propose_branch','commit_proposal'],version='0.2',package_version='1.0.0',discoverability=['layout_options','source_field_options','style_options','pivot_discover','exploration_discover'],structures=['records','grouped','pivot','hierarchy','property','comparison','sectioned'],navigation=['member_breakdown','related_detail'],
+    return dict(exploration={'discover':'exploration_discover','views':'exploration_views','plan':'view_plan','propose':'propose_view','guide':'EXPLORATION.md'},runtime_reuse={'info':'runtime_cache_info','clear':'clear_runtime_cache','identity':'actual schema/source/semantic content; no revision-only trust','guide':'REUSE.md'},pivot_computation={'discover':'pivot_discover','measure':'pivot_measure','propose':'propose_pivot','precision':'explicit binary64; supplied exact aggregates'},presentation={'contract':'1','discover':'style_options','construct':'table_style','propose':'propose_style','commit':'style_table','rendering':'Separate SC adapter; RI retains settings as context'},examples={'python':'python -m tableengine.flagship_examples --output NEW_DIRECTORY','r':'system.file("examples/flagships.R", package="TableEngine")','guide':'FLAGSHIPS.md'},authoring=['recommend','propose','propose_branch','commit_proposal'],version='0.2',package_version='1.1.0',discoverability=['layout_options','source_field_options','style_options','pivot_discover','exploration_discover','field','filter','branch','header','header_group','column_state','sort_key','window_spec','action_spec','subtotal'],structures=['records','grouped','pivot','hierarchy','property','comparison','sectioned'],navigation=['member_breakdown','related_detail'],
                 cells=['typed_scalar','status','link','symbolic_action','validated_editor_contract'],commands=['set','unset','undo','redo'],delivery=['bounded_record_windows','latest_response_gate'],
                 unsupported=['rank_predicate','external_transaction_undo','production_SC_integration'],
-                ownership={'core':'TableEngine','interactive_ui':'ShinyCapabilities','placement_export':'ReportIntelligence','calculation':'TI explicit pivot reductions; upstream scientific estimates'},studio=studio_capabilities())
+                ownership={'core':'TableEngine','interactive_ui':'ShinyCapabilities','placement_export':'ReportIntelligence','calculation':'TableEngine explicit pivot reductions; upstream scientific estimates','report_publishing':'Deferred. ReportIntelligence is not a TableEngine dependency.'},studio=studio_capabilities())
 
 def _scalar(c):
+    if not isinstance(c,dict) or not {'type','raw'}<=set(c) or set(c)-{'type','raw','reason'}: raise TableError('SCHEMA: cell')
     t,v=c['type'],c['raw']
     if t=='suppressed':
         if v is not None or not isinstance(c.get('reason'),str) or not c['reason']:raise TableError('SUPPRESSION_CONTRACT')
@@ -104,52 +106,127 @@ def _scalar(c):
         except Exception: raise TableError('NUMBER_RAW')
     elif t=='boolean' and v not in ('true','false'): raise TableError('BOOLEAN_RAW')
 
-def validate(d):
-    schema_text=files('tableengine').joinpath('schema.json').read_text()
-    validation_key=reuse.key([schema_text,d])
+_SHELL = None
+_FINGERPRINTS = {}
+_SOURCE_FPS = {}
+
+class _Trust:
+    """One-shot proof that the named document object was validated in this call."""
+    doc = None
+    fps = None
+
+_trust = _Trust()
+
+def _trust_next(d):
+    _trust.doc = id(d)
+    _trust.fps = _SOURCE_FPS.get(id(d))
+
+def _take_trust(d):
+    if _trust.doc == id(d) and _trust.fps is not None:
+        fps = _trust.fps
+        _trust.doc = None
+        _trust.fps = None
+        return fps
+    _trust.doc = None
+    _trust.fps = None
+    return None
+
+def _shell_validator():
+    global _SHELL
+    if _SHELL is None:
+        schema=json.loads(files('tableengine').joinpath('schema.json').read_text(encoding='utf-8'))
+        shell=copy.deepcopy(schema)
+        # Row objects are checked by the resident scan. The shell still checks every other contract.
+        shell['properties']['sources']['items']['properties']['rows']={'type':'array'}
+        _SHELL=Draft7Validator(shell)
+    return _SHELL
+
+def _cell_token(c):
+    return c.get('type','')+'\x1f'+( '' if c.get('raw') is None else str(c.get('raw')))+'\x1f'+str(c.get('reason',''))
+
+def _source_digest(s):
+    """Order-stable content identity of one source. Does not accept the source as valid."""
+    if not isinstance(s,dict) or not isinstance(s.get('rows'),list) or not isinstance(s.get('fields'),list):
+        raise TableError('SCHEMA: source')
+    shell={k:v for k,v in s.items() if k!='rows'}
+    try: blob=pickle.dumps((shell,s['rows']),protocol=pickle.HIGHEST_PROTOCOL)
+    except Exception: raise TableError('SCHEMA: source')
+    return hashlib.sha256(blob).hexdigest()
+
+def _check_source_structure(s):
+    """Resident row contract. Skipped when this exact source digest is already known-valid."""
+    fields=[f['id'] for f in s['fields'] if isinstance(f,dict) and 'id' in f]
+    for f in s['fields']:
+        if f.get('renderer','raw')!='raw' or 'action' in f: raise TableError('UNREGISTERED_SYMBOL: adapter registration required')
+    if len(set(fields))!=len(fields) or s.get('key') not in fields or not set(s.get('grain') or [])<=set(fields): raise TableError('FIELD_GRAIN')
+    from .scientific import validate_annotations
+    validate_annotations(s)
+    field_set=set(fields);key=s.get('key');seen=set();n=len(fields)
+    for row in s['rows']:
+        if not isinstance(row,dict) or set(row)!={'id','values'} or not isinstance(row.get('values'),dict): raise TableError('SCHEMA: row')
+        values=row['values'];ident=row['id']
+        if not isinstance(ident,dict) or len(values)!=n or set(values)!=field_set: raise TableError('ROW_SCHEMA')
+        _scalar(ident)
+        for name in fields: _scalar(values[name])
+        token=_cell_token(ident)
+        if ident['type'] in ('missing','suppressed') or token in seen or ident!=values[key]: raise TableError('ROW_IDENTITY')
+        seen.add(token)
+
+def _fingerprint_source(s, structural):
+    """Content identity of one source. Structural mode enforces the row contract on a cache miss."""
+    digest=_source_digest(s)
+    if structural and reuse.get('source-valid',digest) is None: _check_source_structure(s)
+    return digest
+
+def _remember(d, validation_key, source_fps):
+    _FINGERPRINTS[id(d)]=validation_key
+    _SOURCE_FPS[id(d)]=tuple(source_fps)
+    if len(_FINGERPRINTS)>64:
+        oldest=next(iter(_FINGERPRINTS));_FINGERPRINTS.pop(oldest,None);_SOURCE_FPS.pop(oldest,None)
+
+def document_fingerprint(d):
+    """Content digest of a document. A repeated call reads rows and does not rebuild the document."""
+    if not isinstance(d,dict) or not isinstance(d.get('sources'),list): raise TableError('SCHEMA: source')
+    parts=[_source_digest(s) for s in d['sources']]
+    meta={k:v for k,v in d.items() if k!='sources'}
+    meta['source_fingerprints']=parts
+    try: digest=hashlib.sha256(canonical(meta).encode()).hexdigest()
+    except (TypeError,ValueError): raise TableError('SCHEMA: document')
+    _remember(d,digest,parts)
+    return digest
+
+def validate(d, *, trusted_source_fps=None):
+    """Validate a document. ``trusted_source_fps`` is internal, for a clone whose rows were not edited."""
+    if not isinstance(d,dict) or not isinstance(d.get('sources'),list): raise TableError('SCHEMA: sources')
+    if trusted_source_fps is None:
+        source_fps=[_source_digest(s) for s in d['sources']]
+        for s,fp in zip(d['sources'],source_fps):
+            if reuse.get('source-valid',fp) is None: _check_source_structure(s)
+    else:
+        if len(trusted_source_fps)!=len(d['sources']): raise TableError('SCHEMA: sources')
+        source_fps=list(trusted_source_fps)
+    meta={k:v for k,v in d.items() if k!='sources'}
+    meta['source_fingerprints']=source_fps
+    try:validation_key=hashlib.sha256(canonical(meta).encode()).hexdigest()
+    except (TypeError,ValueError):raise TableError('SCHEMA: document')
+    _remember(d,validation_key,source_fps)
     if reuse.get('validated',validation_key) is not None:return d
-    schema=json.loads(schema_text)
-    # Validate root shape and every property. Unchanged large source arrays reuse
-    # the exact schema+value certificate; new histories/layouts are still checked.
-    root=dict(schema,properties={k:{} for k in schema['properties']})
-    errors=list(Draft7Validator(root).iter_errors(d))
+    shell=dict(d)
+    shell['sources']=[{**s,'rows':[]} if isinstance(s,dict) else s for s in d['sources']]
+    errors=list(_shell_validator().iter_errors(shell))
     if errors:raise TableError('SCHEMA: '+errors[0].message)
-    for name,value in d.items():
-        section=schema['properties'].get(name)
-        if section is None:continue  # Root additionalProperties already checked.
-        section_key=reuse.key([section,value])
-        if reuse.get('schema-section',section_key) is None:
-            errors=list(Draft7Validator(section).iter_errors(value))
-            if errors:raise TableError('SCHEMA: '+errors[0].message)
-            reuse.put('schema-section',section_key,True)
     sources={s['id']:s for s in d['sources']}
     if len(sources)!=len(d['sources']): raise TableError('DUPLICATE_SOURCE')
-    for s in d['sources']:
-        source_key=reuse.key(s)
-        if reuse.get('source-valid',source_key) is not None:continue
-        fs=[f['id'] for f in s['fields']]
-        for f in s['fields']:
-            if f.get('renderer','raw')!='raw' or 'action' in f: raise TableError('UNREGISTERED_SYMBOL: adapter registration required')
-        if len(set(fs))!=len(fs) or s['key'] not in fs or not set(s['grain'])<=set(fs): raise TableError('FIELD_GRAIN')
-        from .scientific import validate_annotations
-        validate_annotations(s)
-        ids=set()
-        for row in s['rows']:
-            if set(row['values'])!=set(fs): raise TableError('ROW_SCHEMA')
-            for c in row['values'].values(): _scalar(c)
-            _scalar(row['id'])
-            identity=canonical(row['id'])
-            if row['id']['type'] in ('missing','suppressed') or identity in ids or row['id']!=row['values'][s['key']]: raise TableError('ROW_IDENTITY')
-            ids.add(identity)
-        reuse.put('source-valid',source_key,True)
-    context_key=reuse.key([d['sources'],d.get('actions')])
+    context_key=validation_key
+    fp_of={id(s):fp for s,fp in zip(d['sources'],source_fps)}
     def layout(l):
-        layout_key=reuse.key([context_key,l]) if context_key is not None else None
+        try:layout_key=hashlib.sha256(canonical([context_key,l]).encode()).hexdigest()
+        except (TypeError,ValueError):raise TableError('SCHEMA: layout')
         if reuse.get('layout-valid',layout_key) is not None:return
         if l['source'] not in sources: raise TableError('UNKNOWN_SOURCE')
         src=sources[l['source']]
         from .pivot import validate_pivot, validate_pivot_view
-        validate_pivot(src,l)
+        validate_pivot(src,l,fp_of.get(id(src)))
         validate_pivot_view(l.get("pivot_view",{}),l)
         from .exploration import validate_views
         validate_views(l.get("views",[]),l,src)
@@ -181,15 +258,24 @@ def validate(d):
         reuse.put('layout-valid',layout_key,True)
     layout(d['layout'])
     for l in d['history']+d['future']:layout(l)
-    canonical(d)
-    if validation_key!=reuse.key([schema_text,d]):raise TableError('INPUT_CHANGED_DURING_VALIDATION')
+    if trusted_source_fps is None:
+        again=[_source_digest(s) for s in d['sources']]
+        meta2={k:v for k,v in d.items() if k!='sources'}
+        meta2['source_fingerprints']=again
+        if validation_key!=hashlib.sha256(canonical(meta2).encode()).hexdigest():raise TableError('INPUT_CHANGED_DURING_VALIDATION')
+        source_fps=again
+        _remember(d,validation_key,source_fps)
     reuse.put('validated',validation_key,True)
+    for fp in source_fps:
+        if reuse.get('source-valid',fp) is None: reuse.put('source-valid',fp,True)
     return d
 
 def preview(d, *, limit=100):
-    validate(d)
+    validate(d, trusted_source_fps=_take_trust(d))
     if type(limit)!=int or not 1<=limit<=10000: raise TableError('PREVIEW_LIMIT')
-    plan_key=reuse.key([d,limit])
+    plan_key=_FINGERPRINTS.get(id(d))
+    if plan_key is None: plan_key=document_fingerprint(d)
+    plan_key=plan_key+':'+str(limit)
     cached=reuse.get('preview',plan_key)
     if cached is not None:return cached
     l=d['layout'];s=next(s for s in d['sources'] if s['id']==l['source'])
@@ -206,7 +292,12 @@ def preview(d, *, limit=100):
         result['groups']=list(groups.values())
     if l['mode']=='pivot' and l.get('pivot_contract'):
         from .pivot import compute_pivot
-        result.update(compute_pivot(s,l,selected,limit))
+        source_fp=None
+        known=_SOURCE_FPS.get(id(d))
+        if known is not None:
+            for src,fp in zip(d['sources'],known):
+                if src is s: source_fp=fp;break
+        result.update(compute_pivot(s,l,selected,limit,source_fp))
     elif l['mode']=='pivot':
         seen=set()
         for r in selected:
@@ -226,7 +317,7 @@ def preview(d, *, limit=100):
         from .presentation import resolve_style
         result["presentation"]=resolve_style(d)
     result=enrich_plan(d,s,l,result,selected,limit)
-    if plan_key==reuse.key([d,limit]):reuse.put('preview',plan_key,result)
+    if _FINGERPRINTS.get(id(d))==plan_key.split(':',1)[0]:reuse.put('preview',plan_key,result)
     return copy.deepcopy(result)
 
 def command(d, *, expected_revision, operation_id, changes=None, action='set', source=_MISSING, mode=_MISSING, rows=_MISSING, columns=_MISSING, values=_MISSING, filters=_MISSING, detail=_MISSING, controls=_MISSING, branches=_MISSING, parent_field=_MISSING, headers=_MISSING, column_state=_MISSING, window=_MISSING, pinned_rows=_MISSING, presentation=_MISSING, pivot_contract=_MISSING, pivot_view=_MISSING, views=_MISSING):
@@ -238,19 +329,20 @@ def command(d, *, expected_revision, operation_id, changes=None, action='set', s
     cannot unset source. Mode is records, grouped, pivot, hierarchy, property,
     comparison, or sectioned.
     """
-    validate(d)
+    trusted=_take_trust(d)
+    if trusted is None: validate(d); trusted=_SOURCE_FPS.get(id(d))
     changes=collect_layout(changes, source=source, mode=mode, rows=rows, columns=columns, values=values, filters=filters, detail=detail, controls=controls, branches=branches, parent_field=parent_field, headers=headers, column_state=column_state, window=window, pinned_rows=pinned_rows, presentation=presentation, pivot_contract=pivot_contract, pivot_view=pivot_view, views=views)
     if not isinstance(operation_id,str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',operation_id): raise TableError('OPERATION_ID')
     if type(expected_revision)!=int: raise TableError('REVISION_TYPE')
     request=copy.deepcopy(dict(expected_revision=expected_revision,action=action,changes=changes))
     if operation_id in d['operations']:
         if d['operations'][operation_id]['request']!=request: raise TableError('IDEMPOTENCY_CONFLICT')
-        return copy.deepcopy(d)
+        return _clone(d)
     if expected_revision!=d['revision']: raise TableError('STALE_REVISION')
-    command_key=reuse.key([d,operation_id,request])
+    command_key=hashlib.sha256(canonical([_FINGERPRINTS.get(id(d)),operation_id,request]).encode()).hexdigest()
     cached=reuse.get('command',command_key)
     if cached is not None:return cached
-    out=copy.deepcopy(d);before=copy.deepcopy(out['layout'])
+    out=_clone(d);before=copy.deepcopy(out['layout'])
     if action in ('undo','redo'):
         if changes is not None: raise TableError('UNEXPECTED_CHANGES')
         source,dest=('history','future') if action=='undo' else ('future','history')
@@ -269,8 +361,8 @@ def command(d, *, expected_revision, operation_id, changes=None, action='set', s
     out['revision']+=1
     if out['layout']['mode'] in ('hierarchy','property','comparison','sectioned') or any(k in (changes or {}) for k in ['parent_field','headers','column_state']):out['version']='0.2'
     out['operations'][operation_id]=dict(request=request,revision=out['revision'])
-    validate(out);preview(out)
-    if command_key==reuse.key([d,operation_id,request]):reuse.put('command',command_key,out)
+    validate(out, trusted_source_fps=trusted);_trust_next(out);preview(out)
+    if sum(len(s['rows']) for s in out['sources'])<=4000:reuse.put('command',command_key,out)
     return out
 
 def save(d,path):

@@ -1,0 +1,121 @@
+{
+  "url": "http://127.0.0.1:60183",
+  "steps": [
+    {
+      "name": "display_table",
+      "ok": true,
+      "detail": "374 cells; Current design - revision 1"
+    },
+    {
+      "name": "inspect_cell",
+      "ok": true,
+      "detail": "Rows: Grand total"
+    },
+    {
+      "name": "grid_filter",
+      "ok": true,
+      "detail": "before 374; filtered 0; restored 374"
+    },
+    {
+      "name": "column_sort",
+      "ok": false,
+      "detail": "no sortable header; [\"member ag-header-cell ag-column-first ag-header-span-height ag-head\", \"scope ag-header-cell ag-header-span-height ag-header-span-total ag\", \"c_9e4b7b6db22eb7daabd49698 ag-header-cell ag-focus-managed\", \"c_e78d4369373e0b904084424c ag-header-cell ag-focus-managed\", \"c_db2f9aba8b13f7d4f7301074 ag-header-cell ag-focus-managed\", \"c_1c9270f73b322edafe21bcdf ag-header-cell ag-focus-managed\", \"c_ad7c7fd0eedd43af9ad28f3f ag-header-cell ag-focus-managed\", \"c_b7ddca80ec9582d2d2593708 ag-header-cell ag-focus-managed\"]"
+    },
+    {
+      "name": "hierarchy_toggle",
+      "ok": true,
+      "detail": "Collapse R1 -> Current design - revision 2"
+    },
+    {
+      "name": "preview_style",
+      "ok": true,
+      "detail": "Validated preview - not yet applied. Review, then Apply or Discard."
+    },
+    {
+      "name": "apply_preview",
+      "ok": true,
+      "detail": "Current design - revision 3"
+    },
+    {
+      "name": "undo",
+      "ok": true,
+      "detail": "Current design - revision 2"
+    },
+    {
+      "name": "redo",
+      "ok": true,
+      "detail": "Current design - revision 3"
+    },
+    {
+      "name": "sibling_sort",
+      "ok": true,
+      "detail": "order=region; Current design - revision 4"
+    },
+    {
+      "name": "column_width",
+      "ok": true,
+      "detail": "Current design - revision 5"
+    },
+    {
+      "name": "reorder_fields",
+      "ok": true,
+      "detail": "Current design - revision 6"
+    },
+    {
+      "name": "keyboard_focus",
+      "ok": true,
+      "detail": "focus=ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-first ag-cell-focus; selected-or-focused=2"
+    },
+    {
+      "name": "coordinated_view",
+      "ok": true,
+      "detail": "iframe hidden=False; box={'x': 419, 'y': 60.03125, 'width': 814, 'height': 780}"
+    },
+    {
+      "name": "refresh",
+      "ok": true,
+      "detail": "Analytical design retained; visual update admitted. Bring charts into view and inspect native state before capture. | rows still list region=True"
+    },
+    {
+      "name": "scientific_metadata",
+      "ok": true,
+      "detail": "{\n  \"qualifications\": [\n    \"Synthetic workload; explicit disjoint observations; no scientific finding\",\n    \"Browser refresh marker\"\n  ],\n  \"source\": {\n    \"id\": \"workload\",\n    \"revision\": \"v1-browser\"\n  },\n  \"measures\": [\n    {\n      \"missing\": \"propagate\",\n      \"method\": \"su"
+    },
+    {
+      "name": "save_reopen",
+      "ok": true,
+      "detail": "Saved revision 7 - ready to reopen | Reopened saved workspace 8; observed coordinate selection retained; zoom/camera are not captured | file=True"
+    },
+    {
+      "name": "mobile_layout",
+      "ok": true,
+      "detail": "390x844 grid and refresh visible"
+    },
+    {
+      "name": "grouped_record_mode",
+      "ok": false,
+      "detail": "This Studio surface is the pivot designer. Grouped record mode is a TableEngine command, not a control on this page."
+    },
+    {
+      "name": "cell_edit_commit",
+      "ok": false,
+      "detail": "This Studio surface applies layout previews. A source-cell edit is EditSession plus owner refresh, not a grid editor on this page."
+    }
+  ],
+  "interaction_latency_s": {
+    "hierarchy_toggle": 0.242,
+    "preview": 0.141,
+    "commit": 0.043,
+    "undo": 0.083,
+    "sort_preview": 0.089,
+    "column_width": 0.188,
+    "refresh": 0.986
+  },
+  "chart_frames": [
+    {
+      "url": "http://127.0.0.1:60194/Hv3AQwxxpOPSl5SA_RBlKjXKlC_Hjfe-/",
+      "canvases": 4
+    }
+  ],
+  "refresh_handler_calls": 1
+}
