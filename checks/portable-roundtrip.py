@@ -1,5 +1,5 @@
 """Python to R to Python, then R to Python to R, for one supplied document."""
-import json, subprocess, sys
+import hashlib, json, subprocess, sys
 from pathlib import Path
 import polars as pl
 
@@ -45,6 +45,9 @@ def main(python_target, r_library, output, rscript):
         "  field_metadata=list(amount=field(unit='visits', definition='Supplied count.')))\n"
         "made <- document(list(origin), id='roundtrip')\n"
         "save_document(made, file.path(out, 'r-document.json'))\n"
+        "digest_con <- file(file.path(out, 'r-digests.txt'), open='wb')\n"
+        "writeLines(c(portable_digest(loaded), portable_digest(made)), digest_con, sep='\\n', useBytes=TRUE)\n"
+        "close(digest_con)\n"
         "choices <- recommend(made, 'compare', rows='region', measures='amount')\n"
         "jsonlite::write_json(choices, file.path(out, 'r-recommendations.json'), auto_unbox=TRUE, null='null')\n"
         "cat('PASS R round trip\\n')\n",
@@ -62,7 +65,14 @@ def main(python_target, r_library, output, rscript):
     for item in parsed['recommendations']:
         for shelf in ('rows', 'columns', 'values'):
             assert isinstance(item['field_usage'][shelf], list), shelf
-    print(json.dumps({'python_to_r_to_python': True, 'r_to_python_to_r': True, 'bytes_equal': True, 'shelves_are_arrays': True}))
+    def file_digest(path):
+        body = path.read_bytes()
+        assert body.endswith(b'\n') and b'\r' not in body
+        return hashlib.sha256(body[:-1]).hexdigest()
+    r_digests = (out / 'r-digests.txt').read_text(encoding='utf-8').splitlines()
+    assert r_digests[0] == te.portable_digest(original) == file_digest(py_path)
+    assert r_digests[1] == te.portable_digest(r_document) == file_digest(out / 'r-document.json')
+    print(json.dumps({'python_to_r_to_python': True, 'r_to_python_to_r': True, 'bytes_equal': True, 'shelves_are_arrays': True, 'portable_digest_equal': True}))
 
 if __name__ == '__main__':
     main(*sys.argv[1:5])

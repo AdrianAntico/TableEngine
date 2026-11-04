@@ -1,0 +1,409 @@
+{
+  "trials": [
+    {
+      "rows": 1000,
+      "cold": {
+        "build_s": {
+          "trials": [0.02, 0, 0.02],
+          "min": 0,
+          "median": 0.02,
+          "max": 0.02
+        },
+        "document_s": {
+          "trials": [0.59, 0.57, 0.56],
+          "min": 0.56,
+          "median": 0.57,
+          "max": 0.59
+        },
+        "edit_s": {
+          "trials": [1.25, 1.23, 1.27],
+          "min": 1.23,
+          "median": 1.25,
+          "max": 1.27
+        },
+        "pivot_propose_s": {
+          "trials": [1.3, 1.33, 1.26],
+          "min": 1.26,
+          "median": 1.3,
+          "max": 1.33
+        },
+        "pivot_commit_s": {
+          "trials": [0.01, 0.01, 0.02],
+          "min": 0.01,
+          "median": 0.01,
+          "max": 0.02
+        },
+        "preview_s": {
+          "trials": [0.02, 0.02, 0],
+          "min": 0,
+          "median": 0.02,
+          "max": 0.02
+        },
+        "save_s": {
+          "trials": [0.52, 0.51, 0.5],
+          "min": 0.5,
+          "median": 0.51,
+          "max": 0.52
+        },
+        "reopen_s": {
+          "trials": [0.03, 0.04, 0.03],
+          "min": 0.03,
+          "median": 0.03,
+          "max": 0.04
+        }
+      },
+      "warm": {
+        "build_s": {
+          "trials": [0, 0.02, 0],
+          "min": 0,
+          "median": 0,
+          "max": 0.02
+        },
+        "document_s": {
+          "trials": [0.03, 0.01, 0.02],
+          "min": 0.01,
+          "median": 0.02,
+          "max": 0.03
+        },
+        "edit_s": {
+          "trials": [0.02, 0.02, 0.02],
+          "min": 0.02,
+          "median": 0.02,
+          "max": 0.02
+        },
+        "pivot_propose_s": {
+          "trials": [0.08, 0.09, 0.09],
+          "min": 0.08,
+          "median": 0.09,
+          "max": 0.09
+        },
+        "pivot_commit_s": {
+          "trials": [0.01, 0.02, 0.02],
+          "min": 0.01,
+          "median": 0.02,
+          "max": 0.02
+        },
+        "preview_s": {
+          "trials": [0.02, 0, 0],
+          "min": 0,
+          "median": 0,
+          "max": 0.02
+        },
+        "save_s": {
+          "trials": [0.02, 0.01, 0.01],
+          "min": 0.01,
+          "median": 0.01,
+          "max": 0.02
+        },
+        "reopen_s": {
+          "trials": [0.01, 0.02, 0.02],
+          "min": 0.01,
+          "median": 0.02,
+          "max": 0.02
+        }
+      },
+      "cold_memory": {
+        "working_set_bytes": {
+          "trials": [122028032, 126545920, 127627264],
+          "min": 122028032,
+          "median": 126545920,
+          "max": 127627264
+        },
+        "peak_working_set_bytes": {
+          "trials": [125059072, 141295616, 141295616],
+          "min": 125059072,
+          "median": 141295616,
+          "max": 141295616
+        }
+      },
+      "warm_memory": {
+        "working_set_bytes": {
+          "trials": [128557056, 128655360, 131399680],
+          "min": 128557056,
+          "median": 128655360,
+          "max": 131399680
+        },
+        "peak_working_set_bytes": {
+          "trials": [134062080, 141295616, 141295616],
+          "min": 134062080,
+          "median": 141295616,
+          "max": 141295616
+        }
+      },
+      "pivot_cells": 5,
+      "missing_source_cells": 59,
+      "memory_note": "working_set_bytes is the process working set after the trial. peak_working_set_bytes and gc max-used are process lifetime figures and are not reset between trials."
+    },
+    {
+      "rows": 20000,
+      "cold": {
+        "build_s": {
+          "trials": [0.57, 0.52, 0.64],
+          "min": 0.52,
+          "median": 0.57,
+          "max": 0.64
+        },
+        "document_s": {
+          "trials": [0.5, 0.48, 0.31],
+          "min": 0.31,
+          "median": 0.48,
+          "max": 0.5
+        },
+        "edit_s": {
+          "trials": [0.61, 0.6, 0.59],
+          "min": 0.59,
+          "median": 0.6,
+          "max": 0.61
+        },
+        "pivot_propose_s": {
+          "trials": [1.84, 1.64, 1.64],
+          "min": 1.64,
+          "median": 1.64,
+          "max": 1.84
+        },
+        "pivot_commit_s": {
+          "trials": [0.5, 0.56, 0.52],
+          "min": 0.5,
+          "median": 0.52,
+          "max": 0.56
+        },
+        "preview_s": {
+          "trials": [0.08, 0.06, 0.08],
+          "min": 0.06,
+          "median": 0.08,
+          "max": 0.08
+        },
+        "save_s": {
+          "trials": [0.64, 0.58, 0.59],
+          "min": 0.58,
+          "median": 0.59,
+          "max": 0.64
+        },
+        "reopen_s": {
+          "trials": [0.95, 0.98, 0.97],
+          "min": 0.95,
+          "median": 0.97,
+          "max": 0.98
+        }
+      },
+      "warm": {
+        "build_s": {
+          "trials": [0.43, 0.42, 0.46],
+          "min": 0.42,
+          "median": 0.43,
+          "max": 0.46
+        },
+        "document_s": {
+          "trials": [0.29, 0.23, 0.25],
+          "min": 0.23,
+          "median": 0.25,
+          "max": 0.29
+        },
+        "edit_s": {
+          "trials": [0.6, 0.74, 0.72],
+          "min": 0.6,
+          "median": 0.72,
+          "max": 0.74
+        },
+        "pivot_propose_s": {
+          "trials": [0.47, 0.42, 0.42],
+          "min": 0.42,
+          "median": 0.42,
+          "max": 0.47
+        },
+        "pivot_commit_s": {
+          "trials": [0.64, 0.39, 0.39],
+          "min": 0.39,
+          "median": 0.39,
+          "max": 0.64
+        },
+        "preview_s": {
+          "trials": [0.06, 0.08, 0.09],
+          "min": 0.06,
+          "median": 0.08,
+          "max": 0.09
+        },
+        "save_s": {
+          "trials": [0.58, 0.58, 0.58],
+          "min": 0.58,
+          "median": 0.58,
+          "max": 0.58
+        },
+        "reopen_s": {
+          "trials": [0.31, 0.29, 0.31],
+          "min": 0.29,
+          "median": 0.31,
+          "max": 0.31
+        }
+      },
+      "cold_memory": {
+        "working_set_bytes": {
+          "trials": [470917120, 471916544, 445992960],
+          "min": 445992960,
+          "median": 470917120,
+          "max": 471916544
+        },
+        "peak_working_set_bytes": {
+          "trials": [532070400, 532070400, 559108096],
+          "min": 532070400,
+          "median": 532070400,
+          "max": 559108096
+        }
+      },
+      "warm_memory": {
+        "working_set_bytes": {
+          "trials": [399572992, 484958208, 474284032],
+          "min": 399572992,
+          "median": 474284032,
+          "max": 484958208
+        },
+        "peak_working_set_bytes": {
+          "trials": [532070400, 559108096, 559108096],
+          "min": 532070400,
+          "median": 559108096,
+          "max": 559108096
+        }
+      },
+      "pivot_cells": 5,
+      "missing_source_cells": 1177,
+      "memory_note": "working_set_bytes is the process working set after the trial. peak_working_set_bytes and gc max-used are process lifetime figures and are not reset between trials."
+    },
+    {
+      "rows": 100000,
+      "cold": {
+        "build_s": {
+          "trials": [3.44, 3.47, 2.36],
+          "min": 2.36,
+          "median": 3.44,
+          "max": 3.47
+        },
+        "document_s": {
+          "trials": [2.17, 1.84, 2.22],
+          "min": 1.84,
+          "median": 2.17,
+          "max": 2.22
+        },
+        "edit_s": {
+          "trials": [4.05, 2.66, 3.5],
+          "min": 2.66,
+          "median": 3.5,
+          "max": 4.05
+        },
+        "pivot_propose_s": {
+          "trials": [7.85, 7.48, 7.21],
+          "min": 7.21,
+          "median": 7.48,
+          "max": 7.85
+        },
+        "pivot_commit_s": {
+          "trials": [2.8, 2.69, 2.57],
+          "min": 2.57,
+          "median": 2.69,
+          "max": 2.8
+        },
+        "preview_s": {
+          "trials": [1.11, 0.47, 0.39],
+          "min": 0.39,
+          "median": 0.47,
+          "max": 1.11
+        },
+        "save_s": {
+          "trials": [3.09, 3.92, 3.95],
+          "min": 3.09,
+          "median": 3.92,
+          "max": 3.95
+        },
+        "reopen_s": {
+          "trials": [4.58, 3.78, 4.64],
+          "min": 3.78,
+          "median": 4.58,
+          "max": 4.64
+        }
+      },
+      "warm": {
+        "build_s": {
+          "trials": [3.46, 3.08, 2.39],
+          "min": 2.39,
+          "median": 3.08,
+          "max": 3.46
+        },
+        "document_s": {
+          "trials": [1.39, 1.45, 2.25],
+          "min": 1.39,
+          "median": 1.45,
+          "max": 2.25
+        },
+        "edit_s": {
+          "trials": [2.25, 3.19, 2.36],
+          "min": 2.25,
+          "median": 2.36,
+          "max": 3.19
+        },
+        "pivot_propose_s": {
+          "trials": [2.45, 2.89, 2.97],
+          "min": 2.45,
+          "median": 2.89,
+          "max": 2.97
+        },
+        "pivot_commit_s": {
+          "trials": [2.44, 3.17, 2.28],
+          "min": 2.28,
+          "median": 2.44,
+          "max": 3.17
+        },
+        "preview_s": {
+          "trials": [0.56, 0.39, 0.41],
+          "min": 0.39,
+          "median": 0.41,
+          "max": 0.56
+        },
+        "save_s": {
+          "trials": [3, 3.03, 3.36],
+          "min": 3,
+          "median": 3.03,
+          "max": 3.36
+        },
+        "reopen_s": {
+          "trials": [1.53, 2.38, 2.45],
+          "min": 1.53,
+          "median": 2.38,
+          "max": 2.45
+        }
+      },
+      "cold_memory": {
+        "working_set_bytes": {
+          "trials": [1801248768, 1510158336, 1709338624],
+          "min": 1510158336,
+          "median": 1709338624,
+          "max": 1801248768
+        },
+        "peak_working_set_bytes": {
+          "trials": [1892126720, 1943080960, 1943080960],
+          "min": 1892126720,
+          "median": 1943080960,
+          "max": 1943080960
+        }
+      },
+      "warm_memory": {
+        "working_set_bytes": {
+          "trials": [1401368576, 1346895872, 1507606528],
+          "min": 1346895872,
+          "median": 1401368576,
+          "max": 1507606528
+        },
+        "peak_working_set_bytes": {
+          "trials": [1943080960, 1943080960, 2077683712],
+          "min": 1943080960,
+          "median": 1943080960,
+          "max": 2077683712
+        }
+      },
+      "pivot_cells": 5,
+      "missing_source_cells": 5883,
+      "memory_note": "working_set_bytes is the process working set after the trial. peak_working_set_bytes and gc max-used are process lifetime figures and are not reset between trials."
+    }
+  ],
+  "gc_max_ncells_mb": 1281.8,
+  "gc_max_vcells_mb": 400.8,
+  "memory_note": "gc_max figures are read once after every trial. They are the process lifetime maximum, not a per-call allocation."
+}

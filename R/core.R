@@ -235,38 +235,91 @@ ti_validate_cell <- function(c) {
   if(.ti_any(type=="boolean"&!raw%in%c("true","false")))stop("BOOLEAN_RAW")
   invisible(TRUE)
 }
-.ti_cell_names_ok <- function(cell) {
-  nm=names(cell)
-  is.list(cell)&&!is.null(nm)&&"type"%in%nm&&"raw"%in%nm&&!any(!nm%in%c("type","raw","reason"))
-}
-.ti_check_cell_column <- function(rows, pull) {
-  type=vapply(rows,function(r) pull(r)[["type"]],character(1),USE.NAMES=FALSE)
-  raw=vapply(rows,function(r) {value=pull(r)[["raw"]];if(is.null(value)) NA_character_ else value},character(1),USE.NAMES=FALSE)
-  raw_null=vapply(rows,function(r) is.null(pull(r)[["raw"]]),logical(1),USE.NAMES=FALSE)
-  n=vapply(rows,function(r) length(pull(r)),integer(1),USE.NAMES=FALSE)
-  if(.ti_any(n<2L|n>3L))stop("SCHEMA cell")
-  reason_null=rep(TRUE,length(rows))
-  reason=rep(NA_character_,length(rows))
-  if(.ti_any(n==3L)) {
-    reason_null=vapply(rows,function(r) is.null(pull(r)[["reason"]]),logical(1),USE.NAMES=FALSE)
-    reason=vapply(rows,function(r) {value=pull(r)[["reason"]];if(is.null(value)) NA_character_ else value},character(1),USE.NAMES=FALSE)
+# Shapes the single pass cannot represent return NULL. The resident wrapper then uses the cell walk.
+.ti_unusual_cell <- function(cell) {
+  if(!is.list(cell)) return(NULL)
+  nlen=length(cell)
+  if(nlen<2L||nlen>3L) stop("SCHEMA cell", call.=FALSE)
+  type=cell[["type"]];raw=cell[["raw"]]
+  if(is.null(type)) return(NULL)
+  if(!(is.character(type)&&length(type)==1L)) {
+    if(!(length(type)==1L&&is.atomic(type))) return(NULL)
+    type=as.character(type)
   }
-  suspicious=raw_null|n!=2L|type%in%c("missing","suppressed")
-  if(.ti_any(suspicious)) for(i in which(suspicious)) if(!.ti_cell_names_ok(pull(rows[[i]]))) stop("SCHEMA cell")
-  .ti_check_typed(type,raw,reason,raw_null,reason_null)
+  raw_null=is.null(raw)
+  if(!raw_null) {
+    if(!(is.character(raw)&&length(raw)==1L)) {
+      if(!(length(raw)==1L&&is.atomic(raw))) return(NULL)
+      raw=as.character(raw)
+    }
+  } else raw=NA_character_
+  reason=NA_character_;reason_null=TRUE
+  if(nlen==3L) {
+    reason_v=cell[["reason"]]
+    if(!is.null(reason_v)) {
+      if(!(is.character(reason_v)&&length(reason_v)==1L)) {
+        if(!(length(reason_v)==1L&&is.atomic(reason_v))) return(NULL)
+        reason_v=as.character(reason_v)
+      }
+      reason=reason_v;reason_null=FALSE
+    }
+  }
+  if(raw_null||nlen!=2L||(!is.na(type)&&type%in%c("missing","suppressed"))) {
+    nm=names(cell)
+    if(is.null(nm)||!all(c("type","raw")%in%nm)||any(!nm%in%c("type","raw","reason"))) stop("SCHEMA cell", call.=FALSE)
+  }
+  list(type=type, raw=raw, raw_null=raw_null, reason=reason, reason_null=reason_null)
+}
+.ti_make_tokens <- function(type, raw, raw_null, reason, reason_null) {
+  raw_tok=raw;raw_tok[raw_null]=""
+  reason_tok=reason;reason_tok[reason_null]=""
+  paste(nchar(type),type,nchar(raw_tok),raw_tok,nchar(reason_tok),reason_tok,sep=":")
 }
 .ti_validate_rows_columnar <- function(s, fs) {
-  rows=s$rows
-  nfield=length(fs)
-  key=s$key
-  if(.ti_any(vapply(rows,function(r) !is.list(r)||is.null(names(r))||length(r)!=2L||!is.list(r[["id"]])||!is.list(r[["values"]])||length(r[["values"]])!=nfield||!all(fs%in%names(r[["values"]])),logical(1),USE.NAMES=FALSE))) stop("ROW_IDENTITY")
-  id_type=vapply(rows,function(r) r[["id"]][["type"]],character(1),USE.NAMES=FALSE)
-  if(.ti_any(id_type%in%c("missing","suppressed"))) stop("ROW_IDENTITY")
-  id_token=vapply(rows,function(r) .ti_cell_token(r[["id"]]),character(1),USE.NAMES=FALSE)
-  key_token=vapply(rows,function(r) .ti_cell_token(r[["values"]][[key]]),character(1),USE.NAMES=FALSE)
-  if(anyDuplicated(id_token)||!identical(id_token,key_token)) stop("ROW_IDENTITY")
-  .ti_check_cell_column(rows,function(r) r[["id"]])
-  for(f in fs) .ti_check_cell_column(rows,function(r) r[["values"]][[f]])
+  rows=s$rows;n=length(rows);nfield=length(fs);key=s$key
+  if(!is.character(key)||length(key)!=1L||!key%in%fs) stop("ROW_IDENTITY", call.=FALSE)
+  id_type=character(n);id_raw=character(n);id_raw_null=logical(n)
+  id_reason=rep(NA_character_,n);id_reason_null=rep(TRUE,n)
+  f_type=vector("list",nfield);f_raw=vector("list",nfield);f_raw_null=vector("list",nfield)
+  f_reason=vector("list",nfield);f_reason_null=vector("list",nfield)
+  for(j in seq_len(nfield)) {
+    f_type[[j]]=character(n);f_raw[[j]]=character(n);f_raw_null[[j]]=logical(n)
+    f_reason[[j]]=rep(NA_character_,n);f_reason_null[[j]]=rep(TRUE,n)
+  }
+  key_at=match(key,fs)
+  for(i in seq_len(n)) {
+    r=rows[[i]]
+    if(!is.list(r)||is.null(names(r))||length(r)!=2L) stop("ROW_IDENTITY", call.=FALSE)
+    ident=r[["id"]];values=r[["values"]]
+    if(!is.list(ident)||!is.list(values)||is.null(names(values))||length(values)!=nfield||!all(fs%in%names(values))) stop("ROW_IDENTITY", call.=FALSE)
+    type=ident[["type"]];raw=ident[["raw"]];nlen=length(ident)
+    if(is.character(type)&&length(type)==1L&&!is.na(type)&&nlen==2L&&is.character(raw)&&length(raw)==1L&&!is.na(raw)) {
+      id_type[[i]]=type;id_raw[[i]]=raw
+    } else {
+      parts=.ti_unusual_cell(ident)
+      if(is.null(parts)) stop("columnar shape", call.=FALSE)
+      id_type[[i]]=parts$type;id_raw[[i]]=parts$raw;id_raw_null[[i]]=parts$raw_null
+      id_reason[[i]]=parts$reason;id_reason_null[[i]]=parts$reason_null
+    }
+    for(j in seq_len(nfield)) {
+      cell=values[[fs[[j]]]]
+      type=cell[["type"]];raw=cell[["raw"]];nlen=length(cell)
+      if(is.character(type)&&length(type)==1L&&!is.na(type)&&nlen==2L&&is.character(raw)&&length(raw)==1L&&!is.na(raw)) {
+        f_type[[j]][[i]]=type;f_raw[[j]][[i]]=raw
+      } else {
+        parts=.ti_unusual_cell(cell)
+        if(is.null(parts)) stop("columnar shape", call.=FALSE)
+        f_type[[j]][[i]]=parts$type;f_raw[[j]][[i]]=parts$raw;f_raw_null[[j]][[i]]=parts$raw_null
+        f_reason[[j]][[i]]=parts$reason;f_reason_null[[j]][[i]]=parts$reason_null
+      }
+    }
+  }
+  if(any(id_type%in%c("missing","suppressed"))) stop("ROW_IDENTITY", call.=FALSE)
+  id_token=.ti_make_tokens(id_type,id_raw,id_raw_null,id_reason,id_reason_null)
+  key_token=.ti_make_tokens(f_type[[key_at]],f_raw[[key_at]],f_raw_null[[key_at]],f_reason[[key_at]],f_reason_null[[key_at]])
+  if(anyDuplicated(id_token)||!identical(id_token,key_token)) stop("ROW_IDENTITY", call.=FALSE)
+  .ti_check_typed(id_type,id_raw,id_reason,id_raw_null,id_reason_null)
+  for(j in seq_len(nfield)) .ti_check_typed(f_type[[j]],f_raw[[j]],f_reason[[j]],f_raw_null[[j]],f_reason_null[[j]])
   invisible(TRUE)
 }
 .ti_validate_resident_rows <- function(s, fs) {
@@ -422,13 +475,47 @@ command <- function(d,expected_revision,operation_id,changes=NULL,action="set",s
   if(.ti_row_count(out)<=4000L&&identical(command_key,.ti_request_key(d,operation_id,request))).ti_reuse_put('command',command_key,out)
   out
 }
+.ti_document_text <- function(d) {
+  payload=ti_json(d)
+  if(!length(d$operations)) payload=sub('"operations":\\[\\]', '"operations":{}', payload)
+  payload
+}
+# Same-directory rename. A crash between the two renames can leave a backup file beside the destination. Python os.replace is the stronger replace.
+.ti_replace_file <- function(path, payload) {
+  if(dir.exists(path)) stop("SAVE_DIRECTORY", call.=FALSE)
+  parent=dirname(path)
+  if(!dir.exists(parent)) stop("SAVE_DIRECTORY", call.=FALSE)
+  tmp=tempfile(pattern=".te-save-", tmpdir=parent)
+  con=file(tmp, open="wb")
+  open=TRUE
+  wrote=FALSE
+  on.exit({
+    if(open) { close(con); open <- FALSE }
+    if(!wrote && file.exists(tmp)) unlink(tmp)
+  }, add=TRUE)
+  writeLines(enc2utf8(payload), con, sep="\n", useBytes=TRUE)
+  flush(con);close(con);open <- FALSE
+  backup=NULL
+  if(file.exists(path)) {
+    backup=tempfile(pattern=".te-backup-", tmpdir=parent)
+    if(!file.rename(path, backup)) stop("SAVE_REPLACE", call.=FALSE)
+  }
+  if(!file.rename(tmp, path)) {
+    if(!is.null(backup) && !file.rename(backup, path)) stop("SAVE_REPLACE", call.=FALSE)
+    stop("SAVE_REPLACE", call.=FALSE)
+  }
+  wrote=TRUE
+  if(!is.null(backup) && file.exists(backup)) unlink(backup)
+  invisible(path)
+}
 save_document <- function(d,path) {
   validate(d)
-  # Conservative R first slice: never replace an existing file with uncertain platform rename semantics.
-  if(file.exists(path))stop("DESTINATION_EXISTS: choose a new snapshot path")
-  payload=ti_json(d);if(!length(d$operations))payload=sub('"operations":\\[\\]','"operations":{}',payload)
-  con=file(path, open="wb");on.exit(close(con), add=TRUE)
-  writeLines(enc2utf8(payload), con, sep="\n", useBytes=TRUE);invisible(path)
+  .ti_replace_file(path, .ti_document_text(d))
+  invisible(path)
+}
+portable_digest <- function(d) {
+  validate(d)
+  digest::digest(charToRaw(enc2utf8(.ti_document_text(d))), algo="sha256", serialize=FALSE)
 }
 load_document <- function(path) {
   parsed=tryCatch(jsonlite::fromJSON(path,simplifyVector=FALSE), error=function(e) e)
@@ -440,12 +527,14 @@ construction_defaults <- function() list(
   dataset=list(coverage="complete", revision=NULL, scope=NULL),
   style=list(theme="light", variant="auto", density="comfortable", font="system", font_size=14L, accent="teal", grid="horizontal", numeric_alignment="right", units="header", uncertainty="emphasized", context="expanded", title="", subtitle="", rules=list()),
   never_inferred=list("aggregation authority", "missing-data treatment", "rate or ratio method", "grain", "source owner", "units", "qualifications", "suppression"),
-  note="Administrative defaults apply when the argument is omitted. A stored value equal to a default does not record whether the caller supplied it. Scientific authority is never inferred."
+  note="Administrative defaults apply when the argument is omitted. Keys stored in layout.presentation were supplied. Absent presentation keys stay at the administrative defaults, and resolve_style fills them. A stored layout value outside presentation does not record whether the caller supplied it. Scientific authority is never inferred."
 )
 layout_default_status <- function(document) {
   validate(document)
   fresh=ti_defaults(document$layout$source)
   differs=Filter(function(key) !ti_equal(document$layout[[key]], fresh[[key]]), names(fresh))
-  list(differs_from_fresh_document=as.list(differs), equal_to_fresh_document=as.list(setdiff(names(fresh), differs)), note=construction_defaults()$note)
+  explicit=names(document$layout$presentation)
+  if(is.null(explicit)) explicit=character()
+  list(differs_from_fresh_document=as.list(differs), equal_to_fresh_document=as.list(setdiff(names(fresh), differs)), explicit_presentation=as.list(sort(explicit)), note=construction_defaults()$note)
 }
-engine_capabilities <- function()list(exploration=list(discover='exploration_discover',views='exploration_views',plan='view_plan',propose='propose_view',guide='EXPLORATION.md'),runtime_reuse=list(info='runtime_cache_info',clear='clear_runtime_cache',identity='actual schema/source/semantic content; no revision-only trust',guide='REUSE.md'),pivot_computation=list(discover='pivot_discover',measure='pivot_measure',propose='propose_pivot',precision='explicit binary64; supplied exact aggregates'),presentation=list(contract='1',discover='style_options',construct='table_style',propose='propose_style',commit='style_table',rendering='Separate SC adapter; RI retains settings as context'),examples=list(python='python -m tableengine.flagship_examples --output NEW_DIRECTORY',r='system.file("examples/flagships.R", package="TableEngine")',guide='FLAGSHIPS.md'),authoring=as.list(c('recommend','propose','propose_branch','commit_proposal')),version="0.2",package_version="1.1.0",discoverability=list("layout_options","source_field_options","style_options","pivot_discover","exploration_discover","construction_defaults","layout_default_status","field","filter_spec","branch","header","header_group","column_state","sort_key","window_spec","action_spec","subtotal"),structures=c("records","grouped","pivot","hierarchy","property","comparison","sectioned"),navigation=c("member_breakdown","related_detail"),cells=c("typed_scalar","status","link","symbolic_action","validated_editor_contract"),commands=c("set","unset","undo","redo"),delivery=c("bounded_record_windows","latest_response_gate"),execution_status="Executed shared-corpus slice; broader parity not established",ownership=list(core="TableEngine",interactive_ui="ShinyCapabilities",placement_export="ReportIntelligence",calculation="TableEngine explicit pivot reductions; upstream scientific estimates",report_publishing="Deferred. ReportIntelligence is not a TableEngine dependency."),studio=studio_capabilities())
+engine_capabilities <- function()list(exploration=list(discover='exploration_discover',views='exploration_views',plan='view_plan',propose='propose_view',guide='EXPLORATION.md'),runtime_reuse=list(info='runtime_cache_info',clear='clear_runtime_cache',identity='actual schema/source/semantic content; no revision-only trust',guide='REUSE.md'),pivot_computation=list(discover='pivot_discover',measure='pivot_measure',propose='propose_pivot',precision='explicit binary64; supplied exact aggregates'),presentation=list(contract='1',discover='style_options',construct='table_style',propose='propose_style',commit='style_table',rendering='Separate SC adapter; RI retains settings as context'),examples=list(python='python -m tableengine.flagship_examples --output NEW_DIRECTORY',r='system.file("examples/flagships.R", package="TableEngine")',guide='FLAGSHIPS.md'),authoring=as.list(c('recommend','propose','propose_branch','commit_proposal')),version="0.2",package_version="1.1.0",discoverability=list("layout_options","source_field_options","style_options","pivot_discover","exploration_discover","construction_defaults","layout_default_status","portable_digest","field","filter_spec","branch","header","header_group","column_state","sort_key","window_spec","action_spec","subtotal"),structures=c("records","grouped","pivot","hierarchy","property","comparison","sectioned"),navigation=c("member_breakdown","related_detail"),cells=c("typed_scalar","status","link","symbolic_action","validated_editor_contract"),commands=c("set","unset","undo","redo"),delivery=c("bounded_record_windows","latest_response_gate"),execution_status="Executed shared-corpus slice; broader parity not established",ownership=list(core="TableEngine",interactive_ui="ShinyCapabilities",placement_export="ReportIntelligence",calculation="TableEngine explicit pivot reductions; upstream scientific estimates",report_publishing="Deferred. ReportIntelligence is not a TableEngine dependency."),studio=studio_capabilities())

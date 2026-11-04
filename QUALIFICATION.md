@@ -279,3 +279,93 @@ No score is assigned. UIV is outside this core review. A finite suite supports t
 - A value stored equal to a default does not record whether the caller supplied it.
 - Studio and ReportIntelligence were not part of this candidate. UIV is not scored.
 - No readiness score is assigned.
+
+## Core closure
+
+Parent is `53848fce7e34bfa2de8c5babfeabaa8104e33c3d`, the merge of pull request 2, tree `c67e2adb35ee05a8798f218a6fde0eae893d29ee`. The sections above are the record of that merge and of `786b00c`. This section is the next candidate. Studio, ReportIntelligence, PlotEngine, SupervisedLearningIntelligence, VisualizationIntelligence, public ShinyCapabilities, and the adapter `4abada4fc3222bdc83f15c6dfcef0cfb380913c9` were left untouched.
+
+Package version remains 1.1.0. Document schema versions remain `0.1` and `0.2`. Proposal version remains `1`.
+
+### What changed
+
+R row admission is one byte-compiled pass. The usual cell is a length-2 character type and a length-1 character raw. Every other cell takes the same identity, schema, typed-value, and token checks as before. Integer `0` and number `0` stay distinct because the type is part of the token. `INPUT_CHANGED_DURING_VALIDATION` remains the second digest at the end of `validate`. The source-valid cache still skips a second row walk when `dataset` already fingerprinted the source. The parser remains jsonlite in R and the standard library in Python.
+
+`save_document` replaces an existing file in both languages. A directory path raises `SAVE_DIRECTORY`. Python writes a temporary file in the destination directory, fsyncs, and calls `os.replace`. R writes a temporary file in that directory, renames the existing file aside, then renames the temporary file into place. If the second rename fails, R restores the backup and raises `SAVE_REPLACE`. A crash between the two renames can leave the backup file. Python `os.replace` is the stronger atomic contract.
+
+`propose_style` and `style_table` store the presentation keys already present plus the non-null arguments of that call. Omission leaves the key absent. Passing `style=table_style()` stores the catalog. An explicit `density='comfortable'` stores the key when the value equals the default. `resolve_style` still fills from `table_style()`. `layout_default_status` returns `explicit_presentation`, the sorted names of `layout.presentation`. A stored layout value outside presentation does not record whether the caller supplied it. Scientific authority stays in `never_inferred`.
+
+`portable_digest` validates the document and returns the SHA-256 hex of the canonical text without the trailing newline. It is exported and named in `engine_capabilities()$discoverability`. Proposals stay `fingerprint_scope='language'`. The digest is not on the propose path.
+
+### What ran
+
+R 4.5.2. Library `C:\Users\Bizon\AppData\Local\Temp\te-rlib-115`, built 2026-11-04 14:18:01 UTC from this worktree. `checks/test-installed.R` completed with exit 0 and `stop_on_failure`: canonical-rows 10, constructors 7, corpus 4, flagships 6, forms 17, intent-widths 10, json-reuse 7, portability 26, reuse 27, row-admission 13, runtime 20, signatures 27, windows 14, workflows 2. That is 190 examples.
+
+Python 3.12.6. Target `C:\Users\Bizon\AppData\Local\Temp\te-py-115`. `core.py`, `presentation.py`, and `__init__.py` in that target matched the worktree bytes. `checks/test-installed.py` reported 96 passed in 1.93s. The import path was that target.
+
+On those same libraries, `tests/scientific.R` passed suppression, supplied subtotal isolation and scope, pinned identities, and the saved spec. `tests/bounded.R` passed. `tests/view-order.R` passed scoped ordering and invalid permutations. `checks/portable-roundtrip.py` printed `PASS R round trip` and `{"python_to_r_to_python": true, "r_to_python_to_r": true, "bytes_equal": true, "shelves_are_arrays": true, "portable_digest_equal": true}`. `checks/documentation-examples.py` printed `{'python': 9, 'R': 10}`. Gallery generation in both languages wrote the records, grouped, hierarchy, pivot, selective-breakdown, nested-detail, comparison, and scientific views, with sources preserved, stale refusal, undo/redo/reopen, 6 observations, and 1 supplied subtotal. `checks/gallery-parity.py` reported `documents_equal` 13, `all_sources_exact` true, 97 links, and 16 images.
+
+### Closure timings
+
+Scripts: `checks/performance.R` then `checks/performance.py`, three cold trials and one warm trial, one process at a time. R resolved TableEngine from `te-rlib-115`. Python imported `te-py-115` with the working directory outside the repository. Pivot cells stayed 5. Missing amounts stayed 59 / 1,177 / 5,883. Memory is recorded after `once()`, so the timed section is unchanged. R called `gc(FALSE)` once after every size. Peak working set and the R gc max-used figures are process lifetime and are not reset between trials. Files: `checks/evidence/performance/r-1.1.0-core-closure.json` (an object with `trials`, `gc_max_ncells_mb` 1281.8, and `gc_max_vcells_mb` 400.8) and `python-1.1.0-core-closure.json` (a list). These sit beside the earlier evidence files. R `proc.time` values are reported at 0.01 s. Seconds below are medians.
+
+R closure, cold then warm.
+
+| Rows | Condition | build | document | group edit | pivot propose | pivot commit | preview | save | reopen |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,000 | cold | 0.02 | 0.57 | 1.25 | 1.30 | 0.01 | 0.02 | 0.51 | 0.03 |
+| 1,000 | warm | 0.00 | 0.02 | 0.02 | 0.09 | 0.02 | 0.00 | 0.01 | 0.02 |
+| 20,000 | cold | 0.57 | 0.48 | 0.60 | 1.64 | 0.52 | 0.08 | 0.59 | 0.97 |
+| 20,000 | warm | 0.43 | 0.25 | 0.72 | 0.42 | 0.39 | 0.08 | 0.58 | 0.31 |
+| 100,000 | cold | 3.44 | 2.17 | 3.50 | 7.48 | 2.69 | 0.47 | 3.92 | 4.58 |
+| 100,000 | warm | 3.08 | 1.45 | 2.36 | 2.89 | 2.44 | 0.41 | 3.03 | 2.38 |
+
+R 100,000-row cold reopen trials were 4.58, 3.78, and 4.64 s. The core-finish trials were 8.07, 8.72, and 9.21 s. The `a8776d8` trials were 8.94, 9.19, and 10.17 s. Cold pivot propose trials were 7.85, 7.48, and 7.21 s, beside the core-finish median 8.05 s. Cold save trials were 3.09, 3.92, and 3.95 s. Cold group-edit trials were 4.05, 2.66, and 3.50 s. Cold pivot-commit trials were 2.80, 2.69, and 2.57 s, beside the core-finish median 3.44 s. Warm reopen trials were 1.53, 2.38, and 2.45 s. The first warm trial is in line with the core-finish warm median of 1.45 s. The later trials ran while the working set was already about 1.3–1.8 GB.
+
+R 100,000-row cold working-set trials were 1,801,248,768, 1,510,158,336, and 1,709,338,624 bytes, median 1,709,338,624. Cold peak median was 1,943,080,960 bytes. The warm peak reached 2,077,683,712 bytes on the last trial. Warm working-set median was 1,401,368,576 bytes. The gc pair above is one lifetime reading after every size. R 20,000-row cold reopen trials were 0.95, 0.98, and 0.97 s, beside the core-finish median 1.89 s, and the cold working-set median was 470,917,120 bytes. R 1,000-row cold reopen median was 0.03 s and the cold working-set median was 126,545,920 bytes.
+
+Python closure, cold then warm.
+
+| Rows | Condition | build | document | group edit | pivot propose | pivot commit | preview | save | reopen |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,000 | cold | 0.003 | 0.018 | 0.020 | 0.035 | 0.006 | 0.003 | 0.009 | 0.023 |
+| 1,000 | warm | 0.003 | 0.006 | 0.005 | 0.010 | 0.005 | 0.003 | 0.008 | 0.013 |
+| 20,000 | cold | 0.086 | 0.280 | 0.185 | 0.347 | 0.159 | 0.059 | 0.143 | 0.303 |
+| 20,000 | warm | 0.088 | 0.152 | 0.149 | 0.166 | 0.157 | 0.057 | 0.142 | 0.121 |
+| 100,000 | cold | 0.327 | 1.686 | 1.053 | 2.259 | 0.999 | 0.293 | 0.702 | 1.855 |
+| 100,000 | warm | 0.348 | 1.024 | 1.048 | 1.612 | 1.032 | 0.289 | 0.711 | 0.594 |
+
+Python 100,000-row cold reopen trials were 1.849, 1.855, and 1.911 s. The core-finish median was 1.865 s. The `a8776d8` median was 1.967 s. The 1.0.0 same-script median remains 1.308 s. The Python cold path is the same algorithm as that core-finish candidate. The second content digest stays. Warm reopen trials were 0.584, 0.620, and 0.594 s, beside the core-finish median 0.606 s.
+
+Python 100,000-row cold working-set median was 978,075,648 bytes. Cold peak median was 1,020,665,856 bytes. Warm working-set median was 963,198,976 bytes. Python 20,000-row cold reopen median was 0.303 s and the cold working-set median was 240,873,472 bytes. Python 1,000-row cold reopen median was 0.023 s and the cold working-set median was 64,618,496 bytes.
+
+The pivoted benchmark document is the official figure. A revision-0 file of the same row count is a smaller resident set because it does not carry the pivot layout this script adds.
+
+### Dimension evidence
+
+This is the implementer's reading of the measurements in this section. A Product-Ready score requires an acceptor who did not make these changes. UIV stays outside this core review. Studio and ReportIntelligence stay deferred.
+
+**BRD.** The installed path is prepared rows, `dataset`, `document`, inspect defaults, one presentation change, preview, propose, commit, undo, save, replace, and reopen. Authorized pivot, suppression, supplied subtotals, windows, stale revision, and the eight gallery views passed on the installed packages. The evidence supports an 8 candidate for that core contract. A 9 or 10 requires an acceptor to confirm the requirement set is complete. Studio and ReportIntelligence are a separate scope.
+
+**UXC.** README Default, Inspect, and Customize ran from the installed packages. `explicit_presentation` records supplied presentation keys, including a value equal to the default. `portable_digest` is in the discoverability list, the help index, and `SIGNATURES.md`. The evidence supports an 8 candidate for the core API. A 9 or 10 would record supplied-versus-omitted for stored layout fields outside presentation. That needs a schema field, and this candidate leaves the schema versions at `0.1` and `0.2`. Proposal checksums stay language-private. Cross-language identity is the saved document.
+
+**PKG.** The installed suites above are the package evidence, on Windows, R 4.5.2 and Python 3.12.6, version 1.1.0. The evidence supports an 8 candidate on this machine. A 9 or 10 requires the same suites on another operating system and a repeat by an acceptor.
+
+**ARC.** One document schema, one proposal version, the existing five categories, and the existing dependencies. Partial presentation uses the existing presentation object. `portable_digest` hashes the text `save_document` already writes. The evidence supports an 8 candidate. A 9 or 10 on the resident model requires a columnar or row store so a saved document of about 20 MB is not a 1–2 GB process. That storage change stays out of this candidate.
+
+**SCI.** Integer zero, signed zero, missing, and suppressed stay distinct. The ratio-of-sums oracle stays distinct from the mean of ratios. Count with `missing='propagate'` still refuses a partial group. The second digest still refuses a source that changes during validation. The cache still refuses an edited source. `portable_digest` matched across languages and matched the file bytes without the final newline. The evidence supports an 8 candidate. A 9 or 10 requires an independent scientific review of these oracles.
+
+**REL.** Both languages replace an existing snapshot. The portability tests cover the second save, `SAVE_DIRECTORY`, a tampered checksum, a stale revision, corrupt text, a missing file, and an extra document key. Gallery stale refusal leaves the revision unchanged. The evidence supports an 8 candidate. A 9 or 10 would give R the same atomic replace Python already has. The R backup file is the residual crash window.
+
+**PRF.** This is the dimension an acceptor can place below 8. R 100,000-row cold reopen is 4.58 s, down from 8.72 s on the core finish and from 9.19 s on `a8776d8`, with the cell checks and the second digest kept. The working set for that condition is 1,709,338,624 bytes and the cold-trial peak median is 1,943,080,960 bytes. Warm reopen median is 2.38 s, above the core-finish warm median of 1.45 s. Python 100,000-row cold reopen is 1.855 s, beside 1.865 s on the core finish and above the 1.0.0 median of 1.308 s, because the second digest stays. The cold working set is 978,075,648 bytes. R 1,000-row cold reopen is 0.03 s and R 20,000-row cold reopen is 0.97 s. PRF stays unscored. Reaching 9–10 requires resident storage or a faster parser that keeps validation and the second digest, plus a repeat of this benchmark by an acceptor. The row loop stops at the pass that produced 4.58 s.
+
+**MNT.** The row check is one compiled loop. Documents of 4,000 rows or fewer stay on the JSON clone. `clear_runtime_cache` still drops reuse entries. The public names stay `save_document`, `load_document`, `engine_capabilities`, and `filter_spec`. The evidence supports an 8 candidate. A 9 or 10 is the storage change named under PRF, with the current tests still passing.
+
+**Integration and portability.** Python to R to Python and R to Python to R matched bytes, and `portable_digest` matched both languages and the file bytes. Thirteen gallery documents matched bytes. Recommendation shelves matched as arrays. Proposal hex digests remain language-private. ReportIntelligence was not called. The evidence supports an 8 candidate for document portability. A 9 or 10 on proposal replay across languages would change the contract. This candidate keeps `fingerprint_scope='language'`.
+
+### What an acceptor still has to decide
+
+- Whether R 4.58 s and 1,709,338,624 bytes, and Python 1.855 s and 978,075,648 bytes, at 100,000 rows meet an 8 on PRF.
+- Whether the R backup-file crash window meets an 8 on REL.
+- Whether leaving supplied-versus-omitted unrecorded outside presentation meets an 8 on UXC.
+- The score itself. These paragraphs are the implementer's evidence. Product-Ready certification requires an acceptor who did not make the changes.
+- Studio, ReportIntelligence, and UIV remain deferred until that acceptance. Clean R 1.0.0 still has no three-trial run on this script.

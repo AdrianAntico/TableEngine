@@ -11,6 +11,10 @@ def test_persist_retry_after_later_user_change(tmp_path):
     ti.save_document(d,tmp_path/'d');d=ti.load_document(tmp_path/'d')
     assert ti.command(d,**cmd)==d
     assert d['layout']['values']==['n']
+def test_directory_destination_is_refused(tmp_path):
+    d=ti.load_document(ROOT/'fixtures/records.json')
+    with pytest.raises(ti.TableError, match='SAVE_DIRECTORY'):
+        ti.save_document(d, tmp_path)
 def test_atomic_save_failure_preserves_old(tmp_path,monkeypatch):
     import tableengine.core as core
     d=ti.load_document(ROOT/'fixtures/records.json');p=tmp_path/'d';ti.save_document(d,p);before=p.read_bytes()

@@ -1,4 +1,5 @@
 """Portable shelves, language-private proposals, and administrative defaults."""
+import hashlib
 import json
 from pathlib import Path
 import polars as pl
@@ -7,7 +8,7 @@ import tableengine as te
 
 REQUIRED = {
     'save_document', 'load_document', 'engine_capabilities', 'filter_spec',
-    'construction_defaults', 'layout_default_status', 'window_document',
+    'construction_defaults', 'layout_default_status', 'portable_digest', 'window_document',
     'window_fetch', 'window_studio', 'annotate_source', 'suppressed',
     'pivot_measure', 'pivot_contract', 'pivot_discover', 'propose_pivot',
     'propose_pivot_view',
@@ -32,8 +33,15 @@ def test_defaults_are_administrative_and_one_change_is_visible():
     assert 'aggregation authority' in te.construction_defaults()['never_inferred']
     table = clinic()
     assert te.layout_default_status(table)['differs_from_fresh_document'] == []
+    assert te.layout_default_status(table)['explicit_presentation'] == []
     styled = te.style_table(table, expected_revision=0, operation_id='density', density='compact')
     assert te.layout_default_status(styled)['differs_from_fresh_document'] == ['presentation']
+    assert te.layout_default_status(styled)['explicit_presentation'] == ['density']
+    assert styled['layout']['presentation'] == {'density': 'compact'}
+    same = te.style_table(table, expected_revision=0, operation_id='same-density', density='comfortable')
+    assert te.layout_default_status(same)['explicit_presentation'] == ['density']
+    assert te.resolve_style(same)['theme'] == 'light'
+    assert te.construction_defaults()['note'] == te.layout_default_status(table)['note']
 
 def test_zero_missing_and_negative_zero_keep_distinct_raw_text():
     assert te.cell(0) == {'type': 'integer', 'raw': '0'}
@@ -53,7 +61,11 @@ def test_recommendation_shelves_stay_arrays_and_proposals_are_language_scoped(tm
             assert isinstance(item['field_usage'][shelf], list)
     path = tmp_path / 'clinic.json'
     te.save_document(table, path)
-    assert path.read_bytes().endswith(b'\n')
+    payload = path.read_bytes()
+    assert payload.endswith(b'\n') and b'\r' not in payload
+    assert te.portable_digest(table) == hashlib.sha256(payload[:-1]).hexdigest()
+    te.save_document(table, path)
+    assert path.read_bytes() == payload
     assert te.load_document(path) == table
     proposal = te.propose(table, expected_revision=0, operation_id='group', mode='grouped', rows=['region'])
     assert proposal['binding']['fingerprint_scope'] == 'language'

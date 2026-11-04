@@ -1,9 +1,38 @@
 """Representative TableEngine timings. Not a universal performance claim."""
-import json
-import time
+import ctypes, json, time
+from ctypes import wintypes
 from pathlib import Path
 import polars as pl
 import tableengine as te
+
+
+class _ProcessMemoryCounters(ctypes.Structure):
+    _fields_ = [
+        ('cb', wintypes.DWORD),
+        ('PageFaultCount', wintypes.DWORD),
+        ('PeakWorkingSetSize', ctypes.c_size_t),
+        ('WorkingSetSize', ctypes.c_size_t),
+        ('QuotaPeakPagedPoolUsage', ctypes.c_size_t),
+        ('QuotaPagedPoolUsage', ctypes.c_size_t),
+        ('QuotaPeakNonPagedPoolUsage', ctypes.c_size_t),
+        ('QuotaNonPagedPoolUsage', ctypes.c_size_t),
+        ('PagefileUsage', ctypes.c_size_t),
+        ('PeakPagefileUsage', ctypes.c_size_t),
+    ]
+
+
+def process_memory():
+    """Working set and process-lifetime peak. Not part of the timed section."""
+    counters = _ProcessMemoryCounters()
+    counters.cb = ctypes.sizeof(_ProcessMemoryCounters)
+    current = ctypes.windll.kernel32.GetCurrentProcess
+    current.restype = wintypes.HANDLE
+    info = ctypes.windll.psapi.GetProcessMemoryInfo
+    info.argtypes = [wintypes.HANDLE, ctypes.POINTER(_ProcessMemoryCounters), wintypes.DWORD]
+    info.restype = wintypes.BOOL
+    if not info(current(), ctypes.byref(counters), counters.cb):
+        raise OSError('GetProcessMemoryInfo failed')
+    return counters.WorkingSetSize, counters.PeakWorkingSetSize
 
 
 def once(fn):
@@ -41,6 +70,7 @@ def measure(rows, output):
     reopened, load_s = once(lambda: te.load_document(path))
     assert reopened == pivoted
     assert plan['pivot']
+    working_set, peak_working_set = process_memory()
     return {
         'rows': rows,
         'build_s': build_s,
@@ -53,6 +83,8 @@ def measure(rows, output):
         'reopen_s': load_s,
         'pivot_cells': len(plan['pivot']),
         'missing_source_cells': sum(row['values']['amount']['type'] == 'missing' for row in source['rows']),
+        'working_set_bytes': working_set,
+        'peak_working_set_bytes': peak_working_set,
     }
 
 
@@ -74,12 +106,16 @@ def repeated(rows, output, trials=3):
         cold.append(measure(rows, cold_dir))
         warm.append(measure(rows, warm_dir))
     keys = [key for key in cold[0] if key.endswith('_s')]
+    memory_keys = ['working_set_bytes', 'peak_working_set_bytes']
     return {
         'rows': rows,
         'cold': {key: summarize([sample[key] for sample in cold]) for key in keys},
         'warm': {key: summarize([sample[key] for sample in warm]) for key in keys},
+        'cold_memory': {key: summarize([sample[key] for sample in cold]) for key in memory_keys},
+        'warm_memory': {key: summarize([sample[key] for sample in warm]) for key in memory_keys},
         'pivot_cells': cold[-1]['pivot_cells'],
         'missing_source_cells': cold[-1]['missing_source_cells'],
+        'memory_note': 'working_set_bytes is the process working set after the trial. peak_working_set_bytes is the process lifetime peak and is not reset between trials.',
     }
 
 
