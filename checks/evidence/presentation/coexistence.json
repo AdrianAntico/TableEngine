@@ -1,0 +1,25 @@
+{
+  "chart_class": "vi_visualization",
+  "qualified": true,
+  "required": [
+    "Export",
+    "Open",
+    "Render",
+    "Save",
+    "TextStyle",
+    "Theme",
+    "TitleStyle",
+    "Update"
+  ],
+  "shared": [
+    "Export",
+    "Open",
+    "Render",
+    "Save",
+    "TextStyle",
+    "Theme",
+    "TitleStyle",
+    "Update"
+  ],
+  "table_theme": "nocturne"
+}

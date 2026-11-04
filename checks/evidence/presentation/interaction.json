@@ -1,27 +1,57 @@
 {
   "browser": "Playwright channel=chrome, headless",
-  "package": "installed Python te-py-124 and the matching R te-rlib-124 renderer",
-  "viewport": {"width": 390, "height": 844, "innerWidth": 390, "clientWidth": 390},
-  "keyboard": {
-    "arrow_down_from_region": {"tag": "TH", "text": "model"},
-    "arrow_right": {"tag": "TH", "text": "RMSE"},
-    "arrow_down_into_body": {"tag": "TD", "text": "0.184"},
-    "arrow_up_back_to_header": {"tag": "TH", "text": "RMSE"},
-    "end_of_body_row": {"tag": "TD", "text": "240"}
-  },
-  "wide_column": {
-    "width_px": 720,
-    "scrollWidth": 892,
-    "clientWidth": 364,
-    "scrollLeft_after_end": 528,
-    "focused": {"tag": "TH", "text": "Note", "right": 376.703125}
-  },
   "financial_390": {
-    "text": "$1,250.50",
+    "innerWidth": 390,
     "left": 190.140625,
-    "right": 377,
+    "right": 377.0,
+    "text": "$1,250.50"
+  },
+  "journal_legend": true,
+  "keyboard": {
+    "arrow_down_from_region": {
+      "right": 122.046875,
+      "tag": "TH",
+      "text": "model"
+    },
+    "arrow_down_into_body": {
+      "right": 210.171875,
+      "tag": "TD",
+      "text": "0.184"
+    },
+    "arrow_right": {
+      "right": 210.171875,
+      "tag": "TH",
+      "text": "RMSE"
+    },
+    "arrow_up_back_to_header": {
+      "right": 210.171875,
+      "tag": "TH",
+      "text": "RMSE"
+    },
+    "end_of_body_row": {
+      "right": 377,
+      "tag": "TD",
+      "text": "240"
+    },
     "innerWidth": 390
   },
   "missing_aria": "missing",
-  "note": "Keyboard focus scrolls .te-scroll. The scroll is smooth unless prefers-reduced-motion is set, so the final position is the position after the animation. An earlier headless Chrome screenshot at a 390 bitmap used a 500px layout viewport; the gallery screenshots in this directory were retaken with Playwright at a real 390 and 1280 viewport."
+  "note": "Ordinary and family pages have no palette swatch. Theme pages add a labeled series-color list. Keyboard scroll is smooth; positions were read 1200 ms after End. Comparison charts still show PlotEngine controls. These shots use a real 390 and 1280 viewport.",
+  "package": "installed Python te-py-131 and R te-rlib-131",
+  "scientific_interval": "1.20 (1.00, 1.40)",
+  "screenshots": 94,
+  "viewport": {
+    "height": 844,
+    "innerWidth": 390,
+    "width": 390
+  },
+  "wide_column": {
+    "clientWidth": 364,
+    "innerWidth": 390,
+    "right": 376.828125,
+    "scrollLeft": 505,
+    "scrollWidth": 869,
+    "tag": "TH",
+    "text": "Note"
+  }
 }

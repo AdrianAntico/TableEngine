@@ -37,8 +37,6 @@ table.te-table { border-collapse: collapse; width: max-content; min-width: 100%;
 .te-note { display: block; color: var(--te-muted); font-size: 0.85em; }
 .te-table tr:focus-visible, .te-table td:focus-visible, .te-table th:focus-visible { outline: 2px solid var(--te-focus); outline-offset: -2px; }
 .te-footnotes { list-style: none; margin: 0; color: var(--te-muted); padding: 0 var(--te-pad-x) 8px; }
-.te-swatch { display: flex; gap: 8px; margin-top: 12px; }
-.te-swatch i { width: 28px; height: 12px; display: block; border-radius: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .te-scroll { scroll-behavior: auto; }
 }
@@ -60,9 +58,8 @@ table.te-table { border-collapse: collapse; width: max-content; min-width: 100%;
 <tbody><tr><td>ridge</td><td class="te-number">0.184</td><td class="te-number">0.110</td><td class="te-number">240</td></tr><tr><td>forest</td><td class="te-number">0.121</td><td class="te-number">0.080</td><td class="te-number">240</td></tr><tr><td>boosted</td><td class="te-number">0.098</td><td class="te-number">0.070</td><td class="te-number">240</td></tr></tbody>
 </table>
 </div>
-<div class="te-swatch" aria-hidden="true"><i style="background:#3E663D"></i><i style="background:#96552A"></i><i style="background:#426F83"></i><i style="background:#815878"></i></div>
 <ol class="te-footnotes"><li id="fn-1"><sup>1</sup> Scores were supplied by the model owner. TableEngine did not rank them.</li></ol>
-</main>
+<section class="te-palette" aria-label="Series colors for fieldnotes"><style>.te-palette{margin-top:16px}.te-palette p{margin:0 0 8px}.te-palette ul{display:flex;gap:12px;list-style:none;padding:0;margin:0;flex-wrap:wrap}.te-palette li{display:flex;align-items:center;gap:6px}.te-palette span{width:28px;height:12px;display:block;border-radius:2px}</style><p>Series colors for fieldnotes</p><ul><li><span style="background:#3E663D"></span><code>#3E663D</code></li><li><span style="background:#96552A"></span><code>#96552A</code></li><li><span style="background:#426F83"></span><code>#426F83</code></li><li><span style="background:#815878"></span><code>#815878</code></li></ul></section></main>
 <script>
 document.addEventListener('keydown', function (event) {
   var keys = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'];
