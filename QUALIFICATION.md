@@ -282,7 +282,7 @@ No score is assigned. UIV is outside this core review. A finite suite supports t
 
 ## Core closure
 
-Parent is `53848fce7e34bfa2de8c5babfeabaa8104e33c3d`, the merge of pull request 2, tree `c67e2adb35ee05a8798f218a6fde0eae893d29ee`. The sections above are the record of that merge and of `786b00c`. This section is the next candidate. Studio, ReportIntelligence, PlotEngine, SupervisedLearningIntelligence, VisualizationIntelligence, public ShinyCapabilities, and the adapter `4abada4fc3222bdc83f15c6dfcef0cfb380913c9` were left untouched.
+Parent is `53848fce7e34bfa2de8c5babfeabaa8104e33c3d`, the merge of pull request 2, tree `c67e2adb35ee05a8798f218a6fde0eae893d29ee`. The sections above are the record of that merge and of `786b00c`. This section is the next candidate. The behavior and evidence commit is `a5ab6fb554ef37420811e1df96f4fa75610f5d43`, tree `3bcd3a13f2f9fa08f32850b06f522b7d5e35c043`. This sentence is the only change after that commit. Studio, ReportIntelligence, PlotEngine, SupervisedLearningIntelligence, VisualizationIntelligence, public ShinyCapabilities, and the adapter `4abada4fc3222bdc83f15c6dfcef0cfb380913c9` were left untouched.
 
 Package version remains 1.1.0. Document schema versions remain `0.1` and `0.2`. Proposal version remains `1`.
 
