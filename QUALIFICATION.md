@@ -4,7 +4,7 @@ This file records what was executed on the `grok/product-ready-8` worktree. It d
 
 The worktree parent is `a55095110a38bd8a7679ca6dbd5b2e941cd8a03b` (`Publish TableEngine 1.0 with named public arguments`, tree `c26fe86a9654d9b80912fc732ab15686557b4c06`). Package version in `DESCRIPTION` and `pyproject.toml` is `1.1.0`. Document schema versions remain `0.1` and `0.2`. TableIntelligence was not modified. ReportIntelligence was not modified and is not a TableEngine dependency. `capabilities()$ownership$report_publishing` is `Deferred. ReportIntelligence is not a TableEngine dependency.`
 
-The integrated commit SHA is recorded after this evidence is committed. Until that commit exists, these results describe the uncommitted worktree and the installed libraries named below.
+The constructors, scientific behavior, row-text cache, browser evidence, Python timings, isolation timings, and row-text timings are commit `a82985ac385147b803cc8beb97b19bcc880dce69`, tree `aff19beb18f215986480869ff507055876c1cf63`. The libraries named below were installed from that worktree before the commit. The pre-isolation timing file was recorded with this note.
 
 ## Public API
 
@@ -85,7 +85,18 @@ R isolation library `te-rlib-112`, three trials, `checks/evidence/performance/r-
 | 100,000 | cold | 14.33 | 15.96 | 7.75 | 2.89 | 0.44 | 48.07 | 15.16 |
 | 100,000 | warm | 1.29 | 3.32 | 2.11 | 2.57 | 0.42 | 48.66 | 1.66 |
 
-There is no completed three-trial run of clean R 1.0.0. A pre-isolation 1.1.0 library (`te-rlib-111`, constructors present, large documents still JSON-cloned) printed these document times while its summary file was still being written: 1,000-row cold 1.190 / 1.050 / 1.170 and warm 0.030 / 0.040 / 0.030; 20,000-row cold 21.930 / 20.150 / 19.940 and warm 0.570 / 0.500 / 0.500; 100,000-row trials 1 and 2 cold/warm 108.200/101.890 and 103.270/100.830. That run is the comparison for the isolation change. It is not a 1.0.0 baseline.
+There is no completed three-trial run of clean R 1.0.0. The pre-isolation library `te-rlib-111` (`checks/evidence/performance/r-1.1.0-pre-isolation.json`) already had the constructors and still JSON-cloned every large document. It did not yet isolate rows or use the grouped pivot reduction. Seconds, median. It is the before measurement for this R work, and it is not a 1.0.0 baseline.
+
+| Rows | Condition | document | group edit | pivot propose | pivot commit | preview | save | reopen |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,000 | cold | 1.17 | 1.69 | 5.00 | 0.04 | 0.00 | 0.50 | 0.02 |
+| 1,000 | warm | 0.03 | 0.01 | 0.10 | 0.03 | 0.01 | 0.02 | 0.03 |
+| 20,000 | cold | 20.15 | 30.53 | 91.18 | 17.56 | 0.08 | 10.07 | 0.33 |
+| 20,000 | warm | 0.50 | 0.99 | 1.61 | 1.27 | 0.08 | 0.23 | 0.31 |
+| 100,000 | cold | 103.27 | 152.76 | 542.49 | 89.97 | 33.75 | 49.28 | 3.02 |
+| 100,000 | warm | 101.46 | 149.76 | 548.48 | 88.59 | 34.10 | 47.72 | 2.97 |
+
+The 100,000-row cold document trials were 108.200, 103.270, and 98.640 seconds. Warm document trials were 101.890, 100.830, and 101.460 seconds.
 
 On `te-rlib-113` the large-source row text is cached at `dataset()` and reused only while an xxhash64 of the bare rows still matches. A 20,000-row probe on that library measured source-fingerprint agreement before and after isolation, a second `validate` at 0.15 s, and row-text assembly at 0.50 s. The 4,001-row test above is the byte-identity check for that writer. The repeated run is `checks/evidence/performance/r-1.1.0-row-text.json` (same script, three trials, library built from this worktree). Seconds, median.
 
@@ -124,8 +135,7 @@ Against the isolation build, 100,000-row cold save moved from 48.07 s to 3.09 s 
 
 ## Remaining gaps
 
-- The pre-isolation R summary file (`te-rlib-111`) had not been written when this note was drafted. Its printed document times are listed above. The row-text summary is `checks/evidence/performance/r-1.1.0-row-text.json`.
-- Clean R 1.0.0 was not timed with `checks/performance.R`.
+- Clean R 1.0.0 was not timed with `checks/performance.R`. The pre-isolation file is an earlier 1.1.0 library.
 - The pivot Studio page does not host grouped record mode or a source-cell editor.
 - Leaf grid headers in that session were not the sort control.
 - `studio_capabilities()` still documents `sc_table_studio`.
