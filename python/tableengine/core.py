@@ -144,13 +144,38 @@ def _shell_validator():
 def _cell_token(c):
     return c.get('type','')+'\x1f'+( '' if c.get('raw') is None else str(c.get('raw')))+'\x1f'+str(c.get('reason',''))
 
+_INT_LINE = re.compile(r'(?:-?(?:0|[1-9][0-9]*)\n)*')
+_NUM_LINE = re.compile(r'(?:[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?\n)*')
+
+def _admit_cell(c, integers, numbers):
+    if not isinstance(c,dict): raise TableError('SCHEMA: cell')
+    n=len(c)
+    if n<2 or n>3 or 'type' not in c or 'raw' not in c or (n==3 and 'reason' not in c): raise TableError('SCHEMA: cell')
+    t,v=c['type'],c['raw']
+    if t=='suppressed':
+        if v is not None or not isinstance(c.get('reason'),str) or not c['reason']: raise TableError('SUPPRESSION_CONTRACT')
+        return
+    if 'reason' in c: raise TableError('UNEXPECTED_REASON')
+    if t=='missing':
+        if v is not None: raise TableError('MISSING_RAW')
+        return
+    if not isinstance(v,str): raise TableError('RAW_TEXT_REQUIRED')
+    if t=='integer': integers.append(v)
+    elif t in ('decimal','number'): numbers.append((t,v))
+    elif t=='boolean' and v not in ('true','false'): raise TableError('BOOLEAN_RAW')
+
+def _joined_fails(values, pattern):
+    if not values: return False
+    try: blob='\n'.join(values)+'\n'
+    except TypeError: return True
+    return pattern.fullmatch(blob) is None
+
 def _source_digest(s):
-    """Order-stable content identity of one source. Does not accept the source as valid."""
+    """Content identity of one source. Row order matters. Does not accept the source as valid."""
     if not isinstance(s,dict) or not isinstance(s.get('rows'),list) or not isinstance(s.get('fields'),list):
         raise TableError('SCHEMA: source')
-    shell={k:v for k,v in s.items() if k!='rows'}
-    try: blob=pickle.dumps((shell,s['rows']),protocol=pickle.HIGHEST_PROTOCOL)
-    except Exception: raise TableError('SCHEMA: source')
+    try: blob=json.dumps(s,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode()
+    except (TypeError,ValueError): raise TableError('SCHEMA: source')
     return hashlib.sha256(blob).hexdigest()
 
 def _check_source_structure(s):
@@ -161,16 +186,24 @@ def _check_source_structure(s):
     if len(set(fields))!=len(fields) or s.get('key') not in fields or not set(s.get('grain') or [])<=set(fields): raise TableError('FIELD_GRAIN')
     from .scientific import validate_annotations
     validate_annotations(s)
-    field_set=set(fields);key=s.get('key');seen=set();n=len(fields)
+    key=s.get('key');seen=set();n=len(fields)
+    integers=[];numbers=[]
     for row in s['rows']:
-        if not isinstance(row,dict) or set(row)!={'id','values'} or not isinstance(row.get('values'),dict): raise TableError('SCHEMA: row')
+        if not isinstance(row,dict) or len(row)!=2 or 'id' not in row or 'values' not in row: raise TableError('SCHEMA: row')
         values=row['values'];ident=row['id']
-        if not isinstance(ident,dict) or len(values)!=n or set(values)!=field_set: raise TableError('ROW_SCHEMA')
-        _scalar(ident)
-        for name in fields: _scalar(values[name])
+        if not isinstance(values,dict) or not isinstance(ident,dict) or len(values)!=n or any(name not in values for name in fields): raise TableError('ROW_SCHEMA')
+        _admit_cell(ident,integers,numbers)
+        for name in fields: _admit_cell(values[name],integers,numbers)
         token=_cell_token(ident)
-        if ident['type'] in ('missing','suppressed') or token in seen or ident!=values[key]: raise TableError('ROW_IDENTITY')
+        if ident.get('type') in ('missing','suppressed') or token in seen or ident!=values[key]: raise TableError('ROW_IDENTITY')
         seen.add(token)
+    if _joined_fails(integers,_INT_LINE): raise TableError('INTEGER_RAW')
+    if _joined_fails([raw for _,raw in numbers],_NUM_LINE): raise TableError('NUMBER_RAW')
+    for kind,raw in numbers:
+        if kind!='number': continue
+        try:
+            if not math.isfinite(float(raw)): raise ValueError()
+        except Exception: raise TableError('NUMBER_RAW')
 
 def _fingerprint_source(s, structural):
     """Content identity of one source. Structural mode enforces the row contract on a cache miss."""

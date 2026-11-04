@@ -17,7 +17,7 @@ system.file('examples/owner-workflow.R', package='TableEngine')
 system.file('doc/OWNER-WORKFLOW.md', package='TableEngine')
 ```
 
-Run the example script with Rscript, passing the explicit authenticated adapter root, a fresh output directory, and the isolated installed R library as three arguments. The separately supplied SC adapter root is required; these are integration examples, not core-only tests. The examples import installed TI, load only the explicitly selected SC refresh helper, and write `continued.json` plus `checks.json`. They use a controlled in-memory owner to teach the seam; that owner is not durable production storage or a new package service.
+Run the example script with Rscript, passing the explicit authenticated adapter root, a fresh output directory, and the isolated installed R library as three arguments. The separately supplied SC adapter root is required; these are integration examples, not core-only tests. The examples import installed TableEngine, load only the explicitly selected SC refresh helper, and write `continued.json` plus `checks.json`. They use a controlled in-memory owner to teach the seam; that owner is not durable production storage or a new package service.
 
 ## Public operation map
 
@@ -32,7 +32,7 @@ Run the example script with Rscript, passing the explicit authenticated adapter 
 | Authoritative refresh | SC `RefreshGate.begin/accept` from `sc-owned-studio/refresh.py` | SC `sc_refresh_gate()$begin/$accept` from `sc-owned-studio/refresh.R` |
 | Continue design and persist | `command`, `save`, `load` | `command`, `save`, `load` |
 
-TI's raw decimal encoding is exact text, not a formatted display value. Numeric bounds belong to the supported binary64 number contract; exact decimal business/range rules belong to the owner. Nullability and explicit choices are available in registered actions. Suppression is an explicit source annotation, not an editable missing value. Never change an identity through a measure editor.
+TableEngine's raw decimal encoding is exact text, not a formatted display value. Numeric bounds belong to the supported binary64 number contract; exact decimal business/range rules belong to the owner. Nullability and explicit choices are available in registered actions. Suppression is an explicit source annotation, not an editable missing value. Never change an identity through a measure editor.
 
 ## Owner contract and adverse outcomes
 
@@ -44,16 +44,11 @@ An accepted commit does not mutate the saved document. Refresh begins against a 
 
 ## Connect actual Studio controls
 
-R's existing general entry is:
+The pivot page is `sc_pivot_studio(document, save_path, adapter_root, dimensions, measure_catalog, owner_handler=..., refresh_handler=...)` in `pivot-host.R`. It authors pivots. Grouped records and source-cell edits use `sc_records_studio(document, save_path, adapter_root, owner_handler=..., refresh_handler=...)` in `sc-owned-studio/records.R`. Pass application-owned handlers for a real connection. The controlled example defines handlers suitable for illustration.
 
-```r
-sc_table_studio(document, save_path, adapter_root,
-                owner_handler=owner_handler, refresh_handler=refresh_handler)
-```
+The private Python pivot host is `host.py:server(document, path, *, dimensions, measure_catalog, owner_handler=None, refresh_handler=None)`, passed through `tableengine.studio(..., adapter=server, save_path=..., owner_handler=..., refresh_handler=...)`. Its Refresh control calls `refresh_handler` through `sc-owned-studio/refresh.py` only after the chart iframe has acknowledged. The gate admits a new design revision only when the owner snapshot matches the outstanding request, document revision, source set, grain, and fields, and when each source revision changed. Layout, history, and authored presentation stay on the document. A refused refresh leaves the prior document unchanged. Headless use with no mounted chart receives `VI_TIMEOUT` and does not adopt the snapshot. The same gate is what the installed example calls directly.
 
-It exposes Validate, Commit through owner, Cancel and Refresh supplied sources. The controlled example defines handlers suitable for illustration; pass application-owned handlers for a real connection.
-
-The private Python host is `host.py:server(document, path, *, dimensions, measure_catalog, owner_handler=None, refresh_handler=None)`, passed through `tableengine.studio(..., adapter=server, save_path=..., owner_handler=..., refresh_handler=...)`. Its Refresh control calls `refresh_handler` through `sc-owned-studio/refresh.py`. The gate admits a new design revision only when the owner snapshot matches the outstanding request, document revision, source set, grain, and fields, and when each source revision changed. Layout, history, and authored presentation stay on the document. A refused refresh leaves the prior document unchanged. The same gate is what the installed example calls directly.
+Grouped records and a source-cell editor are `sc-owned-studio/records.py:server(document, path, *, owner_handler=None, refresh_handler=None)`. That host refuses a pivot document. Commit of an edit calls the owner and leaves the studio document unchanged until Refresh.
 
 ## Supported scope and explicit boundaries
 

@@ -159,6 +159,10 @@ layout_options <- function() {
 dataset <- function(data,id,key,grain,lineage,qualifications=list(),coverage="complete",field_metadata=list(),revision=NULL,scope=NULL) {
   if (!data.table::is.data.table(data)) stop("DATA_TABLE_REQUIRED")
   if (!key %in% names(data)) stop("KEY_REQUIRED")
+  key_column=data[[key]]
+  if (!is.object(key_column) || inherits(key_column, "integer64")) {
+    if (anyNA(key_column) || anyDuplicated(key_column)) stop("ROW_IDENTITY")
+  }
   fields=names(data)
   columns=lapply(fields,function(f).te_column_cells(data[[f]]))
   n=nrow(data);rows=vector("list",n);key_at=match(key,fields)
@@ -179,6 +183,9 @@ dataset <- function(data,id,key,grain,lineage,qualifications=list(),coverage="co
        rows=rows)
   if(!is.null(revision))out$revision=revision
   if(!is.null(scope))out$scope=scope
+  # These cells were built from the frame. Later validation reuses this content identity until a row changes.
+  ti_validate_annotations(out)
+  .ti_reuse_put("source-valid",.ti_source_fingerprint(out),TRUE)
   out
 }
 ti_defaults <- function(source) list(source=source,mode="records",rows=list(),columns=list(),values=list(),filters=list(),detail=list(),controls=list(),branches=list(),parent_field=NULL,headers=list(),column_state=list(),window=list(),pinned_rows=list(),presentation=list(),pivot_contract=list(),pivot_view=list(),views=list())
@@ -200,6 +207,75 @@ ti_validate_cell <- function(c) {
   if(c$type%in%c("decimal","number")&&!grepl("^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+)?$",c$raw))stop("NUMBER_RAW")
   if(c$type=="number"&&!is.finite(suppressWarnings(as.numeric(c$raw))))stop("NUMBER_RAW")
   if(c$type=="boolean"&&!c$raw%in%c("true","false"))stop("BOOLEAN_RAW")
+  invisible(TRUE)
+}
+# Columnar admission for resident rows. A shape these vectors cannot represent falls back to the cell walk.
+.ti_validate_rows_slow <- function(s, fs) {
+  keys=vapply(s$rows,function(r).ti_cell_token(r$id),character(1))
+  if(anyDuplicated(keys))stop("ROW_IDENTITY")
+  for(r in s$rows) {
+    if(!setequal(names(r),c("id","values"))||!setequal(names(r$values),fs)||r$id$type%in%c("missing","suppressed")||!identical(.ti_cell_token(r$id),.ti_cell_token(r$values[[s$key]])))stop("ROW_IDENTITY")
+    for(c in c(r$values,list(r$id)))ti_validate_cell(c)
+  }
+  invisible(TRUE)
+}
+.ti_any <- function(x) any(x %in% TRUE)
+.ti_check_typed <- function(type, raw, reason, raw_null, reason_null) {
+  if(.ti_any(!type%in%c("missing","string","integer","decimal","number","boolean","suppressed")))stop("SCHEMA cell")
+  if(.ti_any(type=="missing"&!raw_null))stop("MISSING_RAW")
+  if(.ti_any(type=="suppressed"&(!raw_null|reason_null|is.na(reason)|!nzchar(reason))))stop("SUPPRESSION_CONTRACT")
+  if(.ti_any(!type%in%c("missing","suppressed")&!reason_null))stop("UNEXPECTED_REASON")
+  if(.ti_any(type=="missing"&!reason_null))stop("UNEXPECTED_REASON")
+  active=!type%in%c("missing","suppressed")
+  if(.ti_any(active&(raw_null|is.na(raw))))stop("RAW_TEXT_REQUIRED")
+  if(.ti_any(type=="integer"&(is.na(raw)|!grepl("^-?(0|[1-9][0-9]*)$",raw))))stop("INTEGER_RAW")
+  numeric=type%in%c("decimal","number")
+  if(.ti_any(numeric&(is.na(raw)|!grepl("^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+)?$",raw))))stop("NUMBER_RAW")
+  if(.ti_any(type=="number"&!is.finite(suppressWarnings(as.numeric(raw)))))stop("NUMBER_RAW")
+  if(.ti_any(type=="boolean"&!raw%in%c("true","false")))stop("BOOLEAN_RAW")
+  invisible(TRUE)
+}
+.ti_cell_names_ok <- function(cell) {
+  nm=names(cell)
+  is.list(cell)&&!is.null(nm)&&"type"%in%nm&&"raw"%in%nm&&!any(!nm%in%c("type","raw","reason"))
+}
+.ti_check_cell_column <- function(rows, pull) {
+  type=vapply(rows,function(r) pull(r)[["type"]],character(1),USE.NAMES=FALSE)
+  raw=vapply(rows,function(r) {value=pull(r)[["raw"]];if(is.null(value)) NA_character_ else value},character(1),USE.NAMES=FALSE)
+  raw_null=vapply(rows,function(r) is.null(pull(r)[["raw"]]),logical(1),USE.NAMES=FALSE)
+  n=vapply(rows,function(r) length(pull(r)),integer(1),USE.NAMES=FALSE)
+  if(.ti_any(n<2L|n>3L))stop("SCHEMA cell")
+  reason_null=rep(TRUE,length(rows))
+  reason=rep(NA_character_,length(rows))
+  if(.ti_any(n==3L)) {
+    reason_null=vapply(rows,function(r) is.null(pull(r)[["reason"]]),logical(1),USE.NAMES=FALSE)
+    reason=vapply(rows,function(r) {value=pull(r)[["reason"]];if(is.null(value)) NA_character_ else value},character(1),USE.NAMES=FALSE)
+  }
+  suspicious=raw_null|n!=2L|type%in%c("missing","suppressed")
+  if(.ti_any(suspicious)) for(i in which(suspicious)) if(!.ti_cell_names_ok(pull(rows[[i]]))) stop("SCHEMA cell")
+  .ti_check_typed(type,raw,reason,raw_null,reason_null)
+}
+.ti_validate_rows_columnar <- function(s, fs) {
+  rows=s$rows
+  nfield=length(fs)
+  key=s$key
+  if(.ti_any(vapply(rows,function(r) !is.list(r)||is.null(names(r))||length(r)!=2L||!is.list(r[["id"]])||!is.list(r[["values"]])||length(r[["values"]])!=nfield||!all(fs%in%names(r[["values"]])),logical(1),USE.NAMES=FALSE))) stop("ROW_IDENTITY")
+  id_type=vapply(rows,function(r) r[["id"]][["type"]],character(1),USE.NAMES=FALSE)
+  if(.ti_any(id_type%in%c("missing","suppressed"))) stop("ROW_IDENTITY")
+  id_token=vapply(rows,function(r) .ti_cell_token(r[["id"]]),character(1),USE.NAMES=FALSE)
+  key_token=vapply(rows,function(r) .ti_cell_token(r[["values"]][[key]]),character(1),USE.NAMES=FALSE)
+  if(anyDuplicated(id_token)||!identical(id_token,key_token)) stop("ROW_IDENTITY")
+  .ti_check_cell_column(rows,function(r) r[["id"]])
+  for(f in fs) .ti_check_cell_column(rows,function(r) r[["values"]][[f]])
+  invisible(TRUE)
+}
+.ti_validate_resident_rows <- function(s, fs) {
+  if(!length(s$rows))return(invisible(TRUE))
+  flat=tryCatch(.ti_validate_rows_columnar(s,fs),error=function(e)e)
+  if(inherits(flat,"error")){
+    if(grepl("SCHEMA cell|ROW_IDENTITY|MISSING_RAW|RAW_TEXT_REQUIRED|INTEGER_RAW|NUMBER_RAW|BOOLEAN_RAW|SUPPRESSION_CONTRACT|UNEXPECTED_REASON",conditionMessage(flat)))stop(conditionMessage(flat),call.=FALSE)
+    return(.ti_validate_rows_slow(s,fs))
+  }
   invisible(TRUE)
 }
 .ti_source_fingerprint <- function(s) digest::digest(list(ti_normalize(s[setdiff(names(s),"rows")]),.ti_bare_rows(s$rows)),algo="xxhash64",serialize=TRUE)
@@ -225,12 +301,7 @@ validate <- function(d,schema=system.file("schema/table.schema.json",package="Ta
     fs=vapply(s$fields,function(f)f$id,character(1))
     if(anyDuplicated(fs)||!s$key %in% fs||!all(unlist(s$grain)%in%fs))stop("FIELD_GRAIN")
     for(f in s$fields) if ((!is.null(f$renderer)&&f$renderer!="raw")||!is.null(f$action))stop("UNREGISTERED_SYMBOL")
-    keys=vapply(s$rows,function(r).ti_cell_token(r$id),character(1))
-    if(anyDuplicated(keys))stop("ROW_IDENTITY")
-    for(r in s$rows) {
-      if(!setequal(names(r),c("id","values"))||!setequal(names(r$values),fs)||r$id$type%in%c("missing","suppressed")||!identical(.ti_cell_token(r$id),.ti_cell_token(r$values[[s$key]])))stop("ROW_IDENTITY")
-      for(c in c(r$values,list(r$id)))ti_validate_cell(c)
-    }
+    .ti_validate_resident_rows(s,fs)
     .ti_reuse_put('source-valid',source_key,TRUE)
   }
   context_key=validation_key
