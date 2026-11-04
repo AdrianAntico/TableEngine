@@ -957,8 +957,6 @@ table.te-table {{ border-collapse: collapse; width: max-content; min-width: 100%
 .te-note {{ display: block; color: var(--te-muted); font-size: 0.85em; }}
 .te-table tr:focus-visible, .te-table td:focus-visible, .te-table th:focus-visible {{ outline: 2px solid var(--te-focus); outline-offset: -2px; }}
 .te-footnotes {{ list-style: none; margin: 0; color: var(--te-muted); padding: 0 var(--te-pad-x) 8px; }}
-.te-swatch {{ display: flex; gap: 8px; margin-top: 12px; }}
-.te-swatch i {{ width: 28px; height: 12px; display: block; border-radius: 2px; }}
 @media (prefers-reduced-motion: reduce) {{
   .te-scroll {{ scroll-behavior: auto; }}
 }}
@@ -1068,7 +1066,6 @@ def Render(table):
     for note in presentation["FootnoteStyle"]:
         notes.append(f"<li id=\"fn-{html.escape(str(note['marker']))}\"><sup>{html.escape(str(note['marker']))}</sup> {html.escape(note['text'])}</li>")
     annotations = "".join(f"<p class=\"te-annotation\">{html.escape(item['text'])}</p>" for item in presentation["AnnotationStyle"])
-    swatches = "".join(f"<i style=\"background:{html.escape(color)}\"></i>" for color in tokens["palette"])
     caption = presentation["caption"] or title or "Table"
     title_css = []
     if title_style.get("backgroundColor"):
@@ -1097,7 +1094,6 @@ def Render(table):
 <tbody>{''.join(body)}</tbody>
 </table>
 </div>
-<div class="te-swatch" aria-hidden="true">{swatches}</div>
 {footnote_html}
 </main>
 <script>
@@ -1257,6 +1253,23 @@ def values_digest(table):
     return table["values_digest"]
 
 
+def _series_legend(name, palette):
+    """Labeled theme demonstration. Ordinary Render does not include this."""
+    items = "".join(
+        f'<li><span style="background:{html.escape(color)}"></span><code>{html.escape(color)}</code></li>'
+        for color in palette
+    )
+    label = html.escape(name)
+    return (
+        f'<section class="te-palette" aria-label="Series colors for {label}">'
+        "<style>.te-palette{margin-top:16px}.te-palette p{margin:0 0 8px}"
+        ".te-palette ul{display:flex;gap:12px;list-style:none;padding:0;margin:0;flex-wrap:wrap}"
+        ".te-palette li{display:flex;align-items:center;gap:6px}"
+        ".te-palette span{width:28px;height:12px;display:block;border-radius:2px}</style>"
+        f"<p>Series colors for {label}</p><ul>{items}</ul></section>"
+    )
+
+
 def presentation_gallery(output):
     """Write the 32-theme gallery and the supplied-data family pages."""
     output = Path(output)
@@ -1284,7 +1297,9 @@ def presentation_gallery(output):
             ],
             footnotes=["Scores were supplied by the model owner. TableEngine did not rank them."],
         )
-        Export(table, output / f"theme-{name}.html")
+        tokens = _resolved_tokens(table["presentation"])
+        page = Render(table).replace("</main>", _series_legend(tokens["name"], tokens["palette"]) + "</main>", 1)
+        _atomic_write(output / f"theme-{name}.html", page)
         pages.append(name)
     families = output / "families"
     families.mkdir()

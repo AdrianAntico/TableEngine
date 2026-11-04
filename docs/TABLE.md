@@ -4,7 +4,11 @@
 
 The 32 theme names and colors come from the pinned PlotEngine catalog (`plotengine.designs` 1.0, commit `a44d2988333ed5a86762453b75086a9eb6221be2`). Nocturne is the standalone default. A chart theme that hides its own gridlines still draws a one-pixel table separator in that theme's grid color. `chart_grid` records the chart's choice. Conditional formatting compares supplied values only. It does not infer significance, a favorable direction, or a threshold.
 
-PlotEngine and TableEngine can be loaded together. Use `TableEngine::` and `PlotEngine::` for `Update`, `Theme`, `TitleStyle`, `Save`, `Open`, and `Export`.
+PlotEngine and TableEngine can be loaded together. The shared names are ordinary functions in each package, not one generic. `TableEngine::` and `PlotEngine::` are the mixed-session contract for `Update`, `Theme`, `TitleStyle`, `TextStyle`, `Save`, `Open`, `Export`, and `Render`. An unqualified call is whichever package was attached later. TableEngine does not replace PlotEngine's functions, and neither package is a dependency of the other.
+
+Ordinary HTML does not draw the theme palette. A theme gallery page adds a labeled series-color list. Family and production tables do not.
+
+A table with `authoring=` keeps two presentation records. `Render`, `Inspect`, and HTML export read the table record: the PlotEngine theme and the typed table styles. `layout.presentation` on the governed document is the other record. Its administrative theme is `light`, and `style_table` changes that record, the revision, and `portable_digest`. `Update` changes the table record and leaves the document untouched. `replace_authoring` and `project_authoring` keep the table record and adopt the supplied document, including its `layout.presentation`. `Save` and `Open` restore both. `save_document` writes only the governed document, so the table archive is the file that carries both.
 
 ```python
 import polars as pl

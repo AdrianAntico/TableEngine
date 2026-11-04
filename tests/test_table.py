@@ -96,6 +96,7 @@ def test_conditional_rules_reject_inferred_authority_and_missing_is_not_zero():
     assert ">0<" not in html.split("data-missing")[0][-20:]
     assert "#100C2A" in html and "240" in html and "640px" in html and "prefers-reduced-motion" in html
     assert "function rowAt" in html and "width: max-content" in html
+    assert "te-swatch" not in html and "te-palette" not in html
     ruled = te.Table(pl.DataFrame({"n": [10, 20]}), ConditionalStyle=te.ConditionalStyle("n", "gt", 15, fill="#FF6E76"))
     body = te.Render(ruled)
     assert body.count('<td class="te-number" style="background:#FF6E76">20</td>') == 1
@@ -229,3 +230,49 @@ def test_gallery_index_and_scientific_page_share_one_line_ending(tmp_path):
     assert scientific.endswith("</html>\n") and "\r" not in scientific
     nocturne = (output / "theme-nocturne.html").read_text(encoding="utf-8")
     assert "list-style: none" in nocturne and "<sup>1</sup>" in nocturne
+    assert "Series colors for nocturne" in nocturne and "#4992FF" in nocturne
+    assert "te-swatch" not in nocturne and "te-swatch" not in scientific
+    financial = (output / "families" / "financial.html").read_text(encoding="utf-8")
+    assert "$1,250.50" in financial and "te-palette" not in financial and "te-swatch" not in financial
+
+
+def test_table_styles_stay_beside_the_governed_presentation(tmp_path):
+    table = te.Table(
+        pl.DataFrame({"id": ["a1"], "amount": [1.25]}),
+        theme="nocturne",
+        TitleStyle=te.TitleStyle(text="Shown", fontSize=22),
+        ColumnStyle=te.ColumnStyle("amount", digits=2),
+        authoring=te.Authoring("observations", "id", ["id"], ["Owner"], ["Supplied."]),
+    )
+    before = te.portable_digest(te.authoring_document(table))
+    styled = te.Update(table, theme="journal", ColumnStyle=te.ColumnStyle("amount", digits=3))
+    document = te.authoring_document(styled)
+    assert te.portable_digest(document) == before
+    assert document["layout"]["presentation"] == {}
+    assert document["revision"] == 0
+    assert 'data-theme="journal"' in te.Render(styled) and "1.250" in te.Render(styled)
+    governed = te.style_table(document, expected_revision=0, operation_id="governed-style", theme="dark", title="Governed title")
+    assert governed["revision"] == 1
+    assert governed["layout"]["presentation"]["theme"] == "dark"
+    assert governed["layout"]["presentation"]["title"] == "Governed title"
+    replaced = te.replace_authoring(styled, governed)
+    assert replaced["presentation"]["theme"]["name"] == "journal"
+    assert replaced["presentation"]["ColumnStyle"]["amount"]["digits"] == 3
+    assert replaced["presentation"] is not governed["layout"]["presentation"]
+    rendered = te.Render(replaced)
+    assert 'data-theme="journal"' in rendered and "Governed title" not in rendered and "1.250" in rendered
+    projected = te.project_authoring(replaced)
+    assert projected["presentation"]["ColumnStyle"]["amount"]["digits"] == 3
+    assert te.authoring_document(projected)["layout"]["presentation"]["title"] == "Governed title"
+    assert te.portable_digest(te.authoring_document(projected)) == te.portable_digest(governed)
+    archive = tmp_path / "both.json"
+    te.Save(projected, archive)
+    opened = te.Open(archive)
+    assert opened["presentation"]["theme"]["name"] == "journal"
+    assert opened["authoring"]["layout"]["presentation"]["theme"] == "dark"
+    assert te.Render(opened) == te.Render(projected)
+    doc_path = tmp_path / "document.json"
+    te.save_document(te.authoring_document(projected), doc_path)
+    stored = doc_path.read_text(encoding="utf-8")
+    assert "journal" not in stored and '"theme":"dark"' in stored
+    assert 'data-theme="journal"' in te.Render(projected)

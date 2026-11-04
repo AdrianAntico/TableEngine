@@ -335,10 +335,8 @@ ti_validate_cell <- function(c) {
 validate <- function(d,schema=system.file("schema/table.schema.json",package="TableEngine")) {
   if (!nzchar(schema)) stop("INSTALLED_SCHEMA_REQUIRED")
   trusted=.ti_trust_take(d)
-  if(is.null(trusted)) fingerprints=lapply(d$sources,.ti_source_fingerprint) else {
-    if(length(trusted)!=length(d$sources)) stop("SCHEMA: sources")
-    fingerprints=trusted
-  }
+  if(!is.null(trusted) && length(trusted)!=length(d$sources)) trusted=NULL
+  if(is.null(trusted)) fingerprints=lapply(d$sources,.ti_source_fingerprint) else fingerprints=trusted
   meta=d;meta$sources=lapply(d$sources,function(s){s$rows=NULL;s})
   validation_key=digest::digest(list(meta,fingerprints),algo="sha256",serialize=TRUE)
   if(!is.null(.ti_reuse_get('validated',validation_key))){.ti_remember_bound(d,validation_key,fingerprints);return(invisible(d))}
@@ -399,7 +397,7 @@ validate <- function(d,schema=system.file("schema/table.schema.json",package="Ta
 preview <- function(d,limit=100L) {
   validate(d)
   if(length(limit)!=1L||is.na(limit)||limit<1||limit>10000||limit!=floor(limit))stop("PREVIEW_LIMIT")
-  bound=.ti_bound[[data.table::address(d)]]
+  bound_addr=.ti_live_address(d);bound=if(is.null(bound_addr)) NULL else .ti_bound[[bound_addr]]
   plan_key=paste0(bound,":",as.integer(limit))
   cached=.ti_reuse_get('preview',plan_key);if(!is.null(cached))return(cached)
   l=d$layout;s=Filter(function(s)s$id==l$source,d$sources)[[1]]
@@ -412,7 +410,7 @@ preview <- function(d,limit=100L) {
     out$groups=lapply(unique(keys),function(k){rr=shown[keys==k];list(members=rr[[1]]$values[unlist(l$rows)],row_ids=lapply(rr,function(r)r$id))})
   }
   if(l$mode=="pivot"&&length(l$pivot_contract)) {
-    known=.ti_source_fps[[data.table::address(d)]]
+    known_addr=.ti_live_address(d);known=if(is.null(known_addr)) NULL else .ti_source_fps[[known_addr]]
     source_fp=if(is.null(known)) NULL else known[[match(l$source,vapply(d$sources,function(x)x$id,character(1)))]]
     computed=ti_compute_pivot(s,l,selected,limit,source_fp);for(k in names(computed))out[k]=computed[k]
   } else if(l$mode=="pivot") {
@@ -426,7 +424,7 @@ preview <- function(d,limit=100L) {
     child=Filter(function(s)s$id==b$source,d$sources)[[1]]
     matches=Filter(function(r)ti_equal(r$values[[b$child_field]],b$member),child$rows)
     out$branches[[length(out$branches)+1L]]=list(id=b$id,column_state=if(is.null(b$column_state))list() else b$column_state,source=child$id,grain=child$grain,lineage=child$lineage,qualifications=child$qualifications,coverage=child$coverage,matched=length(matches),truncated=length(matches)>limit,rows=lapply(head(matches,limit),function(r)list(id=r$id,values=r$values[unlist(b$fields)])))
-  };out$subtotals=if(is.null(s$subtotals))list() else s$subtotals;out$pinned_rows=if(is.null(l$pinned_rows))list() else l$pinned_rows;if(length(l$presentation))out$presentation=resolve_style(d);result=ti_enrich_plan(d,s,l,out,selected,limit);if(identical(.ti_bound[[data.table::address(d)]],bound)).ti_reuse_put('preview',plan_key,result);result
+  };out$subtotals=if(is.null(s$subtotals))list() else s$subtotals;out$pinned_rows=if(is.null(l$pinned_rows))list() else l$pinned_rows;if(length(l$presentation))out$presentation=resolve_style(d);result=ti_enrich_plan(d,s,l,out,selected,limit);if(identical(.ti_live_address(d),bound_addr)&&identical(if(is.null(bound_addr)) NULL else .ti_bound[[bound_addr]],bound)).ti_reuse_put('preview',plan_key,result);result
 }
 .ti_supplied <- function(keys) {
   parent=parent.frame();built=list()
@@ -440,7 +438,7 @@ command <- function(d,expected_revision,operation_id,changes=NULL,action="set",s
   if(length(built)&&!missing(changes))stop("CHANGES_OR_FORMALS")
   if(length(built))changes=built
   request=list(expected_revision=expected_revision,action=action,changes=changes)
-  trusted=.ti_source_fps[[data.table::address(d)]]
+  trusted_addr=.ti_live_address(d);trusted=if(is.null(trusted_addr)) NULL else .ti_source_fps[[trusted_addr]]
   if(!is.null(d$operations[[operation_id]])) {
     if(!ti_equal(d$operations[[operation_id]]$request,request))stop("IDEMPOTENCY_CONFLICT")
     return(.ti_materialize(d))
@@ -469,7 +467,7 @@ command <- function(d,expected_revision,operation_id,changes=NULL,action="set",s
   validate(out)
   if(!is.null(trusted)).ti_trust_arm(out,trusted)
   preview(out)
-  held=.ti_bound[[data.table::address(out)]];fps=if(!is.null(trusted)) trusted else .ti_source_fps[[data.table::address(out)]]
+  held_addr=.ti_live_address(out);held=if(is.null(held_addr)) NULL else .ti_bound[[held_addr]];fps=if(!is.null(trusted)) trusted else if(is.null(held_addr)) NULL else .ti_source_fps[[held_addr]]
   out=.ti_materialize(out)
   if(!is.null(held)).ti_remember_bound(out,held,fps)
   if(.ti_row_count(out)<=4000L&&identical(command_key,.ti_request_key(d,operation_id,request))).ti_reuse_put('command',command_key,out)
@@ -482,7 +480,30 @@ command <- function(d,expected_revision,operation_id,changes=NULL,action="set",s
 }
 # Windows uses MoveFileExW REPLACE_EXISTING, which does not vacate the destination first.
 # Other systems use rename, which replaces in one step. The two-rename fallback remains
-# only when the compiled routine is absent; a crash between those renames can leave a backup.
+# only when the compiled routine is absent.
+# Native failure leaves the destination path and its bytes, and creates no .te-backup- file.
+# Fallback failure before the first rename does the same. After that rename succeeds, the
+# destination path is absent and .te-backup- holds the previous bytes until the second
+# rename finishes. A crash in that interval is not possible on the native path.
+# tableengine.replace_pause is an internal test probe, unset in ordinary use.
+.ti_replace_two_rename <- function(tmp, path) {
+  backup=NULL
+  parent=dirname(path)
+  if(file.exists(path)) {
+    backup=tempfile(pattern=".te-backup-", tmpdir=parent)
+    if(!file.rename(path, backup)) stop("SAVE_REPLACE", call.=FALSE)
+    if(isTRUE(getOption("tableengine.replace_pause"))) {
+      options(tableengine.replace_pause=NULL)
+      stop("SAVE_INTERRUPTED", call.=FALSE)
+    }
+  }
+  if(!file.rename(tmp, path)) {
+    if(!is.null(backup) && !file.rename(backup, path)) stop("SAVE_REPLACE", call.=FALSE)
+    stop("SAVE_REPLACE", call.=FALSE)
+  }
+  if(!is.null(backup) && file.exists(backup)) unlink(backup)
+  invisible(path)
+}
 .ti_replace_file <- function(path, payload) {
   if(dir.exists(path)) stop("SAVE_DIRECTORY", call.=FALSE)
   parent=dirname(path)
@@ -502,17 +523,8 @@ command <- function(d,expected_revision,operation_id,changes=NULL,action="set",s
     wrote=TRUE
     return(invisible(path))
   }
-  backup=NULL
-  if(file.exists(path)) {
-    backup=tempfile(pattern=".te-backup-", tmpdir=parent)
-    if(!file.rename(path, backup)) stop("SAVE_REPLACE", call.=FALSE)
-  }
-  if(!file.rename(tmp, path)) {
-    if(!is.null(backup) && !file.rename(backup, path)) stop("SAVE_REPLACE", call.=FALSE)
-    stop("SAVE_REPLACE", call.=FALSE)
-  }
+  .ti_replace_two_rename(tmp, path)
   wrote=TRUE
-  if(!is.null(backup) && file.exists(backup)) unlink(backup)
   invisible(path)
 }
 save_document <- function(d,path) {

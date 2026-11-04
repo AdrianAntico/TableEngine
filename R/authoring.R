@@ -1,6 +1,6 @@
 .ti_proposal_digest <- function(value) {
  if(is.list(value)&&!is.null(value$sources)&&!is.null(value$layout)&&!is.null(value$version)) {
-  key=.ti_bound[[data.table::address(value)]]
+  key_addr=.ti_live_address(value);key=if(is.null(key_addr)) NULL else .ti_bound[[key_addr]]
   if(!is.null(key)) return(key)
  }
  digest::digest(as.character(ti_json(value)),algo='sha256',serialize=FALSE)
@@ -11,13 +11,13 @@ propose <- function(document,expected_revision,operation_id,changes=NULL,action=
  if(length(built)&&!missing(changes))stop('CHANGES_OR_FORMALS')
  if(length(built))changes=built
  request=list(expected_revision=expected_revision,operation_id=operation_id,changes=changes,action=action)
- fps=.ti_source_fps[[data.table::address(document)]]
+ fps_addr=.ti_live_address(document);fps=if(is.null(fps_addr)) NULL else .ti_source_fps[[fps_addr]]
  if(!is.null(fps)).ti_trust_arm(document,fps)
  candidate=do.call(command,c(list(d=document),request))
  binding=list(document_id=document$id,base_revision=document$revision,base_fingerprint=.ti_proposal_digest(document),fingerprint_scope='language',command=request)
  keys=sort(union(names(document$layout),names(candidate$layout)))
  diff=lapply(Filter(function(k)!ti_equal(document$layout[[k]],candidate$layout[[k]]),keys),function(k)list(field=k,before=document$layout[[k]],after=candidate$layout[[k]]))
- candidate_fps=.ti_source_fps[[data.table::address(candidate)]]
+ candidate_addr=.ti_live_address(candidate);candidate_fps=if(is.null(candidate_addr)) NULL else .ti_source_fps[[candidate_addr]]
  if(!is.null(candidate_fps)).ti_trust_arm(candidate,candidate_fps)
  ti_clone(list(version='1',binding=binding,checksum=.ti_proposal_digest(binding),diff=diff,plan=preview(candidate)))
 }
@@ -30,12 +30,12 @@ commit_proposal <- function(document,proposal) {
  request=b$command
  if(!is.list(request)||!setequal(names(request),c('expected_revision','operation_id','changes','action'))||!identical(request$expected_revision,b$base_revision))stop('PROPOSAL_FORMAT')
  if(!is.null(document$operations[[request$operation_id]])) {
-  fps=.ti_source_fps[[data.table::address(document)]];if(!is.null(fps)).ti_trust_arm(document,fps)
+  fps_addr=.ti_live_address(document);fps=if(is.null(fps_addr)) NULL else .ti_source_fps[[fps_addr]];if(!is.null(fps)).ti_trust_arm(document,fps)
   return(do.call(command,c(list(d=document),request)))
  }
  if(b$base_revision!=document$revision)stop('STALE_REVISION')
  if(!identical(b$base_fingerprint,.ti_proposal_digest(document)))stop('PROPOSAL_BASE_CHANGED')
- fps=.ti_source_fps[[data.table::address(document)]];if(!is.null(fps)).ti_trust_arm(document,fps)
+ fps_addr=.ti_live_address(document);fps=if(is.null(fps_addr)) NULL else .ti_source_fps[[fps_addr]];if(!is.null(fps)).ti_trust_arm(document,fps)
  do.call(command,c(list(d=document),request))
 }
 propose_branch <- function(document,branch_id,changes=NULL,expected_revision,operation_id,source,parent_field,member,child_field,fields,column_state) {
