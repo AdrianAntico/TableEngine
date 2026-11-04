@@ -50,6 +50,8 @@ def clear_runtime_cache():
     with _lock:
         _entries.clear();_bytes=0
         for k in _stats:_stats[k]=0
+    from . import core
+    core._forget_identity()
 
 def runtime_cache_info():
     with _lock:return dict(_stats,entries=len(_entries),bytes=_bytes,max_entries=_MAX_ENTRIES,max_bytes=_MAX_BYTES)
