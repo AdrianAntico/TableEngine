@@ -83,7 +83,7 @@ def source_field_options():
 
 def engine_capabilities():
     from .studio import studio_capabilities
-    return dict(exploration={'discover':'exploration_discover','views':'exploration_views','plan':'view_plan','propose':'propose_view','guide':'EXPLORATION.md'},runtime_reuse={'info':'runtime_cache_info','clear':'clear_runtime_cache','identity':'actual schema/source/semantic content; no revision-only trust','guide':'REUSE.md'},pivot_computation={'discover':'pivot_discover','measure':'pivot_measure','propose':'propose_pivot','precision':'explicit binary64; supplied exact aggregates'},presentation={'contract':'1','discover':'style_options','construct':'table_style','propose':'propose_style','commit':'style_table','rendering':'Separate SC adapter; RI retains settings as context'},examples={'python':'python -m tableengine.flagship_examples --output NEW_DIRECTORY','r':'system.file("examples/flagships.R", package="TableEngine")','guide':'FLAGSHIPS.md'},authoring=['recommend','propose','propose_branch','commit_proposal'],version='0.2',package_version='1.1.0',discoverability=['layout_options','source_field_options','style_options','pivot_discover','exploration_discover','construction_defaults','layout_default_status','portable_digest','field','filter_spec','branch','header','header_group','column_state','sort_key','window_spec','action_spec','subtotal'],structures=['records','grouped','pivot','hierarchy','property','comparison','sectioned'],navigation=['member_breakdown','related_detail'],
+    return dict(exploration={'discover':'exploration_discover','views':'exploration_views','plan':'view_plan','propose':'propose_view','guide':'EXPLORATION.md'},runtime_reuse={'info':'runtime_cache_info','clear':'clear_runtime_cache','identity':'actual schema/source/semantic content; no revision-only trust','guide':'REUSE.md'},pivot_computation={'discover':'pivot_discover','measure':'pivot_measure','propose':'propose_pivot','precision':'explicit binary64; supplied exact aggregates'},presentation={'contract':'1','discover':'style_options','construct':'table_style','propose':'propose_style','commit':'style_table','rendering':'Standalone HTML from Table(); document layout.presentation remains the governed style record'},table={'construct':'Table','update':'Update','inspect':'Inspect','render':'Render','save':'Save','open':'Open','export':'Export','themes':'theme_names','tokens':'theme_tokens','defaults':'table_defaults','design':'plotengine.designs 1.0','default_theme':'nocturne'},examples={'python':'python -m tableengine.flagship_examples --output NEW_DIRECTORY','r':'system.file("examples/flagships.R", package="TableEngine")','guide':'FLAGSHIPS.md'},authoring=['recommend','propose','propose_branch','commit_proposal'],version='0.2',package_version='1.2.0',discoverability=['layout_options','source_field_options','style_options','pivot_discover','exploration_discover','construction_defaults','layout_default_status','portable_digest','field','filter_spec','branch','header','header_group','column_state','sort_key','window_spec','action_spec','subtotal','Table','Update','Inspect','Render','Theme','Save','Open','Export','TitleStyle','TextStyle','ColumnStyle','HeaderStyle','CellStyle','ConditionalStyle','FootnoteStyle','AnnotationStyle','UncertaintyStyle','HierarchyStyle','Authoring','theme_names','theme_tokens','table_defaults','authoring_document','replace_authoring','project_authoring','values_digest'],structures=['records','grouped','pivot','hierarchy','property','comparison','sectioned'],navigation=['member_breakdown','related_detail'],
                 cells=['typed_scalar','status','link','symbolic_action','validated_editor_contract'],commands=['set','unset','undo','redo'],delivery=['bounded_record_windows','latest_response_gate'],
                 unsupported=['rank_predicate','external_transaction_undo','production_SC_integration'],
                 ownership={'core':'TableEngine','interactive_ui':'ShinyCapabilities','placement_export':'ReportIntelligence','calculation':'TableEngine explicit pivot reductions; upstream scientific estimates','report_publishing':'Deferred. ReportIntelligence is not a TableEngine dependency.'},studio=studio_capabilities())
@@ -140,20 +140,38 @@ def _scalar(c):
 _SHELL = None
 _FINGERPRINTS = {}
 _SOURCE_FPS = {}
+_LIVE = {}
 
 class _Trust:
-    """One-shot proof that the named document object was validated in this call."""
+    """One-shot proof for one live document object. The object itself is held so its id cannot be recycled while the proof is armed."""
     doc = None
     fps = None
 
 _trust = _Trust()
 
+def _forget_identity():
+    _FINGERPRINTS.clear()
+    _SOURCE_FPS.clear()
+    _LIVE.clear()
+    _trust.doc = None
+    _trust.fps = None
+
+def _identity(d):
+    """Cached validation key and source fingerprints for this object, or misses when the id was recycled."""
+    if _LIVE.get(id(d)) is not d:
+        _FINGERPRINTS.pop(id(d), None)
+        _SOURCE_FPS.pop(id(d), None)
+        _LIVE.pop(id(d), None)
+        return None, None
+    return _FINGERPRINTS.get(id(d)), _SOURCE_FPS.get(id(d))
+
 def _trust_next(d):
-    _trust.doc = id(d)
-    _trust.fps = _SOURCE_FPS.get(id(d))
+    _key, fps = _identity(d)
+    _trust.doc = d if fps is not None else None
+    _trust.fps = fps
 
 def _take_trust(d):
-    if _trust.doc == id(d) and _trust.fps is not None:
+    if _trust.doc is d and _trust.fps is not None:
         fps = _trust.fps
         _trust.doc = None
         _trust.fps = None
@@ -245,8 +263,10 @@ def _fingerprint_source(s, structural):
 def _remember(d, validation_key, source_fps):
     _FINGERPRINTS[id(d)]=validation_key
     _SOURCE_FPS[id(d)]=tuple(source_fps)
+    _LIVE[id(d)]=d
     if len(_FINGERPRINTS)>64:
-        oldest=next(iter(_FINGERPRINTS));_FINGERPRINTS.pop(oldest,None);_SOURCE_FPS.pop(oldest,None)
+        oldest=next(iter(_FINGERPRINTS))
+        _FINGERPRINTS.pop(oldest,None);_SOURCE_FPS.pop(oldest,None);_LIVE.pop(oldest,None)
 
 def document_fingerprint(d):
     """Content digest of a document. A repeated call reads rows and does not rebuild the document."""
@@ -262,6 +282,7 @@ def document_fingerprint(d):
 def validate(d, *, trusted_source_fps=None):
     """Validate a document. ``trusted_source_fps`` is internal, for a clone whose rows were not edited."""
     if not isinstance(d,dict) or not isinstance(d.get('sources'),list): raise TableError('SCHEMA: sources')
+    if trusted_source_fps is not None and len(trusted_source_fps)!=len(d['sources']): trusted_source_fps=None
     if trusted_source_fps is None:
         source_fps=[_source_digest(s) for s in d['sources']]
         for s,fp in zip(d['sources'],source_fps):
@@ -337,7 +358,7 @@ def validate(d, *, trusted_source_fps=None):
 def preview(d, *, limit=100):
     validate(d, trusted_source_fps=_take_trust(d))
     if type(limit)!=int or not 1<=limit<=10000: raise TableError('PREVIEW_LIMIT')
-    plan_key=_FINGERPRINTS.get(id(d))
+    plan_key=_identity(d)[0]
     if plan_key is None: plan_key=document_fingerprint(d)
     plan_key=plan_key+':'+str(limit)
     cached=reuse.get('preview',plan_key)
@@ -357,7 +378,7 @@ def preview(d, *, limit=100):
     if l['mode']=='pivot' and l.get('pivot_contract'):
         from .pivot import compute_pivot
         source_fp=None
-        known=_SOURCE_FPS.get(id(d))
+        known=_identity(d)[1]
         if known is not None:
             for src,fp in zip(d['sources'],known):
                 if src is s: source_fp=fp;break
@@ -381,7 +402,7 @@ def preview(d, *, limit=100):
         from .presentation import resolve_style
         result["presentation"]=resolve_style(d)
     result=enrich_plan(d,s,l,result,selected,limit)
-    if _FINGERPRINTS.get(id(d))==plan_key.split(':',1)[0]:reuse.put('preview',plan_key,result)
+    if _identity(d)[0]==plan_key.split(':',1)[0]:reuse.put('preview',plan_key,result)
     return copy.deepcopy(result)
 
 def command(d, *, expected_revision, operation_id, changes=None, action='set', source=_MISSING, mode=_MISSING, rows=_MISSING, columns=_MISSING, values=_MISSING, filters=_MISSING, detail=_MISSING, controls=_MISSING, branches=_MISSING, parent_field=_MISSING, headers=_MISSING, column_state=_MISSING, window=_MISSING, pinned_rows=_MISSING, presentation=_MISSING, pivot_contract=_MISSING, pivot_view=_MISSING, views=_MISSING):
@@ -394,7 +415,7 @@ def command(d, *, expected_revision, operation_id, changes=None, action='set', s
     comparison, or sectioned.
     """
     trusted=_take_trust(d)
-    if trusted is None: validate(d); trusted=_SOURCE_FPS.get(id(d))
+    if trusted is None: validate(d); trusted=_identity(d)[1]
     changes=collect_layout(changes, source=source, mode=mode, rows=rows, columns=columns, values=values, filters=filters, detail=detail, controls=controls, branches=branches, parent_field=parent_field, headers=headers, column_state=column_state, window=window, pinned_rows=pinned_rows, presentation=presentation, pivot_contract=pivot_contract, pivot_view=pivot_view, views=views)
     if not isinstance(operation_id,str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',operation_id): raise TableError('OPERATION_ID')
     if type(expected_revision)!=int: raise TableError('REVISION_TYPE')
@@ -403,7 +424,7 @@ def command(d, *, expected_revision, operation_id, changes=None, action='set', s
         if d['operations'][operation_id]['request']!=request: raise TableError('IDEMPOTENCY_CONFLICT')
         return _clone(d)
     if expected_revision!=d['revision']: raise TableError('STALE_REVISION')
-    command_key=hashlib.sha256(canonical([_FINGERPRINTS.get(id(d)),operation_id,request]).encode()).hexdigest()
+    command_key=hashlib.sha256(canonical([_identity(d)[0],operation_id,request]).encode()).hexdigest()
     cached=reuse.get('command',command_key)
     if cached is not None:return cached
     out=_clone(d);before=copy.deepcopy(out['layout'])

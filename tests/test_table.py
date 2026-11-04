@@ -1,0 +1,278 @@
+"""Ordinary Table() presentation, pinned themes, and governed authoring beside it."""
+import hashlib
+import json
+from importlib.resources import files
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+import tableengine as te
+
+ROOT = Path(__file__).resolve().parents[1]
+PIN = "a44d2988333ed5a86762453b75086a9eb6221be2"
+SHA = "ad9a548ea4a24b66cc23744bd55e389e2c4220e6557d0915c7b648992063eabe"
+
+
+def frame():
+    return pl.DataFrame({"model": ["ridge", "forest"], "n": [240, None], "ok": [True, False]})
+
+
+def test_design_pin_matches_both_packaged_copies():
+    packaged = files("tableengine").joinpath("plotengine-curated-1.0.json").read_bytes()
+    pin = json.loads(files("tableengine").joinpath("PLOTENGINE-PIN.json").read_text(encoding="utf-8"))
+    assert hashlib.sha256(packaged).hexdigest() == pin["sha256"] == SHA
+    assert pin["commit"] == PIN and pin["themes"] == 32 and pin["default"] == "nocturne"
+    source = ROOT / "inst" / "designs" / "plotengine-curated-1.0.json"
+    if source.exists():
+        assert source.read_bytes() == packaged
+
+
+def test_public_table_formals_are_explicit():
+    import inspect
+    for name in ("Table", "Update", "Theme", "TitleStyle", "ColumnStyle", "HeaderStyle", "CellStyle", "ConditionalStyle", "Save", "Open", "Export"):
+        assert name in te.__all__
+        assert "..." not in str(inspect.signature(getattr(te, name)))
+        assert "kwargs" not in inspect.signature(getattr(te, name)).parameters
+    caps = te.engine_capabilities()
+    assert caps["package_version"] == "1.2.0"
+    assert caps["table"]["default_theme"] == "nocturne"
+    assert "Table" in caps["discoverability"]
+    assert "save" not in te.__all__
+
+
+def test_nocturne_tokens_are_the_pinned_plotengine_identity():
+    tokens = te.theme_tokens("nocturne")
+    assert tokens["background"] == "#100C2A"
+    assert tokens["foreground"] == "#DEEAFC"
+    assert tokens["title_size"] == 28 and tokens["title_weight"] == 700
+    assert tokens["palette"] == ["#4992FF", "#7CFFB2", "#FDDD60", "#FF6E76", "#58D9F9", "#DD79FF"]
+    assert tokens["font_family"] == "Segoe UI, system-ui, sans-serif"
+    assert tokens["grid"] == "#363448" and tokens["radius"] == 10 and tokens["dark"] is True
+    assert tokens["design_commit"] == PIN
+    assert te.table_defaults()["theme"] == "nocturne"
+
+
+def test_every_theme_keeps_readable_contrast_and_chart_grid_is_recorded():
+    assert len(te.theme_names()) == 32
+    hidden = []
+    for name in te.theme_names():
+        tokens = te.theme_tokens(name)
+        info = te.Inspect(te.Table(pl.DataFrame({"x": [1]}), theme=name))
+        assert info["contrast_body"] >= 4.5
+        assert info["contrast_muted"] >= 4.5
+        assert tokens["grid_style"] in {"solid", "dashed", "dotted"}
+        if info["chart_grid"] is False:
+            hidden.append(name)
+    assert hidden == ["vellum", "silence"]
+
+
+def test_omission_inherits_and_none_clears_without_touching_values():
+    table = te.Table(frame(), TitleStyle=te.TitleStyle(text="Model Performance", fontSize=22), ColumnStyle=te.ColumnStyle("n", digits=3))
+    assert table["presentation"]["TitleStyle"]["fontSize"] == 22
+    assert "flag" not in te.ColumnStyle("n", digits=3)["supplied"]
+    same = te.Update(table, ColumnStyle=te.ColumnStyle("n", digits=4))
+    assert same["presentation"]["ColumnStyle"]["n"]["digits"] == 4
+    assert same["presentation"]["TitleStyle"]["text"] == "Model Performance"
+    assert te.values_digest(same) == te.values_digest(table)
+    cleared = te.Update(same, ColumnStyle=te.ColumnStyle("n", digits=None), TitleStyle=None)
+    assert "n" not in cleared["presentation"]["ColumnStyle"]
+    assert cleared["presentation"]["TitleStyle"] == {}
+    assert te.values_digest(cleared) == te.values_digest(table)
+
+
+def test_conditional_rules_reject_inferred_authority_and_missing_is_not_zero():
+    with pytest.raises(te.TableError, match="CONDITIONAL_AUTHORITY"):
+        te.ConditionalStyle("n", "significant", 0.05)
+    with pytest.raises(te.TableError, match="THEME_UNKNOWN"):
+        te.Table(frame(), theme="light")
+    table = te.Table(
+        frame(),
+        ConditionalStyle=te.ConditionalStyle("n", "gt", 100, fill="#FF6E76"),
+        ColumnStyle=te.ColumnStyle("n", digits=0),
+    )
+    html = te.Render(table)
+    assert 'data-missing="true"' in html and "aria-label=\"missing\"" in html
+    assert ">0<" not in html.split("data-missing")[0][-20:]
+    assert "#100C2A" in html and "240" in html and "640px" in html and "prefers-reduced-motion" in html
+    assert "function rowAt" in html and "width: max-content" in html
+    assert "te-swatch" not in html and "te-palette" not in html
+    ruled = te.Table(pl.DataFrame({"n": [10, 20]}), ConditionalStyle=te.ConditionalStyle("n", "gt", 15, fill="#FF6E76"))
+    body = te.Render(ruled)
+    assert body.count('<td class="te-number" style="background:#FF6E76">20</td>') == 1
+
+
+def test_title_size_reaches_the_rendered_css():
+    table = te.Table(frame(), TitleStyle=te.TitleStyle(text="Model Performance", fontSize=22))
+    assert "--te-title-size: 22px" in te.Render(table)
+    assert "Model Performance" in te.Render(table)
+
+
+def test_save_open_export_round_trip(tmp_path):
+    table = te.Table(frame(), title="Kept", ColumnStyle=te.ColumnStyle("n", digits=0, header="Rows"), footnotes=["Supplied."])
+    path = tmp_path / "table.json"
+    te.Save(table, path)
+    raw = path.read_bytes()
+    assert raw.endswith(b"\n") and b"\r" not in raw
+    opened = te.Open(path)
+    assert opened["order"] == ["model", "n", "ok"]
+    assert opened["columns"]["n"] == [240, None]
+    assert te.values_digest(opened) == te.values_digest(table)
+    assert te.Render(opened) == te.Render(table)
+    csv_path = tmp_path / "rows.csv"
+    te.Export(table, csv_path, format="csv")
+    assert csv_path.read_text(encoding="utf-8").splitlines() == ["model,n,ok", "ridge,240,TRUE", "forest,,FALSE"]
+    with pytest.raises(te.TableError, match="TABLE_CONTRACT"):
+        te.Open(ROOT / "fixtures" / "records.json")
+    with pytest.raises(te.TableError, match="SAVE_DIRECTORY"):
+        te.Save(table, tmp_path)
+
+
+def test_theme_update_does_not_change_authoring_digest(tmp_path):
+    table = te.Table(
+        pl.DataFrame({"id": ["a1"], "amount": [0]}),
+        theme="nocturne",
+        authoring=te.Authoring("observations", "id", ["id"], ["Clinic owner r1"], ["A zero is not missing."]),
+    )
+    original = te.portable_digest(te.authoring_document(table))
+    styled = te.Update(table, theme="journal", ColumnStyle=te.ColumnStyle("amount", digits=1))
+    assert te.portable_digest(te.authoring_document(styled)) == original
+    assert te.values_digest(styled) == te.values_digest(table)
+    assert styled["columns"]["amount"] == [0]
+    with pytest.raises(te.TableError, match="AUTHORING_DATA"):
+        te.Update(styled, data=pl.DataFrame({"id": ["a1"], "amount": [1]}))
+    document = te.authoring_document(styled)
+    document = te.command(document, expected_revision=0, operation_id="rows", rows=["id"])
+    undone = te.command(document, expected_revision=1, operation_id="undo", action="undo")
+    replaced = te.replace_authoring(styled, undone)
+    assert te.portable_digest(te.authoring_document(replaced)) != original
+    assert te.values_digest(replaced) == te.values_digest(table)
+    te.Save(replaced, tmp_path / "authored.json")
+    reopened = te.Open(tmp_path / "authored.json")
+    assert te.portable_digest(te.authoring_document(reopened)) == te.portable_digest(te.authoring_document(replaced))
+
+
+def test_suppressed_cells_stay_distinct_from_missing(tmp_path):
+    table = te.Table(
+        pl.DataFrame({"id": ["a1", "a2"], "amount": [5, 0]}),
+        authoring=te.Authoring("observations", "id", ["id"], ["Owner"], ["Supplied."]),
+    )
+    source = te.annotate_source(
+        te.authoring_document(table)["sources"][0],
+        suppressions=[{"field": "amount", "row_id": te.cell("a2"), "reason": "small cell"}],
+    )
+    document = te.authoring_document(table)
+    document["sources"][0] = source
+    te.validate(document)
+    projected = te.project_authoring(te.replace_authoring(table, document))
+    assert projected["columns"]["amount"] == [5, None]
+    assert projected["suppressed"] == {"amount": [2]}
+    assert te.values_digest(projected) != te.values_digest(table)
+    html = te.Render(projected)
+    assert 'data-suppressed="true"' in html and ">suppressed<" in html
+    assert 'data-missing="true"' not in html
+    csv_path = tmp_path / "suppressed.csv"
+    te.Export(projected, csv_path, format="csv")
+    assert csv_path.read_text(encoding="utf-8").splitlines()[2] == "a2,"
+
+
+def test_derived_theme_does_not_mutate_the_builtin():
+    derived = te.Theme("room", extends="nocturne", TextStyle=te.TextStyle(fontSize=16))
+    assert te.theme_tokens("nocturne")["font_size"] == 14
+    assert te.theme_tokens(derived)["font_size"] == 16
+    assert te.theme_tokens(derived)["background"] == "#100C2A"
+    parent = te.Theme("nocturne")
+    assert parent["extends"] is None and parent["styles"] == []
+
+
+def test_currency_grouping_and_percent_are_explicit():
+    table = te.Table(
+        pl.DataFrame({"amount": [1250.5], "share": [0.125]}),
+        ColumnStyle=[
+            te.ColumnStyle("amount", currency="USD", digits=2, grouping=True),
+            te.ColumnStyle("share", percent=True, digits=1),
+        ],
+    )
+    html = te.Render(table)
+    assert "$1,250.50" in html and "12.5%" in html
+    with pytest.raises(te.TableError, match="CURRENCY_UNKNOWN"):
+        te.ColumnStyle("amount", currency="yen")
+
+
+def test_integer_archive_digest_is_stable_and_style_updates_reuse_it():
+    table = te.Table(
+        pl.DataFrame({"model": ["ridge", "forest"], "n": [240, None]}),
+        title="Model Performance",
+        ColumnStyle=te.ColumnStyle("n", digits=0, header="Rows"),
+        footnotes=["Supplied."],
+    )
+    assert te.values_digest(table) == "afc86eb084903fecfca25b02b7c8783e43f0341d17641ada160658df769bc72a"
+    assert te.values_digest(te.Update(table, theme="studio")) == te.values_digest(table)
+    changed = te.Update(table, data=pl.DataFrame({"model": ["ridge", "forest"], "n": [241, None]}))
+    assert te.values_digest(changed) != te.values_digest(table)
+
+
+def test_unstyled_numbers_follow_the_plain_contract():
+    table = te.Table(pl.DataFrame({"v": [1.0, 1.2, 1e-7, 1e-4, 1e12, 1234.0, -1000000.25, 0.0]}))
+    html = te.Render(table)
+    for text in ("1", "1.2", "1e-07", "0.0001", "1e+12", "1234", "-1000000.25", "0"):
+        assert f">{text}</td>" in html
+    assert ">1.0<" not in html
+
+
+def test_gallery_index_and_scientific_page_share_one_line_ending(tmp_path):
+    output = tmp_path / "gallery"
+    te.presentation_gallery(output)
+    index = (output / "index.html").read_bytes()
+    assert index.endswith(b"</html>\n") and b"\r" not in index
+    scientific = (output / "families" / "scientific.html").read_text(encoding="utf-8")
+    assert ">1</td>" in scientific and ">1.0<" not in scientific
+    assert scientific.endswith("</html>\n") and "\r" not in scientific
+    nocturne = (output / "theme-nocturne.html").read_text(encoding="utf-8")
+    assert "list-style: none" in nocturne and "<sup>1</sup>" in nocturne
+    assert "Series colors for nocturne" in nocturne and "#4992FF" in nocturne
+    assert "te-swatch" not in nocturne and "te-swatch" not in scientific
+    financial = (output / "families" / "financial.html").read_text(encoding="utf-8")
+    assert "$1,250.50" in financial and "te-palette" not in financial and "te-swatch" not in financial
+
+
+def test_table_styles_stay_beside_the_governed_presentation(tmp_path):
+    table = te.Table(
+        pl.DataFrame({"id": ["a1"], "amount": [1.25]}),
+        theme="nocturne",
+        TitleStyle=te.TitleStyle(text="Shown", fontSize=22),
+        ColumnStyle=te.ColumnStyle("amount", digits=2),
+        authoring=te.Authoring("observations", "id", ["id"], ["Owner"], ["Supplied."]),
+    )
+    before = te.portable_digest(te.authoring_document(table))
+    styled = te.Update(table, theme="journal", ColumnStyle=te.ColumnStyle("amount", digits=3))
+    document = te.authoring_document(styled)
+    assert te.portable_digest(document) == before
+    assert document["layout"]["presentation"] == {}
+    assert document["revision"] == 0
+    assert 'data-theme="journal"' in te.Render(styled) and "1.250" in te.Render(styled)
+    governed = te.style_table(document, expected_revision=0, operation_id="governed-style", theme="dark", title="Governed title")
+    assert governed["revision"] == 1
+    assert governed["layout"]["presentation"]["theme"] == "dark"
+    assert governed["layout"]["presentation"]["title"] == "Governed title"
+    replaced = te.replace_authoring(styled, governed)
+    assert replaced["presentation"]["theme"]["name"] == "journal"
+    assert replaced["presentation"]["ColumnStyle"]["amount"]["digits"] == 3
+    assert replaced["presentation"] is not governed["layout"]["presentation"]
+    rendered = te.Render(replaced)
+    assert 'data-theme="journal"' in rendered and "Governed title" not in rendered and "1.250" in rendered
+    projected = te.project_authoring(replaced)
+    assert projected["presentation"]["ColumnStyle"]["amount"]["digits"] == 3
+    assert te.authoring_document(projected)["layout"]["presentation"]["title"] == "Governed title"
+    assert te.portable_digest(te.authoring_document(projected)) == te.portable_digest(governed)
+    archive = tmp_path / "both.json"
+    te.Save(projected, archive)
+    opened = te.Open(archive)
+    assert opened["presentation"]["theme"]["name"] == "journal"
+    assert opened["authoring"]["layout"]["presentation"]["theme"] == "dark"
+    assert te.Render(opened) == te.Render(projected)
+    doc_path = tmp_path / "document.json"
+    te.save_document(te.authoring_document(projected), doc_path)
+    stored = doc_path.read_text(encoding="utf-8")
+    assert "journal" not in stored and '"theme":"dark"' in stored
+    assert 'data-theme="journal"' in te.Render(projected)

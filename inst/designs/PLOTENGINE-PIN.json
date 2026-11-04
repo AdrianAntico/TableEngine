@@ -1,0 +1,12 @@
+{
+  "branch": "codex/public-api-replacement",
+  "commit": "a44d2988333ed5a86762453b75086a9eb6221be2",
+  "contract": "plotengine.designs",
+  "default": "nocturne",
+  "repository": "AdrianAntico/PlotEngine",
+  "sha256": "ad9a548ea4a24b66cc23744bd55e389e2c4220e6557d0915c7b648992063eabe",
+  "source": "inst/designs/curated.json",
+  "themes": 32,
+  "tree": "3f63dfcdfa7078475b5881ed7ae11bba84d45aea",
+  "version": "1.0"
+}

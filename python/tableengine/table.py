@@ -1,0 +1,1350 @@
+"""Ordinary tables and the shared PlotEngine presentation contract.
+
+Construct, configure with typed styles, Update, Save, Open, and Export.
+Omitted arguments inherit. None clears. Built-in themes are the pinned
+PlotEngine catalog and are not rewritten by a derived theme.
+"""
+from __future__ import annotations
+
+import csv
+import hashlib
+import html
+import io
+import json
+import os
+import re
+import tempfile
+from datetime import date, datetime
+from pathlib import Path
+
+import polars as pl
+
+from .core import TableError, dataset, document, validate
+from .scientific import validate_annotations
+
+_UNSET = object()
+_PIN_COMMIT = "a44d2988333ed5a86762453b75086a9eb6221be2"
+_OPERATORS = ("gt", "gte", "lt", "lte", "eq", "neq", "between")
+_FORBIDDEN = {"significant", "significance", "favorable", "favourable", "good", "bad", "positive", "threshold"}
+_CURRENCY = {"USD": "$", "EUR": "€", "GBP": "£"}
+_ALIGNS = {"left", "right", "center"}
+_GRID = {"solid", "dashed", "dotted"}
+_FONT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ,\-]*$")
+_CATALOG = None
+_PIN = None
+
+
+def _pin():
+    global _PIN
+    if _PIN is None:
+        _PIN = json.loads(Path(__file__).with_name("PLOTENGINE-PIN.json").read_text(encoding="utf-8"))
+    return _PIN
+
+
+def _catalog():
+    global _CATALOG
+    if _CATALOG is None:
+        path = Path(__file__).with_name("plotengine-curated-1.0.json")
+        pin = _pin()
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != pin["sha256"]:
+            raise TableError("DESIGN_PIN")
+        catalog = json.loads(raw.decode("utf-8"))
+        if catalog.get("contract") != "plotengine.designs" or len(catalog.get("entries", {})) != 32:
+            raise TableError("DESIGN_PIN")
+        _CATALOG = catalog
+    return _CATALOG
+
+
+def theme_names():
+    """The 32 maintained PlotEngine theme names, in catalog order."""
+    return list(_catalog()["entries"])
+
+
+def table_defaults():
+    pin = _pin()
+    return {
+        "theme": "nocturne",
+        "density": "comfortable",
+        "numeric_align": "right",
+        "text_align": "left",
+        "missing_display": "missing",
+        "suppressed_display": "suppressed",
+        "currency_digits": 2,
+        "design_commit": pin["commit"],
+        "design_sha256": pin["sha256"],
+        "chart_grid_translation": "A table always draws a 1px separator in the theme grid color. chart_grid records whether the chart itself showed that line.",
+        "never_inferred": [
+            "aggregation authority",
+            "currency conversion",
+            "favorable outcome",
+            "significance",
+            "suppression",
+            "thresholds",
+            "uncertainty intervals",
+            "units",
+        ],
+    }
+
+
+def _style(constructor, pairs):
+    supplied = {}
+    for key, value in pairs:
+        if value is _UNSET:
+            continue
+        supplied[key] = value
+    return {"constructor": constructor, "supplied": supplied}
+
+
+def _color(value, optional=False):
+    if value is None and optional:
+        return None
+    if not isinstance(value, str) or not (
+        len(value) in (4, 7) and value.startswith("#") and all(c in "0123456789abcdefABCDEF" for c in value[1:])
+    ):
+        raise TableError("COLOR_VALUE")
+    return value
+
+
+def _font_size(value, low, high):
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int) or not low <= value <= high:
+        raise TableError("FONT_SIZE")
+    return value
+
+
+def _font_family(value):
+    if value is None:
+        return None
+    if not isinstance(value, str) or _FONT.fullmatch(value) is None:
+        raise TableError("FONT_FAMILY")
+    return value
+
+
+def _flag(value):
+    if value is not None and not isinstance(value, bool):
+        raise TableError("FORMAT_FLAG")
+    return value
+
+
+def _weight(value):
+    if value is not None and value not in (400, 500, 600, 700):
+        raise TableError("FONT_WEIGHT")
+    return value
+
+
+def TitleStyle(text=_UNSET, subtext=_UNSET, fontSize=_UNSET, fontFamily=_UNSET, fontWeight=_UNSET, color=_UNSET, backgroundColor=_UNSET):
+    if fontSize is not _UNSET:
+        fontSize = _font_size(fontSize, 12, 48)
+    if color is not _UNSET:
+        color = _color(color, optional=True)
+    if backgroundColor is not _UNSET:
+        backgroundColor = _color(backgroundColor, optional=True)
+    if fontFamily is not _UNSET:
+        fontFamily = _font_family(fontFamily)
+    if fontWeight is not _UNSET:
+        fontWeight = _weight(fontWeight)
+    return _style("TitleStyle", (
+        ("text", text), ("subtext", subtext), ("fontSize", fontSize), ("fontFamily", fontFamily),
+        ("fontWeight", fontWeight), ("color", color), ("backgroundColor", backgroundColor),
+    ))
+
+
+def TextStyle(fontFamily=_UNSET, fontSize=_UNSET, color=_UNSET):
+    if fontSize is not _UNSET:
+        fontSize = _font_size(fontSize, 10, 32)
+    if color is not _UNSET:
+        color = _color(color, optional=True)
+    if fontFamily is not _UNSET:
+        fontFamily = _font_family(fontFamily)
+    return _style("TextStyle", (("fontFamily", fontFamily), ("fontSize", fontSize), ("color", color)))
+
+
+def ColumnStyle(column, digits=_UNSET, percent=_UNSET, scientific=_UNSET, date=_UNSET, grouping=_UNSET, width=_UNSET, align=_UNSET, header=_UNSET, fontFamily=_UNSET, fontSize=_UNSET, color=_UNSET, currency=_UNSET):
+    if not isinstance(column, str) or not column:
+        raise TableError("COLUMN_UNKNOWN")
+    if digits is not _UNSET and digits is not None and (isinstance(digits, bool) or not isinstance(digits, int) or not 0 <= digits <= 12):
+        raise TableError("DIGITS")
+    if align is not _UNSET and align is not None and align not in _ALIGNS:
+        raise TableError("ALIGN")
+    if width is not _UNSET and width is not None and (isinstance(width, bool) or not isinstance(width, int) or not 48 <= width <= 1200):
+        raise TableError("WIDTH")
+    if currency is not _UNSET and currency is not None and currency not in _CURRENCY:
+        raise TableError("CURRENCY_UNKNOWN")
+    if fontFamily is not _UNSET:
+        fontFamily = _font_family(fontFamily)
+    if percent is not _UNSET:
+        percent = _flag(percent)
+    if scientific is not _UNSET:
+        scientific = _flag(scientific)
+    if date is not _UNSET:
+        date = _flag(date)
+    if grouping is not _UNSET:
+        grouping = _flag(grouping)
+    if fontSize is not _UNSET:
+        fontSize = _font_size(fontSize, 10, 32)
+    if color is not _UNSET:
+        color = _color(color, optional=True)
+    return _style("ColumnStyle", (
+        ("column", column), ("digits", digits), ("percent", percent), ("scientific", scientific),
+        ("date", date), ("grouping", grouping), ("width", width), ("align", align), ("header", header),
+        ("fontFamily", fontFamily), ("fontSize", fontSize), ("color", color), ("currency", currency),
+    ))
+
+
+def HeaderStyle(column=_UNSET, fill=_UNSET, color=_UNSET, fontSize=_UNSET, fontWeight=_UNSET, align=_UNSET):
+    if fill is not _UNSET:
+        fill = _color(fill, optional=True)
+    if color is not _UNSET:
+        color = _color(color, optional=True)
+    if fontSize is not _UNSET:
+        fontSize = _font_size(fontSize, 10, 32)
+    if align is not _UNSET and align is not None and align not in _ALIGNS:
+        raise TableError("ALIGN")
+    if fontWeight is not _UNSET:
+        fontWeight = _weight(fontWeight)
+    return _style("HeaderStyle", (
+        ("column", column), ("fill", fill), ("color", color), ("fontSize", fontSize),
+        ("fontWeight", fontWeight), ("align", align),
+    ))
+
+
+def CellStyle(row, column, fill=_UNSET, color=_UNSET, note=_UNSET):
+    if isinstance(row, bool) or not isinstance(row, int) or row < 1:
+        raise TableError("CELL_ROW")
+    if not isinstance(column, str) or not column:
+        raise TableError("COLUMN_UNKNOWN")
+    if fill is not _UNSET:
+        fill = _color(fill, optional=True)
+    if color is not _UNSET:
+        color = _color(color, optional=True)
+    return _style("CellStyle", (("row", row), ("column", column), ("fill", fill), ("color", color), ("note", note)))
+
+
+def ConditionalStyle(column, comparison, value, fill=_UNSET, color=_UNSET, clear=False):
+    if not isinstance(column, str) or not column:
+        raise TableError("COLUMN_UNKNOWN")
+    if not isinstance(comparison, str) or comparison.lower() in _FORBIDDEN:
+        raise TableError("CONDITIONAL_AUTHORITY")
+    if comparison not in _OPERATORS:
+        raise TableError("CONDITIONAL_COMPARISON")
+    if comparison == "between":
+        if isinstance(value, tuple):
+            value = list(value)
+        if not isinstance(value, list) or len(value) != 2 or any(isinstance(item, bool) or not isinstance(item, (int, float)) for item in value):
+            raise TableError("CONDITIONAL_COMPARISON")
+    if fill is not _UNSET:
+        fill = _color(fill, optional=True)
+    if color is not _UNSET:
+        color = _color(color, optional=True)
+    if not isinstance(clear, bool):
+        raise TableError("FORMAT_FLAG")
+    return _style("ConditionalStyle", (
+        ("column", column), ("comparison", comparison), ("value", value), ("fill", fill), ("color", color), ("clear", clear),
+    ))
+
+
+def FootnoteStyle(text, marker=_UNSET):
+    if not isinstance(text, str) or not text:
+        raise TableError("FOOTNOTE_TEXT")
+    return _style("FootnoteStyle", (("text", text), ("marker", marker)))
+
+
+def AnnotationStyle(text, column=_UNSET):
+    if not isinstance(text, str) or not text:
+        raise TableError("ANNOTATION_TEXT")
+    return _style("AnnotationStyle", (("text", text), ("column", column)))
+
+
+def UncertaintyStyle(estimate, lower, upper, digits=_UNSET):
+    for name in (estimate, lower, upper):
+        if not isinstance(name, str) or not name:
+            raise TableError("UNCERTAINTY_COLUMN")
+    if digits is not _UNSET and digits is not None and (isinstance(digits, bool) or not isinstance(digits, int) or not 0 <= digits <= 12):
+        raise TableError("DIGITS")
+    return _style("UncertaintyStyle", (("estimate", estimate), ("lower", lower), ("upper", upper), ("digits", digits)))
+
+
+def HierarchyStyle(column):
+    if not isinstance(column, str) or not column:
+        raise TableError("HIERARCHY_COLUMN")
+    return _style("HierarchyStyle", (("column", column),))
+
+
+def Authoring(id, key, grain, lineage, qualifications, coverage="complete", field_metadata=None, document_id="table"):
+    if not all(isinstance(item, str) and item for item in (id, key, document_id)):
+        raise TableError("AUTHORING_REQUIRED")
+    return {
+        "constructor": "Authoring",
+        "supplied": {
+            "id": id,
+            "key": key,
+            "grain": grain,
+            "lineage": lineage,
+            "qualifications": qualifications,
+            "coverage": coverage,
+            "field_metadata": field_metadata,
+            "document_id": document_id,
+        },
+    }
+
+
+def _radius(native):
+    css = ((native.get("tooltip") or {}).get("extraCssText") or "")
+    marker = "border-radius:"
+    if marker not in css:
+        return 0
+    number = ""
+    for char in css.split(marker, 1)[1]:
+        if char.isdigit():
+            number += char
+        elif number:
+            break
+    return int(number) if number else 0
+
+
+def _entry(name):
+    entries = _catalog()["entries"]
+    if name not in entries:
+        raise TableError("THEME_UNKNOWN")
+    return entries[name]
+
+
+def theme_tokens(name="nocturne"):
+    """Table translation of one pinned PlotEngine theme. Colors are copied, not invented."""
+    if isinstance(name, dict) and name.get("constructor") == "Theme":
+        overlay = name
+        parent = overlay.get("extends") or overlay["name"]
+    else:
+        overlay = None
+        parent = name
+    entry = _entry(parent)
+    native = entry["native"]
+    settings = entry["settings"]
+    text = native.get("textStyle") or {}
+    title = (native.get("title") or {}).get("textStyle") or {}
+    sub = (native.get("title") or {}).get("subtextStyle") or {}
+    axis = native.get("yAxis") or {}
+    split = axis.get("splitLine") or {}
+    line = split.get("lineStyle") or {}
+    pointer = (((native.get("tooltip") or {}).get("axisPointer") or {}).get("lineStyle") or {})
+    palette = list(native.get("color") or settings.get("colors") or [])
+    grid_style = line.get("type") or "solid"
+    if grid_style not in _GRID:
+        grid_style = "solid"
+    tokens = {
+        "name": parent if overlay is None else overlay["name"],
+        "extends": None if overlay is None else overlay.get("extends"),
+        "background": native.get("backgroundColor"),
+        "foreground": text.get("color"),
+        "muted": sub.get("color") or text.get("color"),
+        "label": (axis.get("axisLabel") or {}).get("color") or text.get("color"),
+        "title_color": title.get("color") or text.get("color"),
+        "title_size": int(title.get("fontSize") or text.get("fontSize") or 16),
+        "title_weight": int(title.get("fontWeight") or 600),
+        "font_family": text.get("fontFamily") or settings.get("font_family"),
+        "font_size": int(text.get("fontSize") or settings.get("font_size") or 14),
+        "palette": palette,
+        "grid": line.get("color") or "#888888",
+        "grid_style": grid_style,
+        "chart_grid": bool(split.get("show", True)),
+        "surface": (native.get("tooltip") or {}).get("backgroundColor") or native.get("backgroundColor"),
+        "border": (native.get("tooltip") or {}).get("borderColor") or line.get("color"),
+        "emphasis": palette[0] if palette else text.get("color"),
+        "focus": pointer.get("color") or (palette[0] if palette else text.get("color")),
+        "dark": bool(native.get("darkMode")),
+        "padding_x": int((native.get("title") or {}).get("left") or 16),
+        "padding_y": int((native.get("title") or {}).get("top") or 16),
+        "radius": _radius(native),
+        "design_commit": _PIN_COMMIT,
+    }
+    if overlay:
+        for style in overlay.get("styles") or []:
+            supplied = style["supplied"]
+            if style["constructor"] == "TitleStyle":
+                if supplied.get("fontSize") is not None:
+                    tokens["title_size"] = supplied["fontSize"]
+                if supplied.get("fontWeight") is not None:
+                    tokens["title_weight"] = supplied["fontWeight"]
+                if supplied.get("color") is not None:
+                    tokens["title_color"] = supplied["color"]
+                if supplied.get("fontFamily") is not None:
+                    tokens["font_family"] = supplied["fontFamily"]
+            if style["constructor"] == "TextStyle":
+                if supplied.get("fontSize") is not None:
+                    tokens["font_size"] = supplied["fontSize"]
+                if supplied.get("color") is not None:
+                    tokens["foreground"] = supplied["color"]
+                if supplied.get("fontFamily") is not None:
+                    tokens["font_family"] = supplied["fontFamily"]
+    return tokens
+
+
+def Theme(name="nocturne", extends=_UNSET, TitleStyle=_UNSET, TextStyle=_UNSET, ColumnStyle=_UNSET, HeaderStyle=_UNSET):
+    if isinstance(name, dict) and name.get("constructor") == "Theme":
+        if any(item is not _UNSET for item in (extends, TitleStyle, TextStyle, ColumnStyle, HeaderStyle)):
+            raise TableError("THEME_PARENT")
+        return name
+    if extends is _UNSET:
+        extends = None
+    parent_name = None
+    styles = []
+    if isinstance(extends, dict) and extends.get("constructor") == "Theme":
+        parent_name = extends["name"]
+        styles.extend(extends.get("styles") or [])
+    elif isinstance(extends, str):
+        parent_name = extends
+    elif extends is not None:
+        raise TableError("THEME_UNKNOWN")
+    base = parent_name or name
+    _entry(base)
+    for item in (TitleStyle, TextStyle, ColumnStyle, HeaderStyle):
+        if item is _UNSET or item is None:
+            continue
+        if not isinstance(item, dict) or item.get("constructor") not in {"TitleStyle", "TextStyle", "ColumnStyle", "HeaderStyle"}:
+            raise TableError("STYLE_OBJECT")
+        styles.append(item)
+    if parent_name is None and not styles:
+        return {"constructor": "Theme", "name": name, "extends": None, "styles": []}
+    return {"constructor": "Theme", "name": name, "extends": base, "styles": styles}
+
+
+def _as_frame(data):
+    if isinstance(data, pl.DataFrame):
+        frame = data
+    elif isinstance(data, dict):
+        frame = pl.DataFrame(data)
+    else:
+        raise TableError("TABLE_DATA")
+    if frame.width < 1:
+        raise TableError("TABLE_DATA")
+    if len(set(frame.columns)) != frame.width:
+        raise TableError("TABLE_COLUMNS")
+    return frame
+
+
+def _column_type(dtype):
+    text = str(dtype)
+    if dtype == pl.Boolean:
+        return "logical"
+    if dtype.is_integer():
+        return "integer"
+    if dtype.is_float():
+        return "number"
+    if dtype == pl.Date:
+        return "date"
+    if dtype == pl.Datetime:
+        return "datetime"
+    if "String" in text or "Utf8" in text or "Categorical" in text:
+        return "character"
+    return "character"
+
+
+def _python_value(value, kind):
+    if value is None:
+        return None
+    if kind == "logical":
+        return bool(value)
+    if kind == "integer":
+        return int(value)
+    if kind == "number":
+        if isinstance(value, float) and value != value or value in (float("inf"), float("-inf")):
+            raise TableError("NONFINITE")
+        return float(value)
+    if kind == "date":
+        return value.isoformat() if hasattr(value, "isoformat") else str(value)
+    if kind == "datetime":
+        if isinstance(value, datetime):
+            return value.astimezone().isoformat()
+        return str(value)
+    return str(value)
+
+
+def _frame_payload(frame):
+    columns = {}
+    types = {}
+    for name, dtype in zip(frame.columns, frame.dtypes):
+        kind = _column_type(dtype)
+        types[name] = kind
+        columns[name] = [_python_value(value, kind) for value in frame[name].to_list()]
+    return columns, types, list(frame.columns)
+
+
+def _styles_of(items):
+    if items is _UNSET:
+        return []
+    if items is None:
+        return None
+    if isinstance(items, dict) and "constructor" in items:
+        return [items]
+    if isinstance(items, (list, tuple)) and all(isinstance(item, dict) and "constructor" in item for item in items):
+        return list(items)
+    raise TableError("STYLE_OBJECT")
+
+
+def _blank_presentation(theme):
+    return {
+        "theme": theme if isinstance(theme, dict) else Theme(theme),
+        "title": None,
+        "subtitle": None,
+        "caption": None,
+        "density": "comfortable",
+        "TitleStyle": {},
+        "TextStyle": {},
+        "ColumnStyle": {},
+        "HeaderStyle": {"*": {}},
+        "CellStyle": {},
+        "ConditionalStyle": [],
+        "FootnoteStyle": [],
+        "AnnotationStyle": [],
+        "UncertaintyStyle": None,
+        "HierarchyStyle": None,
+    }
+
+
+def _apply_styles(presentation, styles):
+    if not styles:
+        return
+    for style in styles:
+        name = style["constructor"]
+        supplied = dict(style["supplied"])
+        if name == "TitleStyle":
+            _merge_map(presentation["TitleStyle"], supplied)
+        elif name == "TextStyle":
+            _merge_map(presentation["TextStyle"], supplied)
+        elif name == "ColumnStyle":
+            column = supplied.get("column")
+            if not column:
+                raise TableError("COLUMN_UNKNOWN")
+            slot = presentation["ColumnStyle"].setdefault(column, {"column": column})
+            _merge_map(slot, supplied)
+            if set(slot) <= {"column"}:
+                presentation["ColumnStyle"].pop(column, None)
+        elif name == "HeaderStyle":
+            key = supplied.get("column") or "*"
+            slot = presentation["HeaderStyle"].setdefault(key, {})
+            _merge_map(slot, supplied)
+        elif name == "CellStyle":
+            key = f"{supplied['row']}:{supplied['column']}"
+            slot = presentation["CellStyle"].setdefault(key, {"row": supplied["row"], "column": supplied["column"]})
+            _merge_map(slot, supplied)
+        elif name == "ConditionalStyle":
+            kept = [rule for rule in presentation["ConditionalStyle"] if not _same_rule(rule, supplied)]
+            if supplied.get("clear") is True:
+                presentation["ConditionalStyle"] = kept
+            else:
+                kept.append({k: v for k, v in supplied.items() if k != "clear" and v is not None})
+                presentation["ConditionalStyle"] = kept
+        elif name == "AnnotationStyle":
+            presentation["AnnotationStyle"].append(supplied)
+        elif name == "UncertaintyStyle":
+            presentation["UncertaintyStyle"] = supplied
+        elif name == "HierarchyStyle":
+            presentation["HierarchyStyle"] = supplied
+        else:
+            raise TableError("STYLE_OBJECT")
+
+
+def _merge_map(slot, supplied):
+    for key, value in supplied.items():
+        if value is None:
+            slot.pop(key, None)
+        else:
+            slot[key] = value
+
+
+def _same_rule(rule, supplied):
+    return rule.get("column") == supplied.get("column") and rule.get("comparison") == supplied.get("comparison") and rule.get("value") == supplied.get("value")
+
+
+def _check_columns(presentation, names):
+    known = set(names)
+    for column in presentation["ColumnStyle"]:
+        if column not in known:
+            raise TableError("COLUMN_UNKNOWN")
+    for cell in presentation["CellStyle"].values():
+        if cell["column"] not in known:
+            raise TableError("COLUMN_UNKNOWN")
+    for rule in presentation["ConditionalStyle"]:
+        if rule["column"] not in known:
+            raise TableError("COLUMN_UNKNOWN")
+    hierarchy = presentation["HierarchyStyle"]
+    if hierarchy and hierarchy["column"] not in known:
+        raise TableError("HIERARCHY_COLUMN")
+    uncertainty = presentation["UncertaintyStyle"]
+    if uncertainty:
+        for key in ("estimate", "lower", "upper"):
+            if uncertainty[key] not in known:
+                raise TableError("UNCERTAINTY_COLUMN")
+
+
+def _authoring_document(frame, authoring):
+    if authoring is None:
+        return None
+    if not isinstance(authoring, dict) or authoring.get("constructor") != "Authoring":
+        raise TableError("AUTHORING_REQUIRED")
+    supplied = authoring["supplied"]
+    source = dataset(
+        frame,
+        id=supplied["id"],
+        key=supplied["key"],
+        grain=supplied["grain"],
+        lineage=supplied["lineage"],
+        qualifications=supplied["qualifications"],
+        coverage=supplied["coverage"],
+        field_metadata=supplied["field_metadata"],
+    )
+    return document([source], id=supplied["document_id"])
+
+
+def _digest(columns, order, suppressed, types):
+    payload = {"columns": columns, "order": order, "suppressed": suppressed, "types": types}
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
+def _finish(columns, types, order, suppressed, presentation, authoring, values_digest=None):
+    _check_columns(presentation, order)
+    if values_digest is None:
+        values_digest = _digest(columns, order, suppressed, types)
+    return {
+        "constructor": "Table",
+        "contract": "tableengine.table",
+        "version": "1",
+        "columns": columns,
+        "order": order,
+        "types": types,
+        "suppressed": suppressed,
+        "presentation": presentation,
+        "authoring": authoring,
+        "values_digest": values_digest,
+    }
+
+
+def _prepare_notes(notes):
+    prepared = []
+    for index, note in enumerate(notes):
+        supplied = dict(note["supplied"])
+        supplied["marker_supplied"] = "marker" in supplied and supplied.get("marker") is not None
+        if not supplied["marker_supplied"]:
+            supplied["marker"] = str(index + 1)
+        prepared.append(supplied)
+    return prepared
+
+
+def Table(data, theme="nocturne", title=None, subtitle=None, caption=None, density="comfortable", footnotes=None, TitleStyle=_UNSET, TextStyle=_UNSET, ColumnStyle=_UNSET, HeaderStyle=_UNSET, CellStyle=_UNSET, ConditionalStyle=_UNSET, FootnoteStyle=_UNSET, AnnotationStyle=_UNSET, UncertaintyStyle=_UNSET, HierarchyStyle=_UNSET, authoring=None):
+    if density not in ("comfortable", "compact"):
+        raise TableError("DENSITY")
+    if footnotes is not None and FootnoteStyle is not _UNSET:
+        raise TableError("FOOTNOTE_CONFLICT")
+    frame = _as_frame(data)
+    presentation = _blank_presentation(theme if isinstance(theme, dict) else Theme(theme))
+    presentation["title"] = title
+    presentation["subtitle"] = subtitle
+    presentation["caption"] = caption
+    presentation["density"] = density
+    for group in (TitleStyle, TextStyle, ColumnStyle, HeaderStyle, CellStyle, ConditionalStyle, AnnotationStyle, UncertaintyStyle, HierarchyStyle):
+        parsed = _styles_of(group)
+        if parsed:
+            _apply_styles(presentation, parsed)
+    if footnotes is not None:
+        if not isinstance(footnotes, (list, tuple)) or not all(isinstance(item, str) and item for item in footnotes):
+            raise TableError("FOOTNOTE_TEXT")
+        presentation["FootnoteStyle"] = [{"text": item, "marker": str(index + 1), "marker_supplied": False} for index, item in enumerate(footnotes)]
+    else:
+        presentation["FootnoteStyle"] = _prepare_notes(_styles_of(FootnoteStyle) or [])
+    return _finish(*_frame_payload(frame), {}, presentation, _authoring_document(frame, authoring))
+
+
+def Update(table, data=_UNSET, theme=_UNSET, title=_UNSET, subtitle=_UNSET, caption=_UNSET, density=_UNSET, TitleStyle=_UNSET, TextStyle=_UNSET, ColumnStyle=_UNSET, HeaderStyle=_UNSET, CellStyle=_UNSET, ConditionalStyle=_UNSET, FootnoteStyle=_UNSET, AnnotationStyle=_UNSET, UncertaintyStyle=_UNSET, HierarchyStyle=_UNSET):
+    if not isinstance(table, dict) or table.get("constructor") != "Table":
+        raise TableError("UPDATE_OBJECT")
+    presentation = json.loads(json.dumps(table["presentation"]))
+    columns, types, order, suppressed = table["columns"], table["types"], list(table["order"]), json.loads(json.dumps(table["suppressed"]))
+    authoring = table["authoring"]
+    if data is not _UNSET:
+        if authoring is not None:
+            raise TableError("AUTHORING_DATA")
+        columns, types, order = _frame_payload(_as_frame(data))
+        suppressed = {}
+    if theme is not _UNSET:
+        presentation["theme"] = theme if isinstance(theme, dict) else Theme(theme)
+    if title is not _UNSET:
+        presentation["title"] = title
+    if subtitle is not _UNSET:
+        presentation["subtitle"] = subtitle
+    if caption is not _UNSET:
+        presentation["caption"] = caption
+    if density is not _UNSET:
+        if density not in ("comfortable", "compact"):
+            raise TableError("DENSITY")
+        presentation["density"] = density
+    for name, group in (
+        ("TitleStyle", TitleStyle), ("TextStyle", TextStyle), ("ColumnStyle", ColumnStyle),
+        ("HeaderStyle", HeaderStyle), ("CellStyle", CellStyle), ("ConditionalStyle", ConditionalStyle),
+        ("AnnotationStyle", AnnotationStyle), ("UncertaintyStyle", UncertaintyStyle), ("HierarchyStyle", HierarchyStyle),
+    ):
+        if group is _UNSET:
+            continue
+        if group is None:
+            presentation[name] = {
+                "TitleStyle": {}, "TextStyle": {}, "ColumnStyle": {}, "HeaderStyle": {"*": {}},
+                "CellStyle": {}, "ConditionalStyle": [], "AnnotationStyle": [],
+                "UncertaintyStyle": None, "HierarchyStyle": None,
+            }[name]
+            continue
+        _apply_styles(presentation, _styles_of(group))
+    if FootnoteStyle is not _UNSET:
+        presentation["FootnoteStyle"] = [] if FootnoteStyle is None else _prepare_notes(_styles_of(FootnoteStyle))
+    kept = table["values_digest"] if data is _UNSET else None
+    return _finish(columns, types, order, suppressed, presentation, authoring, kept)
+
+
+def authoring_document(table):
+    if not isinstance(table, dict) or table.get("authoring") is None:
+        raise TableError("AUTHORING_REQUIRED")
+    return table["authoring"]
+
+
+def replace_authoring(table, authored):
+    if not isinstance(table, dict) or table.get("constructor") != "Table":
+        raise TableError("UPDATE_OBJECT")
+    validate(authored)
+    current = table.get("authoring")
+    if current is not None and authored.get("id") != current.get("id"):
+        raise TableError("AUTHORING_IDENTITY")
+    updated = dict(table)
+    updated["authoring"] = authored
+    return updated
+
+
+def project_authoring(table):
+    """Refresh displayed columns from the governed document without changing presentation."""
+    authored = authoring_document(table)
+    source = authored["sources"][0]
+    validate_annotations(source)
+    fields = [field["id"] for field in source["fields"]]
+    columns = {field: [] for field in fields}
+    suppressed = {}
+    kinds = {field: set() for field in fields}
+    for row_index, row in enumerate(source["rows"], start=1):
+        for field in fields:
+            cell = row["values"][field]
+            kind = cell["type"]
+            if kind == "suppressed":
+                columns[field].append(None)
+                suppressed.setdefault(field, []).append(row_index)
+            elif kind == "missing":
+                columns[field].append(None)
+            elif kind == "integer":
+                columns[field].append(int(cell["raw"]))
+                kinds[field].add(kind)
+            elif kind == "number":
+                columns[field].append(float(cell["raw"]))
+                kinds[field].add(kind)
+            elif kind == "boolean":
+                columns[field].append(cell["raw"] == "true")
+                kinds[field].add(kind)
+            else:
+                columns[field].append(None if cell.get("raw") is None else str(cell["raw"]))
+                kinds[field].add(kind)
+    types = {}
+    for field in fields:
+        seen = kinds[field]
+        previous = table["types"].get(field)
+        if not seen:
+            types[field] = previous or "character"
+        elif seen <= {"integer"}:
+            types[field] = "integer"
+        elif seen <= {"integer", "number"}:
+            types[field] = "number"
+        elif seen <= {"boolean"}:
+            types[field] = "logical"
+        elif seen <= {"string"} and previous == "date":
+            types[field] = "date"
+        else:
+            types[field] = "character"
+    return _finish(columns, types, fields, suppressed, table["presentation"], authored)
+
+
+def _resolved_tokens(presentation):
+    tokens = theme_tokens(presentation["theme"])
+    title = presentation.get("TitleStyle") or {}
+    text = presentation.get("TextStyle") or {}
+    if title.get("fontSize") is not None:
+        tokens["title_size"] = title["fontSize"]
+    if title.get("fontWeight") is not None:
+        tokens["title_weight"] = title["fontWeight"]
+    if title.get("color") is not None:
+        tokens["title_color"] = title["color"]
+    if text.get("fontSize") is not None:
+        tokens["font_size"] = text["fontSize"]
+    if text.get("color") is not None:
+        tokens["foreground"] = text["color"]
+    if text.get("fontFamily") is not None:
+        tokens["font_family"] = text["fontFamily"]
+    return tokens
+
+
+def Inspect(table):
+    if not isinstance(table, dict) or table.get("constructor") != "Table":
+        raise TableError("UPDATE_OBJECT")
+    tokens = _resolved_tokens(table["presentation"])
+    presentation = table["presentation"]
+    return {
+        "nrow": len(table["columns"][table["order"][0]]),
+        "ncol": len(table["order"]),
+        "columns": list(table["order"]),
+        "theme": tokens["name"],
+        "extends": tokens["extends"],
+        "density": presentation["density"],
+        "supplied_title": presentation["TitleStyle"],
+        "supplied_columns": presentation["ColumnStyle"],
+        "conditional_rules": len(presentation["ConditionalStyle"]),
+        "authoring": table["authoring"] is not None,
+        "values_digest": table["values_digest"],
+        "contrast_body": round(_contrast(tokens["foreground"], tokens["background"]), 2),
+        "contrast_muted": round(_contrast(tokens["muted"], tokens["background"]), 2),
+        "design_commit": tokens["design_commit"],
+        "background": tokens["background"],
+        "chart_grid": tokens["chart_grid"],
+    }
+
+
+def _channel(hex_color):
+    hex_color = hex_color.lstrip("#")
+    if len(hex_color) == 3:
+        hex_color = "".join(ch * 2 for ch in hex_color)
+    return tuple(int(hex_color[i:i + 2], 16) / 255 for i in (0, 2, 4))
+
+
+def _luminance(hex_color):
+    def linear(channel):
+        return channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
+    red, green, blue = _channel(hex_color)
+    return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+
+
+def _contrast(foreground, background):
+    hi, lo = sorted((_luminance(foreground), _luminance(background)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _group_digits(text):
+    sign = "-" if text.startswith("-") else ""
+    body = text[1:] if sign else text
+    whole, dot, frac = body.partition(".")
+    grouped = []
+    while whole:
+        grouped.append(whole[-3:])
+        whole = whole[:-3]
+    return sign + ",".join(reversed(grouped)) + (dot + frac if dot else "")
+
+
+def _display_number(value, style):
+    digits = style.get("digits")
+    if style.get("currency") and digits is None:
+        digits = table_defaults()["currency_digits"]
+    number = float(value)
+    if style.get("percent") is True:
+        number *= 100.0
+    if style.get("scientific") is True:
+        precision = 6 if digits is None else digits
+        text = format(number, f".{precision}e")
+    elif digits is not None:
+        text = f"{number:.{digits}f}"
+    elif isinstance(value, int) and not isinstance(value, bool):
+        text = str(value)
+    elif number == 0:
+        text = "0"
+    else:
+        text = format(number, ".12g")
+    if style.get("grouping") is True and style.get("scientific") is not True:
+        text = _group_digits(text)
+    if style.get("percent") is True:
+        text += "%"
+    currency = style.get("currency")
+    if currency:
+        sign = "-" if text.startswith("-") else ""
+        body = text[1:] if sign else text
+        text = f"{sign}{_CURRENCY[currency]}{body}"
+    return text
+
+
+def _matches(value, comparison, expected):
+    if value is None or isinstance(value, bool):
+        return False
+    try:
+        if comparison == "between":
+            return expected[0] <= value <= expected[1]
+        if comparison == "gt":
+            return value > expected
+        if comparison == "gte":
+            return value >= expected
+        if comparison == "lt":
+            return value < expected
+        if comparison == "lte":
+            return value <= expected
+        if comparison == "eq":
+            return value == expected
+        if comparison == "neq":
+            return value != expected
+    except TypeError as exc:
+        raise TableError("CONDITIONAL_COMPARISON") from exc
+    raise TableError("CONDITIONAL_COMPARISON")
+
+
+def _cell_text(table, column, row_index, value):
+    style = table["presentation"]["ColumnStyle"].get(column, {})
+    kind = table["types"][column]
+    if value is None:
+        return None
+    if style.get("date") is True and isinstance(value, str):
+        return value.split("T", 1)[0]
+    if kind in ("integer", "number") and any(key in style for key in ("digits", "percent", "scientific", "currency", "grouping")):
+        return _display_number(value, style)
+    uncertainty = table["presentation"]["UncertaintyStyle"]
+    if uncertainty and column == uncertainty["estimate"] and kind in ("integer", "number"):
+        lower = table["columns"][uncertainty["lower"]][row_index]
+        upper = table["columns"][uncertainty["upper"]][row_index]
+        digits = uncertainty.get("digits")
+        rule = {"digits": digits} if digits is not None else {}
+        if lower is None or upper is None:
+            return _display_number(value, rule)
+        return f"{_display_number(value, rule)} ({_display_number(lower, rule)}, {_display_number(upper, rule)})"
+    if kind == "logical":
+        return "TRUE" if value else "FALSE"
+    if kind in ("integer", "number"):
+        return _display_number(value, style)
+    return str(value)
+
+
+def _css(tokens, density):
+    scale = 0.62 if density == "compact" else 1
+    pad_x = max(8, round(tokens["padding_x"] * scale))
+    pad_y = max(6, round(tokens["padding_y"] * scale * 0.45))
+    return f""":root {{
+  --te-background: {tokens['background']};
+  --te-foreground: {tokens['foreground']};
+  --te-muted: {tokens['muted']};
+  --te-label: {tokens['label']};
+  --te-title: {tokens['title_color']};
+  --te-title-size: {tokens['title_size']}px;
+  --te-title-weight: {tokens['title_weight']};
+  --te-font: {tokens['font_family']};
+  --te-font-size: {tokens['font_size']}px;
+  --te-grid: {tokens['grid']};
+  --te-surface: {tokens['surface']};
+  --te-border: {tokens['border']};
+  --te-emphasis: {tokens['emphasis']};
+  --te-focus: {tokens['focus']};
+  --te-pad-x: {pad_x}px;
+  --te-pad-y: {pad_y}px;
+  --te-radius: {tokens['radius']}px;
+}}
+body {{ margin: 0; background: var(--te-background); color: var(--te-foreground); font-family: var(--te-font); font-size: var(--te-font-size); }}
+.te-wrap {{ padding: var(--te-pad-y) var(--te-pad-x) calc(var(--te-pad-y) * 1.4); }}
+.te-title {{ margin: 0; color: var(--te-title); font-size: var(--te-title-size); font-weight: var(--te-title-weight); line-height: 1.2; }}
+.te-subtitle, .te-annotation {{ color: var(--te-muted); margin: 6px 0 0; }}
+.te-scroll {{ overflow-x: auto; margin-top: 14px; border: 1px solid var(--te-border); border-radius: var(--te-radius); background: var(--te-surface); scroll-behavior: smooth; }}
+table.te-table {{ border-collapse: collapse; width: max-content; min-width: 100%; }}
+.te-table caption {{ text-align: left; caption-side: bottom; padding: 8px var(--te-pad-x); color: var(--te-muted); }}
+.te-table th, .te-table td {{ border-bottom: 1px {tokens['grid_style']} var(--te-grid); padding: var(--te-pad-y) 12px; vertical-align: top; }}
+.te-table th {{ color: var(--te-label); font-weight: 600; text-align: left; position: sticky; top: 0; background: var(--te-surface); z-index: 2; }}
+.te-table td.te-number {{ text-align: right; font-variant-numeric: tabular-nums; }}
+.te-table td.te-missing, .te-table td.te-suppressed {{ color: var(--te-muted); }}
+.te-note {{ display: block; color: var(--te-muted); font-size: 0.85em; }}
+.te-table tr:focus-visible, .te-table td:focus-visible, .te-table th:focus-visible {{ outline: 2px solid var(--te-focus); outline-offset: -2px; }}
+.te-footnotes {{ list-style: none; margin: 0; color: var(--te-muted); padding: 0 var(--te-pad-x) 8px; }}
+@media (prefers-reduced-motion: reduce) {{
+  .te-scroll {{ scroll-behavior: auto; }}
+}}
+@media (max-width: 640px) {{
+  .te-wrap {{ padding: 12px; }}
+  .te-title {{ font-size: max(20px, calc(var(--te-title-size) * 0.72)); }}
+  .te-table th:first-child, .te-table td:first-child {{ position: sticky; left: 0; background: var(--te-surface); }}
+  .te-table th:first-child {{ z-index: 3; }}
+  .te-table td:first-child {{ z-index: 1; }}
+}}"""
+
+
+def Render(table):
+    """Standalone HTML. Configuration alone is not the rendered table."""
+    if not isinstance(table, dict) or table.get("constructor") != "Table":
+        raise TableError("UPDATE_OBJECT")
+    presentation = table["presentation"]
+    tokens = _resolved_tokens(presentation)
+    title_style = presentation["TitleStyle"]
+    title = title_style.get("text", presentation["title"])
+    subtitle = title_style.get("subtext", presentation["subtitle"])
+    columns = list(table["order"])
+    nrow = len(table["columns"][columns[0]])
+    header_all = presentation["HeaderStyle"].get("*", {})
+    suppressed = table["suppressed"]
+    body = []
+    for row_index in range(nrow):
+        cells = []
+        for column in columns:
+            value = table["columns"][column][row_index]
+            hidden = (row_index + 1) in suppressed.get(column, [])
+            text = "suppressed" if hidden else _cell_text(table, column, row_index, value)
+            classes = ["te-number"] if table["types"][column] in ("integer", "number") else []
+            styles = []
+            column_style = presentation["ColumnStyle"].get(column, {})
+            if column_style.get("width"):
+                styles.append(f"width:{column_style['width']}px;min-width:{column_style['width']}px")
+            if column_style.get("fontSize"):
+                styles.append(f"font-size:{column_style['fontSize']}px")
+            if column_style.get("fontFamily"):
+                styles.append(f"font-family:{column_style['fontFamily']}")
+            align = column_style.get("align")
+            if align:
+                styles.append(f"text-align:{align}")
+            if column_style.get("color"):
+                styles.append(f"color:{column_style['color']}")
+            hierarchy = presentation["HierarchyStyle"]
+            if hierarchy and column == columns[0] and not hidden:
+                depth = table["columns"][hierarchy["column"]][row_index]
+                if isinstance(depth, int) and not isinstance(depth, bool) and depth >= 0:
+                    styles.append(f"padding-left:{12 + depth * 16}px")
+            cell_style = presentation["CellStyle"].get(f"{row_index + 1}:{column}")
+            note = None
+            if cell_style:
+                if cell_style.get("fill"):
+                    styles.append(f"background:{cell_style['fill']}")
+                if cell_style.get("color"):
+                    styles.append(f"color:{cell_style['color']}")
+                note = cell_style.get("note")
+            if not hidden:
+                for rule in presentation["ConditionalStyle"]:
+                    if rule["column"] != column:
+                        continue
+                    if _matches(value, rule["comparison"], rule["value"]):
+                        if rule.get("fill"):
+                            styles.append(f"background:{rule['fill']}")
+                        if rule.get("color"):
+                            styles.append(f"color:{rule['color']}")
+            style_attr = f' style="{";".join(styles)}"' if styles else ""
+            if hidden:
+                classes.append("te-suppressed")
+                class_attr = f' class="{" ".join(classes)}"'
+                cells.append(f'<td{class_attr}{style_attr} data-suppressed="true">{html.escape(text)}</td>')
+            elif text is None:
+                classes.append("te-missing")
+                class_attr = f' class="{" ".join(classes)}"'
+                cells.append(f'<td{class_attr}{style_attr} data-missing="true" aria-label="missing"></td>')
+            else:
+                class_attr = f' class="{" ".join(classes)}"' if classes else ""
+                note_html = f'<span class="te-note">{html.escape(str(note))}</span>' if note else ""
+                cells.append(f"<td{class_attr}{style_attr}>{html.escape(text)}{note_html}</td>")
+        body.append(f"<tr>{''.join(cells)}</tr>")
+    heads = []
+    for index, column in enumerate(columns):
+        column_style = presentation["ColumnStyle"].get(column, {})
+        label = column_style.get("header") or column
+        specific = presentation["HeaderStyle"].get(column, {})
+        styles = []
+        fill = specific.get("fill", header_all.get("fill"))
+        color = specific.get("color", header_all.get("color"))
+        if fill:
+            styles.append(f"background:{fill}")
+        if color:
+            styles.append(f"color:{color}")
+        if specific.get("fontSize") or header_all.get("fontSize"):
+            styles.append(f"font-size:{specific.get('fontSize', header_all.get('fontSize'))}px")
+        if specific.get("fontWeight") or header_all.get("fontWeight"):
+            styles.append(f"font-weight:{specific.get('fontWeight', header_all.get('fontWeight'))}")
+        if specific.get("align") or header_all.get("align"):
+            styles.append(f"text-align:{specific.get('align', header_all.get('align'))}")
+        if column_style.get("width"):
+            styles.append(f"width:{column_style['width']}px;min-width:{column_style['width']}px")
+        style_attr = f' style="{";".join(styles)}"' if styles else ""
+        tab = ' tabindex="0"' if index == 0 else ""
+        heads.append(f"<th scope=\"col\"{tab}{style_attr}>{html.escape(str(label))}</th>")
+    notes = []
+    for note in presentation["FootnoteStyle"]:
+        notes.append(f"<li id=\"fn-{html.escape(str(note['marker']))}\"><sup>{html.escape(str(note['marker']))}</sup> {html.escape(note['text'])}</li>")
+    annotations = "".join(f"<p class=\"te-annotation\">{html.escape(item['text'])}</p>" for item in presentation["AnnotationStyle"])
+    caption = presentation["caption"] or title or "Table"
+    title_css = []
+    if title_style.get("backgroundColor"):
+        title_css.append(f"background:{title_style['backgroundColor']}")
+    if title_style.get("fontFamily"):
+        title_css.append(f"font-family:{title_style['fontFamily']}")
+    title_attr = f' style="{";".join(title_css)}"' if title_css else ""
+    title_html = f"<h1 class=\"te-title\"{title_attr}>{html.escape(str(title))}</h1>" if title else ""
+    subtitle_html = f"<p class=\"te-subtitle\">{html.escape(str(subtitle))}</p>" if subtitle else ""
+    footnote_html = f"<ol class=\"te-footnotes\">{''.join(notes)}</ol>" if notes else ""
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(str(caption))}</title>
+<style>{_css(tokens, presentation['density'])}</style>
+</head>
+<body>
+<main class="te-wrap" data-theme="{html.escape(tokens['name'])}" data-design-commit="{tokens['design_commit']}">
+{title_html}{subtitle_html}{annotations}
+<div class="te-scroll" tabindex="0" role="region" aria-label="{html.escape(str(caption))}">
+<table class="te-table">
+<caption>{html.escape(str(caption))}</caption>
+<thead><tr>{''.join(heads)}</tr></thead>
+<tbody>{''.join(body)}</tbody>
+</table>
+</div>
+{footnote_html}
+</main>
+<script>
+document.addEventListener('keydown', function (event) {{
+  var keys = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'];
+  if (keys.indexOf(event.key) < 0) return;
+  var cell = document.activeElement;
+  var grid = document.querySelector('.te-table');
+  if (!grid) return;
+  if (!cell || (cell.tagName !== 'TD' && cell.tagName !== 'TH')) {{
+    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {{
+      var enter = grid.querySelector('th,td');
+      if (enter) {{ enter.tabIndex = 0; enter.focus(); event.preventDefault(); }}
+    }}
+    return;
+  }}
+  function rowAt(row, direction) {{
+    var sibling = direction < 0 ? row.previousElementSibling : row.nextElementSibling;
+    if (sibling && sibling.children && sibling.children.length) return sibling;
+    var section = row.parentNode;
+    var next = direction < 0 ? section.previousElementSibling : section.nextElementSibling;
+    while (next && next.tagName !== 'THEAD' && next.tagName !== 'TBODY') next = direction < 0 ? next.previousElementSibling : next.nextElementSibling;
+    if (!next) return null;
+    var landed = direction < 0 ? next.lastElementChild : next.firstElementChild;
+    return landed && landed.children && landed.children.length ? landed : null;
+  }}
+  var row = cell.parentNode, cells = Array.prototype.slice.call(row.children), index = cells.indexOf(cell);
+  var target = null;
+  if (event.key === 'ArrowLeft') target = cells[index - 1];
+  if (event.key === 'ArrowRight') target = cells[index + 1];
+  if (event.key === 'Home') target = cells[0];
+  if (event.key === 'End') target = cells[cells.length - 1];
+  if (event.key === 'ArrowUp') {{ var up = rowAt(row, -1); if (up) target = up.children[index]; }}
+  if (event.key === 'ArrowDown') {{ var down = rowAt(row, 1); if (down) target = down.children[index]; }}
+  if (target) {{
+    target.tabIndex = 0; target.focus();
+    var scroller = target.closest('.te-scroll');
+    if (scroller) {{
+      var cellBox = target.getBoundingClientRect();
+      var box = scroller.getBoundingClientRect();
+      if (cellBox.right > box.right) scroller.scrollLeft += cellBox.right - box.right + 8;
+      if (cellBox.left < box.left) scroller.scrollLeft -= box.left - cellBox.left + 8;
+    }}
+    event.preventDefault();
+  }}
+}});
+</script>
+</body>
+</html>
+"""
+
+
+def _canonical(table):
+    payload = {
+        "authoring": table["authoring"],
+        "columns": table["columns"],
+        "contract": "tableengine.table",
+        "order": table["order"],
+        "presentation": table["presentation"],
+        "suppressed": table["suppressed"],
+        "types": table["types"],
+        "version": "1",
+    }
+    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+
+
+def _atomic_write(path, payload):
+    path = Path(path)
+    if path.is_dir() or not path.parent.is_dir():
+        raise TableError("SAVE_DIRECTORY")
+    data = payload.replace("\r\n", "\n").rstrip("\n").encode("utf-8")
+    if b"\r" in data:
+        raise TableError("TABLE_TEXT")
+    fd, temporary = tempfile.mkstemp(prefix=".te-save-", dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.write(b"\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, path)
+    except Exception:
+        if os.path.exists(temporary):
+            os.remove(temporary)
+        raise
+    return str(path)
+
+
+def Save(table, path):
+    if isinstance(table, dict) and table.get("constructor") == "Theme":
+        payload = json.dumps({"contract": "tableengine.theme", "extends": table["extends"], "name": table["name"], "styles": table["styles"], "version": "1"}, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        return _atomic_write(path, payload)
+    if not isinstance(table, dict) or table.get("constructor") != "Table":
+        raise TableError("UPDATE_OBJECT")
+    return _atomic_write(path, _canonical(table))
+
+
+def Open(path):
+    file = Path(path)
+    try:
+        parsed = json.loads(file.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise TableError("TABLE_JSON") from exc
+    if parsed.get("contract") == "tableengine.theme":
+        theme = {"constructor": "Theme", "name": parsed["name"], "extends": parsed.get("extends"), "styles": parsed.get("styles") or []}
+        _entry(theme.get("extends") or theme["name"])
+        return theme
+    if parsed.get("contract") != "tableengine.table" or "order" not in parsed:
+        raise TableError("TABLE_CONTRACT")
+    order = list(parsed["order"])
+    table = {
+        "constructor": "Table",
+        "contract": "tableengine.table",
+        "version": "1",
+        "columns": {name: parsed["columns"][name] for name in order},
+        "order": order,
+        "types": parsed["types"],
+        "suppressed": parsed.get("suppressed") or {},
+        "presentation": parsed["presentation"],
+        "authoring": parsed.get("authoring"),
+    }
+    table["values_digest"] = _digest(table["columns"], table["order"], table["suppressed"], table["types"])
+    if table["authoring"] is not None:
+        validate(table["authoring"])
+    _entry(table["presentation"]["theme"].get("extends") or table["presentation"]["theme"]["name"])
+    return table
+
+
+def Export(table, path, format="html"):
+    if format == "html":
+        return _atomic_write(path, Render(table))
+    if format != "csv":
+        raise TableError("EXPORT_FORMAT")
+    buffer = io.StringIO(newline="")
+    writer = csv.writer(buffer, lineterminator="\n")
+    columns = list(table["order"])
+    writer.writerow(columns)
+    nrow = len(table["columns"][columns[0]])
+    for row_index in range(nrow):
+        row = []
+        for column in columns:
+            if (row_index + 1) in table["suppressed"].get(column, []):
+                row.append("")
+            else:
+                value = table["columns"][column][row_index]
+                if value is None:
+                    row.append("")
+                elif isinstance(value, bool):
+                    row.append("TRUE" if value else "FALSE")
+                else:
+                    row.append(value)
+        writer.writerow(row)
+    return _atomic_write(path, buffer.getvalue().rstrip("\n"))
+
+
+def values_digest(table):
+    return table["values_digest"]
+
+
+def _series_legend(name, palette):
+    """Labeled theme demonstration. Ordinary Render does not include this."""
+    items = "".join(
+        f'<li><span style="background:{html.escape(color)}"></span><code>{html.escape(color)}</code></li>'
+        for color in palette
+    )
+    label = html.escape(name)
+    return (
+        f'<section class="te-palette" aria-label="Series colors for {label}">'
+        "<style>.te-palette{margin-top:16px}.te-palette p{margin:0 0 8px}"
+        ".te-palette ul{display:flex;gap:12px;list-style:none;padding:0;margin:0;flex-wrap:wrap}"
+        ".te-palette li{display:flex;align-items:center;gap:6px}"
+        ".te-palette span{width:28px;height:12px;display:block;border-radius:2px}</style>"
+        f"<p>Series colors for {label}</p><ul>{items}</ul></section>"
+    )
+
+
+def presentation_gallery(output):
+    """Write the 32-theme gallery and the supplied-data family pages."""
+    output = Path(output)
+    if output.exists():
+        raise FileExistsError(output)
+    output.mkdir()
+    performance = pl.DataFrame({
+        "model": ["ridge", "forest", "boosted"],
+        "rmse": [0.184, 0.121, 0.098],
+        "mae": [0.11, 0.08, 0.07],
+        "n": [240, 240, 240],
+    })
+    pages = []
+    for name in theme_names():
+        table = Table(
+            performance,
+            theme=name,
+            title="Model performance",
+            subtitle="Supplied scores. Lower error is not a declared preference.",
+            caption=f"{name} model performance",
+            ColumnStyle=[
+                ColumnStyle("rmse", digits=3, header="RMSE"),
+                ColumnStyle("mae", digits=3, header="MAE"),
+                ColumnStyle("n", header="Rows"),
+            ],
+            footnotes=["Scores were supplied by the model owner. TableEngine did not rank them."],
+        )
+        tokens = _resolved_tokens(table["presentation"])
+        page = Render(table).replace("</main>", _series_legend(tokens["name"], tokens["palette"]) + "</main>", 1)
+        _atomic_write(output / f"theme-{name}.html", page)
+        pages.append(name)
+    families = output / "families"
+    families.mkdir()
+    scientific = Table(
+        pl.DataFrame({"lab": ["A", "B"], "estimate": [1.2, None], "lower": [1.0, 0.4], "upper": [1.4, 0.9]}),
+        theme="journal",
+        title="Supplied estimates",
+        caption="Scientific comparison",
+        UncertaintyStyle=UncertaintyStyle("estimate", "lower", "upper", digits=2),
+        ColumnStyle=ColumnStyle("estimate", header="Estimate (interval)"),
+        AnnotationStyle=AnnotationStyle("The interval was supplied. It was not computed here."),
+    )
+    financial = Table(
+        pl.DataFrame({"account": ["Cash", "Fees"], "amount": [1250.5, None]}),
+        theme="editorial",
+        title="Treasury",
+        caption="Financial amounts",
+        ColumnStyle=ColumnStyle("amount", currency="USD", digits=2, grouping=True, header="Amount"),
+    )
+    hierarchy = Table(
+        pl.DataFrame({"label": ["All", "North", "Clinic"], "depth": [0, 1, 2], "visits": [40, 25, 25]}),
+        theme="clinical",
+        title="Supplied hierarchy",
+        caption="Hierarchy",
+        HierarchyStyle=HierarchyStyle("depth"),
+    )
+    ruled = Table(
+        performance,
+        theme="nocturne",
+        title="Explicit threshold",
+        caption="Conditional formatting",
+        ConditionalStyle=ConditionalStyle("rmse", "gt", 0.15, fill="#FF6E76"),
+        AnnotationStyle=AnnotationStyle("The 0.15 cutoff was supplied by the caller. It is not a significance test."),
+    )
+    Export(scientific, families / "scientific.html")
+    Export(financial, families / "financial.html")
+    Export(hierarchy, families / "hierarchy.html")
+    Export(ruled, families / "conditional.html")
+    index = ["<!DOCTYPE html><html lang=en><meta charset=utf-8><title>TableEngine themes</title><body><h1>32 PlotEngine themes</h1><ul>"]
+    index.extend(f"<li><a href=\"theme-{html.escape(name)}.html\">{html.escape(name)}</a></li>" for name in pages)
+    index.append("</ul><ul>")
+    index.extend(
+        f"<li><a href=\"families/{html.escape(name)}.html\">{html.escape(name)}</a></li>"
+        for name in ("scientific", "financial", "hierarchy", "conditional")
+    )
+    index.append("</ul></body></html>")
+    _atomic_write(output / "index.html", "".join(index))
+    return {"themes": len(pages), "families": 4}

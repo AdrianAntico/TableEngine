@@ -4,8 +4,8 @@ from .core import validate, command, preview, canonical, TableError, collect_lay
 
 def _digest(value):
     if isinstance(value, dict) and isinstance(value.get('sources'), list) and 'layout' in value:
-        from .core import document_fingerprint, _FINGERPRINTS
-        cached=_FINGERPRINTS.get(id(value))
+        from .core import document_fingerprint, _identity
+        cached=_identity(value)[0]
         if cached is not None: return cached
         return document_fingerprint(value)
     return hashlib.sha256(canonical(value).encode()).hexdigest()

@@ -335,10 +335,8 @@ ti_validate_cell <- function(c) {
 validate <- function(d,schema=system.file("schema/table.schema.json",package="TableEngine")) {
   if (!nzchar(schema)) stop("INSTALLED_SCHEMA_REQUIRED")
   trusted=.ti_trust_take(d)
-  if(is.null(trusted)) fingerprints=lapply(d$sources,.ti_source_fingerprint) else {
-    if(length(trusted)!=length(d$sources)) stop("SCHEMA: sources")
-    fingerprints=trusted
-  }
+  if(!is.null(trusted) && length(trusted)!=length(d$sources)) trusted=NULL
+  if(is.null(trusted)) fingerprints=lapply(d$sources,.ti_source_fingerprint) else fingerprints=trusted
   meta=d;meta$sources=lapply(d$sources,function(s){s$rows=NULL;s})
   validation_key=digest::digest(list(meta,fingerprints),algo="sha256",serialize=TRUE)
   if(!is.null(.ti_reuse_get('validated',validation_key))){.ti_remember_bound(d,validation_key,fingerprints);return(invisible(d))}
@@ -399,7 +397,7 @@ validate <- function(d,schema=system.file("schema/table.schema.json",package="Ta
 preview <- function(d,limit=100L) {
   validate(d)
   if(length(limit)!=1L||is.na(limit)||limit<1||limit>10000||limit!=floor(limit))stop("PREVIEW_LIMIT")
-  bound=.ti_bound[[data.table::address(d)]]
+  bound_addr=.ti_live_address(d);bound=if(is.null(bound_addr)) NULL else .ti_bound[[bound_addr]]
   plan_key=paste0(bound,":",as.integer(limit))
   cached=.ti_reuse_get('preview',plan_key);if(!is.null(cached))return(cached)
   l=d$layout;s=Filter(function(s)s$id==l$source,d$sources)[[1]]
@@ -412,7 +410,7 @@ preview <- function(d,limit=100L) {
     out$groups=lapply(unique(keys),function(k){rr=shown[keys==k];list(members=rr[[1]]$values[unlist(l$rows)],row_ids=lapply(rr,function(r)r$id))})
   }
   if(l$mode=="pivot"&&length(l$pivot_contract)) {
-    known=.ti_source_fps[[data.table::address(d)]]
+    known_addr=.ti_live_address(d);known=if(is.null(known_addr)) NULL else .ti_source_fps[[known_addr]]
     source_fp=if(is.null(known)) NULL else known[[match(l$source,vapply(d$sources,function(x)x$id,character(1)))]]
     computed=ti_compute_pivot(s,l,selected,limit,source_fp);for(k in names(computed))out[k]=computed[k]
   } else if(l$mode=="pivot") {
@@ -426,7 +424,7 @@ preview <- function(d,limit=100L) {
     child=Filter(function(s)s$id==b$source,d$sources)[[1]]
     matches=Filter(function(r)ti_equal(r$values[[b$child_field]],b$member),child$rows)
     out$branches[[length(out$branches)+1L]]=list(id=b$id,column_state=if(is.null(b$column_state))list() else b$column_state,source=child$id,grain=child$grain,lineage=child$lineage,qualifications=child$qualifications,coverage=child$coverage,matched=length(matches),truncated=length(matches)>limit,rows=lapply(head(matches,limit),function(r)list(id=r$id,values=r$values[unlist(b$fields)])))
-  };out$subtotals=if(is.null(s$subtotals))list() else s$subtotals;out$pinned_rows=if(is.null(l$pinned_rows))list() else l$pinned_rows;if(length(l$presentation))out$presentation=resolve_style(d);result=ti_enrich_plan(d,s,l,out,selected,limit);if(identical(.ti_bound[[data.table::address(d)]],bound)).ti_reuse_put('preview',plan_key,result);result
+  };out$subtotals=if(is.null(s$subtotals))list() else s$subtotals;out$pinned_rows=if(is.null(l$pinned_rows))list() else l$pinned_rows;if(length(l$presentation))out$presentation=resolve_style(d);result=ti_enrich_plan(d,s,l,out,selected,limit);if(identical(.ti_live_address(d),bound_addr)&&identical(if(is.null(bound_addr)) NULL else .ti_bound[[bound_addr]],bound)).ti_reuse_put('preview',plan_key,result);result
 }
 .ti_supplied <- function(keys) {
   parent=parent.frame();built=list()
@@ -440,7 +438,7 @@ command <- function(d,expected_revision,operation_id,changes=NULL,action="set",s
   if(length(built)&&!missing(changes))stop("CHANGES_OR_FORMALS")
   if(length(built))changes=built
   request=list(expected_revision=expected_revision,action=action,changes=changes)
-  trusted=.ti_source_fps[[data.table::address(d)]]
+  trusted_addr=.ti_live_address(d);trusted=if(is.null(trusted_addr)) NULL else .ti_source_fps[[trusted_addr]]
   if(!is.null(d$operations[[operation_id]])) {
     if(!ti_equal(d$operations[[operation_id]]$request,request))stop("IDEMPOTENCY_CONFLICT")
     return(.ti_materialize(d))
@@ -469,7 +467,7 @@ command <- function(d,expected_revision,operation_id,changes=NULL,action="set",s
   validate(out)
   if(!is.null(trusted)).ti_trust_arm(out,trusted)
   preview(out)
-  held=.ti_bound[[data.table::address(out)]];fps=if(!is.null(trusted)) trusted else .ti_source_fps[[data.table::address(out)]]
+  held_addr=.ti_live_address(out);held=if(is.null(held_addr)) NULL else .ti_bound[[held_addr]];fps=if(!is.null(trusted)) trusted else if(is.null(held_addr)) NULL else .ti_source_fps[[held_addr]]
   out=.ti_materialize(out)
   if(!is.null(held)).ti_remember_bound(out,held,fps)
   if(.ti_row_count(out)<=4000L&&identical(command_key,.ti_request_key(d,operation_id,request))).ti_reuse_put('command',command_key,out)
@@ -480,7 +478,32 @@ command <- function(d,expected_revision,operation_id,changes=NULL,action="set",s
   if(!length(d$operations)) payload=sub('"operations":\\[\\]', '"operations":{}', payload)
   payload
 }
-# Same-directory rename. A crash between the two renames can leave a backup file beside the destination. Python os.replace is the stronger replace.
+# Windows uses MoveFileExW REPLACE_EXISTING, which does not vacate the destination first.
+# Other systems use rename, which replaces in one step. The two-rename fallback remains
+# only when the compiled routine is absent.
+# Native failure leaves the destination path and its bytes, and creates no .te-backup- file.
+# Fallback failure before the first rename does the same. After that rename succeeds, the
+# destination path is absent and .te-backup- holds the previous bytes until the second
+# rename finishes. A crash in that interval is not possible on the native path.
+# tableengine.replace_pause is an internal test probe, unset in ordinary use.
+.ti_replace_two_rename <- function(tmp, path) {
+  backup=NULL
+  parent=dirname(path)
+  if(file.exists(path)) {
+    backup=tempfile(pattern=".te-backup-", tmpdir=parent)
+    if(!file.rename(path, backup)) stop("SAVE_REPLACE", call.=FALSE)
+    if(isTRUE(getOption("tableengine.replace_pause"))) {
+      options(tableengine.replace_pause=NULL)
+      stop("SAVE_INTERRUPTED", call.=FALSE)
+    }
+  }
+  if(!file.rename(tmp, path)) {
+    if(!is.null(backup) && !file.rename(backup, path)) stop("SAVE_REPLACE", call.=FALSE)
+    stop("SAVE_REPLACE", call.=FALSE)
+  }
+  if(!is.null(backup) && file.exists(backup)) unlink(backup)
+  invisible(path)
+}
 .ti_replace_file <- function(path, payload) {
   if(dir.exists(path)) stop("SAVE_DIRECTORY", call.=FALSE)
   parent=dirname(path)
@@ -495,17 +518,13 @@ command <- function(d,expected_revision,operation_id,changes=NULL,action="set",s
   }, add=TRUE)
   writeLines(enc2utf8(payload), con, sep="\n", useBytes=TRUE)
   flush(con);close(con);open <- FALSE
-  backup=NULL
-  if(file.exists(path)) {
-    backup=tempfile(pattern=".te-backup-", tmpdir=parent)
-    if(!file.rename(path, backup)) stop("SAVE_REPLACE", call.=FALSE)
+  if(is.loaded("te_replace_file", "TableEngine")) {
+    if(!isTRUE(.Call("te_replace_file", tmp, path))) stop("SAVE_REPLACE", call.=FALSE)
+    wrote=TRUE
+    return(invisible(path))
   }
-  if(!file.rename(tmp, path)) {
-    if(!is.null(backup) && !file.rename(backup, path)) stop("SAVE_REPLACE", call.=FALSE)
-    stop("SAVE_REPLACE", call.=FALSE)
-  }
+  .ti_replace_two_rename(tmp, path)
   wrote=TRUE
-  if(!is.null(backup) && file.exists(backup)) unlink(backup)
   invisible(path)
 }
 save_document <- function(d,path) {
@@ -537,4 +556,4 @@ layout_default_status <- function(document) {
   if(is.null(explicit)) explicit=character()
   list(differs_from_fresh_document=as.list(differs), equal_to_fresh_document=as.list(setdiff(names(fresh), differs)), explicit_presentation=as.list(sort(explicit)), note=construction_defaults()$note)
 }
-engine_capabilities <- function()list(exploration=list(discover='exploration_discover',views='exploration_views',plan='view_plan',propose='propose_view',guide='EXPLORATION.md'),runtime_reuse=list(info='runtime_cache_info',clear='clear_runtime_cache',identity='actual schema/source/semantic content; no revision-only trust',guide='REUSE.md'),pivot_computation=list(discover='pivot_discover',measure='pivot_measure',propose='propose_pivot',precision='explicit binary64; supplied exact aggregates'),presentation=list(contract='1',discover='style_options',construct='table_style',propose='propose_style',commit='style_table',rendering='Separate SC adapter; RI retains settings as context'),examples=list(python='python -m tableengine.flagship_examples --output NEW_DIRECTORY',r='system.file("examples/flagships.R", package="TableEngine")',guide='FLAGSHIPS.md'),authoring=as.list(c('recommend','propose','propose_branch','commit_proposal')),version="0.2",package_version="1.1.0",discoverability=list("layout_options","source_field_options","style_options","pivot_discover","exploration_discover","construction_defaults","layout_default_status","portable_digest","field","filter_spec","branch","header","header_group","column_state","sort_key","window_spec","action_spec","subtotal"),structures=c("records","grouped","pivot","hierarchy","property","comparison","sectioned"),navigation=c("member_breakdown","related_detail"),cells=c("typed_scalar","status","link","symbolic_action","validated_editor_contract"),commands=c("set","unset","undo","redo"),delivery=c("bounded_record_windows","latest_response_gate"),execution_status="Executed shared-corpus slice; broader parity not established",ownership=list(core="TableEngine",interactive_ui="ShinyCapabilities",placement_export="ReportIntelligence",calculation="TableEngine explicit pivot reductions; upstream scientific estimates",report_publishing="Deferred. ReportIntelligence is not a TableEngine dependency."),studio=studio_capabilities())
+engine_capabilities <- function()list(exploration=list(discover='exploration_discover',views='exploration_views',plan='view_plan',propose='propose_view',guide='EXPLORATION.md'),runtime_reuse=list(info='runtime_cache_info',clear='clear_runtime_cache',identity='actual schema/source/semantic content; no revision-only trust',guide='REUSE.md'),pivot_computation=list(discover='pivot_discover',measure='pivot_measure',propose='propose_pivot',precision='explicit binary64; supplied exact aggregates'),presentation=list(contract='1',discover='style_options',construct='table_style',propose='propose_style',commit='style_table',rendering='Standalone HTML from Table(); document layout.presentation remains the governed style record'),table=list(construct='Table',update='Update',inspect='Inspect',render='Render',save='Save',open='Open',export='Export',themes='theme_names',tokens='theme_tokens',defaults='table_defaults',design='plotengine.designs 1.0',default_theme='nocturne'),examples=list(python='python -m tableengine.flagship_examples --output NEW_DIRECTORY',r='system.file("examples/flagships.R", package="TableEngine")',guide='FLAGSHIPS.md'),authoring=as.list(c('recommend','propose','propose_branch','commit_proposal')),version="0.2",package_version="1.2.0",discoverability=list("layout_options","source_field_options","style_options","pivot_discover","exploration_discover","construction_defaults","layout_default_status","portable_digest","field","filter_spec","branch","header","header_group","column_state","sort_key","window_spec","action_spec","subtotal","Table","Update","Inspect","Render","Theme","Save","Open","Export","TitleStyle","TextStyle","ColumnStyle","HeaderStyle","CellStyle","ConditionalStyle","FootnoteStyle","AnnotationStyle","UncertaintyStyle","HierarchyStyle","Authoring","theme_names","theme_tokens","table_defaults","authoring_document","replace_authoring","project_authoring","values_digest"),structures=c("records","grouped","pivot","hierarchy","property","comparison","sectioned"),navigation=c("member_breakdown","related_detail"),cells=c("typed_scalar","status","link","symbolic_action","validated_editor_contract"),commands=c("set","unset","undo","redo"),delivery=c("bounded_record_windows","latest_response_gate"),execution_status="Executed shared-corpus slice; broader parity not established",ownership=list(core="TableEngine",interactive_ui="ShinyCapabilities",placement_export="ReportIntelligence",calculation="TableEngine explicit pivot reductions; upstream scientific estimates",report_publishing="Deferred. ReportIntelligence is not a TableEngine dependency."),studio=studio_capabilities())

@@ -6,7 +6,7 @@ def run(source,output,rscript):
  root=Path(source).resolve();out=Path(output).resolve();out.mkdir(parents=True,exist_ok=False)
  py=out/'python';py.mkdir();r=out/'r';r.mkdir();os.chdir(py)
  scope={'__name__':'documentation_example'};r_code=["setwd("+repr(r.as_posix())+")"];counts={'python':0,'R':0}
- for name in ['README.md','docs/GALLERY.md','docs/COLLABORATION.md','docs/API-LAYERS.md']:
+ for name in ['README.md','docs/GALLERY.md','docs/COLLABORATION.md','docs/API-LAYERS.md','docs/TABLE.md']:
   text=(root/name).read_text(encoding='utf-8')
   for code in re.findall(r'```python\n(.*?)```',text,re.S):exec(compile(code,name,'exec'),scope);counts['python']+=1
   for code in re.findall(r'```r\n(.*?)```',text,re.S):
