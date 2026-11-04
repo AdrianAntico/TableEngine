@@ -1,0 +1,27 @@
+{
+  "browser": "Playwright channel=chrome, headless",
+  "package": "installed Python te-py-124 and the matching R te-rlib-124 renderer",
+  "viewport": {"width": 390, "height": 844, "innerWidth": 390, "clientWidth": 390},
+  "keyboard": {
+    "arrow_down_from_region": {"tag": "TH", "text": "model"},
+    "arrow_right": {"tag": "TH", "text": "RMSE"},
+    "arrow_down_into_body": {"tag": "TD", "text": "0.184"},
+    "arrow_up_back_to_header": {"tag": "TH", "text": "RMSE"},
+    "end_of_body_row": {"tag": "TD", "text": "240"}
+  },
+  "wide_column": {
+    "width_px": 720,
+    "scrollWidth": 892,
+    "clientWidth": 364,
+    "scrollLeft_after_end": 528,
+    "focused": {"tag": "TH", "text": "Note", "right": 376.703125}
+  },
+  "financial_390": {
+    "text": "$1,250.50",
+    "left": 190.140625,
+    "right": 377,
+    "innerWidth": 390
+  },
+  "missing_aria": "missing",
+  "note": "Keyboard focus scrolls .te-scroll. The scroll is smooth unless prefers-reduced-motion is set, so the final position is the position after the animation. An earlier headless Chrome screenshot at a 390 bitmap used a 500px layout viewport; the gallery screenshots in this directory were retaken with Playwright at a real 390 and 1280 viewport."
+}
