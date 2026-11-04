@@ -13,6 +13,17 @@ once <- function(fn) {
   list(value=value, seconds=unname(proc.time()[["elapsed"]] - start))
 }
 
+# Working set after a trial. Peak is the process lifetime peak. Neither call is inside once().
+process_memory <- function() {
+  line <- system2(
+    "powershell.exe",
+    c("-NoProfile", "-Command", sprintf("(Get-Process -Id %d) | ForEach-Object { '{0},{1}' -f $_.WorkingSet64, $_.PeakWorkingSet64 }", Sys.getpid())),
+    stdout=TRUE
+  )
+  parts <- strsplit(line[[1]], ",", fixed=TRUE)[[1]]
+  c(working_set=as.numeric(parts[[1]]), peak_working_set=as.numeric(parts[[2]]))
+}
+
 measure <- function(rows, dest) {
   index <- seq_len(rows) - 1L
   frame <- data.table(
@@ -42,6 +53,7 @@ measure <- function(rows, dest) {
   saved <- once(function() save_document(pivoted$value, path))
   reopened <- once(function() load_document(path))
   stopifnot(identical(reopened$value$revision, pivoted$value$revision), length(plan$value$pivot) > 0L)
+  mem <- process_memory()
   list(
     rows=rows,
     build_s=built$seconds,
@@ -53,7 +65,9 @@ measure <- function(rows, dest) {
     save_s=saved$seconds,
     reopen_s=reopened$seconds,
     pivot_cells=length(plan$value$pivot),
-    missing_source_cells=sum(vapply(built$value$rows, function(row) identical(row$values$amount$type, "missing"), logical(1)))
+    missing_source_cells=sum(vapply(built$value$rows, function(row) identical(row$values$amount$type, "missing"), logical(1))),
+    working_set_bytes=unname(mem[["working_set"]]),
+    peak_working_set_bytes=unname(mem[["peak_working_set"]])
   )
 }
 
@@ -76,15 +90,26 @@ repeated <- function(rows, trials=3L) {
     message(sprintf("rows=%d trial=%d cold_document=%.3f warm_document=%.3f", rows, trial, cold[[trial]]$document_s, warm[[trial]]$document_s))
   }
   keys <- c("build_s", "document_s", "edit_s", "pivot_propose_s", "pivot_commit_s", "preview_s", "save_s", "reopen_s")
+  memory_keys <- c("working_set_bytes", "peak_working_set_bytes")
   list(
     rows=rows,
     cold=setNames(lapply(keys, function(key) summarize(lapply(cold, function(sample) sample[[key]]))), keys),
     warm=setNames(lapply(keys, function(key) summarize(lapply(warm, function(sample) sample[[key]]))), keys),
+    cold_memory=setNames(lapply(memory_keys, function(key) summarize(lapply(cold, function(sample) sample[[key]]))), memory_keys),
+    warm_memory=setNames(lapply(memory_keys, function(key) summarize(lapply(warm, function(sample) sample[[key]]))), memory_keys),
     pivot_cells=cold[[length(cold)]]$pivot_cells,
-    missing_source_cells=cold[[length(cold)]]$missing_source_cells
+    missing_source_cells=cold[[length(cold)]]$missing_source_cells,
+    memory_note="working_set_bytes is the process working set after the trial. peak_working_set_bytes and gc max-used are process lifetime figures and are not reset between trials."
   )
 }
 
 report <- lapply(c(1000L, 20000L, 100000L), repeated)
-jsonlite::write_json(report, file.path(out, "performance.json"), auto_unbox=TRUE, pretty=TRUE, digits=6)
-cat(jsonlite::toJSON(report, auto_unbox=TRUE, pretty=TRUE, digits=6))
+heap <- gc(FALSE)
+envelope <- list(
+  trials=report,
+  gc_max_ncells_mb=unname(heap[1, 6]),
+  gc_max_vcells_mb=unname(heap[2, 6]),
+  memory_note="gc_max figures are read once after every trial. They are the process lifetime maximum, not a per-call allocation."
+)
+jsonlite::write_json(envelope, file.path(out, "performance.json"), auto_unbox=TRUE, pretty=TRUE, digits=6)
+cat(jsonlite::toJSON(envelope, auto_unbox=TRUE, pretty=TRUE, digits=6))

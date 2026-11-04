@@ -34,6 +34,7 @@ layout_options()
 source_field_options()
 save_document(document, path)
 load_document(path)
+portable_digest(document)
 engine_capabilities()
 construction_defaults()
 layout_default_status(document)
@@ -69,7 +70,7 @@ subtotal(label, values, *, id, authority, scope, qualifications)
 
 `format` is `raw`, `number`, or `percent`. `cell_kind` is `scalar`, `status`, `link`, `action`, or `editor`. Widths are integers from 40 to 1200 on a branch and at least 40 on a table. `sort_key.descending` is boolean. Window `limit` is an integer from 1 to 10000. `action_spec.kind` is `read` or `edit`. View height is an integer from 240 to 720. View title length is 1 to 120. Heatmap `row_order` and `column_order` are complete permutations of axis member ids, or empty to reset.
 
-`save_document(document, path)` writes canonical JSON and one trailing newline. `load_document(path)` validates the reopened document and refuses corrupt text with `DOCUMENT_JSON`. `engine_capabilities()` is the package inventory. `construction_defaults()` lists administrative defaults and the scientific decisions that are never inferred. `layout_default_status(document)` reports which layout keys differ from a fresh document. A stored value equal to a default does not record whether the caller supplied it.
+`save_document(document, path)` writes canonical JSON and one trailing newline. A second call replaces that file. R renames within the destination directory; a crash between those renames can leave a backup file. Python `os.replace` is atomic on the same volume. A directory path raises `SAVE_DIRECTORY`. `load_document(path)` validates the reopened document and refuses corrupt text with `DOCUMENT_JSON`. `portable_digest(document)` is the SHA-256 hex of the canonical document text, without that trailing newline. The same document produces the same hex in R and Python. `engine_capabilities()` is the package inventory. `construction_defaults()` lists administrative defaults and the scientific decisions that are never inferred. `layout_default_status(document)` reports which layout keys differ from a fresh document and which presentation keys were supplied (`explicit_presentation`). Absent presentation keys stay at the administrative defaults until `resolve_style` fills them. A stored layout value outside presentation does not record whether the caller supplied it.
 
 `filter_spec(field, value)` is the equality-filter constructor. Attaching the package leaves `base::save`, `base::load`, `base::capabilities`, and `stats::filter` in place.
 

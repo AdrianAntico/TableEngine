@@ -6,9 +6,10 @@ Attaching the R package leaves `base::save`, `base::load`, `base::capabilities`,
 
 ## Default, then inspect, then customize one thing
 
-`dataset` and `document` require the scientific contract you can actually state: identity, grain, lineage, and qualifications. Coverage defaults to `complete`, the document id defaults to `table`, and the layout mode defaults to `records`. Aggregation authority, missing-data treatment, rates, units, and suppression are never inferred. `construction_defaults()` returns that list. `layout_default_status(document)` shows which layout keys still match a fresh document. A value equal to a default does not record whether you passed it.
+`dataset` and `document` require the scientific contract you can actually state: identity, grain, lineage, and qualifications. Coverage defaults to `complete`, the document id defaults to `table`, and the layout mode defaults to `records`. Aggregation authority, missing-data treatment, rates, units, and suppression are never inferred. `construction_defaults()` returns that list. `layout_default_status(document)` shows which layout keys still match a fresh document. Keys stored in `layout.presentation` were supplied; `resolve_style` fills the ones that were left out. A stored layout value outside presentation does not record whether you passed it. `save_document` replaces an existing file. `portable_digest` is the SHA-256 of that canonical text.
 
 ```python
+import hashlib
 import polars as pl
 import tableengine as te
 defaults = te.construction_defaults()
@@ -21,10 +22,16 @@ observations = te.dataset(
 )
 table = te.document([observations], id="clinic")
 assert te.layout_default_status(table)["differs_from_fresh_document"] == []
+assert te.layout_default_status(table)["explicit_presentation"] == []
 styled = te.style_table(table, expected_revision=0, operation_id="density", density="compact")
 assert te.layout_default_status(styled)["differs_from_fresh_document"] == ["presentation"]
+assert te.layout_default_status(styled)["explicit_presentation"] == ["density"]
 te.save_document(styled, "clinic-compact.json")
 reopened = te.load_document("clinic-compact.json")
+te.save_document(reopened, "clinic-compact.json")
+payload = open("clinic-compact.json", "rb").read()
+assert payload.endswith(b"\n") and b"\r" not in payload
+assert te.portable_digest(reopened) == hashlib.sha256(payload[:-1]).hexdigest()
 assert reopened["sources"][0]["rows"][0]["values"]["amount"] == {"type": "integer", "raw": "0"}
 ```
 
@@ -38,10 +45,16 @@ observations <- dataset(data.table::data.table(id="a1", region="North", amount=0
   field_metadata=list(amount=field(unit="visits", definition="Supplied visit count.")))
 table <- document(list(observations), id="clinic")
 stopifnot(length(layout_default_status(table)$differs_from_fresh_document) == 0L)
+stopifnot(length(layout_default_status(table)$explicit_presentation) == 0L)
 styled <- style_table(table, 0L, "density", density="compact")
 stopifnot(unlist(layout_default_status(styled)$differs_from_fresh_document) == "presentation")
+stopifnot(unlist(layout_default_status(styled)$explicit_presentation) == "density")
 save_document(styled, "clinic-compact.json")
 reopened <- load_document("clinic-compact.json")
+save_document(reopened, "clinic-compact.json")
+raw <- readBin("clinic-compact.json", "raw", file.info("clinic-compact.json")$size)
+stopifnot(identical(raw[[length(raw)]], as.raw(10)), !as.raw(13) %in% raw)
+stopifnot(identical(portable_digest(reopened), digest::digest(raw[-length(raw)], algo="sha256", serialize=FALSE)))
 stopifnot(identical(reopened$sources[[1]]$rows[[1]]$values$amount, cell(0L)))
 ```
 

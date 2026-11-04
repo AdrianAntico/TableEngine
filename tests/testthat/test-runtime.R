@@ -11,7 +11,10 @@ testthat::test_that("typed identities, guarded commands and save/reload work", {
   d=command(d,1,"undo",action="undo");testthat::expect_length(d$layout$rows,0)
   d=command(d,2,"redo",action="redo");testthat::expect_equal(d$layout$rows,list("region"))
   p=tempfile(fileext=".json");on.exit(unlink(p));save_document(d,p);testthat::expect_equal(load_document(p),d)
-  testthat::expect_error(save_document(d,p),"DESTINATION_EXISTS")
+  raw=readBin(p,"raw",file.info(p)$size)
+  testthat::expect_identical(portable_digest(d), digest::digest(raw[-length(raw)], algo="sha256", serialize=FALSE))
+  save_document(d,p);testthat::expect_equal(load_document(p),d)
+  testthat::expect_error(save_document(d, tempdir()), "SAVE_DIRECTORY")
   d=command(d,3,"unset",changes=list(rows=NULL),action="unset");testthat::expect_length(d$layout$rows,0)
 })
 testthat::test_that("supplied cells and unsupported schema refuse correctly", {

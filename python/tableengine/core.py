@@ -83,7 +83,7 @@ def source_field_options():
 
 def engine_capabilities():
     from .studio import studio_capabilities
-    return dict(exploration={'discover':'exploration_discover','views':'exploration_views','plan':'view_plan','propose':'propose_view','guide':'EXPLORATION.md'},runtime_reuse={'info':'runtime_cache_info','clear':'clear_runtime_cache','identity':'actual schema/source/semantic content; no revision-only trust','guide':'REUSE.md'},pivot_computation={'discover':'pivot_discover','measure':'pivot_measure','propose':'propose_pivot','precision':'explicit binary64; supplied exact aggregates'},presentation={'contract':'1','discover':'style_options','construct':'table_style','propose':'propose_style','commit':'style_table','rendering':'Separate SC adapter; RI retains settings as context'},examples={'python':'python -m tableengine.flagship_examples --output NEW_DIRECTORY','r':'system.file("examples/flagships.R", package="TableEngine")','guide':'FLAGSHIPS.md'},authoring=['recommend','propose','propose_branch','commit_proposal'],version='0.2',package_version='1.1.0',discoverability=['layout_options','source_field_options','style_options','pivot_discover','exploration_discover','construction_defaults','layout_default_status','field','filter_spec','branch','header','header_group','column_state','sort_key','window_spec','action_spec','subtotal'],structures=['records','grouped','pivot','hierarchy','property','comparison','sectioned'],navigation=['member_breakdown','related_detail'],
+    return dict(exploration={'discover':'exploration_discover','views':'exploration_views','plan':'view_plan','propose':'propose_view','guide':'EXPLORATION.md'},runtime_reuse={'info':'runtime_cache_info','clear':'clear_runtime_cache','identity':'actual schema/source/semantic content; no revision-only trust','guide':'REUSE.md'},pivot_computation={'discover':'pivot_discover','measure':'pivot_measure','propose':'propose_pivot','precision':'explicit binary64; supplied exact aggregates'},presentation={'contract':'1','discover':'style_options','construct':'table_style','propose':'propose_style','commit':'style_table','rendering':'Separate SC adapter; RI retains settings as context'},examples={'python':'python -m tableengine.flagship_examples --output NEW_DIRECTORY','r':'system.file("examples/flagships.R", package="TableEngine")','guide':'FLAGSHIPS.md'},authoring=['recommend','propose','propose_branch','commit_proposal'],version='0.2',package_version='1.1.0',discoverability=['layout_options','source_field_options','style_options','pivot_discover','exploration_discover','construction_defaults','layout_default_status','portable_digest','field','filter_spec','branch','header','header_group','column_state','sort_key','window_spec','action_spec','subtotal'],structures=['records','grouped','pivot','hierarchy','property','comparison','sectioned'],navigation=['member_breakdown','related_detail'],
                 cells=['typed_scalar','status','link','symbolic_action','validated_editor_contract'],commands=['set','unset','undo','redo'],delivery=['bounded_record_windows','latest_response_gate'],
                 unsupported=['rank_predicate','external_transaction_undo','production_SC_integration'],
                 ownership={'core':'TableEngine','interactive_ui':'ShinyCapabilities','placement_export':'ReportIntelligence','calculation':'TableEngine explicit pivot reductions; upstream scientific estimates','report_publishing':'Deferred. ReportIntelligence is not a TableEngine dependency.'},studio=studio_capabilities())
@@ -103,7 +103,7 @@ def construction_defaults():
             'aggregation authority', 'missing-data treatment', 'rate or ratio method',
             'grain', 'source owner', 'units', 'qualifications', 'suppression',
         ],
-        'note': 'Administrative defaults apply when the argument is omitted. A stored value equal to a default does not record whether the caller supplied it. Scientific authority is never inferred.',
+        'note': 'Administrative defaults apply when the argument is omitted. Keys stored in layout.presentation were supplied. Absent presentation keys stay at the administrative defaults, and resolve_style fills them. A stored layout value outside presentation does not record whether the caller supplied it. Scientific authority is never inferred.',
     }
 
 def layout_default_status(document):
@@ -111,9 +111,11 @@ def layout_default_status(document):
     validate(document)
     fresh = defaults(document['layout']['source'])
     differs = sorted(key for key in fresh if document['layout'].get(key) != fresh[key])
+    presentation = document['layout'].get('presentation') or {}
     return {
         'differs_from_fresh_document': differs,
         'equal_to_fresh_document': sorted(key for key in fresh if key not in differs),
+        'explicit_presentation': sorted(presentation),
         'note': construction_defaults()['note'],
     }
 
@@ -427,9 +429,15 @@ def command(d, *, expected_revision, operation_id, changes=None, action='set', s
     if sum(len(s['rows']) for s in out['sources'])<=4000:reuse.put('command',command_key,out)
     return out
 
+def portable_digest(d):
+    """SHA-256 of the canonical document text, without the trailing newline save_document adds."""
+    validate(d)
+    return hashlib.sha256(canonical(d).encode()).hexdigest()
+
 def save_document(d,path):
     """Write canonical JSON plus one trailing newline. A failed replace leaves the previous file."""
     validate(d);path=Path(path)
+    if path.is_dir() or not path.parent.is_dir(): raise TableError('SAVE_DIRECTORY')
     fd,tmp=tempfile.mkstemp(prefix='.'+path.name,dir=path.parent)
     try:
         with os.fdopen(fd,'w',encoding='utf-8',newline='\n') as f:

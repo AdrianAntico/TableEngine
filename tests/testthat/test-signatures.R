@@ -15,7 +15,7 @@ testthat::test_that('public formals name table operations and exports have no ti
   testthat::expect_true(all(constructors %in% exports))
   for (name in constructors) testthat::expect_false('...' %in% names(formals(get(name))))
   testthat::expect_false(any(c('save','load','capabilities','filter') %in% exports))
-  testthat::expect_true(all(c('save_document','load_document','engine_capabilities','construction_defaults','layout_default_status') %in% exports))
+  testthat::expect_true(all(c('save_document','load_document','engine_capabilities','construction_defaults','layout_default_status','portable_digest') %in% exports))
   testthat::expect_identical(filter, stats::filter)
   testthat::expect_identical(load, base::load)
   testthat::expect_identical(save, base::save)

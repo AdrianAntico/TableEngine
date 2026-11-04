@@ -42,10 +42,13 @@ def propose_style(document,*,expected_revision,operation_id,style=None,theme=Non
     """
     from .authoring import propose
     validate(document)
-    value=table_style();value.update(copy.deepcopy(document['layout'].get('presentation',{}) if style is None else style))
+    base=document['layout'].get('presentation') if style is None else style
+    stored=copy.deepcopy({} if base is None else base)
     overrides=dict(theme=theme,variant=variant,density=density,font=font,font_size=font_size,accent=accent,grid=grid,numeric_alignment=numeric_alignment,units=units,uncertainty=uncertainty,context=context,title=title,subtitle=subtitle,rules=rules)
-    value.update(copy.deepcopy({k:v for k,v in overrides.items() if v is not None}));validate_presentation(value)
-    return propose(document,expected_revision=expected_revision,operation_id=operation_id,changes={'presentation':value})
+    for key,item in overrides.items():
+        if item is not None: stored[key]=copy.deepcopy(item)
+    resolved=table_style();resolved.update(copy.deepcopy(stored));validate_presentation(resolved)
+    return propose(document,expected_revision=expected_revision,operation_id=operation_id,changes={'presentation':stored})
 
 def style_table(document,*,expected_revision,operation_id,style=None,theme=None,variant=None,density=None,font=None,font_size=None,accent=None,grid=None,numeric_alignment=None,units=None,uncertainty=None,context=None,title=None,subtitle=None,rules=None):
     """Commit a style proposal. Every presentation property is a real argument.

@@ -18,10 +18,14 @@ resolve_style=function(document){
  };ti_clone(value)
 }
 propose_style=function(document,expected_revision,operation_id,style=NULL,theme=NULL,variant=NULL,density=NULL,font=NULL,font_size=NULL,accent=NULL,grid=NULL,numeric_alignment=NULL,units=NULL,uncertainty=NULL,context=NULL,title=NULL,subtitle=NULL,rules=NULL){
- validate(document);value=table_style();base=if(is.null(style))document$layout$presentation else style
- for(k in names(base))value[k]=base[k]
+ validate(document)
+ base=if(is.null(style)) document$layout$presentation else style
+ if(is.null(base)) base=list()
+ value=ti_clone(base)
  changes=list(theme=theme,variant=variant,density=density,font=font,font_size=font_size,accent=accent,grid=grid,numeric_alignment=numeric_alignment,units=units,uncertainty=uncertainty,context=context,title=title,subtitle=subtitle,rules=rules)
- for(k in names(changes))if(!is.null(changes[[k]]))value[k]=changes[k]
- ti_validate_presentation(value);propose(document,expected_revision,operation_id,list(presentation=value))
+ for(k in names(changes)) if(!is.null(changes[[k]])) value[k]=changes[k]
+ resolved=table_style();for(k in names(value)) resolved[k]=value[k]
+ ti_validate_presentation(resolved)
+ propose(document,expected_revision,operation_id,list(presentation=value))
 }
 style_table=function(document,expected_revision,operation_id,style=NULL,theme=NULL,variant=NULL,density=NULL,font=NULL,font_size=NULL,accent=NULL,grid=NULL,numeric_alignment=NULL,units=NULL,uncertainty=NULL,context=NULL,title=NULL,subtitle=NULL,rules=NULL)commit_proposal(document,propose_style(document,expected_revision,operation_id,style,theme,variant,density,font,font_size,accent,grid,numeric_alignment,units,uncertainty,context,title,subtitle,rules))
