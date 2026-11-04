@@ -2,3 +2,7 @@ build/
 *.egg-info/
 __pycache__/
 .pytest_cache/
+src/*.o
+src/*.dll
+src/*.so
+src/*.dylib

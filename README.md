@@ -4,6 +4,8 @@ TableEngine is the R and Python library for a portable table document. Python us
 
 Attaching the R package leaves `base::save`, `base::load`, `base::capabilities`, and `stats::filter` in place. The document functions are `save_document`, `load_document`, and `engine_capabilities`. An equality filter is `filter_spec`.
 
+Ordinary display starts at `Table`. Pass a data.table or a Polars frame, then `Update`, `Save`, `Open`, and `Export`. The governed `dataset` / `document` path stays available through `authoring=` and is not required for presentation. PlotEngine uses the same verbs for charts. Call `TableEngine::Update` for a table and `PlotEngine::Update` for a chart. Attaching both packages masks whichever was attached earlier; the qualified calls stay distinct. The worked examples are in [docs/TABLE.md](docs/TABLE.md).
+
 ## Default, then inspect, then customize one thing
 
 `dataset` and `document` require the scientific contract you can actually state: identity, grain, lineage, and qualifications. Coverage defaults to `complete`, the document id defaults to `table`, and the layout mode defaults to `records`. Aggregation authority, missing-data treatment, rates, units, and suppression are never inferred. `construction_defaults()` returns that list. `layout_default_status(document)` shows which layout keys still match a fresh document. Keys stored in `layout.presentation` were supplied; `resolve_style` fills the ones that were left out. A stored layout value outside presentation does not record whether you passed it. `save_document` replaces an existing file. `portable_digest` is the SHA-256 of that canonical text.

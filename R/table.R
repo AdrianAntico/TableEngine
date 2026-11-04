@@ -1,0 +1,917 @@
+# Ordinary tables. Omission inherits. NULL clears. Themes are the pinned PlotEngine catalog.
+.te_unset <- new.env(parent=emptyenv())
+.te_state <- new.env(parent=emptyenv())
+.te_operators <- c("gt", "gte", "lt", "lte", "eq", "neq", "between")
+.te_forbidden <- c("significant", "significance", "favorable", "favourable", "good", "bad", "positive", "threshold")
+.te_currency <- c(USD="$", EUR="€", GBP="£")
+.te_aligns <- c("left", "right", "center")
+.te_grids <- c("solid", "dashed", "dotted")
+
+.te_pin <- function() {
+  if (!is.null(.te_state$pin)) return(.te_state$pin)
+  path <- system.file("designs", "PLOTENGINE-PIN.json", package="TableEngine")
+  if (!nzchar(path)) stop("DESIGN_PIN", call.=FALSE)
+  .te_state$pin <- jsonlite::fromJSON(path, simplifyVector=FALSE)
+  .te_state$pin
+}
+.te_catalog <- function() {
+  if (!is.null(.te_state$catalog)) return(.te_state$catalog)
+  path <- system.file("designs", "plotengine-curated-1.0.json", package="TableEngine")
+  if (!nzchar(path)) stop("DESIGN_PIN", call.=FALSE)
+  raw <- readBin(path, "raw", file.info(path)$size)
+  if (!identical(digest::digest(raw, algo="sha256", serialize=FALSE), .te_pin()$sha256)) stop("DESIGN_PIN", call.=FALSE)
+  catalog <- jsonlite::fromJSON(path, simplifyVector=FALSE)
+  if (!identical(catalog$contract, "plotengine.designs") || length(catalog$entries) != 32L) stop("DESIGN_PIN", call.=FALSE)
+  .te_state$catalog <- catalog
+  catalog
+}
+theme_names <- function() names(.te_catalog()$entries)
+table_defaults <- function() {
+  pin <- .te_pin()
+  list(
+    theme="nocturne", density="comfortable", numeric_align="right", text_align="left",
+    missing_display="missing", suppressed_display="suppressed", currency_digits=2L,
+    design_commit=pin$commit, design_sha256=pin$sha256,
+    chart_grid_translation="A table always draws a 1px separator in the theme grid color. chart_grid records whether the chart itself showed that line.",
+    never_inferred=list("aggregation authority", "currency conversion", "favorable outcome", "significance", "suppression", "thresholds", "uncertainty intervals", "units")
+  )
+}
+.te_sort <- function(x) {
+  if (is.list(x)) {
+    if (!is.null(names(x))) x <- x[order(names(x), method="radix")]
+    x <- lapply(x, .te_sort)
+  }
+  x
+}
+.te_json <- function(x) as.character(jsonlite::toJSON(.te_sort(x), auto_unbox=TRUE, null="null", na="null", digits=NA))
+.te_empty <- function() setNames(list(), character())
+.te_put <- function(object, key, value) {
+  object[key] <- list(value)
+  object
+}
+.te_supplied <- function(constructor, supplied) {
+  keep <- !vapply(supplied, function(value) identical(value, .te_unset), logical(1))
+  supplied <- supplied[keep]
+  if (!length(supplied)) supplied <- .te_empty()
+  list(constructor=constructor, supplied=supplied)
+}
+.te_color <- function(value, optional=FALSE) {
+  if (optional && is.null(value)) return(NULL)
+  if (!is.character(value) || length(value) != 1L || !grepl("^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$", value)) stop("COLOR_VALUE", call.=FALSE)
+  value
+}
+.te_font_size <- function(value, low, high) {
+  if (is.null(value)) return(NULL)
+  if (is.logical(value) || !is.numeric(value) || length(value) != 1L || is.na(value) || value != as.integer(value) || value < low || value > high) stop("FONT_SIZE", call.=FALSE)
+  as.integer(value)
+}
+.te_family <- function(value) {
+  if (is.null(value)) return(NULL)
+  if (!is.character(value) || length(value) != 1L || !grepl("^[A-Za-z0-9][A-Za-z0-9 ,\\-]*$", value)) stop("FONT_FAMILY", call.=FALSE)
+  value
+}
+.te_flag <- function(value) {
+  if (is.null(value)) return(NULL)
+  if (!is.logical(value) || length(value) != 1L || is.na(value)) stop("FORMAT_FLAG", call.=FALSE)
+  value
+}
+.te_weight <- function(value) {
+  if (is.null(value)) return(NULL)
+  if (!is.numeric(value) || length(value) != 1L || !(as.integer(value) %in% c(400L, 500L, 600L, 700L))) stop("FONT_WEIGHT", call.=FALSE)
+  as.integer(value)
+}
+.te_optional <- function(value, fun) if (identical(value, .te_unset)) .te_unset else fun(value)
+
+TitleStyle <- function(text=.te_unset, subtext=.te_unset, fontSize=.te_unset, fontFamily=.te_unset, fontWeight=.te_unset, color=.te_unset, backgroundColor=.te_unset) {
+  .te_supplied("TitleStyle", list(
+    text=text, subtext=subtext,
+    fontSize=.te_optional(fontSize, function(v) .te_font_size(v, 12, 48)),
+    fontFamily=.te_optional(fontFamily, .te_family),
+    fontWeight=.te_optional(fontWeight, .te_weight),
+    color=.te_optional(color, function(v) .te_color(v, TRUE)),
+    backgroundColor=.te_optional(backgroundColor, function(v) .te_color(v, TRUE))
+  ))
+}
+TextStyle <- function(fontFamily=.te_unset, fontSize=.te_unset, color=.te_unset) {
+  .te_supplied("TextStyle", list(
+    fontFamily=.te_optional(fontFamily, .te_family),
+    fontSize=.te_optional(fontSize, function(v) .te_font_size(v, 10, 32)),
+    color=.te_optional(color, function(v) .te_color(v, TRUE))
+  ))
+}
+ColumnStyle <- function(column, digits=.te_unset, percent=.te_unset, scientific=.te_unset, date=.te_unset, grouping=.te_unset, width=.te_unset, align=.te_unset, header=.te_unset, fontFamily=.te_unset, fontSize=.te_unset, color=.te_unset, currency=.te_unset) {
+  if (!is.character(column) || length(column) != 1L || !nzchar(column)) stop("COLUMN_UNKNOWN", call.=FALSE)
+  .te_supplied("ColumnStyle", list(
+    column=column,
+    digits=.te_optional(digits, function(v) {
+      if (is.null(v)) return(NULL)
+      if (is.logical(v) || !is.numeric(v) || length(v) != 1L || is.na(v) || v != as.integer(v) || v < 0 || v > 12) stop("DIGITS", call.=FALSE)
+      as.integer(v)
+    }),
+    percent=.te_optional(percent, .te_flag),
+    scientific=.te_optional(scientific, .te_flag),
+    date=.te_optional(date, .te_flag),
+    grouping=.te_optional(grouping, .te_flag),
+    width=.te_optional(width, function(v) {
+      if (is.null(v)) return(NULL)
+      if (is.logical(v) || !is.numeric(v) || length(v) != 1L || is.na(v) || v != as.integer(v) || v < 48 || v > 1200) stop("WIDTH", call.=FALSE)
+      as.integer(v)
+    }),
+    align=.te_optional(align, function(v) {
+      if (is.null(v)) return(NULL)
+      if (!is.character(v) || length(v) != 1L || !(v %in% .te_aligns)) stop("ALIGN", call.=FALSE)
+      v
+    }),
+    header=header,
+    fontFamily=.te_optional(fontFamily, .te_family),
+    fontSize=.te_optional(fontSize, function(v) .te_font_size(v, 10, 32)),
+    color=.te_optional(color, function(v) .te_color(v, TRUE)),
+    currency=.te_optional(currency, function(v) {
+      if (is.null(v)) return(NULL)
+      if (!is.character(v) || length(v) != 1L || is.na(match(v, names(.te_currency)))) stop("CURRENCY_UNKNOWN", call.=FALSE)
+      v
+    })
+  ))
+}
+HeaderStyle <- function(column=.te_unset, fill=.te_unset, color=.te_unset, fontSize=.te_unset, fontWeight=.te_unset, align=.te_unset) {
+  .te_supplied("HeaderStyle", list(
+    column=column,
+    fill=.te_optional(fill, function(v) .te_color(v, TRUE)),
+    color=.te_optional(color, function(v) .te_color(v, TRUE)),
+    fontSize=.te_optional(fontSize, function(v) .te_font_size(v, 10, 32)),
+    fontWeight=.te_optional(fontWeight, .te_weight),
+    align=.te_optional(align, function(v) {
+      if (is.null(v)) return(NULL)
+      if (!is.character(v) || length(v) != 1L || !(v %in% .te_aligns)) stop("ALIGN", call.=FALSE)
+      v
+    })
+  ))
+}
+CellStyle <- function(row, column, fill=.te_unset, color=.te_unset, note=.te_unset) {
+  if (is.logical(row) || !is.numeric(row) || length(row) != 1L || is.na(row) || row != as.integer(row) || row < 1) stop("CELL_ROW", call.=FALSE)
+  if (!is.character(column) || length(column) != 1L || !nzchar(column)) stop("COLUMN_UNKNOWN", call.=FALSE)
+  .te_supplied("CellStyle", list(
+    row=as.integer(row), column=column,
+    fill=.te_optional(fill, function(v) .te_color(v, TRUE)),
+    color=.te_optional(color, function(v) .te_color(v, TRUE)),
+    note=note
+  ))
+}
+ConditionalStyle <- function(column, comparison, value, fill=.te_unset, color=.te_unset, clear=FALSE) {
+  if (!is.character(column) || length(column) != 1L || !nzchar(column)) stop("COLUMN_UNKNOWN", call.=FALSE)
+  if (!is.character(comparison) || length(comparison) != 1L || tolower(comparison) %in% .te_forbidden) stop("CONDITIONAL_AUTHORITY", call.=FALSE)
+  if (!(comparison %in% .te_operators)) stop("CONDITIONAL_COMPARISON", call.=FALSE)
+  if (identical(comparison, "between")) {
+    if (!is.numeric(value) || length(value) != 2L || anyNA(value)) stop("CONDITIONAL_COMPARISON", call.=FALSE)
+    value <- as.list(value)
+  }
+  if (!is.logical(clear) || length(clear) != 1L || is.na(clear)) stop("FORMAT_FLAG", call.=FALSE)
+  .te_supplied("ConditionalStyle", list(
+    column=column, comparison=comparison, value=value,
+    fill=.te_optional(fill, function(v) .te_color(v, TRUE)),
+    color=.te_optional(color, function(v) .te_color(v, TRUE)),
+    clear=clear
+  ))
+}
+FootnoteStyle <- function(text, marker=.te_unset) {
+  if (!is.character(text) || length(text) != 1L || !nzchar(text)) stop("FOOTNOTE_TEXT", call.=FALSE)
+  .te_supplied("FootnoteStyle", list(text=text, marker=marker))
+}
+AnnotationStyle <- function(text, column=.te_unset) {
+  if (!is.character(text) || length(text) != 1L || !nzchar(text)) stop("ANNOTATION_TEXT", call.=FALSE)
+  .te_supplied("AnnotationStyle", list(text=text, column=column))
+}
+UncertaintyStyle <- function(estimate, lower, upper, digits=.te_unset) {
+  for (name in list(estimate, lower, upper)) if (!is.character(name) || length(name) != 1L || !nzchar(name)) stop("UNCERTAINTY_COLUMN", call.=FALSE)
+  .te_supplied("UncertaintyStyle", list(
+    estimate=estimate, lower=lower, upper=upper,
+    digits=.te_optional(digits, function(v) {
+      if (is.null(v)) return(NULL)
+      if (is.logical(v) || !is.numeric(v) || length(v) != 1L || is.na(v) || v != as.integer(v) || v < 0 || v > 12) stop("DIGITS", call.=FALSE)
+      as.integer(v)
+    })
+  ))
+}
+HierarchyStyle <- function(column) {
+  if (!is.character(column) || length(column) != 1L || !nzchar(column)) stop("HIERARCHY_COLUMN", call.=FALSE)
+  .te_supplied("HierarchyStyle", list(column=column))
+}
+Authoring <- function(id, key, grain, lineage, qualifications, coverage="complete", field_metadata=NULL, document_id="table") {
+  if (!is.character(id) || length(id) != 1L || !nzchar(id) || !is.character(key) || length(key) != 1L || !nzchar(key) || !is.character(document_id) || length(document_id) != 1L || !nzchar(document_id)) stop("AUTHORING_REQUIRED", call.=FALSE)
+  list(constructor="Authoring", supplied=list(id=id, key=key, grain=grain, lineage=lineage, qualifications=qualifications, coverage=coverage, field_metadata=field_metadata, document_id=document_id))
+}
+.te_entry <- function(name) {
+  entries <- .te_catalog()$entries
+  if (is.null(entries[[name]])) stop("THEME_UNKNOWN", call.=FALSE)
+  entries[[name]]
+}
+.te_radius <- function(native) {
+  css <- native$tooltip$extraCssText
+  if (is.null(css) || !nzchar(css)) return(0L)
+  pos <- regexpr("border-radius:", css, fixed=TRUE)
+  if (pos < 0) return(0L)
+  rest <- substring(css, pos + nchar("border-radius:"))
+  hit <- regexpr("^[0-9]+", rest)
+  if (hit < 0) return(0L)
+  as.integer(regmatches(rest, hit))
+}
+.te_palette <- function(entry) {
+  palette <- entry$native$color
+  if (is.null(palette)) palette <- entry$settings$colors
+  if (is.null(palette)) return(list())
+  as.list(unlist(palette, use.names=FALSE))
+}
+theme_tokens <- function(name="nocturne") {
+  overlay <- NULL
+  parent <- name
+  if (is.list(name) && identical(name$constructor, "Theme")) {
+    overlay <- name
+    parent <- if (!is.null(name$extends)) name$extends else name$name
+  }
+  entry <- .te_entry(parent)
+  native <- entry$native
+  text <- native$textStyle
+  title <- native$title$textStyle
+  sub <- native$title$subtextStyle
+  axis <- native$yAxis
+  split <- axis$splitLine
+  line <- split$lineStyle
+  pointer <- native$tooltip$axisPointer$lineStyle
+  palette <- .te_palette(entry)
+  grid_style <- if (is.null(line$type)) "solid" else line$type
+  if (!(grid_style %in% .te_grids)) grid_style <- "solid"
+  tokens <- list(
+    name=if (is.null(overlay)) parent else overlay$name,
+    extends=if (is.null(overlay)) NULL else overlay$extends,
+    background=native$backgroundColor,
+    foreground=text$color,
+    muted=if (!is.null(sub$color)) sub$color else text$color,
+    label=if (!is.null(axis$axisLabel$color)) axis$axisLabel$color else text$color,
+    title_color=if (!is.null(title$color)) title$color else text$color,
+    title_size=as.integer(if (!is.null(title$fontSize)) title$fontSize else if (!is.null(text$fontSize)) text$fontSize else 16),
+    title_weight=as.integer(if (!is.null(title$fontWeight)) title$fontWeight else 600),
+    font_family=if (!is.null(text$fontFamily)) text$fontFamily else entry$settings$font_family,
+    font_size=as.integer(if (!is.null(text$fontSize)) text$fontSize else if (!is.null(entry$settings$font_size)) entry$settings$font_size else 14),
+    palette=palette,
+    grid=if (!is.null(line$color)) line$color else "#888888",
+    grid_style=grid_style,
+    chart_grid=if (is.null(split$show)) TRUE else isTRUE(split$show),
+    surface=if (!is.null(native$tooltip$backgroundColor)) native$tooltip$backgroundColor else native$backgroundColor,
+    border=if (!is.null(native$tooltip$borderColor)) native$tooltip$borderColor else line$color,
+    emphasis=if (length(palette)) palette[[1]] else text$color,
+    focus=if (!is.null(pointer$color)) pointer$color else if (length(palette)) palette[[1]] else text$color,
+    dark=isTRUE(native$darkMode),
+    padding_x=as.integer(if (!is.null(native$title$left)) native$title$left else 16),
+    padding_y=as.integer(if (!is.null(native$title$top)) native$title$top else 16),
+    radius=.te_radius(native),
+    design_commit=.te_pin()$commit
+  )
+  if (!is.null(overlay)) {
+    for (style in overlay$styles) {
+      supplied <- style$supplied
+      if (identical(style$constructor, "TitleStyle")) {
+        if (!is.null(supplied$fontSize)) tokens$title_size <- as.integer(supplied$fontSize)
+        if (!is.null(supplied$fontWeight)) tokens$title_weight <- as.integer(supplied$fontWeight)
+        if (!is.null(supplied$color)) tokens$title_color <- supplied$color
+        if (!is.null(supplied$fontFamily)) tokens$font_family <- supplied$fontFamily
+      }
+      if (identical(style$constructor, "TextStyle")) {
+        if (!is.null(supplied$fontSize)) tokens$font_size <- as.integer(supplied$fontSize)
+        if (!is.null(supplied$color)) tokens$foreground <- supplied$color
+        if (!is.null(supplied$fontFamily)) tokens$font_family <- supplied$fontFamily
+      }
+    }
+  }
+  tokens
+}
+Theme <- function(name="nocturne", extends=.te_unset, TitleStyle=.te_unset, TextStyle=.te_unset, ColumnStyle=.te_unset, HeaderStyle=.te_unset) {
+  if (is.list(name) && identical(name$constructor, "Theme")) {
+    if (!identical(extends, .te_unset) || !identical(TitleStyle, .te_unset) || !identical(TextStyle, .te_unset) || !identical(ColumnStyle, .te_unset) || !identical(HeaderStyle, .te_unset)) stop("THEME_PARENT", call.=FALSE)
+    return(name)
+  }
+  if (identical(extends, .te_unset)) extends <- NULL
+  parent_name <- NULL
+  styles <- list()
+  if (is.list(extends) && identical(extends$constructor, "Theme")) {
+    parent_name <- extends$name
+    styles <- extends$styles
+  } else if (is.character(extends)) parent_name <- extends
+  else if (!is.null(extends)) stop("THEME_UNKNOWN", call.=FALSE)
+  base <- if (is.null(parent_name)) name else parent_name
+  .te_entry(base)
+  for (item in list(TitleStyle, TextStyle, ColumnStyle, HeaderStyle)) {
+    if (identical(item, .te_unset) || is.null(item)) next
+    if (!is.list(item) || !(item$constructor %in% c("TitleStyle", "TextStyle", "ColumnStyle", "HeaderStyle"))) stop("STYLE_OBJECT", call.=FALSE)
+    styles <- c(styles, list(item))
+  }
+  if (is.null(parent_name) && !length(styles)) return(list(constructor="Theme", name=name, extends=NULL, styles=list()))
+  list(constructor="Theme", name=name, extends=base, styles=styles)
+}
+.te_frame <- function(data) {
+  if (data.table::is.data.table(data)) frame <- data
+  else if (is.list(data) && !is.null(names(data)) && length(data) >= 1L && all(vapply(data, is.atomic, logical(1)))) frame <- data.table::as.data.table(data)
+  else stop("TABLE_DATA", call.=FALSE)
+  if (ncol(frame) < 1L) stop("TABLE_DATA", call.=FALSE)
+  if (anyDuplicated(names(frame))) stop("TABLE_COLUMNS", call.=FALSE)
+  frame
+}
+.te_kind <- function(column) {
+  if (inherits(column, "integer64")) return("character")
+  if (inherits(column, "Date")) return("date")
+  if (inherits(column, "POSIXct")) return("datetime")
+  if (is.logical(column)) return("logical")
+  if (is.integer(column)) return("integer")
+  if (is.numeric(column)) return("number")
+  "character"
+}
+.te_nulls <- function(out, missing) {
+  if (any(missing)) out[missing] <- rep(list(NULL), sum(missing))
+  out
+}
+.te_values <- function(column) {
+  if (inherits(column, "integer64")) return(.te_nulls(as.list(as.character(column)), is.na(column)))
+  if (inherits(column, "Date")) return(.te_nulls(as.list(format(column, "%Y-%m-%d")), is.na(column)))
+  if (inherits(column, "POSIXct")) return(.te_nulls(as.list(format(column, "%Y-%m-%dT%H:%M:%S", tz="UTC")), is.na(column)))
+  if (is.logical(column)) return(.te_nulls(as.list(column), is.na(column)))
+  if (is.integer(column)) return(.te_nulls(as.list(column), is.na(column)))
+  if (is.numeric(column)) {
+    if (any(!is.finite(column) & !is.na(column))) stop("NONFINITE", call.=FALSE)
+    return(.te_nulls(as.list(column), is.na(column)))
+  }
+  text <- as.character(column)
+  .te_nulls(as.list(text), is.na(column) | !nzchar(text) & is.na(column))
+}
+.te_payload <- function(frame) {
+  names <- names(frame)
+  columns <- setNames(lapply(names, function(name) .te_values(frame[[name]])), names)
+  types <- setNames(lapply(names, function(name) .te_kind(frame[[name]])), names)
+  list(columns=columns, types=types, order=as.list(names))
+}
+.te_styles_of <- function(items) {
+  if (identical(items, .te_unset)) return(list())
+  if (is.null(items)) return(NULL)
+  if (is.list(items) && !is.null(items$constructor)) return(list(items))
+  if (is.list(items) && length(items) && all(vapply(items, function(item) is.list(item) && !is.null(item$constructor), logical(1)))) return(unname(items))
+  stop("STYLE_OBJECT", call.=FALSE)
+}
+.te_blank <- function(theme) {
+  if (!is.list(theme)) theme <- Theme(theme)
+  list(theme=theme, title=NULL, subtitle=NULL, caption=NULL, density="comfortable", TitleStyle=.te_empty(), TextStyle=.te_empty(), ColumnStyle=.te_empty(), HeaderStyle=list("*"=.te_empty()), CellStyle=.te_empty(), ConditionalStyle=list(), FootnoteStyle=list(), AnnotationStyle=list(), UncertaintyStyle=NULL, HierarchyStyle=NULL)
+}
+.te_merge <- function(slot, supplied) {
+  for (key in names(supplied)) {
+    if (is.null(supplied[[key]])) slot[[key]] <- NULL else slot[[key]] <- supplied[[key]]
+  }
+  if (is.null(slot)) .te_empty() else slot
+}
+.te_same_rule <- function(rule, supplied) identical(rule$column, supplied$column) && identical(rule$comparison, supplied$comparison) && identical(rule$value, supplied$value)
+.te_apply <- function(presentation, styles) {
+  if (!length(styles)) return(presentation)
+  for (style in styles) {
+    supplied <- style$supplied
+    if (is.null(supplied)) supplied <- .te_empty()
+    if (identical(style$constructor, "TitleStyle")) presentation$TitleStyle <- .te_merge(presentation$TitleStyle, supplied)
+    else if (identical(style$constructor, "TextStyle")) presentation$TextStyle <- .te_merge(presentation$TextStyle, supplied)
+    else if (identical(style$constructor, "ColumnStyle")) {
+      column <- supplied$column
+      if (is.null(column) || !nzchar(column)) stop("COLUMN_UNKNOWN", call.=FALSE)
+      slot <- presentation$ColumnStyle[[column]]
+      if (is.null(slot)) slot <- list(column=column)
+      slot <- .te_merge(slot, supplied)
+      if (length(setdiff(names(slot), "column")) == 0L) presentation$ColumnStyle[[column]] <- NULL else presentation$ColumnStyle[[column]] <- slot
+    } else if (identical(style$constructor, "HeaderStyle")) {
+      key <- supplied$column
+      if (is.null(key) || !nzchar(key)) key <- "*"
+      slot <- presentation$HeaderStyle[[key]]
+      if (is.null(slot)) slot <- .te_empty()
+      presentation$HeaderStyle[[key]] <- .te_merge(slot, supplied)
+    } else if (identical(style$constructor, "CellStyle")) {
+      key <- paste0(supplied$row, ":", supplied$column)
+      slot <- presentation$CellStyle[[key]]
+      if (is.null(slot)) slot <- list(row=supplied$row, column=supplied$column)
+      presentation$CellStyle[[key]] <- .te_merge(slot, supplied)
+    } else if (identical(style$constructor, "ConditionalStyle")) {
+      kept <- Filter(function(rule) !.te_same_rule(rule, supplied), presentation$ConditionalStyle)
+      if (!isTRUE(supplied$clear)) {
+        rule <- supplied[setdiff(names(supplied), "clear")]
+        rule <- rule[!vapply(rule, is.null, logical(1))]
+        kept <- c(kept, list(rule))
+      }
+      presentation$ConditionalStyle <- unname(kept)
+    } else if (identical(style$constructor, "AnnotationStyle")) presentation$AnnotationStyle <- c(presentation$AnnotationStyle, list(supplied))
+    else if (identical(style$constructor, "UncertaintyStyle")) presentation$UncertaintyStyle <- supplied
+    else if (identical(style$constructor, "HierarchyStyle")) presentation$HierarchyStyle <- supplied
+    else stop("STYLE_OBJECT", call.=FALSE)
+  }
+  presentation
+}
+.te_check_columns <- function(presentation, names) {
+  known <- names
+  for (column in names(presentation$ColumnStyle)) if (!(column %in% known)) stop("COLUMN_UNKNOWN", call.=FALSE)
+  for (cell in presentation$CellStyle) if (!(cell$column %in% known)) stop("COLUMN_UNKNOWN", call.=FALSE)
+  for (rule in presentation$ConditionalStyle) if (!(rule$column %in% known)) stop("COLUMN_UNKNOWN", call.=FALSE)
+  if (!is.null(presentation$HierarchyStyle) && !(presentation$HierarchyStyle$column %in% known)) stop("HIERARCHY_COLUMN", call.=FALSE)
+  if (!is.null(presentation$UncertaintyStyle)) for (key in c("estimate", "lower", "upper")) if (!(presentation$UncertaintyStyle[[key]] %in% known)) stop("UNCERTAINTY_COLUMN", call.=FALSE)
+}
+# A list of 100,000 scalars makes jsonlite walk every cell. An AsIs atomic
+# column is the same JSON, including a one-row array, because auto_unbox
+# does not unwrap I() and na="null" matches a list null.
+.te_digest_column <- function(values, type) {
+  n <- length(values)
+  if (!n) {
+    empty <- if (identical(type, "integer")) integer() else if (identical(type, "number")) numeric() else if (identical(type, "logical")) logical() else character()
+    return(I(empty))
+  }
+  missing <- vapply(values, is.null, logical(1))
+  if (identical(type, "integer")) {
+    out <- rep(NA_integer_, n)
+    if (any(!missing)) out[!missing] <- as.integer(unlist(values[!missing], use.names=FALSE))
+  } else if (identical(type, "number")) {
+    out <- rep(NA_real_, n)
+    if (any(!missing)) out[!missing] <- as.numeric(unlist(values[!missing], use.names=FALSE))
+  } else if (identical(type, "logical")) {
+    out <- rep(NA, n)
+    if (any(!missing)) out[!missing] <- as.logical(unlist(values[!missing], use.names=FALSE))
+  } else {
+    out <- rep(NA_character_, n)
+    if (any(!missing)) out[!missing] <- as.character(unlist(values[!missing], use.names=FALSE))
+  }
+  I(out)
+}
+.te_digest <- function(columns, order, suppressed, types) {
+  encoded <- setNames(lapply(names(columns), function(name) .te_digest_column(columns[[name]], types[[name]])), names(columns))
+  payload <- list(columns=encoded, order=as.list(order), suppressed=if (length(suppressed)) suppressed else .te_empty(), types=types)
+  digest::digest(charToRaw(enc2utf8(.te_json(payload))), algo="sha256", serialize=FALSE)
+}
+.te_finish <- function(columns, types, order, suppressed, presentation, authoring, values_digest=NULL) {
+  order <- as.list(order)
+  if (!length(suppressed)) suppressed <- .te_empty()
+  .te_check_columns(presentation, unlist(order, use.names=FALSE))
+  if (is.null(values_digest)) values_digest <- .te_digest(columns, order, suppressed, types)
+  list(constructor="Table", contract="tableengine.table", version="1", columns=columns, order=order, types=types, suppressed=suppressed, presentation=presentation, authoring=authoring, values_digest=values_digest)
+}
+.te_notes <- function(notes) {
+  prepared <- list()
+  for (index in seq_along(notes)) {
+    supplied <- notes[[index]]$supplied
+    supplied$marker_supplied <- "marker" %in% names(supplied) && !is.null(supplied$marker)
+    if (!isTRUE(supplied$marker_supplied)) supplied$marker <- as.character(index)
+    prepared[[index]] <- supplied
+  }
+  prepared
+}
+.te_authoring_document <- function(frame, authoring) {
+  if (is.null(authoring)) return(NULL)
+  if (!is.list(authoring) || !identical(authoring$constructor, "Authoring")) stop("AUTHORING_REQUIRED", call.=FALSE)
+  supplied <- authoring$supplied
+  metadata <- supplied$field_metadata
+  if (is.null(metadata)) metadata <- list()
+  source <- dataset(frame, id=supplied$id, key=supplied$key, grain=supplied$grain, lineage=supplied$lineage, qualifications=supplied$qualifications, coverage=supplied$coverage, field_metadata=metadata)
+  document(list(source), id=supplied$document_id)
+}
+Table <- function(data, theme="nocturne", title=NULL, subtitle=NULL, caption=NULL, density="comfortable", footnotes=NULL, TitleStyle=.te_unset, TextStyle=.te_unset, ColumnStyle=.te_unset, HeaderStyle=.te_unset, CellStyle=.te_unset, ConditionalStyle=.te_unset, FootnoteStyle=.te_unset, AnnotationStyle=.te_unset, UncertaintyStyle=.te_unset, HierarchyStyle=.te_unset, authoring=NULL) {
+  if (!(density %in% c("comfortable", "compact"))) stop("DENSITY", call.=FALSE)
+  if (!is.null(footnotes) && !identical(FootnoteStyle, .te_unset)) stop("FOOTNOTE_CONFLICT", call.=FALSE)
+  frame <- .te_frame(data)
+  presentation <- .te_blank(if (is.list(theme)) theme else Theme(theme))
+  presentation <- .te_put(presentation, "title", title)
+  presentation <- .te_put(presentation, "subtitle", subtitle)
+  presentation <- .te_put(presentation, "caption", caption)
+  presentation$density <- density
+  for (group in list(TitleStyle, TextStyle, ColumnStyle, HeaderStyle, CellStyle, ConditionalStyle, AnnotationStyle, UncertaintyStyle, HierarchyStyle)) {
+    parsed <- .te_styles_of(group)
+    if (length(parsed)) presentation <- .te_apply(presentation, parsed)
+  }
+  if (!is.null(footnotes)) {
+    if (!is.character(footnotes) || !length(footnotes) || any(!nzchar(footnotes))) stop("FOOTNOTE_TEXT", call.=FALSE)
+    presentation$FootnoteStyle <- lapply(seq_along(footnotes), function(index) list(text=footnotes[[index]], marker=as.character(index), marker_supplied=FALSE))
+  } else presentation$FootnoteStyle <- .te_notes(.te_styles_of(FootnoteStyle))
+  payload <- .te_payload(frame)
+  .te_finish(payload$columns, payload$types, payload$order, .te_empty(), presentation, .te_authoring_document(frame, authoring))
+}
+.te_clear <- function(name) {
+  switch(name,
+    TitleStyle=.te_empty(), TextStyle=.te_empty(), ColumnStyle=.te_empty(),
+    HeaderStyle=list("*"=.te_empty()), CellStyle=.te_empty(), ConditionalStyle=list(),
+    AnnotationStyle=list(), UncertaintyStyle=NULL, HierarchyStyle=NULL, stop("STYLE_OBJECT", call.=FALSE))
+}
+Update <- function(table, data=.te_unset, theme=.te_unset, title=.te_unset, subtitle=.te_unset, caption=.te_unset, density=.te_unset, TitleStyle=.te_unset, TextStyle=.te_unset, ColumnStyle=.te_unset, HeaderStyle=.te_unset, CellStyle=.te_unset, ConditionalStyle=.te_unset, FootnoteStyle=.te_unset, AnnotationStyle=.te_unset, UncertaintyStyle=.te_unset, HierarchyStyle=.te_unset) {
+  if (!is.list(table) || !identical(table$constructor, "Table")) stop("UPDATE_OBJECT", call.=FALSE)
+  presentation <- jsonlite::fromJSON(.te_json(table$presentation), simplifyVector=FALSE)
+  columns <- table$columns
+  types <- table$types
+  order <- table$order
+  suppressed <- table$suppressed
+  authoring <- table$authoring
+  if (!identical(data, .te_unset)) {
+    if (!is.null(authoring)) stop("AUTHORING_DATA", call.=FALSE)
+    payload <- .te_payload(.te_frame(data))
+    columns <- payload$columns
+    types <- payload$types
+    order <- payload$order
+    suppressed <- .te_empty()
+  }
+  if (!identical(theme, .te_unset)) presentation <- .te_put(presentation, "theme", if (is.list(theme)) theme else Theme(theme))
+  if (!identical(title, .te_unset)) presentation <- .te_put(presentation, "title", title)
+  if (!identical(subtitle, .te_unset)) presentation <- .te_put(presentation, "subtitle", subtitle)
+  if (!identical(caption, .te_unset)) presentation <- .te_put(presentation, "caption", caption)
+  if (!identical(density, .te_unset)) {
+    if (!(density %in% c("comfortable", "compact"))) stop("DENSITY", call.=FALSE)
+    presentation$density <- density
+  }
+  groups <- list(TitleStyle=TitleStyle, TextStyle=TextStyle, ColumnStyle=ColumnStyle, HeaderStyle=HeaderStyle, CellStyle=CellStyle, ConditionalStyle=ConditionalStyle, AnnotationStyle=AnnotationStyle, UncertaintyStyle=UncertaintyStyle, HierarchyStyle=HierarchyStyle)
+  for (name in names(groups)) {
+    group <- groups[[name]]
+    if (identical(group, .te_unset)) next
+    if (is.null(group)) presentation <- .te_put(presentation, name, .te_clear(name))
+    else presentation <- .te_apply(presentation, .te_styles_of(group))
+  }
+  if (!identical(FootnoteStyle, .te_unset)) presentation$FootnoteStyle <- if (is.null(FootnoteStyle)) list() else .te_notes(.te_styles_of(FootnoteStyle))
+  kept <- if (identical(data, .te_unset)) table$values_digest else NULL
+  .te_finish(columns, types, order, suppressed, presentation, authoring, kept)
+}
+authoring_document <- function(table) {
+  if (!is.list(table) || is.null(table$authoring)) stop("AUTHORING_REQUIRED", call.=FALSE)
+  table$authoring
+}
+replace_authoring <- function(table, authored) {
+  if (!is.list(table) || !identical(table$constructor, "Table")) stop("UPDATE_OBJECT", call.=FALSE)
+  validate(authored)
+  if (!is.null(table$authoring) && !identical(authored$id, table$authoring$id)) stop("AUTHORING_IDENTITY", call.=FALSE)
+  table$authoring <- authored
+  table
+}
+project_authoring <- function(table) {
+  authored <- authoring_document(table)
+  source <- authored$sources[[1]]
+  fields <- vapply(source$fields, function(field) field$id, character(1))
+  columns <- setNames(vector("list", length(fields)), fields)
+  kinds <- setNames(rep(list(character()), length(fields)), fields)
+  suppressed <- .te_empty()
+  for (field in fields) columns[[field]] <- vector("list", length(source$rows))
+  for (i in seq_along(source$rows)) {
+    for (field in fields) {
+      cell <- source$rows[[i]]$values[[field]]
+      kind <- cell$type
+      if (identical(kind, "suppressed")) {
+        columns[[field]][i] <- list(NULL)
+        suppressed[[field]] <- c(suppressed[[field]], list(as.integer(i)))
+      } else if (identical(kind, "missing")) columns[[field]][i] <- list(NULL)
+      else if (identical(kind, "integer")) {
+        columns[[field]][[i]] <- as.integer(cell$raw)
+        kinds[[field]] <- c(kinds[[field]], kind)
+      } else if (identical(kind, "number")) {
+        columns[[field]][[i]] <- as.numeric(cell$raw)
+        kinds[[field]] <- c(kinds[[field]], kind)
+      } else if (identical(kind, "boolean")) {
+        columns[[field]][[i]] <- identical(cell$raw, "true")
+        kinds[[field]] <- c(kinds[[field]], kind)
+      } else {
+        columns[[field]][[i]] <- if (is.null(cell$raw)) NULL else as.character(cell$raw)
+        kinds[[field]] <- c(kinds[[field]], kind)
+      }
+    }
+  }
+  types <- setNames(vector("list", length(fields)), fields)
+  for (field in fields) {
+    seen <- unique(kinds[[field]])
+    previous <- table$types[[field]]
+    types[[field]] <- if (!length(seen)) {
+      if (is.null(previous)) "character" else previous
+    } else if (all(seen %in% "integer")) "integer"
+    else if (all(seen %in% c("integer", "number"))) "number"
+    else if (all(seen %in% "boolean")) "logical"
+    else if (all(seen %in% "string") && identical(previous, "date")) "date"
+    else "character"
+  }
+  .te_finish(columns, types, as.list(fields), suppressed, table$presentation, authored)
+}
+.te_channel <- function(hex) {
+  hex <- sub("^#", "", hex)
+  if (nchar(hex) == 3L) hex <- paste(rep(strsplit(hex, "")[[1]], each=2), collapse="")
+  strtoi(substring(hex, c(1, 3, 5), c(2, 4, 6)), 16L) / 255
+}
+.te_luminance <- function(hex) {
+  linear <- function(channel) ifelse(channel <= 0.04045, channel / 12.92, ((channel + 0.055) / 1.055)^2.4)
+  parts <- linear(.te_channel(hex))
+  0.2126 * parts[[1]] + 0.7152 * parts[[2]] + 0.0722 * parts[[3]]
+}
+.te_contrast <- function(foreground, background) {
+  parts <- sort(c(.te_luminance(foreground), .te_luminance(background)), decreasing=TRUE)
+  (parts[[1]] + 0.05) / (parts[[2]] + 0.05)
+}
+.te_resolved <- function(presentation) {
+  tokens <- theme_tokens(presentation$theme)
+  title <- presentation$TitleStyle
+  text <- presentation$TextStyle
+  if (!is.null(title$fontSize)) tokens$title_size <- as.integer(title$fontSize)
+  if (!is.null(title$fontWeight)) tokens$title_weight <- as.integer(title$fontWeight)
+  if (!is.null(title$color)) tokens$title_color <- title$color
+  if (!is.null(text$fontSize)) tokens$font_size <- as.integer(text$fontSize)
+  if (!is.null(text$color)) tokens$foreground <- text$color
+  if (!is.null(text$fontFamily)) tokens$font_family <- text$fontFamily
+  tokens
+}
+Inspect <- function(table) {
+  if (!is.list(table) || !identical(table$constructor, "Table")) stop("UPDATE_OBJECT", call.=FALSE)
+  tokens <- .te_resolved(table$presentation)
+  list(
+    nrow=length(table$columns[[table$order[[1]]]]), ncol=length(table$order), columns=unlist(table$order, use.names=FALSE),
+    theme=tokens$name, extends=tokens$extends, density=table$presentation$density,
+    supplied_title=table$presentation$TitleStyle, supplied_columns=table$presentation$ColumnStyle,
+    conditional_rules=length(table$presentation$ConditionalStyle), authoring=!is.null(table$authoring),
+    values_digest=table$values_digest, contrast_body=round(.te_contrast(tokens$foreground, tokens$background), 2),
+    contrast_muted=round(.te_contrast(tokens$muted, tokens$background), 2), design_commit=tokens$design_commit,
+    background=tokens$background, chart_grid=tokens$chart_grid
+  )
+}
+.te_group <- function(text) {
+  sign <- if (startsWith(text, "-")) "-" else ""
+  body <- if (nzchar(sign)) substring(text, 2) else text
+  parts <- strsplit(body, ".", fixed=TRUE)[[1]]
+  whole <- parts[[1]]
+  grouped <- character()
+  while (nzchar(whole)) {
+    grouped <- c(substring(whole, max(1, nchar(whole) - 2)), grouped)
+    whole <- if (nchar(whole) > 3) substring(whole, 1, nchar(whole) - 3) else ""
+  }
+  paste0(sign, paste(grouped, collapse=","), if (length(parts) > 1) paste0(".", parts[[2]]) else "")
+}
+# Python format(number, ".12g"): 12 significant digits, fixed when the
+# exponent is in [-4, 12), otherwise scientific with a signed two-digit exponent.
+.te_plain_number <- function(number) {
+  number <- as.numeric(number)
+  if (!is.finite(number)) stop("NONFINITE", call.=FALSE)
+  if (number == 0) return("0")
+  sign <- if (number < 0) "-" else ""
+  sci <- sprintf("%.11e", abs(number))
+  parts <- strsplit(sci, "e", fixed=TRUE)[[1]]
+  digits <- sub("0+$", "", gsub(".", "", parts[[1]], fixed=TRUE))
+  if (!nzchar(digits)) digits <- "0"
+  exponent <- as.integer(parts[[2]])
+  if (exponent >= -4L && exponent < 12L) {
+    if (exponent >= 0L) {
+      whole_n <- exponent + 1L
+      if (nchar(digits) < whole_n) digits <- paste0(digits, strrep("0", whole_n - nchar(digits)))
+      whole <- substring(digits, 1, whole_n)
+      frac <- substring(digits, whole_n + 1)
+      text <- if (nzchar(frac)) paste0(whole, ".", frac) else whole
+    } else {
+      text <- paste0("0.", strrep("0", -exponent - 1L), digits)
+    }
+    return(paste0(sign, text))
+  }
+  frac <- if (nchar(digits) > 1) paste0(".", substring(digits, 2)) else ""
+  paste0(sign, substring(digits, 1, 1), frac, "e", sprintf("%+03d", exponent))
+}
+.te_number <- function(value, style) {
+  digits <- style$digits
+  if (!is.null(style$currency) && is.null(digits)) digits <- 2L
+  number <- as.numeric(value)
+  if (isTRUE(style$percent)) number <- number * 100
+  if (isTRUE(style$scientific)) {
+    precision <- if (is.null(digits)) 6L else as.integer(digits)
+    text <- sprintf(paste0("%.", precision, "e"), number)
+  } else if (!is.null(digits)) text <- sprintf(paste0("%.", as.integer(digits), "f"), number)
+  else if (is.integer(value)) text <- as.character(value)
+  else text <- .te_plain_number(number)
+  if (isTRUE(style$grouping) && !isTRUE(style$scientific)) text <- .te_group(text)
+  if (isTRUE(style$percent)) text <- paste0(text, "%")
+  if (!is.null(style$currency)) {
+    sign <- if (startsWith(text, "-")) "-" else ""
+    body <- if (nzchar(sign)) substring(text, 2) else text
+    text <- paste0(sign, .te_currency[[style$currency]], body)
+  }
+  text
+}
+.te_match <- function(value, comparison, expected) {
+  if (is.null(value) || is.logical(value)) return(FALSE)
+  if (identical(comparison, "between")) return(value >= expected[[1]] && value <= expected[[2]])
+  if (identical(comparison, "gt")) return(value > expected)
+  if (identical(comparison, "gte")) return(value >= expected)
+  if (identical(comparison, "lt")) return(value < expected)
+  if (identical(comparison, "lte")) return(value <= expected)
+  if (identical(comparison, "eq")) return(identical(value, expected))
+  if (identical(comparison, "neq")) return(!identical(value, expected))
+  stop("CONDITIONAL_COMPARISON", call.=FALSE)
+}
+.te_cell_text <- function(table, column, row_index, value) {
+  style <- table$presentation$ColumnStyle[[column]]
+  if (is.null(style)) style <- .te_empty()
+  kind <- table$types[[column]]
+  if (is.null(value)) return(NULL)
+  if (isTRUE(style$date) && is.character(value)) return(sub("T.*$", "", value))
+  if (kind %in% c("integer", "number") && any(c("digits", "percent", "scientific", "currency", "grouping") %in% names(style))) return(.te_number(value, style))
+  uncertainty <- table$presentation$UncertaintyStyle
+  if (!is.null(uncertainty) && identical(column, uncertainty$estimate) && kind %in% c("integer", "number")) {
+    lower <- table$columns[[uncertainty$lower]][[row_index]]
+    upper <- table$columns[[uncertainty$upper]][[row_index]]
+    rule <- if (is.null(uncertainty$digits)) .te_empty() else list(digits=uncertainty$digits)
+    if (is.null(lower) || is.null(upper)) return(.te_number(value, rule))
+    return(paste0(.te_number(value, rule), " (", .te_number(lower, rule), ", ", .te_number(upper, rule), ")"))
+  }
+  if (identical(kind, "logical")) return(if (isTRUE(value)) "TRUE" else "FALSE")
+  if (kind %in% c("integer", "number")) return(.te_number(value, style))
+  as.character(value)
+}
+.te_escape <- function(value) {
+  value <- enc2utf8(as.character(value))
+  value <- gsub("&", "&amp;", value, fixed=TRUE)
+  value <- gsub("<", "&lt;", value, fixed=TRUE)
+  value <- gsub(">", "&gt;", value, fixed=TRUE)
+  gsub("\"", "&quot;", value, fixed=TRUE)
+}
+.te_css <- function(tokens, density) {
+  scale <- if (identical(density, "compact")) 0.62 else 1
+  pad_x <- max(8, as.integer(round(tokens$padding_x * scale)))
+  pad_y <- max(6, as.integer(round(tokens$padding_y * scale * 0.45)))
+  paste0(":root {\n  --te-background: ", tokens$background, ";\n  --te-foreground: ", tokens$foreground, ";\n  --te-muted: ", tokens$muted, ";\n  --te-label: ", tokens$label, ";\n  --te-title: ", tokens$title_color, ";\n  --te-title-size: ", tokens$title_size, "px;\n  --te-title-weight: ", tokens$title_weight, ";\n  --te-font: ", tokens$font_family, ";\n  --te-font-size: ", tokens$font_size, "px;\n  --te-grid: ", tokens$grid, ";\n  --te-surface: ", tokens$surface, ";\n  --te-border: ", tokens$border, ";\n  --te-emphasis: ", tokens$emphasis, ";\n  --te-focus: ", tokens$focus, ";\n  --te-pad-x: ", pad_x, "px;\n  --te-pad-y: ", pad_y, "px;\n  --te-radius: ", tokens$radius, "px;\n}\nbody { margin: 0; background: var(--te-background); color: var(--te-foreground); font-family: var(--te-font); font-size: var(--te-font-size); }\n.te-wrap { padding: var(--te-pad-y) var(--te-pad-x) calc(var(--te-pad-y) * 1.4); }\n.te-title { margin: 0; color: var(--te-title); font-size: var(--te-title-size); font-weight: var(--te-title-weight); line-height: 1.2; }\n.te-subtitle, .te-annotation { color: var(--te-muted); margin: 6px 0 0; }\n.te-scroll { overflow-x: auto; margin-top: 14px; border: 1px solid var(--te-border); border-radius: var(--te-radius); background: var(--te-surface); scroll-behavior: smooth; }\ntable.te-table { border-collapse: collapse; width: max-content; min-width: 100%; }\n.te-table caption { text-align: left; caption-side: bottom; padding: 8px var(--te-pad-x); color: var(--te-muted); }\n.te-table th, .te-table td { border-bottom: 1px ", tokens$grid_style, " var(--te-grid); padding: var(--te-pad-y) 12px; vertical-align: top; }\n.te-table th { color: var(--te-label); font-weight: 600; text-align: left; position: sticky; top: 0; background: var(--te-surface); z-index: 2; }\n.te-table td.te-number { text-align: right; font-variant-numeric: tabular-nums; }\n.te-table td.te-missing, .te-table td.te-suppressed { color: var(--te-muted); }\n.te-note { display: block; color: var(--te-muted); font-size: 0.85em; }\n.te-table tr:focus-visible, .te-table td:focus-visible, .te-table th:focus-visible { outline: 2px solid var(--te-focus); outline-offset: -2px; }\n.te-footnotes { list-style: none; margin: 0; color: var(--te-muted); padding: 0 var(--te-pad-x) 8px; }\n.te-swatch { display: flex; gap: 8px; margin-top: 12px; }\n.te-swatch i { width: 28px; height: 12px; display: block; border-radius: 2px; }\n@media (prefers-reduced-motion: reduce) {\n  .te-scroll { scroll-behavior: auto; }\n}\n@media (max-width: 640px) {\n  .te-wrap { padding: 12px; }\n  .te-title { font-size: max(20px, calc(var(--te-title-size) * 0.72)); }\n  .te-table th:first-child, .te-table td:first-child { position: sticky; left: 0; background: var(--te-surface); }\n  .te-table th:first-child { z-index: 3; }\n  .te-table td:first-child { z-index: 1; }\n}")
+}
+Render <- function(table) {
+  if (!is.list(table) || !identical(table$constructor, "Table")) stop("UPDATE_OBJECT", call.=FALSE)
+  presentation <- table$presentation
+  tokens <- .te_resolved(presentation)
+  title_style <- presentation$TitleStyle
+  title <- if (!is.null(title_style$text)) title_style$text else presentation$title
+  subtitle <- if (!is.null(title_style$subtext)) title_style$subtext else presentation$subtitle
+  columns <- unlist(table$order, use.names=FALSE)
+  nrow <- length(table$columns[[columns[[1]]]])
+  header_all <- presentation$HeaderStyle[["*"]]
+  if (is.null(header_all)) header_all <- .te_empty()
+  body <- character()
+  for (row_index in seq_len(nrow)) {
+    cells <- character()
+    for (column in columns) {
+      value <- table$columns[[column]][[row_index]]
+      hidden <- column %in% names(table$suppressed) && row_index %in% unlist(table$suppressed[[column]])
+      text <- if (hidden) "suppressed" else .te_cell_text(table, column, row_index, value)
+      classes <- if (table$types[[column]] %in% c("integer", "number")) "te-number" else character()
+      styles <- character()
+      column_style <- presentation$ColumnStyle[[column]]
+      if (is.null(column_style)) column_style <- .te_empty()
+      if (!is.null(column_style$width)) styles <- c(styles, paste0("width:", column_style$width, "px;min-width:", column_style$width, "px"))
+      if (!is.null(column_style$fontSize)) styles <- c(styles, paste0("font-size:", column_style$fontSize, "px"))
+      if (!is.null(column_style$fontFamily)) styles <- c(styles, paste0("font-family:", column_style$fontFamily))
+      if (!is.null(column_style$align)) styles <- c(styles, paste0("text-align:", column_style$align))
+      if (!is.null(column_style$color)) styles <- c(styles, paste0("color:", column_style$color))
+      hierarchy <- presentation$HierarchyStyle
+      if (!hidden && !is.null(hierarchy) && identical(column, columns[[1]])) {
+        depth <- table$columns[[hierarchy$column]][[row_index]]
+        if (is.numeric(depth) && !is.na(depth) && depth >= 0 && depth == as.integer(depth)) styles <- c(styles, paste0("padding-left:", 12 + as.integer(depth) * 16, "px"))
+      }
+      cell_style <- presentation$CellStyle[[paste0(row_index, ":", column)]]
+      note <- NULL
+      if (!is.null(cell_style)) {
+        if (!is.null(cell_style$fill)) styles <- c(styles, paste0("background:", cell_style$fill))
+        if (!is.null(cell_style$color)) styles <- c(styles, paste0("color:", cell_style$color))
+        note <- cell_style$note
+      }
+      if (!hidden) {
+        for (rule in presentation$ConditionalStyle) {
+          if (!identical(rule$column, column)) next
+          if (isTRUE(.te_match(value, rule$comparison, rule$value))) {
+            if (!is.null(rule$fill)) styles <- c(styles, paste0("background:", rule$fill))
+            if (!is.null(rule$color)) styles <- c(styles, paste0("color:", rule$color))
+          }
+        }
+      }
+      style_attr <- if (length(styles)) paste0(' style="', paste(styles, collapse=";"), '"') else ""
+      if (hidden) {
+        classes <- c(classes, "te-suppressed")
+        cells <- c(cells, paste0("<td class=\"", paste(classes, collapse=" "), "\"", style_attr, " data-suppressed=\"true\">", .te_escape(text), "</td>"))
+      } else if (is.null(text)) {
+        classes <- c(classes, "te-missing")
+        cells <- c(cells, paste0("<td class=\"", paste(classes, collapse=" "), "\"", style_attr, " data-missing=\"true\" aria-label=\"missing\"></td>"))
+      } else {
+        class_attr <- if (length(classes)) paste0(" class=\"", paste(classes, collapse=" "), "\"") else ""
+        note_html <- if (!is.null(note)) paste0("<span class=\"te-note\">", .te_escape(note), "</span>") else ""
+        cells <- c(cells, paste0("<td", class_attr, style_attr, ">", .te_escape(text), note_html, "</td>"))
+      }
+    }
+    body <- c(body, paste0("<tr>", paste(cells, collapse=""), "</tr>"))
+  }
+  heads <- character()
+  for (index in seq_along(columns)) {
+    column <- columns[[index]]
+    column_style <- presentation$ColumnStyle[[column]]
+    if (is.null(column_style)) column_style <- .te_empty()
+    label <- if (!is.null(column_style$header)) column_style$header else column
+    specific <- presentation$HeaderStyle[[column]]
+    if (is.null(specific)) specific <- .te_empty()
+    styles <- character()
+    fill <- if (!is.null(specific$fill)) specific$fill else header_all$fill
+    color <- if (!is.null(specific$color)) specific$color else header_all$color
+    if (!is.null(fill)) styles <- c(styles, paste0("background:", fill))
+    if (!is.null(color)) styles <- c(styles, paste0("color:", color))
+    size <- if (!is.null(specific$fontSize)) specific$fontSize else header_all$fontSize
+    weight <- if (!is.null(specific$fontWeight)) specific$fontWeight else header_all$fontWeight
+    align <- if (!is.null(specific$align)) specific$align else header_all$align
+    if (!is.null(size)) styles <- c(styles, paste0("font-size:", size, "px"))
+    if (!is.null(weight)) styles <- c(styles, paste0("font-weight:", weight))
+    if (!is.null(align)) styles <- c(styles, paste0("text-align:", align))
+    if (!is.null(column_style$width)) styles <- c(styles, paste0("width:", column_style$width, "px;min-width:", column_style$width, "px"))
+    style_attr <- if (length(styles)) paste0(' style="', paste(styles, collapse=";"), '"') else ""
+    tab <- if (index == 1L) " tabindex=\"0\"" else ""
+    heads <- c(heads, paste0("<th scope=\"col\"", tab, style_attr, ">", .te_escape(label), "</th>"))
+  }
+  notes <- character()
+  if (length(presentation$FootnoteStyle)) {
+    for (note in presentation$FootnoteStyle) notes <- c(notes, paste0("<li id=\"fn-", .te_escape(note$marker), "\"><sup>", .te_escape(note$marker), "</sup> ", .te_escape(note$text), "</li>"))
+  }
+  annotations <- if (length(presentation$AnnotationStyle)) paste(vapply(presentation$AnnotationStyle, function(item) paste0("<p class=\"te-annotation\">", .te_escape(item$text), "</p>"), character(1)), collapse="") else ""
+  swatches <- if (length(tokens$palette)) paste(vapply(tokens$palette, function(color) paste0("<i style=\"background:", .te_escape(color), "\"></i>"), character(1)), collapse="") else ""
+  caption <- if (!is.null(presentation$caption)) presentation$caption else if (!is.null(title)) title else "Table"
+  title_css <- character()
+  if (!is.null(title_style$backgroundColor)) title_css <- c(title_css, paste0("background:", title_style$backgroundColor))
+  if (!is.null(title_style$fontFamily)) title_css <- c(title_css, paste0("font-family:", title_style$fontFamily))
+  title_attr <- if (length(title_css)) paste0(" style=\"", paste(title_css, collapse=";"), "\"") else ""
+  title_html <- if (!is.null(title)) paste0("<h1 class=\"te-title\"", title_attr, ">", .te_escape(title), "</h1>") else ""
+  subtitle_html <- if (!is.null(subtitle)) paste0("<p class=\"te-subtitle\">", .te_escape(subtitle), "</p>") else ""
+  footnote_html <- if (length(notes)) paste0("<ol class=\"te-footnotes\">", paste(notes, collapse=""), "</ol>") else ""
+  paste0("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>", .te_escape(caption), "</title>\n<style>", .te_css(tokens, presentation$density), "</style>\n</head>\n<body>\n<main class=\"te-wrap\" data-theme=\"", .te_escape(tokens$name), "\" data-design-commit=\"", tokens$design_commit, "\">\n", title_html, subtitle_html, annotations, "\n<div class=\"te-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"", .te_escape(caption), "\">\n<table class=\"te-table\">\n<caption>", .te_escape(caption), "</caption>\n<thead><tr>", paste(heads, collapse=""), "</tr></thead>\n<tbody>", paste(body, collapse=""), "</tbody>\n</table>\n</div>\n<div class=\"te-swatch\" aria-hidden=\"true\">", swatches, "</div>\n", footnote_html, "\n</main>\n<script>\ndocument.addEventListener('keydown', function (event) {\n  var keys = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'];\n  if (keys.indexOf(event.key) < 0) return;\n  var cell = document.activeElement;\n  var grid = document.querySelector('.te-table');\n  if (!grid) return;\n  if (!cell || (cell.tagName !== 'TD' && cell.tagName !== 'TH')) {\n    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {\n      var enter = grid.querySelector('th,td');\n      if (enter) { enter.tabIndex = 0; enter.focus(); event.preventDefault(); }\n    }\n    return;\n  }\n  function rowAt(row, direction) {\n    var sibling = direction < 0 ? row.previousElementSibling : row.nextElementSibling;\n    if (sibling && sibling.children && sibling.children.length) return sibling;\n    var section = row.parentNode;\n    var next = direction < 0 ? section.previousElementSibling : section.nextElementSibling;\n    while (next && next.tagName !== 'THEAD' && next.tagName !== 'TBODY') next = direction < 0 ? next.previousElementSibling : next.nextElementSibling;\n    if (!next) return null;\n    var landed = direction < 0 ? next.lastElementChild : next.firstElementChild;\n    return landed && landed.children && landed.children.length ? landed : null;\n  }\n  var row = cell.parentNode, cells = Array.prototype.slice.call(row.children), index = cells.indexOf(cell);\n  var target = null;\n  if (event.key === 'ArrowLeft') target = cells[index - 1];\n  if (event.key === 'ArrowRight') target = cells[index + 1];\n  if (event.key === 'Home') target = cells[0];\n  if (event.key === 'End') target = cells[cells.length - 1];\n  if (event.key === 'ArrowUp') { var up = rowAt(row, -1); if (up) target = up.children[index]; }\n  if (event.key === 'ArrowDown') { var down = rowAt(row, 1); if (down) target = down.children[index]; }\n  if (target) {\n    target.tabIndex = 0; target.focus();\n    var scroller = target.closest('.te-scroll');\n    if (scroller) {\n      var cellBox = target.getBoundingClientRect();\n      var box = scroller.getBoundingClientRect();\n      if (cellBox.right > box.right) scroller.scrollLeft += cellBox.right - box.right + 8;\n      if (cellBox.left < box.left) scroller.scrollLeft -= box.left - cellBox.left + 8;\n    }\n    event.preventDefault();\n  }\n});\n</script>\n</body>\n</html>\n")
+}
+.te_canonical <- function(table) {
+  payload <- list(authoring=table$authoring, columns=table$columns, contract="tableengine.table", order=as.list(table$order), presentation=table$presentation, suppressed=if (length(table$suppressed)) table$suppressed else .te_empty(), types=table$types, version="1")
+  .te_json(payload)
+}
+Save <- function(table, path) {
+  if (is.list(table) && identical(table$constructor, "Theme")) {
+    payload <- .te_json(list(contract="tableengine.theme", extends=table$extends, name=table$name, styles=if (length(table$styles)) table$styles else list(), version="1"))
+  } else if (is.list(table) && identical(table$constructor, "Table")) payload <- .te_canonical(table)
+  else stop("UPDATE_OBJECT", call.=FALSE)
+  if (grepl("\r", payload, fixed=TRUE)) stop("TABLE_TEXT", call.=FALSE)
+  .ti_replace_file(path, sub("\n+$", "", payload))
+}
+Open <- function(path) {
+  if (!is.character(path) || length(path) != 1L || dir.exists(path) || !file.exists(path)) stop("TABLE_JSON", call.=FALSE)
+  parsed <- tryCatch(jsonlite::fromJSON(path, simplifyVector=FALSE), error=function(e) e)
+  if (inherits(parsed, "error")) stop("TABLE_JSON", call.=FALSE)
+  if (identical(parsed$contract, "tableengine.theme")) {
+    theme <- list(constructor="Theme", name=parsed$name, extends=parsed$extends, styles=if (is.null(parsed$styles)) list() else parsed$styles)
+    .te_entry(if (!is.null(theme$extends)) theme$extends else theme$name)
+    return(theme)
+  }
+  if (!identical(parsed$contract, "tableengine.table") || is.null(parsed$order)) stop("TABLE_CONTRACT", call.=FALSE)
+  order <- as.list(unlist(parsed$order, use.names=FALSE))
+  columns <- setNames(lapply(order, function(name) parsed$columns[[name]]), unlist(order, use.names=FALSE))
+  suppressed <- parsed$suppressed
+  if (is.null(suppressed) || !length(suppressed)) suppressed <- .te_empty()
+  table <- list(constructor="Table", contract="tableengine.table", version="1", columns=columns, order=order, types=parsed$types, suppressed=suppressed, presentation=parsed$presentation, authoring=parsed$authoring)
+  table$values_digest <- .te_digest(table$columns, table$order, table$suppressed, table$types)
+  if (!is.null(table$authoring)) validate(table$authoring)
+  parent <- table$presentation$theme$extends
+  .te_entry(if (!is.null(parent)) parent else table$presentation$theme$name)
+  table
+}
+.te_csv_field <- function(value) {
+  if (is.null(value)) return("")
+  text <- if (is.logical(value)) if (isTRUE(value)) "TRUE" else "FALSE" else as.character(value)
+  if (grepl("[\",\n]", text)) paste0("\"", gsub("\"", "\"\"", text, fixed=TRUE), "\"") else text
+}
+Export <- function(table, path, format="html") {
+  if (!is.list(table) || !identical(table$constructor, "Table")) stop("UPDATE_OBJECT", call.=FALSE)
+  if (identical(format, "html")) {
+    html <- sub("\n+$", "", Render(table))
+    if (grepl("\r", html, fixed=TRUE)) stop("TABLE_TEXT", call.=FALSE)
+    return(.ti_replace_file(path, html))
+  }
+  if (!identical(format, "csv")) stop("EXPORT_FORMAT", call.=FALSE)
+  columns <- unlist(table$order, use.names=FALSE)
+  lines <- paste(vapply(columns, .te_csv_field, character(1)), collapse=",")
+  nrow <- length(table$columns[[columns[[1]]]])
+  if (nrow) {
+    rows <- character(nrow)
+    for (row_index in seq_len(nrow)) {
+      fields <- character(length(columns))
+      for (i in seq_along(columns)) {
+        column <- columns[[i]]
+        hidden <- column %in% names(table$suppressed) && row_index %in% unlist(table$suppressed[[column]])
+        fields[[i]] <- if (hidden) "" else .te_csv_field(table$columns[[column]][[row_index]])
+      }
+      rows[[row_index]] <- paste(fields, collapse=",")
+    }
+    lines <- paste(c(lines, rows), collapse="\n")
+  }
+  .ti_replace_file(path, lines)
+}
+values_digest <- function(table) table$values_digest
+presentation_gallery <- function(output) {
+  if (dir.exists(output) || file.exists(output)) stop("File exists", call.=FALSE)
+  dir.create(output)
+  performance <- data.table::data.table(model=c("ridge", "forest", "boosted"), rmse=c(0.184, 0.121, 0.098), mae=c(0.11, 0.08, 0.07), n=c(240L, 240L, 240L))
+  pages <- theme_names()
+  for (name in pages) {
+    table <- Table(performance, theme=name, title="Model performance", subtitle="Supplied scores. Lower error is not a declared preference.", caption=paste(name, "model performance"), ColumnStyle=list(ColumnStyle("rmse", digits=3L, header="RMSE"), ColumnStyle("mae", digits=3L, header="MAE"), ColumnStyle("n", header="Rows")), footnotes="Scores were supplied by the model owner. TableEngine did not rank them.")
+    Export(table, file.path(output, paste0("theme-", name, ".html")))
+  }
+  families <- file.path(output, "families")
+  dir.create(families)
+  Export(Table(data.table::data.table(lab=c("A", "B"), estimate=c(1.2, NA_real_), lower=c(1.0, 0.4), upper=c(1.4, 0.9)), theme="journal", title="Supplied estimates", caption="Scientific comparison", UncertaintyStyle=UncertaintyStyle("estimate", "lower", "upper", digits=2L), ColumnStyle=ColumnStyle("estimate", header="Estimate (interval)"), AnnotationStyle=AnnotationStyle("The interval was supplied. It was not computed here.")), file.path(families, "scientific.html"))
+  Export(Table(data.table::data.table(account=c("Cash", "Fees"), amount=c(1250.5, NA_real_)), theme="editorial", title="Treasury", caption="Financial amounts", ColumnStyle=ColumnStyle("amount", currency="USD", digits=2L, grouping=TRUE, header="Amount")), file.path(families, "financial.html"))
+  Export(Table(data.table::data.table(label=c("All", "North", "Clinic"), depth=c(0L, 1L, 2L), visits=c(40L, 25L, 25L)), theme="clinical", title="Supplied hierarchy", caption="Hierarchy", HierarchyStyle=HierarchyStyle("depth")), file.path(families, "hierarchy.html"))
+  Export(Table(performance, theme="nocturne", title="Explicit threshold", caption="Conditional formatting", ConditionalStyle=ConditionalStyle("rmse", "gt", 0.15, fill="#FF6E76"), AnnotationStyle=AnnotationStyle("The 0.15 cutoff was supplied by the caller. It is not a significance test.")), file.path(families, "conditional.html"))
+  links <- paste0("<li><a href=\"theme-", pages, ".html\">", pages, "</a></li>", collapse="")
+  family_links <- paste0("<li><a href=\"families/", c("scientific", "financial", "hierarchy", "conditional"), ".html\">", c("scientific", "financial", "hierarchy", "conditional"), "</a></li>", collapse="")
+  .ti_replace_file(file.path(output, "index.html"), paste0("<!DOCTYPE html><html lang=en><meta charset=utf-8><title>TableEngine themes</title><body><h1>32 PlotEngine themes</h1><ul>", links, "</ul><ul>", family_links, "</ul></body></html>"))
+  invisible(list(themes=length(pages), families=4L))
+}

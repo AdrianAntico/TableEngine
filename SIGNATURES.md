@@ -1,6 +1,6 @@
 # TableEngine public signatures
 
-Package version 1.1.0. Document schema versions remain `0.1` and `0.2`. R and Python share these names. Arguments below are the real formals an IDE completes. Accepted values that already have a schema are returned by the named options functions.
+Package version 1.2.0. Document schema versions remain `0.1` and `0.2`. R and Python share these names. Arguments below are the real formals an IDE completes. Accepted values that already have a schema are returned by the named options functions.
 
 `changes` on `command` and `propose` is the persisted operation record. `commit_proposal` replays that record. Pass layout arguments or `changes`, not both (`CHANGES_OR_FORMALS`).
 
@@ -70,10 +70,48 @@ subtotal(label, values, *, id, authority, scope, qualifications)
 
 `format` is `raw`, `number`, or `percent`. `cell_kind` is `scalar`, `status`, `link`, `action`, or `editor`. Widths are integers from 40 to 1200 on a branch and at least 40 on a table. `sort_key.descending` is boolean. Window `limit` is an integer from 1 to 10000. `action_spec.kind` is `read` or `edit`. View height is an integer from 240 to 720. View title length is 1 to 120. Heatmap `row_order` and `column_order` are complete permutations of axis member ids, or empty to reset.
 
-`save_document(document, path)` writes canonical JSON and one trailing newline. A second call replaces that file. R renames within the destination directory; a crash between those renames can leave a backup file. Python `os.replace` is atomic on the same volume. A directory path raises `SAVE_DIRECTORY`. `load_document(path)` validates the reopened document and refuses corrupt text with `DOCUMENT_JSON`. `portable_digest(document)` is the SHA-256 hex of the canonical document text, without that trailing newline. The same document produces the same hex in R and Python. `engine_capabilities()` is the package inventory. `construction_defaults()` lists administrative defaults and the scientific decisions that are never inferred. `layout_default_status(document)` reports which layout keys differ from a fresh document and which presentation keys were supplied (`explicit_presentation`). Absent presentation keys stay at the administrative defaults until `resolve_style` fills them. A stored layout value outside presentation does not record whether the caller supplied it.
+`save_document(document, path)` writes canonical JSON and one trailing newline. A second call replaces that file. When the package DLL is loaded, R replaces with `MoveFileExW` `MOVEFILE_REPLACE_EXISTING`, so a failed replace leaves the original bytes and does not create a backup file. If that routine is unavailable, R falls back to two renames in the destination directory, and a crash between those renames can leave a backup file. Python `os.replace` is atomic on the same volume. A directory path raises `SAVE_DIRECTORY`. `load_document(path)` validates the reopened document and refuses corrupt text with `DOCUMENT_JSON`. `portable_digest(document)` is the SHA-256 hex of the canonical document text, without that trailing newline. The same document produces the same hex in R and Python. `engine_capabilities()` is the package inventory. `construction_defaults()` lists administrative defaults and the scientific decisions that are never inferred. `layout_default_status(document)` reports which layout keys differ from a fresh document and which presentation keys were supplied (`explicit_presentation`). Absent presentation keys stay at the administrative defaults until `resolve_style` fills them. A stored layout value outside presentation does not record whether the caller supplied it.
 
 `filter_spec(field, value)` is the equality-filter constructor. Attaching the package leaves `base::save`, `base::load`, `base::capabilities`, and `stats::filter` in place.
 
 Proposal version `1` includes `binding.fingerprint_scope` = `language`. `base_fingerprint` and `checksum` are replay guards inside the language that created the proposal. They are not a cross-language identity. The saved document is the portable object. Recommendation shelves `rows`, `columns`, and `values` are JSON arrays, including when the shelf has one field id.
 
 `changes` remains the persisted operation record used by guarded replay. Ordinary calls pass constructor results to the layout arguments instead of assembling that record. ReportIntelligence publishing is deferred and is not a TableEngine constructor.
+
+## Ordinary presentation
+
+`Table` is the presentation constructor. Omitted style arguments inherit. An explicit null clears that argument. `dataset` and `document` remain the governed authoring path and are not required for display. `authoring=` opts into that path. A theme change does not change column values or the authoring document's `portable_digest`.
+
+PlotEngine exports `Update`, `Theme`, `TitleStyle`, `Save`, `Open`, and `Export` for charts. TableEngine exports the same names for tables, with table formals. Use `TableEngine::` and `PlotEngine::`. An unqualified call uses whichever package was attached later. TableEngine does not modify PlotEngine's namespace.
+
+```text
+Table(data, theme='nocturne', title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, TitleStyle, TextStyle, ColumnStyle, HeaderStyle, CellStyle, ConditionalStyle, FootnoteStyle, AnnotationStyle, UncertaintyStyle, HierarchyStyle, authoring=None)
+Update(table, data, theme, title, subtitle, caption, density, TitleStyle, TextStyle, ColumnStyle, HeaderStyle, CellStyle, ConditionalStyle, FootnoteStyle, AnnotationStyle, UncertaintyStyle, HierarchyStyle)
+Inspect(table)
+Render(table)
+Save(table_or_theme, path)
+Open(path)
+Export(table, path, format='html')
+Theme(name='nocturne', extends, TitleStyle, TextStyle, ColumnStyle, HeaderStyle)
+TitleStyle(text, subtext, fontSize, fontFamily, fontWeight, color, backgroundColor)
+TextStyle(fontFamily, fontSize, color)
+ColumnStyle(column, digits, percent, scientific, date, grouping, width, align, header, fontFamily, fontSize, color, currency)
+HeaderStyle(column, fill, color, fontSize, fontWeight, align)
+CellStyle(row, column, fill, color, note)
+ConditionalStyle(column, comparison, value, fill, color, clear=False)
+FootnoteStyle(text, marker)
+AnnotationStyle(text, column)
+UncertaintyStyle(estimate, lower, upper, digits)
+HierarchyStyle(column)
+Authoring(id, key, grain, lineage, qualifications, coverage='complete', field_metadata=None, document_id='table')
+theme_names()
+theme_tokens(name='nocturne')
+table_defaults()
+authoring_document(table)
+replace_authoring(table, document)
+project_authoring(table)
+values_digest(table)
+presentation_gallery(output)
+```
+
+`comparison` is `gt`, `gte`, `lt`, `lte`, `eq`, `neq`, or `between`. Words that would infer significance, a favorable outcome, or a threshold are rejected. `currency` is `USD`, `EUR`, or `GBP`. `density` is `comfortable` or `compact`. Built-in theme names are the 32 pinned PlotEngine themes. The standalone default is `nocturne`. `row` in `CellStyle` is 1-based in both languages. Archives use contract `tableengine.table` or `tableengine.theme`.
