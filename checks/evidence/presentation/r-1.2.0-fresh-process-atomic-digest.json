@@ -1,0 +1,59 @@
+{
+  "package_version": "1.2.0",
+  "rows": 100000,
+  "protocol": "Each trial is a new process. R finished before Python started. gc() was not called. presentation is Table, one theme Update, and Inspect checks outside the timer. authoring is Table(authoring=) for the same 100,000-row frame. closure repeats checks/performance.R and checks/performance.py at 100,000 rows once per process; its seconds field is the reopen. These working sets are not the published in-process multi-size figures. This file measured only: presentation,authoring.",
+  "workloads": {
+    "presentation": {
+      "seconds": {
+        "trials": [
+          0.4,
+          0.39,
+          0.43
+        ],
+        "median": 0.4
+      },
+      "working_set_bytes": {
+        "trials": [
+          165916672,
+          165863424,
+          165818368
+        ],
+        "median": 165863424
+      },
+      "peak_working_set_bytes": {
+        "trials": [
+          168767488,
+          168243200,
+          168935424
+        ],
+        "median": 168767488
+      }
+    },
+    "authoring": {
+      "seconds": {
+        "trials": [
+          6.46,
+          6.35,
+          6.37
+        ],
+        "median": 6.37
+      },
+      "working_set_bytes": {
+        "trials": [
+          536997888,
+          537112576,
+          537190400
+        ],
+        "median": 537112576
+      },
+      "peak_working_set_bytes": {
+        "trials": [
+          556478464,
+          556572672,
+          556662784
+        ],
+        "median": 556572672
+      }
+    }
+  }
+}

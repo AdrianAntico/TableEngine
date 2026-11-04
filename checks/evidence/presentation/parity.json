@@ -1,0 +1,11 @@
+{
+  "archive_bytes": 673,
+  "compared": "installed R te-rlib-131 and Python te-py-131 after removing ordinary palette swatches; theme pages label series colors; every compared file byte-equal and free of CR",
+  "design_commit": "a44d2988333ed5a86762453b75086a9eb6221be2",
+  "files": 41,
+  "gallery_html": 37,
+  "html_bytes": 5547,
+  "package_version": "1.2.0",
+  "tokens_bytes": 17220,
+  "values_digest": "afc86eb084903fecfca25b02b7c8783e43f0341d17641ada160658df769bc72a"
+}

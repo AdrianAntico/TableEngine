@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>studio model performance</title>
+<style>:root {
+  --te-background: #FAFCFF;
+  --te-foreground: #193044;
+  --te-muted: #586978;
+  --te-label: #586978;
+  --te-title: #193044;
+  --te-title-size: 28px;
+  --te-title-weight: 700;
+  --te-font: system-ui, sans-serif;
+  --te-font-size: 14px;
+  --te-grid: #DADFE5;
+  --te-surface: #FAFCFF;
+  --te-border: #DADFE5;
+  --te-emphasis: #147D92;
+  --te-focus: #147D92;
+  --te-pad-x: 24px;
+  --te-pad-y: 10px;
+  --te-radius: 10px;
+}
+body { margin: 0; background: var(--te-background); color: var(--te-foreground); font-family: var(--te-font); font-size: var(--te-font-size); }
+.te-wrap { padding: var(--te-pad-y) var(--te-pad-x) calc(var(--te-pad-y) * 1.4); }
+.te-title { margin: 0; color: var(--te-title); font-size: var(--te-title-size); font-weight: var(--te-title-weight); line-height: 1.2; }
+.te-subtitle, .te-annotation { color: var(--te-muted); margin: 6px 0 0; }
+.te-scroll { overflow-x: auto; margin-top: 14px; border: 1px solid var(--te-border); border-radius: var(--te-radius); background: var(--te-surface); scroll-behavior: smooth; }
+table.te-table { border-collapse: collapse; width: max-content; min-width: 100%; }
+.te-table caption { text-align: left; caption-side: bottom; padding: 8px var(--te-pad-x); color: var(--te-muted); }
+.te-table th, .te-table td { border-bottom: 1px solid var(--te-grid); padding: var(--te-pad-y) 12px; vertical-align: top; }
+.te-table th { color: var(--te-label); font-weight: 600; text-align: left; position: sticky; top: 0; background: var(--te-surface); z-index: 2; }
+.te-table td.te-number { text-align: right; font-variant-numeric: tabular-nums; }
+.te-table td.te-missing, .te-table td.te-suppressed { color: var(--te-muted); }
+.te-note { display: block; color: var(--te-muted); font-size: 0.85em; }
+.te-table tr:focus-visible, .te-table td:focus-visible, .te-table th:focus-visible { outline: 2px solid var(--te-focus); outline-offset: -2px; }
+.te-footnotes { list-style: none; margin: 0; color: var(--te-muted); padding: 0 var(--te-pad-x) 8px; }
+@media (prefers-reduced-motion: reduce) {
+  .te-scroll { scroll-behavior: auto; }
+}
+@media (max-width: 640px) {
+  .te-wrap { padding: 12px; }
+  .te-title { font-size: max(20px, calc(var(--te-title-size) * 0.72)); }
+  .te-table th:first-child, .te-table td:first-child { position: sticky; left: 0; background: var(--te-surface); }
+  .te-table th:first-child { z-index: 3; }
+  .te-table td:first-child { z-index: 1; }
+}</style>
+</head>
+<body>
+<main class="te-wrap" data-theme="studio" data-design-commit="a44d2988333ed5a86762453b75086a9eb6221be2">
+<h1 class="te-title">Model performance</h1><p class="te-subtitle">Supplied scores. Lower error is not a declared preference.</p>
+<div class="te-scroll" tabindex="0" role="region" aria-label="studio model performance">
+<table class="te-table">
+<caption>studio model performance</caption>
+<thead><tr><th scope="col" tabindex="0">model</th><th scope="col">RMSE</th><th scope="col">MAE</th><th scope="col">Rows</th></tr></thead>
+<tbody><tr><td>ridge</td><td class="te-number">0.184</td><td class="te-number">0.110</td><td class="te-number">240</td></tr><tr><td>forest</td><td class="te-number">0.121</td><td class="te-number">0.080</td><td class="te-number">240</td></tr><tr><td>boosted</td><td class="te-number">0.098</td><td class="te-number">0.070</td><td class="te-number">240</td></tr></tbody>
+</table>
+</div>
+<ol class="te-footnotes"><li id="fn-1"><sup>1</sup> Scores were supplied by the model owner. TableEngine did not rank them.</li></ol>
+<section class="te-palette" aria-label="Series colors for studio"><style>.te-palette{margin-top:16px}.te-palette p{margin:0 0 8px}.te-palette ul{display:flex;gap:12px;list-style:none;padding:0;margin:0;flex-wrap:wrap}.te-palette li{display:flex;align-items:center;gap:6px}.te-palette span{width:28px;height:12px;display:block;border-radius:2px}</style><p>Series colors for studio</p><ul><li><span style="background:#147D92"></span><code>#147D92</code></li><li><span style="background:#AD5426"></span><code>#AD5426</code></li><li><span style="background:#6A66B5"></span><code>#6A66B5</code></li><li><span style="background:#358068"></span><code>#358068</code></li><li><span style="background:#B95276"></span><code>#B95276</code></li><li><span style="background:#707A37"></span><code>#707A37</code></li></ul></section></main>
+<script>
+document.addEventListener('keydown', function (event) {
+  var keys = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'];
+  if (keys.indexOf(event.key) < 0) return;
+  var cell = document.activeElement;
+  var grid = document.querySelector('.te-table');
+  if (!grid) return;
+  if (!cell || (cell.tagName !== 'TD' && cell.tagName !== 'TH')) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+      var enter = grid.querySelector('th,td');
+      if (enter) { enter.tabIndex = 0; enter.focus(); event.preventDefault(); }
+    }
+    return;
+  }
+  function rowAt(row, direction) {
+    var sibling = direction < 0 ? row.previousElementSibling : row.nextElementSibling;
+    if (sibling && sibling.children && sibling.children.length) return sibling;
+    var section = row.parentNode;
+    var next = direction < 0 ? section.previousElementSibling : section.nextElementSibling;
+    while (next && next.tagName !== 'THEAD' && next.tagName !== 'TBODY') next = direction < 0 ? next.previousElementSibling : next.nextElementSibling;
+    if (!next) return null;
+    var landed = direction < 0 ? next.lastElementChild : next.firstElementChild;
+    return landed && landed.children && landed.children.length ? landed : null;
+  }
+  var row = cell.parentNode, cells = Array.prototype.slice.call(row.children), index = cells.indexOf(cell);
+  var target = null;
+  if (event.key === 'ArrowLeft') target = cells[index - 1];
+  if (event.key === 'ArrowRight') target = cells[index + 1];
+  if (event.key === 'Home') target = cells[0];
+  if (event.key === 'End') target = cells[cells.length - 1];
+  if (event.key === 'ArrowUp') { var up = rowAt(row, -1); if (up) target = up.children[index]; }
+  if (event.key === 'ArrowDown') { var down = rowAt(row, 1); if (down) target = down.children[index]; }
+  if (target) {
+    target.tabIndex = 0; target.focus();
+    var scroller = target.closest('.te-scroll');
+    if (scroller) {
+      var cellBox = target.getBoundingClientRect();
+      var box = scroller.getBoundingClientRect();
+      if (cellBox.right > box.right) scroller.scrollLeft += cellBox.right - box.right + 8;
+      if (cellBox.left < box.left) scroller.scrollLeft -= box.left - cellBox.left + 8;
+    }
+    event.preventDefault();
+  }
+});
+</script>
+</body>
+</html>

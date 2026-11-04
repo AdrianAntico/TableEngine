@@ -1,0 +1,95 @@
+{
+  "package_version": "1.2.0",
+  "rows": 100000,
+  "protocol": "Each trial is a new process. R finished before Python started. gc() was not called. presentation is Table, one theme Update, and Inspect checks outside the timer. authoring is Table(authoring=) for the same 100,000-row frame. closure repeats checks/performance.R and checks/performance.py at 100,000 rows once per process; its seconds field is the reopen. These working sets are not the published in-process multi-size figures.",
+  "workloads": {
+    "presentation": {
+      "seconds": {
+        "trials": [
+          0.12107990006916225,
+          0.11967039993032813,
+          0.11845649988390505
+        ],
+        "median": 0.11967039993032813
+      },
+      "working_set_bytes": {
+        "trials": [
+          68177920,
+          68030464,
+          67399680
+        ],
+        "median": 68030464
+      },
+      "peak_working_set_bytes": {
+        "trials": [
+          73449472,
+          73302016,
+          72671232
+        ],
+        "median": 73302016
+      }
+    },
+    "authoring": {
+      "seconds": {
+        "trials": [
+          2.545949599938467,
+          2.504841099958867,
+          2.4805823999922723
+        ],
+        "median": 2.504841099958867
+      },
+      "working_set_bytes": {
+        "trials": [
+          243539968,
+          244518912,
+          244977664
+        ],
+        "median": 244518912
+      },
+      "peak_working_set_bytes": {
+        "trials": [
+          466997248,
+          468008960,
+          468570112
+        ],
+        "median": 468008960
+      }
+    },
+    "closure": {
+      "seconds": {
+        "trials": [
+          1.9192285002209246,
+          1.9852708999533206,
+          2.0115433000028133
+        ],
+        "median": 1.9852708999533206
+      },
+      "working_set_bytes": {
+        "trials": [
+          966508544,
+          969334784,
+          968867840
+        ],
+        "median": 968867840
+      },
+      "peak_working_set_bytes": {
+        "trials": [
+          1008701440,
+          1011032064,
+          1010565120
+        ],
+        "median": 1010565120
+      },
+      "reopen_s": {
+        "trials": [
+          1.9192285002209246,
+          1.9852708999533206,
+          2.0115433000028133
+        ],
+        "median": 1.9852708999533206
+      },
+      "pivot_cells": 5,
+      "missing_source_cells": 5883
+    }
+  }
+}

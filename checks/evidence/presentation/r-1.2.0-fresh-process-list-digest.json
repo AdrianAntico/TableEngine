@@ -1,0 +1,95 @@
+{
+  "package_version": "1.2.0",
+  "rows": 100000,
+  "protocol": "Each trial is a new process. R finished before Python started. gc() was not called. presentation is Table, one theme Update, and Inspect checks outside the timer. authoring is Table(authoring=) for the same 100,000-row frame. closure repeats checks/performance.R and checks/performance.py at 100,000 rows once per process; its seconds field is the reopen. These working sets are not the published in-process multi-size figures.",
+  "workloads": {
+    "presentation": {
+      "seconds": {
+        "trials": [
+          24.02,
+          24.13,
+          24.46
+        ],
+        "median": 24.13
+      },
+      "working_set_bytes": {
+        "trials": [
+          160808960,
+          160751616,
+          160968704
+        ],
+        "median": 160808960
+      },
+      "peak_working_set_bytes": {
+        "trials": [
+          162811904,
+          162787328,
+          162959360
+        ],
+        "median": 162811904
+      }
+    },
+    "authoring": {
+      "seconds": {
+        "trials": [
+          18.17,
+          18.28,
+          18.46
+        ],
+        "median": 18.28
+      },
+      "working_set_bytes": {
+        "trials": [
+          725282816,
+          725479424,
+          725307392
+        ],
+        "median": 725307392
+      },
+      "peak_working_set_bytes": {
+        "trials": [
+          740007936,
+          740188160,
+          740020224
+        ],
+        "median": 740020224
+      }
+    },
+    "closure": {
+      "seconds": {
+        "trials": [
+          4.79,
+          4.89,
+          4.78
+        ],
+        "median": 4.79
+      },
+      "working_set_bytes": {
+        "trials": [
+          2033995776,
+          2035929088,
+          2036011008
+        ],
+        "median": 2035929088
+      },
+      "peak_working_set_bytes": {
+        "trials": [
+          2220515328,
+          2222477312,
+          2222448640
+        ],
+        "median": 2222448640
+      },
+      "reopen_s": {
+        "trials": [
+          4.79,
+          4.89,
+          4.78
+        ],
+        "median": 4.79
+      },
+      "pivot_cells": 5,
+      "missing_source_cells": 5883
+    }
+  }
+}

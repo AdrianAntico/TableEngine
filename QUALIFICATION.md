@@ -369,3 +369,75 @@ This is the implementer's reading of the measurements in this section. A Product
 - Whether leaving supplied-versus-omitted unrecorded outside presentation meets an 8 on UXC.
 - The score itself. These paragraphs are the implementer's evidence. Product-Ready certification requires an acceptor who did not make the changes.
 - Studio, ReportIntelligence, and UIV remain deferred until that acceptance. Clean R 1.0.0 still has no three-trial run on this script.
+
+## Presentation 1.2.0 implementer evidence
+
+This appendix is the implementer's record for the unified `Table()` surface on package 1.2.0. It does not replace the 1.1.0 measurements above, and it is not a Product-Ready certification. The base is `708b2c1a5f7dbe68372ff08d8f8ee3bf84114302`. PlotEngine was not modified. The design pin is `AdrianAntico/PlotEngine` branch `codex/public-api-replacement` at `a44d2988333ed5a86762453b75086a9eb6221be2`, tree `3f63dfcdfa7078475b5881ed7ae11bba84d45aea`. Both copies of `plotengine-curated-1.0.json` are the 538,465-byte catalog whose SHA-256 is `ad9a548ea4a24b66cc23744bd55e389e2c4220e6557d0915c7b648992063eabe`. Contract `plotengine.designs`, version 1.0, 32 themes, standalone default `nocturne`.
+
+`Table(data, ..., authoring = NULL)` is the ordinary constructor in R and Python. Omission inherits. `NULL` / `None` clears. There is no `...` on `Table`, `Update`, or the style constructors. Ordinary presentation keeps a columnar copy and does not call `dataset()` or `document()`. `authoring=` still builds the governed document, and `authoring_document`, `replace_authoring`, and `project_authoring` keep typed values, missingness, suppression, identity, and revisions. `Update` on an authored table refuses `data=`. A style-only `Update` reuses `values_digest`. Replacing `data=` recomputes it. The shared integer archive digest is `afc86eb084903fecfca25b02b7c8783e43f0341d17641ada160658df769bc72a`. One-row, zero-row, and the plain-number vector digests are locked in the R tests against the previous list encoding. Theme updates do not change that digest or the authoring `portable_digest`.
+
+The R digest no longer asks jsonlite to walk a list of 100,000 cells. Each column is encoded as an `I()` atomic vector, which keeps a one-row column as a JSON array and matches the list encoding, including `NA` as null. Document validation, the second source digest, and `checks/performance.R` were not changed.
+
+PlotEngine and TableEngine were loaded together. `Update`, `Export`, and `Theme` are different functions. Both default themes are `nocturne`. Unqualified attachment still masks whichever package was attached last; callers use `TableEngine::` and `PlotEngine::`. Table archives use `tableengine.table`. Themes use `tableengine.theme`. The governed document's `layout.presentation` remains the separate style record whose old default theme is `light`. A `Table()` theme does not write that record.
+
+All 32 catalog themes resolve from the pinned file. Body and muted contrast against each background are at least 4.5 in the installed test. `chart_grid` is false only for `vellum` and `silence`; those tables still draw a 1px separator in the theme grid color, and the token records that the chart hid the line. `dark` is true only for nocturne, because that is PlotEngine's `darkMode`. Tables do not copy dataZoom, toolbox, decal, or 3D settings. The side-by-side exports show those chart controls and the matching table colors for nocturne, studio, editorial, journal, and clinical.
+
+Conditional comparisons are `gt`, `gte`, `lt`, `lte`, `eq`, `neq`, and `between`. Names such as `significant` and `favorable` raise `CONDITIONAL_AUTHORITY`. Currency is `USD`, `EUR`, or `GBP` only. Percent multiplies a supplied proportion by 100. Uncertainty text is composed from supplied columns and does not change stored values. Missing cells are empty, `data-missing="true"`, with `aria-label="missing"`. Suppressed cells show the word `suppressed` and do not take a conditional fill.
+
+The standalone page is self-contained HTML. At 390×844 Playwright measured `innerWidth` 390, and the editorial financial cell `$1,250.50` sat inside that viewport (right edge 377). The same viewport showed the journal, vellum, nocturne, scientific, hierarchy, and conditional pages, including a blank missing estimate, the supplied interval `1.20 (1.00, 1.40)`, hierarchy indents, and one explicit rmse fill. Desktop shots at 1280×800 show the tables filling the card. ArrowDown from the region focuses the first header, ArrowDown from that header enters the body (`0.184`), and ArrowUp returns. End on a 720px column scrolls `.te-scroll` until the focused header's right edge is inside the 390 viewport (`scrollLeft` 528, right edge 377). The region exposes the caption as its accessible name. An earlier Chrome `--screenshot` at a 390 bitmap kept a 500px layout viewport; those mobile bitmaps were replaced and are not the evidence.
+
+Installed R tests passed on `te-rlib-124` (R 4.5.2). Installed Python tests passed 111 on `te-py-124` (Python 3.12.6). `checks/presentation-parity.py` compared 41 files, all byte-equal and free of CR: tokens 17,220 bytes, archive 673, archive HTML 5,938, gallery 37 HTML files. `checks/documentation-examples.py` printed `{'python': 10, 'R': 11}` against those installs. `checks/design-comparison.R` exported five themes from the pinned PlotEngine install and this TableEngine install.
+
+Fresh-process memory is not the published in-process multi-step working set. `gc()` was not called. R finished before Python. Three processes per workload. The list-digest run is `r-1.2.0-fresh-process-list-digest.json` and `python-1.2.0-fresh-process-list-digest.json`. After the atomic digest, presentation and authoring were measured again in `*-atomic-digest.json`. Closure was not rerun, because that path was not edited.
+
+| Workload | When | Median seconds | Median working set |
+| --- | --- | --- | --- |
+| R presentation, 100,000 rows | list digest | 24.13 | 160,808,960 |
+| R presentation, 100,000 rows | atomic digest | 0.40 | 165,863,424 |
+| R authoring, 100,000 rows | list digest | 18.28 | 725,307,392 |
+| R authoring, 100,000 rows | atomic digest | 6.37 | 537,112,576 |
+| Python presentation, 100,000 rows | before style-only reuse | 0.120 | 68,030,464 |
+| Python presentation, 100,000 rows | after style-only reuse | 0.094 | 67,436,544 |
+| Python authoring, 100,000 rows | same construction path | 2.44 | 242,683,904 |
+| R closure reopen, fresh process | unchanged path | 4.79 | 2,035,929,088 |
+| Python closure reopen, fresh process | unchanged path | 1.985 | 968,867,840 |
+
+The published in-process cold reopen figures remain R 4.58 s and 1,709,338,624 bytes, and Python 1.855 s and 978,075,648 bytes. The fresh-process closure keeps the built document alive at the sample, so its working set is not a claim that the in-process figure moved. Closure still reported 5 pivot cells and 5,883 missing source cells. R presentation peak after the digest change was 168,767,488 bytes. R authoring peak was 556,572,672 bytes.
+
+When `te_replace_file` is loaded, a locked destination raises `SAVE_REPLACE`, leaves the original bytes, and creates no `.te-backup-` file. The two-rename fallback remains the path when that routine is not loaded. This appendix does not claim a kill-during-rename test, and it does not rewrite the REL paragraph above. Stored layout fields outside `presentation` still cannot record omission. Schema versions stay 0.1 and 0.2. Proposal scope stays language-private.
+
+One installed Python suite on the overflow-fix build failed once inside the existing flagship `propose` path with `SCHEMA: sources`. The same install then passed 111 tests, including that flagship. The validation trust is still keyed by object id. This milestone did not change that path and does not treat the single failure as fixed.
+
+### How an acceptor can read 1.2.0
+
+These are implementer observations, not scores.
+
+**Presentation API.** The constructor, typed styles, `Update`, `Inspect`, `Save`, `Open`, and `Export` ran from the installed packages, including Default, Inspect, Customize, Update, Save, Open, and Export. Ordinary tables do not enter the authoring lifecycle. The evidence is strong enough to review. It is not a 10 by itself: unqualified names still mask, and the governed layout record is a second presentation object on purpose.
+
+**Design.** The 32 themes are the pinned PlotEngine catalog, and the inspected pages share that color, type, and surface language. Tables translate grid lines, radius, and type into CSS. They do not reproduce chart chrome. An acceptor still has to judge whether that translation is the design system they want.
+
+**Science.** Authoring guarantees used by the existing suite still pass. Presentation does not infer significance, preference, thresholds, or uncertainty. Changing theme does not change `values_digest`. The governed reopen cost and the resident row model are unchanged.
+
+**Performance.** Ordinary R presentation of 100,000 rows dropped from 24.13 s to 0.40 s because the digest no longer walks expanded lists. Authoring construction dropped from 18.28 s to 6.37 s for the same reason and still builds the row document. Closure reopen was not made faster. PRF for the governed 100,000-row document remains the dimension an acceptor can place below 8.
+
+**Reliability and portability.** Cross-language bytes matched for tokens, one integer archive, its HTML, and the 37-page gallery. The loaded replace routine is tested. The unloaded fallback and the object-id validation trust are not closed.
+
+**Package and maintenance.** Evidence is Windows, R 4.5.2, and Python 3.12.6. Studio, ReportIntelligence, and the Shiny adapter were not changed. Certification still requires an acceptor who did not make these changes.
+
+## Acceptance pass
+
+This note is the review pass on the same 1.2.0 candidate. The paragraphs above stay as the record of the build before the pass, including the single `SCHEMA: sources` failure on the overflow-fix install. The product commit for the pass is `602116625884fb8522710d40149f99bac483768e`, tree `f3d8e9a962c4e2db070f427366ed5776cf5778d1`. This evidence branch merged that commit at `e9df792ab6f2c59fe8687040e72d7b69060b4dda` and then regenerated the gallery, screenshots, and receipts from the merged tree.
+
+Ordinary `Render` and `Export` HTML contains neither `te-swatch` nor `te-palette`. Each of the 32 theme gallery pages adds a labeled series-color list, "Series colors for" the theme name. Family pages and the five comparison tables do not. Cross-language parity on `te-rlib-131` and `te-py-131` compared 41 files, byte-equal and free of CR: tokens 17,220 bytes, archive 673 bytes, archive HTML 5,547 bytes, gallery 37 HTML files. The integer archive digest remains `afc86eb084903fecfca25b02b7c8783e43f0341d17641ada160658df769bc72a`. `checks/documentation-examples.py` printed `{'python': 10, 'R': 11}`.
+
+Validation now keeps the live document beside its source fingerprints, capped at 64 documents. A recycled object id misses, and a trust proof whose length differs from `sources` is recomputed. `SCHEMA: sources` remains the error when `sources` is not a list. The second source digest and `INPUT_CHANGED_DURING_VALIDATION` were left in place. Five fresh processes of `checks/test-installed.R` and five fresh processes of `checks/test-installed.py` passed on `te-rlib-131` (R 4.5.2) and `te-py-131` (Python 3.12.6, 115 tests each). The same runners had already passed five times on the preceding install of this logic.
+
+Installed PlotEngine 0.3.0 and TableEngine 1.2.0 share eight exported names: `Export`, `Open`, `Render`, `Save`, `TextStyle`, `Theme`, `TitleStyle`, and `Update`. `checks/coexistence.R` showed the function objects differ, that attachment order selects the unqualified name, and that `TableEngine::` and `PlotEngine::` save and reopen their own objects. The reopened table kept digits `0.1840`. The reopened chart was `vi_visualization` and kept the title "Model Performance". TableEngine does not import PlotEngine, and no shared generic was added.
+
+`Update` changes the table presentation and leaves the document's `layout.presentation`, revision, and `portable_digest` unchanged. `style_table` changes that governed record. `replace_authoring` and `project_authoring` keep the table styles, including theme `journal` and three digits, and adopt the supplied document. `Save` and `Open` restore both records. `save_document` writes the governed document and does not carry the table theme.
+
+`te_replace_file` is loaded in `te-rlib-131`. On that path a locked destination raises `SAVE_REPLACE`, the original bytes remain, and no `.te-backup-` file is created. The two-rename fallback was called directly. After its first rename the destination path is absent, `.te-backup-` holds the previous bytes, and the temporary file holds the new bytes until the second rename. The installed test stops in that interval through `tableengine.replace_pause`, which ordinary use leaves unset, and then completes the replacement. That interval is absent on the loaded `MoveFileExW` path. A kill during the native call was not run. Python `os.replace` remains one same-volume replacement and creates no backup.
+
+Playwright with `channel=chrome` and device scale 1 retook the 94 screenshots at 1280×800 and 390×844. `innerWidth` at the mobile viewport was 390. The editorial financial cell `$1,250.50` had right edge 377, and the Fees amount stayed blank. The scientific page showed `1.20 (1.00, 1.40)` and an empty cell whose accessible name is `missing`. On the nocturne theme page, ArrowDown from the region focused `model`, ArrowRight focused `RMSE`, ArrowDown entered `0.184`, ArrowUp returned to `RMSE`, and End on that body row focused `240`. A column with width 720 focused its `Note` header inside the 390 viewport 1,200 ms after End: `scrollWidth` 869, `clientWidth` 364, `scrollLeft` 505, right edge 376.828125. The studio chart still shows its toolbox, dataZoom slider, and "Source: unspecified; currentness: unknown". The studio table does not copy those controls.
+
+The 100,000-row benchmarks were not rerun. Closure reopen and authoring row expansion are unchanged. Proposal fingerprints stay language-private. Layout fields outside `presentation` still cannot record omission. There is no live screen-reader pass. The evidence is Windows only. Studio, ReportIntelligence, and the Shiny adapter were not changed. These observations are not a Product-Ready certification.
