@@ -1,0 +1,317 @@
+[
+  {
+    "rows": 1000,
+    "cold": {
+      "build_s": {
+        "trials": [0.01, 0.02, 0],
+        "min": 0,
+        "median": 0.01,
+        "max": 0.02
+      },
+      "document_s": {
+        "trials": [0.65, 0.59, 0.63],
+        "min": 0.59,
+        "median": 0.63,
+        "max": 0.65
+      },
+      "edit_s": {
+        "trials": [1.39, 1.32, 1.42],
+        "min": 1.32,
+        "median": 1.39,
+        "max": 1.42
+      },
+      "pivot_propose_s": {
+        "trials": [1.39, 1.37, 1.34],
+        "min": 1.34,
+        "median": 1.37,
+        "max": 1.39
+      },
+      "pivot_commit_s": {
+        "trials": [0.01, 0.02, 0.02],
+        "min": 0.01,
+        "median": 0.02,
+        "max": 0.02
+      },
+      "preview_s": {
+        "trials": [0, 0, 0],
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "save_s": {
+        "trials": [0.55, 0.53, 0.53],
+        "min": 0.53,
+        "median": 0.53,
+        "max": 0.55
+      },
+      "reopen_s": {
+        "trials": [0.03, 0.03, 0.04],
+        "min": 0.03,
+        "median": 0.03,
+        "max": 0.04
+      }
+    },
+    "warm": {
+      "build_s": {
+        "trials": [0.02, 0.01, 0.01],
+        "min": 0.01,
+        "median": 0.01,
+        "max": 0.02
+      },
+      "document_s": {
+        "trials": [0.01, 0.02, 0.02],
+        "min": 0.01,
+        "median": 0.02,
+        "max": 0.02
+      },
+      "edit_s": {
+        "trials": [0.02, 0.02, 0.01],
+        "min": 0.01,
+        "median": 0.02,
+        "max": 0.02
+      },
+      "pivot_propose_s": {
+        "trials": [0.09, 0.09, 0.1],
+        "min": 0.09,
+        "median": 0.09,
+        "max": 0.1
+      },
+      "pivot_commit_s": {
+        "trials": [0.02, 0.01, 0.01],
+        "min": 0.01,
+        "median": 0.01,
+        "max": 0.02
+      },
+      "preview_s": {
+        "trials": [0.01, 0, 0],
+        "min": 0,
+        "median": 0,
+        "max": 0.01
+      },
+      "save_s": {
+        "trials": [0.02, 0.02, 0.02],
+        "min": 0.02,
+        "median": 0.02,
+        "max": 0.02
+      },
+      "reopen_s": {
+        "trials": [0.01, 0.03, 0.03],
+        "min": 0.01,
+        "median": 0.03,
+        "max": 0.03
+      }
+    },
+    "pivot_cells": 5,
+    "missing_source_cells": 59
+  },
+  {
+    "rows": 20000,
+    "cold": {
+      "build_s": {
+        "trials": [0.63, 0.65, 0.73],
+        "min": 0.63,
+        "median": 0.65,
+        "max": 0.73
+      },
+      "document_s": {
+        "trials": [0.57, 0.36, 0.41],
+        "min": 0.36,
+        "median": 0.41,
+        "max": 0.57
+      },
+      "edit_s": {
+        "trials": [0.66, 0.71, 0.73],
+        "min": 0.66,
+        "median": 0.71,
+        "max": 0.73
+      },
+      "pivot_propose_s": {
+        "trials": [1.95, 1.78, 1.82],
+        "min": 1.78,
+        "median": 1.82,
+        "max": 1.95
+      },
+      "pivot_commit_s": {
+        "trials": [0.52, 0.78, 0.71],
+        "min": 0.52,
+        "median": 0.71,
+        "max": 0.78
+      },
+      "preview_s": {
+        "trials": [0.08, 0.08, 0.07],
+        "min": 0.07,
+        "median": 0.08,
+        "max": 0.08
+      },
+      "save_s": {
+        "trials": [0.61, 0.62, 0.62],
+        "min": 0.61,
+        "median": 0.62,
+        "max": 0.62
+      },
+      "reopen_s": {
+        "trials": [1.93, 1.91, 1.92],
+        "min": 1.91,
+        "median": 1.92,
+        "max": 1.93
+      }
+    },
+    "warm": {
+      "build_s": {
+        "trials": [0.45, 0.43, 0.45],
+        "min": 0.43,
+        "median": 0.45,
+        "max": 0.45
+      },
+      "document_s": {
+        "trials": [0.32, 0.44, 0.33],
+        "min": 0.32,
+        "median": 0.33,
+        "max": 0.44
+      },
+      "edit_s": {
+        "trials": [0.64, 0.42, 0.72],
+        "min": 0.42,
+        "median": 0.64,
+        "max": 0.72
+      },
+      "pivot_propose_s": {
+        "trials": [0.54, 0.49, 0.5],
+        "min": 0.49,
+        "median": 0.5,
+        "max": 0.54
+      },
+      "pivot_commit_s": {
+        "trials": [0.58, 0.54, 0.52],
+        "min": 0.52,
+        "median": 0.54,
+        "max": 0.58
+      },
+      "preview_s": {
+        "trials": [0.08, 0.08, 0.07],
+        "min": 0.07,
+        "median": 0.08,
+        "max": 0.08
+      },
+      "save_s": {
+        "trials": [0.61, 0.64, 0.61],
+        "min": 0.61,
+        "median": 0.61,
+        "max": 0.64
+      },
+      "reopen_s": {
+        "trials": [0.31, 0.33, 0.36],
+        "min": 0.31,
+        "median": 0.33,
+        "max": 0.36
+      }
+    },
+    "pivot_cells": 5,
+    "missing_source_cells": 1177
+  },
+  {
+    "rows": 100000,
+    "cold": {
+      "build_s": {
+        "trials": [3.58, 3.73, 3.25],
+        "min": 3.25,
+        "median": 3.58,
+        "max": 3.73
+      },
+      "document_s": {
+        "trials": [2.25, 2.03, 2.38],
+        "min": 2.03,
+        "median": 2.25,
+        "max": 2.38
+      },
+      "edit_s": {
+        "trials": [3.83, 2.78, 4.22],
+        "min": 2.78,
+        "median": 3.83,
+        "max": 4.22
+      },
+      "pivot_propose_s": {
+        "trials": [7.92, 8.49, 8.79],
+        "min": 7.92,
+        "median": 8.49,
+        "max": 8.79
+      },
+      "pivot_commit_s": {
+        "trials": [3.22, 2.72, 2.71],
+        "min": 2.71,
+        "median": 2.72,
+        "max": 3.22
+      },
+      "preview_s": {
+        "trials": [0.41, 1.26, 0.4],
+        "min": 0.4,
+        "median": 0.41,
+        "max": 1.26
+      },
+      "save_s": {
+        "trials": [3.12, 3.14, 3.19],
+        "min": 3.12,
+        "median": 3.14,
+        "max": 3.19
+      },
+      "reopen_s": {
+        "trials": [9.19, 8.94, 10.17],
+        "min": 8.94,
+        "median": 9.19,
+        "max": 10.17
+      }
+    },
+    "warm": {
+      "build_s": {
+        "trials": [3.34, 3.57, 2.42],
+        "min": 2.42,
+        "median": 3.34,
+        "max": 3.57
+      },
+      "document_s": {
+        "trials": [1.36, 1.43, 2.46],
+        "min": 1.36,
+        "median": 1.43,
+        "max": 2.46
+      },
+      "edit_s": {
+        "trials": [2.17, 2.35, 2.32],
+        "min": 2.17,
+        "median": 2.32,
+        "max": 2.35
+      },
+      "pivot_propose_s": {
+        "trials": [2.32, 2.9, 2.49],
+        "min": 2.32,
+        "median": 2.49,
+        "max": 2.9
+      },
+      "pivot_commit_s": {
+        "trials": [2.79, 2.91, 2.56],
+        "min": 2.56,
+        "median": 2.79,
+        "max": 2.91
+      },
+      "preview_s": {
+        "trials": [0.52, 0.53, 0.48],
+        "min": 0.48,
+        "median": 0.52,
+        "max": 0.53
+      },
+      "save_s": {
+        "trials": [3.08, 3.28, 3.11],
+        "min": 3.08,
+        "median": 3.11,
+        "max": 3.28
+      },
+      "reopen_s": {
+        "trials": [1.64, 1.75, 1.63],
+        "min": 1.63,
+        "median": 1.64,
+        "max": 1.75
+      }
+    },
+    "pivot_cells": 5,
+    "missing_source_cells": 5883
+  }
+]

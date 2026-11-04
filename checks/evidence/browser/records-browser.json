@@ -1,0 +1,45 @@
+{
+  "url": "http://127.0.0.1:57640",
+  "steps": [
+    {
+      "name": "display_records",
+      "ok": true,
+      "detail": "Records revision 0, records, source v1, 2 shown"
+    },
+    {
+      "name": "preview_group",
+      "ok": true,
+      "detail": "Preview grouped. Apply to commit this design."
+    },
+    {
+      "name": "apply_group",
+      "ok": true,
+      "detail": "Applied grouped revision 1"
+    },
+    {
+      "name": "undo_group",
+      "ok": true,
+      "detail": "Undid to revision 2, records"
+    },
+    {
+      "name": "edit_does_not_mutate_document",
+      "ok": true,
+      "detail": "Edit committed. Document revision 2 source v1 unchanged until refresh. | cell=0.125"
+    },
+    {
+      "name": "refresh_admits_owner_snapshot",
+      "ok": true,
+      "detail": "Refreshed source v2 document 3 | cell=0.333"
+    },
+    {
+      "name": "save_reopen",
+      "ok": true,
+      "detail": "Reopened saved document 3"
+    },
+    {
+      "name": "mobile_layout",
+      "ok": true,
+      "detail": "390x844"
+    }
+  ]
+}

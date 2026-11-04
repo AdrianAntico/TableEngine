@@ -6,6 +6,8 @@ The worktree parent is `a55095110a38bd8a7679ca6dbd5b2e941cd8a03b` (`Publish Tabl
 
 The constructors, scientific behavior, row-text cache, browser evidence, Python timings, isolation timings, and row-text timings are commit `a82985ac385147b803cc8beb97b19bcc880dce69`, tree `aff19beb18f215986480869ff507055876c1cf63`. The libraries named below were installed from that worktree before the commit. The pre-isolation timing file was recorded with this note.
 
+The source-cache admission, columnar row check, Studio discovery names, and the timings in `checks/evidence/performance/r-1.1.0-source-cache.json` and `python-1.1.0-source-digest.json` were measured on commit `a8776d8b87b0e09f40ef35ac96a86dd5f51d62c6`, tree `3b2cc4244850f6020a6a1c6318d30d7d136385f6`. This evidence note does not change package code. The private adapter that was published for that measurement is `ShinyCapabilitiesPrivate` branch `grok/tableengine-adapter` at `4abada4fc3222bdc83f15c6dfcef0cfb380913c9`, tree `5ac0cfcbfc63e9867f5d007fb8845c3cc8c3d6f5`. That branch was not merged into ShinyCapabilities main.
+
 ## Public API
 
 R `NAMESPACE` exports the 1.0.0 operations plus these constructors: `field`, `filter`, `branch`, `header`, `header_group`, `column_state`, `sort_key`, `window_spec`, `action_spec`, `subtotal`. Python exports the same names from `tableengine`. Each constructor has real named formals. R rejects `...` on them. Python constructors do not use `**kwargs`. They return ordinary lists or dictionaries that `dataset`, `document`, `command`, `propose`, and `propose_branch` already store. `changes` remains the persisted operation record replayed by `commit_proposal`.
@@ -14,7 +16,7 @@ R `NAMESPACE` exports the 1.0.0 operations plus these constructors: `field`, `fi
 
 Attaching the R package masks `base::load`, `base::save`, `base::capabilities`, and `stats::filter`. The constructor keeps the name `filter`. `stats::filter`, `base::load`, `base::save`, and `base::capabilities` stay reachable with their package prefix. `tests/testthat/test-signatures.R` checks that.
 
-`studio_capabilities()` still names `sc_table_studio` as the native R host string. The private adapter that was executed is `sc_pivot_studio` in `ShinyCapabilitiesPrivate/pivot-host.R` and `server` in `ShinyCapabilitiesPrivate/host.py`. TableEngine `studio()` forwards the document, save path, and optional owner and refresh handlers. It does not accept `...`.
+`studio_capabilities()` names `sc_pivot_studio` in `pivot-host.R` and `server` in `host.py` for the pivot Studio, and `sc_records_studio` in `sc-owned-studio/records.R` plus `sc-owned-studio/records.py:server` for grouped records and source-cell edits. There is no `sc_table_studio` function. TableEngine `studio()` forwards the document, save path, and optional owner and refresh handlers. It does not accept `...`.
 
 ## Constructors and workflows
 
@@ -24,9 +26,9 @@ The README clinic walkthrough calls `field`, `column_state`, and `header` from R
 
 ## Installed tests
 
-Python, copied to `C:\Users\Bizon\AppData\Local\Temp\te-py-target-113` and run with `checks/test-installed.py`: 86 passed in 2.13s.
+Python, copied to `C:\Users\Bizon\AppData\Local\Temp\te-py-target-113` and run with `checks/test-installed.py`: 86 passed in 2.13s. On the source-cache commit, the same runner against `C:\Users\Bizon\AppData\Local\Temp\te-py-114` reported 89 passed in 2.01s, including `tests/test_row_admission.py`.
 
-R, `R CMD INSTALL` into `C:\Users\Bizon\AppData\Local\Temp\te-rlib-113`, then `checks/test-installed.R`: constructors, corpus, flagships, forms, intent widths, json reuse, reuse, runtime, signatures, windows, workflows, and `test-canonical-rows.R` passed with no warnings. `tests/scientific.R`, `tests/bounded.R`, and `tests/view-order.R` passed on that same library. Scientific checks cover a suppressed rate, a supplied subtotal kept separate from the detail rows, pinned identity, and save. Bounded checks cover window ties, counts, cancellation, and `identical(load(saved), document)` on a small document. View-order checks cover a complete heatmap permutation and refusal of invalid permutations.
+R, `R CMD INSTALL` into `C:\Users\Bizon\AppData\Local\Temp\te-rlib-113`, then `checks/test-installed.R`: constructors, corpus, flagships, forms, intent widths, json reuse, reuse, runtime, signatures, windows, workflows, and `test-canonical-rows.R` passed with no warnings. The same runner on `te-rlib-114`, installed from the source-cache tree, passed those files plus `test-row-admission.R` (13 expectations). `tests/scientific.R`, `tests/bounded.R`, and `tests/view-order.R` passed on that same library. Scientific checks cover a suppressed rate, a supplied subtotal kept separate from the detail rows, pinned identity, and save. Bounded checks cover window ties, counts, cancellation, and `identical(load(saved), document)` on a small document. View-order checks cover a complete heatmap permutation and refusal of invalid permutations.
 
 `tests/testthat/test-canonical-rows.R` builds 4,001 rows plus a one-row detail source, including quotes, a newline, a backslash, a café, a control character, integer zero, missing amount, missing rate, and `-0`. The large-document writer matched `jsonlite` byte for byte. Save/load preserved the zero, the missing amount, and the quoted note. After one amount was overwritten in memory, the cached row text was refused and the saved text contained the new value.
 
@@ -40,7 +42,15 @@ Leaf column headers in that grid do not carry the sortable header class, and cli
 
 Click-to-settled times in that one session, in seconds: hierarchy toggle 0.242, preview 0.141, commit 0.043, undo 0.083, sort preview 0.089, column width 0.188, refresh 0.986. This is one session, not a repeated latency study.
 
-A headless host test of refresh (`ShinyCapabilitiesPrivate/tests/test_refresh.py`) expects HTTP 400 whose body contains `VI_TIMEOUT: request 1 unacknowledged; browser may apply it later`. The chart frame does not acknowledge in that harness. The browser session above is the refresh observation. The adopted document remains on the server when that timeout is returned.
+A fresh clone of `grok/tableengine-adapter` at `4abada4fc3222bdc83f15c6dfcef0cfb380913c9` and of TableEngine at `a8776d8b87b0e09f40ef35ac96a86dd5f51d62c6` reproduced the browser session without uncommitted files. The record is `checks/evidence/browser/fresh-checkout.json`. Required pivot steps passed, including refresh with one handler call and the status “visual update admitted”. Click-to-settled seconds in that session: hierarchy toggle 0.223, preview 0.147, commit 0.051, undo 0.087, sort preview 0.089, column width 0.199, refresh 1.066. `column_sort`, `grouped_record_mode`, and `cell_edit_commit` stayed false on the pivot page. The chart iframe was visible and reported 4 canvases.
+
+Grouped records and source-cell edit are the records host, not controls on the pivot page. `checks/evidence/browser/records-browser.json` is the fresh-clone session: display, grouped preview, apply, undo, an edit that left source revision `v1` and raw `0.125` in the document, refresh that admitted raw `0.333` at source `v2`, save/reopen, and a 390×844 viewport. All eight steps passed. The Python records contract, the R records contract, and 15 R workspace assertions also passed on this adapter.
+
+Chart acknowledgement: a headless refresh with no mounted iframe is a real refusal, not a harness-only miss that should be ignored. `tests/test_refresh.py` on the adapter (3 tests, included in a 24-test run that also covered records and the workspace) receives HTTP 400 containing `VI_TIMEOUT`, and a following read of `/state` keeps the document revision unchanged. The Python host calls `require_mounted_client(timeout=12)` before the owner handler and `adopt_refreshed_document`. A timeout after adopt restores the workspace revision, analyses, and history and reconnects the visual workspace. The 12 second bound stays. The acknowledgement is not skipped. The interactive session above is the case where the iframe has acknowledged. R pivot refresh records the expected VisualizationIntelligence sequence inside `model()` and does not wait on the iframe; `begin` runs before `accept`. This refusal comes from VisualizationIntelligence `wait_ready` when no browser is mounted. PlotEngine was not modified and no PlotEngine defect was filed.
+
+The published `sc-owned-studio/refresh.py` SHA-256 is `80ebbbee199664eea1ce62638287cab16938f08978058a262e2df4d65807d81a`.
+
+Cross-language gallery: installed Python `te-py-114` and R `te-rlib-114` each wrote the gallery. All 13 saved documents compared equal through `load`. R `load` of the Python `agent-saved.json` kept revision 3 and saved again. `proposal.json` differs in `base_fingerprint` and `checksum` because each language computes that binding with its own digest. `recommendations.json` differs where a length-1 shelf is a JSON string in R and a one-element array in Python. `stale-refusal.json` and `RESULTS.json` compared equal. `checks/gallery-parity.py` stops on the recommendation receipt for that reason. Gallery and authoring sources were not part of the source-cache commit.
 
 ## Performance
 
@@ -111,34 +121,64 @@ On `te-rlib-113` the large-source row text is cached at `dataset()` and reused o
 
 Against the isolation build, 100,000-row cold save moved from 48.07 s to 3.09 s and cold group edit from 15.96 s to 3.79 s. Cold build rose from 0.48 s to 2.91 s because `dataset()` now writes the row text and its hash. Cold reopen stayed about 14 s: the first `load` parses the canonical file and validates that new object. Warm reopen of the same content is 1.56 s. Documents of 1,000 rows stay under the 4,000-row JSON-clone threshold, so their cold edit (1.42 s) and cold pivot propose (1.36 s) match the isolation build.
 
+On `a8776d8`, `dataset()` stores a source-valid fingerprint, so `document()` does not walk those rows again. A cold `load` still checks every cell. The common text shape is checked in columns; a non-text raw falls back to the cell walk. Python source identity is a JSON digest rather than a pickle, and the second digest still runs so a mutation during validation is refused. The repeated run is `checks/evidence/performance/r-1.1.0-source-cache.json` and `python-1.1.0-source-digest.json`. Same script, three trials, R library `te-rlib-114`. Seconds, median. Pivot cells stayed 5. Missing amounts stayed 59 / 1,177 / 5,883.
+
+| Rows | Condition | build | document | group edit | pivot propose | pivot commit | preview | save | reopen |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,000 | cold | 0.01 | 0.63 | 1.39 | 1.37 | 0.02 | 0.00 | 0.53 | 0.03 |
+| 1,000 | warm | 0.01 | 0.02 | 0.02 | 0.09 | 0.01 | 0.00 | 0.02 | 0.03 |
+| 20,000 | cold | 0.65 | 0.41 | 0.71 | 1.82 | 0.71 | 0.08 | 0.62 | 1.92 |
+| 20,000 | warm | 0.45 | 0.33 | 0.64 | 0.50 | 0.54 | 0.08 | 0.61 | 0.33 |
+| 100,000 | cold | 3.58 | 2.25 | 3.83 | 8.49 | 2.72 | 0.41 | 3.14 | 9.19 |
+| 100,000 | warm | 3.34 | 1.43 | 2.32 | 2.49 | 2.79 | 0.52 | 3.11 | 1.64 |
+
+R 100,000-row cold document moved from 13.42 s to 2.25 s (trials 2.03, 2.25, 2.38). Cold reopen moved from 14.27 s to 9.19 s (trials 8.94, 9.19, 10.17). Warm reopen is 1.64 s. Cold build moved from 2.91 s to 3.58 s because the fingerprint is written at `dataset()`. The first load still visits every cell; that visit is most of the remaining 9.19 s. Parsing the file is a smaller part. A 20,000-row split put the columnar check near 1.3 s and the previous cell walk near 2.3 s.
+
+Python seconds, median, same protocol.
+
+| Rows | Condition | build | document | group edit | pivot propose | pivot commit | preview | save | reopen |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,000 | cold | 0.004 | 0.015 | 0.020 | 0.036 | 0.006 | 0.003 | 0.009 | 0.025 |
+| 1,000 | warm | 0.003 | 0.006 | 0.005 | 0.010 | 0.005 | 0.003 | 0.009 | 0.014 |
+| 20,000 | cold | 0.104 | 0.324 | 0.194 | 0.364 | 0.171 | 0.060 | 0.149 | 0.315 |
+| 20,000 | warm | 0.094 | 0.172 | 0.177 | 0.194 | 0.175 | 0.060 | 0.147 | 0.128 |
+| 100,000 | cold | 0.344 | 1.808 | 1.153 | 2.425 | 1.077 | 0.302 | 0.737 | 1.967 |
+| 100,000 | warm | 0.365 | 1.099 | 1.054 | 1.653 | 1.088 | 0.301 | 0.746 | 0.620 |
+
+Python 100,000-row cold reopen moved from 2.614 s to 1.967 s (trials 1.960, 1.967, 2.013). The 1.0.0 median on the same script was 1.308 s. The remaining gap is the parse, two content digests, and the structure walk. The second digest is the mutation check and was kept. Cold document moved from 2.409 s to 1.808 s. Cold preview at 1,000 rows is 0.003 s in this run.
+
 ## Dimension evidence
 
-**BRD.** Records, grouped mode, hierarchy, branches, authorized pivot with an explicit measure and missing policy, subtotals, suppression, windows, undo/redo, and save/load are covered by the installed suites and the clinic workflow. The pivot Studio page exercises pivot layout, hierarchy, style, sort, column width, reorder, refresh, save, and reopen. Grouped mode and source-cell edit were executed in the test suite and the owner workflow, and were absent as controls on that page.
+**BRD.** Records, grouped mode, hierarchy, branches, authorized pivot with an explicit measure and missing policy, subtotals, suppression, windows, undo/redo, and save/load are covered by the installed suites. The pivot Studio page exercises pivot layout, hierarchy, style, sort, column width, reorder, refresh, save, and reopen. Grouped mode and source-cell edit are the records host. The fresh-clone records session applied a group, undid it, committed an edit that left the document unchanged, and admitted the owner snapshot on refresh.
 
-**UIV.** The browser session above is the visual evidence. Leaf-header sorting did not operate. Analytical sort, keyboard focus, and the 390×844 layout did. Interaction latencies are from one session.
+**UIV.** The fresh-clone pivot and records sessions are the visual evidence for this commit. Leaf-header sorting did not operate. Analytical sort, keyboard focus, and the 390×844 layout did. Interaction latencies are from one session.
 
-**UXC.** README steps 1–10 use `field`, `column_state`, `header`, `pivot_measure`, and `style_table` arguments. `layout_options`, `source_field_options`, and `style_options` return the schema constraints. `SIGNATURES.md` lists constructor formals and accepted values. Callers still pass `field_metadata` and may pass `changes` when they are replaying a stored operation.
+**UXC.** README steps 1–10 use `field`, `column_state`, `header`, `pivot_measure`, and `style_table` arguments. `layout_options`, `source_field_options`, and `style_options` return the schema constraints. `SIGNATURES.md` lists constructor formals and accepted values. Callers still pass `field_metadata` and may pass `changes` when they are replaying a stored operation. Discovery names the pivot host and the records host that were launched.
 
-**PKG.** Installed R and Python suites passed, including signature tests. Version 1.1.0 is the package version under test. The four R masks are documented and tested.
+**PKG.** Installed R and Python suites passed on `te-rlib-114` and `te-py-114`, including signature tests and the new row-admission tests. Version 1.1.0 is the package version under test. The four R masks are documented and tested.
 
-**ARC.** Constructors compile into the existing source and layout records. Validation, proposals, and `commit_proposal` still use that document. Report publishing stays outside TableEngine. The interactive host that was executed is the private ShinyCapabilities adapter, not code embedded in TableEngine.
+**ARC.** Constructors compile into the existing source and layout records. Validation, proposals, and `commit_proposal` still use that document. Report publishing stays outside TableEngine. The interactive host that was executed is the private ShinyCapabilities adapter on `grok/tableengine-adapter`, not code embedded in TableEngine, and not ShinyCapabilities main.
 
-**SCI.** The scientific, bounded, corpus, and canonical-row tests passed on the library that contains the row-text cache. Integer zero, missing amounts, suppressed cells, supplied subtotals, and exact decimals in the owner workflow were exercised. The cache is refused when the row hash changes.
+**SCI.** The scientific, bounded, corpus, canonical-row, and row-admission tests passed on the library that contains the source-valid cache. Integer zero, missing amounts, a suppressed cell beside an integer zero, a non-text raw, and supplied subtotals were exercised. Changing a cell changes the fingerprint, so the cache does not accept the edited source. Thirteen gallery documents matched across languages.
 
-**REL.** Small-document save/load uses `identical` in `tests/bounded.R`. The 4,001-row save/load checked zero, missing, and escaped text. Browser save/reopen retained the shelf and reported workspace 8 from document revision 7. Stale revision and idempotency conflicts remain in the reuse suite, which passed.
+**REL.** Small-document save/load uses `identical` in `tests/bounded.R`. The 4,001-row save/load checked zero, missing, and escaped text. The fresh pivot session saved document revision 7 and reopened workspace 8. The records session reopened the saved document after refresh. Stale revision and idempotency conflicts remain in the reuse suite, which passed. R reopened the Python gallery document at revision 3.
 
-**PRF.** Python medians are the three-trial table above. R isolation medians are the second table. R row-text medians are the third table: 100,000-row cold save is 3.09 s and cold group edit is 3.79 s on that build. Cold reopen of a 100,000-row file remains about 14 s. Browser latencies are the single session above, separate from the server timings.
+**PRF.** The source-cache medians are the last two tables. R 100,000-row cold document is 2.25 s and cold reopen is 9.19 s. Python 100,000-row cold reopen is 1.967 s, down from 2.614 s and still above the 1.308 s median from the 1.0.0 rerun. Browser latencies are one session, separate from the server timings.
 
-**INT.** R and Python suites both passed, including corpus and signature coverage. The private ShinyCapabilities adapter completed the browser session and the in-process refresh gate used by the owner workflows. ReportIntelligence was not called. The discovery string `sc_table_studio` is not the function that was launched.
+**INT.** R and Python suites both passed. The published adapter branch completed the fresh-clone browser sessions, the records contracts, and the headless refresh refusal. ReportIntelligence was not called. PlotEngine and SupervisedLearningIntelligence were not modified.
 
-**MNT.** The row-text cache is an attribute on the row list plus a hash check inside the existing `ti_json` path. Documents of 4,000 rows or fewer stay on the JSON clone. `clear_runtime_cache` still drops the in-memory validation cache. No second document schema was added.
+**MNT.** The row-text cache remains the large-save path. The source-valid entry is an existing reuse slot keyed by the source fingerprint. Documents of 4,000 rows or fewer stay on the JSON clone. `clear_runtime_cache` still drops the reuse entries. No second document schema was added. No new public formal was added.
 
 ## Remaining gaps
 
 - Clean R 1.0.0 was not timed with `checks/performance.R`. The pre-isolation file is an earlier 1.1.0 library.
-- The pivot Studio page does not host grouped record mode or a source-cell editor.
-- Leaf grid headers in that session were not the sort control.
-- `studio_capabilities()` still documents `sc_table_studio`.
-- Some Studio sentences still say “TI”.
-- Headless refresh returns `VI_TIMEOUT` when the chart frame does not acknowledge. The browser session is the refresh evidence.
+- R 100,000-row cold reopen is 9.19 s. The first load still checks every cell. Warm reopen of the same content is 1.64 s.
+- Python 100,000-row cold reopen is 1.967 s. The 1.0.0 median was 1.308 s. The remaining cost is parsing, two content digests, and the structure walk.
+- R 100,000-row cold build is 3.58 s, up from 2.91 s, because `dataset()` fingerprints the source.
+- The pivot Studio page does not host grouped record mode or a source-cell editor. Those operations are the records host.
+- Leaf grid headers in the fresh session were not the sort control.
+- Headless refresh returns `VI_TIMEOUT` when no chart iframe has acknowledged, and the document is left unchanged. A mounted browser session admits the refresh.
+- R pivot refresh does not wait for the iframe. Python pivot refresh does.
+- Gallery `proposal.json` fingerprints differ across languages, and `recommendations.json` encodes a length-1 shelf differently. The saved documents matched.
 - ReportIntelligence integration was not attempted.
+- No readiness score is assigned.
