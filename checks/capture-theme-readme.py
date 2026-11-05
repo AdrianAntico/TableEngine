@@ -25,6 +25,15 @@ OUT = ROOT / "docs" / "images" / "themes"
 WORK = Path(os.environ.get("TE_GALLERY_WORK", r"C:\Users\Bizon\AppData\Local\Temp\te-theme-gallery"))
 RSCRIPT = os.environ.get("TE_RSCRIPT", r"C:\Program Files\R\R-4.5.2\bin\Rscript.exe")
 FAMILIES = ("records", "scientific", "financial", "grouped", "hierarchy", "governed", "conditional")
+FAMILY_SHOW = {
+    "records": ["editorial", "nocturne", "silence", "clinical"],
+    "scientific": ["clinical", "journal", "blueprint", "vellum"],
+    "financial": ["ink", "editorial", "contrast-dark", "linen"],
+    "grouped": ["journal", "swiss", "slate", "fieldnotes"],
+    "hierarchy": ["nocturne", "clinical", "gazette", "circuit"],
+    "governed": ["slate", "journal", "laboratory", "ember"],
+    "conditional": ["nocturne", "journal", "clinical", "silence"],
+}
 EXPECTED = {
     "Light presentation": ["studio", "ink", "laboratory", "clinical", "contrast-light", "swiss", "arctic", "bauhaus"],
     "Light paper": ["fieldnotes", "graphite", "porcelain", "linen", "orchid"],
@@ -444,8 +453,14 @@ def shoot(py_dir, names):
 
         for name in names:
             grab(py_dir / "standard" / f"{name}.html", OUT / "standard" / f"{name}.png")
-            for family in FAMILIES:
-                grab(py_dir / family / f"{name}.html", OUT / family / f"{name}.png")
+        for family, shown in FAMILY_SHOW.items():
+            folder = OUT / family
+            if folder.exists():
+                for stale in folder.glob("*.png"):
+                    if stale.stem not in shown:
+                        stale.unlink()
+            for name in shown:
+                grab(py_dir / family / f"{name}.html", folder / f"{name}.png")
         grab(py_dir / "compact.html", OUT / "density-compact.png")
         grab(py_dir / "wide.html", OUT / "wide-journal.png")
 
@@ -504,23 +519,25 @@ def gallery_markdown(groups):
             lines.append(f"![{name}](docs/images/themes/standard/{name}.png)")
             lines.append("")
     lines.append("<details>")
-    lines.append("<summary>The same themes on records, scientific, financial, grouped, hierarchy, governed, and conditional tables</summary>")
+    lines.append("<summary>Seven table families on four faces each</summary>")
+    lines.append("")
+    lines.append("Each family keeps one supplied table. The four faces are a light, an editorial, a dark, and a minimal or instrument theme. The capture still renders all 32 themes in both languages and requires the HTML to match.")
     lines.append("")
     blurbs = {
         "records": "Ordinary records. South's visit count is suppressed, West has no rate, and North carries a supplied note.",
         "scientific": "Scientific uncertainty. Lab B has no estimate. The bounds stay visible and use the supplied digits.",
         "financial": "Financial values. Currency, grouping, and a blank missing amount.",
-        "grouped": "Grouped headers. Place covers region. Activity covers visits and rate.",
+        "grouped": "Grouped headers. The group rule uses the theme emphasis color. Place covers region. Activity covers visits and rate.",
         "hierarchy": "Hierarchy. The label indents by supplied depth and keeps an emphasis bar. The depth column stays visible.",
         "governed": "Governed pivot. These cells are the authorized visit sum. A blank coordinate is a collapsed total, not a zero.",
-        "conditional": "Conditional formatting. The 0.15 cutoff, the fill, and the text color were supplied by the caller.",
+        "conditional": "Conditional formatting. The supplied fill and text color wrap the value. They do not paint the rest of the cell. The 0.15 cutoff was supplied by the caller.",
     }
     for family in FAMILIES:
         lines.append(f"#### {family}")
         lines.append("")
         lines.append(blurbs[family])
         lines.append("")
-        for name in te.theme_names():
+        for name in FAMILY_SHOW[family]:
             lines.append(f"![{name} {family}](docs/images/themes/{family}/{name}.png)")
             lines.append("")
     lines.append("</details>")
@@ -535,9 +552,23 @@ def gallery_markdown(groups):
     lines.append("")
     lines.append("![journal wide qualification at 390 pixels](docs/images/themes/wide-journal-390.png)")
     lines.append("")
+    lines.append("The editorial treasury at the same 390-pixel width keeps `$1,250.50` inside the card. The fee amount stays blank.")
+    lines.append("")
+    lines.append("![editorial treasury at 390 pixels](docs/images/themes/financial-editorial-390.png)")
+    lines.append("")
     lines.append("<!-- theme-gallery:end -->")
     lines.append("")
     return "\n".join(lines)
+
+
+def splice_readme(fragment):
+    readme = ROOT / "README.md"
+    text = readme.read_text(encoding="utf-8").replace("\r\n", "\n").replace("\r", "\n")
+    start = text.index("<!-- theme-gallery:start -->")
+    end = text.index("<!-- theme-gallery:end -->") + len("<!-- theme-gallery:end -->")
+    body = fragment.replace("\r\n", "\n").replace("\r", "\n").strip("\n")
+    updated = text[:start] + body + text[end:]
+    readme.write_bytes(updated.encode("utf-8"))
 
 
 def main():
@@ -568,7 +599,8 @@ def main():
     measured = shoot(WORK / "py", names)
     (OUT / "measurement.json").write_text(json.dumps(measured, indent=2) + "\n", encoding="utf-8")
     fragment = gallery_markdown(groups)
-    (WORK / "gallery.md").write_text(fragment, encoding="utf-8")
+    (WORK / "gallery.md").write_bytes(fragment.replace("\r\n", "\n").encode("utf-8"))
+    splice_readme(fragment)
     print(json.dumps(measured, indent=2))
     pngs = list(OUT.rglob("*.png"))
     small = [str(path) for path in pngs if path.stat().st_size < 3000]

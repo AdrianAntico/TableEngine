@@ -127,7 +127,8 @@ def test_conditional_rules_reject_inferred_authority_and_missing_is_not_zero():
     assert "te-swatch" not in html and "te-palette" not in html
     ruled = te.Table(pl.DataFrame({"n": [10, 20]}), ConditionalStyle=te.ConditionalStyle("n", "gt", 15, fill="#FF6E76"))
     body = te.Render(ruled)
-    assert body.count('<td class="te-number" style="background:#FF6E76">20</td>') == 1
+    assert body.count('<td class="te-number"><span class="te-mark" style="background:#FF6E76">20</span></td>') == 1
+    assert 'style="background:#FF6E76">20</td>' not in body
 
 
 def test_title_size_reaches_the_rendered_css():
@@ -346,7 +347,10 @@ def test_headers_intervals_missing_and_hierarchy_are_visible():
     assert "letter-spacing: -0.015em" in html and "th.te-numeric" in html
     assert "border-bottom: 2px solid var(--te-foreground)" in html
     assert "white-space: nowrap" in html
-    assert "border-bottom: 1px solid var(--te-label)" in html
+    assert "border-bottom: 1px solid var(--te-emphasis)" in html
+    assert "border-top: 3px solid var(--te-emphasis)" in html
+    assert "overflow-wrap: anywhere" in html
+    assert ".te-mark { display: inline-block;" in html
     assert 'td.te-missing::after { content: ""; display: inline-block; width: 1em;' in html
     tree = te.Table(
         pl.DataFrame({"name": ["All", "North"], "depth": [0, 1], "n": [10, 4]}),
@@ -356,4 +360,7 @@ def test_headers_intervals_missing_and_hierarchy_are_visible():
     assert "padding-left:12px" in nested
     assert "padding-left:32px" in nested and "box-shadow:inset 3px 0 0 var(--te-emphasis)" in nested
     ruled = te.Table(pl.DataFrame({"n": [10, 20]}), ConditionalStyle=te.ConditionalStyle("n", "gt", 15, fill="#FF6E76"))
-    assert te.Render(ruled).count('<td class="te-number" style="background:#FF6E76">20</td>') == 1
+    assert te.Render(ruled).count('<td class="te-number"><span class="te-mark" style="background:#FF6E76">20</span></td>') == 1
+    journal = te.Render(te.Table(pl.DataFrame({"n": [1]}), theme="journal", title="Journal"))
+    assert "letter-spacing: 0;" in journal
+    assert "letter-spacing: -0.015em" not in journal

@@ -972,6 +972,7 @@ def _css(tokens, density):
     scale = 0.62 if density == "compact" else 1
     pad_x = max(8, round(tokens["padding_x"] * scale))
     pad_y = max(6, round(tokens["padding_y"] * scale * 0.45))
+    track = "0" if int(tokens["title_weight"]) == 500 else "-0.015em"
     return f""":root {{
   --te-background: {tokens['background']};
   --te-foreground: {tokens['foreground']};
@@ -993,23 +994,25 @@ def _css(tokens, density):
 }}
 body {{ margin: 0; background: var(--te-background); color: var(--te-foreground); font-family: var(--te-font); font-size: var(--te-font-size); }}
 .te-wrap {{ padding: var(--te-pad-y) var(--te-pad-x) calc(var(--te-pad-y) * 1.4); }}
-.te-title {{ margin: 0; color: var(--te-title); font-size: var(--te-title-size); font-weight: var(--te-title-weight); line-height: 1.15; letter-spacing: -0.015em; }}
+.te-title {{ margin: 0; color: var(--te-title); font-size: var(--te-title-size); font-weight: var(--te-title-weight); line-height: 1.15; letter-spacing: {track}; }}
 .te-subtitle, .te-annotation {{ color: var(--te-muted); margin: 6px 0 0; max-width: 70ch; }}
-.te-scroll {{ overflow-x: auto; margin-top: 14px; border: 1px solid var(--te-border); border-radius: var(--te-radius); background: var(--te-surface); scroll-behavior: smooth; }}
+.te-scroll {{ overflow-x: auto; margin-top: 14px; border: 1px solid var(--te-border); border-top: 3px solid var(--te-emphasis); border-radius: var(--te-radius); background: var(--te-surface); scroll-behavior: smooth; }}
 table.te-table {{ border-collapse: collapse; width: max-content; min-width: 100%; }}
 .te-table caption {{ text-align: left; caption-side: bottom; padding: 8px var(--te-pad-x); color: var(--te-muted); font-size: 0.88em; border-top: 1px solid var(--te-border); }}
 .te-table th, .te-table td {{ border-bottom: 1px {tokens['grid_style']} var(--te-grid); padding: var(--te-pad-y) 12px; vertical-align: baseline; }}
-.te-table th {{ color: var(--te-label); font-weight: 600; text-align: left; position: sticky; top: 0; background: var(--te-surface); z-index: 2; }}
+.te-table th {{ color: var(--te-label); font-weight: 600; text-align: left; position: sticky; top: 0; background: var(--te-surface); z-index: 2; overflow-wrap: anywhere; }}
 .te-table thead th {{ font-size: 0.92em; letter-spacing: 0.01em; vertical-align: bottom; }}
 .te-table thead tr:last-child th {{ border-bottom: 2px solid var(--te-foreground); }}
 .te-table th.te-numeric, .te-table td.te-number {{ text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }}
-.te-table th.te-group {{ text-align: center; font-size: 0.78em; letter-spacing: 0.06em; color: var(--te-muted); font-weight: 600; padding-top: calc(var(--te-pad-y) * 0.7); padding-bottom: calc(var(--te-pad-y) * 0.35); border-bottom: 1px solid var(--te-label); }}
+.te-table th.te-group {{ text-align: center; font-size: 0.78em; letter-spacing: 0.06em; color: var(--te-muted); font-weight: 600; padding-top: calc(var(--te-pad-y) * 0.7); padding-bottom: calc(var(--te-pad-y) * 0.35); border-bottom: 1px solid var(--te-emphasis); }}
 .te-table td.te-missing, .te-table td.te-suppressed {{ color: var(--te-muted); }}
 .te-table td.te-missing::after {{ content: ""; display: inline-block; width: 1em; border-bottom: 1px solid var(--te-muted); vertical-align: baseline; }}
 .te-table td.te-suppressed {{ font-style: italic; }}
+.te-mark {{ display: inline-block; max-width: 100%; padding: 0 0.45em; border-radius: 0.35em; line-height: 1.45; }}
 .te-note {{ display: block; color: var(--te-muted); font-size: 0.85em; }}
 .te-table tr:focus-visible, .te-table td:focus-visible, .te-table th:focus-visible {{ outline: 2px solid var(--te-focus); outline-offset: -2px; }}
-.te-footnotes {{ list-style: none; margin: 0; color: var(--te-muted); padding: 0 var(--te-pad-x) 8px; }}
+.te-footnotes {{ list-style: none; margin: 8px 0 0; color: var(--te-muted); font-size: 0.88em; padding: 0 var(--te-pad-x) 8px; }}
+.te-footnotes sup {{ color: var(--te-emphasis); font-weight: 600; }}
 @media (prefers-reduced-motion: reduce) {{
   .te-scroll {{ scroll-behavior: auto; }}
 }}
@@ -1044,6 +1047,7 @@ def Render(table):
             text = "suppressed" if hidden else _cell_text(table, column, row_index, value)
             classes = ["te-number"] if table["types"][column] in ("integer", "number") else []
             styles = []
+            mark_styles = []
             column_style = presentation["ColumnStyle"].get(column, {})
             if column_style.get("width"):
                 styles.append(f"width:{column_style['width']}px;min-width:{column_style['width']}px")
@@ -1077,9 +1081,9 @@ def Render(table):
                         continue
                     if _matches(value, rule["comparison"], rule["value"]):
                         if rule.get("fill"):
-                            styles.append(f"background:{rule['fill']}")
+                            mark_styles.append(f"background:{rule['fill']}")
                         if rule.get("color"):
-                            styles.append(f"color:{rule['color']}")
+                            mark_styles.append(f"color:{rule['color']}")
             style_attr = f' style="{";".join(styles)}"' if styles else ""
             if hidden:
                 classes.append("te-suppressed")
@@ -1091,8 +1095,11 @@ def Render(table):
                 cells.append(f'<td{class_attr}{style_attr} data-missing="true" aria-label="missing"></td>')
             else:
                 class_attr = f' class="{" ".join(classes)}"' if classes else ""
+                shown = html.escape(text)
+                if mark_styles:
+                    shown = f'<span class="te-mark" style="{";".join(mark_styles)}">{shown}</span>'
                 note_html = f'<span class="te-note">{html.escape(str(note))}</span>' if note else ""
-                cells.append(f"<td{class_attr}{style_attr}>{html.escape(text)}{note_html}</td>")
+                cells.append(f"<td{class_attr}{style_attr}>{shown}{note_html}</td>")
         body.append(f"<tr>{''.join(cells)}</tr>")
     def column_header(index, column):
         column_style = presentation["ColumnStyle"].get(column, {})

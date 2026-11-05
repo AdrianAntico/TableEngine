@@ -160,6 +160,8 @@ class ColumnRows(list):
         self._clock = None
         self._dirty = False
         self._token = None
+        self._marker = None
+        self._reductions = None
 
     @classmethod
     def from_state(cls, key, columns, id_type, id_raw, id_reason):
@@ -277,6 +279,8 @@ class ColumnRows(list):
     def _touch(self):
         self._dirty = True
         self._token = None
+        self._marker = None
+        self._reductions = None
         clock = self._clock
         if clock is not None:
             clock[0] += 1
@@ -432,6 +436,9 @@ class ColumnRows(list):
         return ColumnRows(self.key, columns, pick(self.id_type), pick(self.id_raw), pick(self.id_reason))
 
     def marker(self):
+        cached = self._marker
+        if cached is not None:
+            return cached
         digest = hashlib.sha256()
         for type_, raw in zip(self.id_type, self.id_raw):
             digest.update(str(type_ or '').encode())
@@ -439,7 +446,9 @@ class ColumnRows(list):
             if raw is not None:
                 digest.update(str(raw).encode())
             digest.update(b'\n')
-        return digest.hexdigest()
+        cached = digest.hexdigest()
+        self._marker = cached
+        return cached
 
     def scope_keys(self, dims):
         from .core import canonical
@@ -508,6 +517,14 @@ class ColumnRows(list):
         return keys, reps
 
     def reduction_frame(self, fields, method):
+        cache = self._reductions
+        if cache is None:
+            cache = {}
+            self._reductions = cache
+        signature = (tuple(fields), method)
+        cached = cache.get(signature)
+        if cached is not None:
+            return cached
         n = self._n
         state = [0] * n
         cols = [[None] * n for _ in fields]
@@ -561,7 +578,9 @@ class ColumnRows(list):
             else:
                 for pos, number in enumerate(numbers):
                     cols[pos][index] = number
-        return state, cols, canons
+        cached = (state, cols, canons)
+        cache[signature] = cached
+        return cached
 
 
 def _write_reason(reasons, n, index, reason):

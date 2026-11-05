@@ -42,6 +42,11 @@ test_that("native row scratch is released after malformed input and interrupted 
   expect_null(extract_n(3999L))
   expect_null(extract_n(4000L))
   expect_identical(bal(), zero)
+  for (budget in c(0L, 4L, 6L)) {
+    expect_null(.Call("te_native_fail_next", budget, PACKAGE = "TableEngine"))
+    expect_null(extract_n(4001L))
+    expect_identical(bal(), zero)
+  }
   wide <- extract_n(4001L)
   expect_false(is.null(wide))
   expect_true(grepl('["TIROWS00000001"]', wide$text, fixed = TRUE))
@@ -49,6 +54,13 @@ test_that("native row scratch is released after malformed input and interrupted 
   encoded <- .Call("te_rows_json_array", wide$stores[[1L]], PACKAGE = "TableEngine")
   prefix <- '{"id":{"raw":"r0001","type":"string"},"values":{"amount":{"raw":"1","type":"integer"}}}'
   expect_identical(substring(encoded, 1L, nchar(prefix)), prefix)
+  expect_identical(bal(), zero)
+  for (budget in c(0L, 4L, 12L)) {
+    expect_null(.Call("te_native_fail_next", budget, PACKAGE = "TableEngine"))
+    expect_error(.Call("te_rows_json_array", wide$stores[[1L]], PACKAGE = "TableEngine"), "SCHEMA")
+    expect_identical(bal(), zero)
+  }
+  expect_identical(.Call("te_rows_json_array", wide$stores[[1L]], PACKAGE = "TableEngine"), encoded)
   expect_identical(bal(), zero)
   rm(wide, encoded)
   expect_identical(bal(), zero)
