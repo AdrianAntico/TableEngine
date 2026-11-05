@@ -1,4 +1,5 @@
 """Recycled document identity must not borrow another document's source proof."""
+import copy
 import gc
 import weakref
 
@@ -103,3 +104,84 @@ def test_large_document_is_not_retained_after_release():
     gc.collect()
     assert ref() is None
     assert core.identity_cache_info()["identity_bytes"] < 2_000_000
+
+
+def test_one_source_receipt_is_two_digests_and_the_byte_cap_drops_the_oldest():
+    te.clear_runtime_cache()
+    solo = te.document([_source("s", "a")])
+    info = core.identity_cache_info()
+    assert info["identity_entries"] == 1
+    assert info["identity_bytes"] == 128
+    documents = [te.document([_source("s", f"m{index}")]) for index in range(4)]
+    fingerprints = tuple("a" * 64 for _ in range(1100))
+    key = "b" * 64
+    for document in documents:
+        core._remember(document, key, fingerprints)
+    info = core.identity_cache_info()
+    assert info["identity_entries"] == 3
+    assert info["identity_bytes"] <= core._IDENTITY_MAX_BYTES
+    assert core._identity(documents[0]) == (None, None)
+    assert core._identity(documents[-1])[0] == key
+    te.clear_runtime_cache()
+    assert core.identity_cache_info()["identity_entries"] == 0
+    assert core.identity_cache_info()["identity_bytes"] == 0
+    del solo
+
+
+def test_a_clone_cannot_inherit_or_invalidate_the_original_proof():
+    te.clear_runtime_cache()
+    original = te.document([_source("s", "a")])
+    key, fingerprints = core._identity(original)
+    clone = copy.deepcopy(original)
+    assert core._identity(clone) == (None, None)
+    clone["sources"][0]["rows"][0]["values"]["amount"]["raw"] = "nope"
+    assert core._identity(original) == (key, fingerprints)
+    assert te.preview(original)["rows"][0]["values"]["amount"]["raw"] == "1"
+    with pytest.raises(te.TableError, match="INTEGER_RAW"):
+        te.validate(clone)
+    te.clear_runtime_cache()
+
+
+def test_interleaved_documents_do_not_share_a_receipt():
+    te.clear_runtime_cache()
+    first = te.document([_source("s", "a")])
+    second = te.document([_source("s", "b")])
+    second_key = core._identity(second)[0]
+    first["sources"][0]["rows"][0]["values"]["amount"]["raw"] = "4"
+    assert core._identity(first) == (None, None)
+    assert core._identity(second)[0] == second_key
+    assert te.preview(second)["rows"][0]["id"]["raw"] == "b"
+    te.clear_runtime_cache()
+
+
+def test_a_released_receipt_cannot_authorize_the_next_document():
+    te.clear_runtime_cache()
+    document = te.document([_source("s", "gone")])
+    stale = core._identity(document)[0]
+    ref = weakref.ref(document)
+    del document
+    gc.collect()
+    info = core.identity_cache_info()
+    assert ref() is None
+    assert info["identity_entries"] == 0
+    assert info["identity_bytes"] == 0
+    fresh = te.document([_source("s", "next")])
+    assert core._identity(fresh)[0] not in (None, stale)
+    te.clear_runtime_cache()
+
+
+def test_second_source_digest_refuses_a_change_during_validation():
+    te.clear_runtime_cache()
+    document = te.document([_source("s", "a")])
+    te.clear_runtime_cache()
+    real = core._check_source_structure
+    def changed(source):
+        real(source)
+        source["rows"][0]["values"]["amount"]["raw"] = "2"
+    core._check_source_structure = changed
+    try:
+        with pytest.raises(te.TableError, match="INPUT_CHANGED_DURING_VALIDATION"):
+            te.validate(document)
+    finally:
+        core._check_source_structure = real
+        te.clear_runtime_cache()

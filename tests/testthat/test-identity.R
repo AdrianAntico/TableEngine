@@ -36,3 +36,48 @@ test_that("identity receipts evict, release, and refuse a mutated source", {
   expect_false(grepl("te.watch", paste(readLines(path, warn=FALSE), collapse="\n"), fixed=TRUE))
   expect_identical(load_document(path), restored)
 })
+
+test_that("the receipt byte cap, clones, and interleaved documents stay separate", {
+  clear_runtime_cache()
+  one_row <- function(marker) document(list(dataset(data.table::data.table(id=marker, amount=1L), id="s", key="id", grain="id", lineage="owner", qualifications="supplied")))
+  solo <- one_row("solo")
+  info <- runtime_cache_info()
+  addr <- TableEngine:::.ti_live_address(solo)
+  expect_equal(info[["identity_entries"]], 1)
+  # The validation key is SHA-256 hex. The source fingerprint is xxhash64 hex.
+  expect_equal(nchar(TableEngine:::.ti_bound[[addr]], type = "bytes"), 64)
+  expect_equal(sum(nchar(unlist(TableEngine:::.ti_source_fps[[addr]]), type = "bytes")), 16)
+  expect_equal(info[["identity_bytes"]], 80)
+  docs <- lapply(c("a", "b", "c", "d"), one_row)
+  fps <- rep(list(strrep("a", 64)), 1100)
+  key <- strrep("b", 64)
+  for (d in docs) TableEngine:::.ti_remember_bound(d, key, fps)
+  info <- runtime_cache_info()
+  expect_lte(info[["identity_bytes"]], info[["identity_max_bytes"]])
+  expect_equal(info[["identity_entries"]], 3)
+  expect_null(TableEngine:::.ti_live_address(docs[[1]]))
+  expect_false(is.null(TableEngine:::.ti_live_address(docs[[4]])))
+  rm(solo, docs, fps, key)
+  clear_runtime_cache()
+
+  original <- one_row("z")
+  clone <- unserialize(serialize(original, NULL))
+  expect_null(TableEngine:::.ti_live_address(clone))
+  clone$sources[[1]]$rows[[1]]$values$amount$raw <- "nope"
+  expect_error(preview(clone), "INTEGER_RAW")
+  expect_identical(preview(original)$rows[[1]]$values$amount$raw, "1")
+  original$sources[[1]]$rows[[1]]$values$amount$raw <- "nope"
+  expect_error(preview(original), "INTEGER_RAW")
+
+  clear_runtime_cache()
+  left <- one_row("a")
+  right <- one_row("b")
+  right_addr <- TableEngine:::.ti_live_address(right)
+  left$sources[[1]]$rows[[1]]$values$amount$raw <- "4"
+  expect_null(TableEngine:::.ti_live_address(left))
+  expect_identical(TableEngine:::.ti_live_address(right), right_addr)
+  expect_identical(preview(right)$rows[[1]]$id$raw, "b")
+  clear_runtime_cache()
+  expect_equal(runtime_cache_info()[["identity_entries"]], 0)
+  expect_equal(runtime_cache_info()[["identity_bytes"]], 0)
+})
