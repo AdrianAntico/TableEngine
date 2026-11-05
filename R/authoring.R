@@ -2,6 +2,9 @@
  if(is.list(value)&&!is.null(value$sources)&&!is.null(value$layout)&&!is.null(value$version)) {
   key_addr=.ti_live_address(value);key=if(is.null(key_addr)) NULL else .ti_bound[[key_addr]]
   if(!is.null(key)) return(key)
+  # Canonical JSON is a different digest. A missing receipt still uses the validation key.
+  fingerprints=lapply(value$sources,.ti_source_fingerprint)
+  return(digest::digest(.ti_validation_body(value, fingerprints),algo="sha256",serialize=TRUE))
  }
  digest::digest(as.character(ti_json(value)),algo='sha256',serialize=FALSE)
 }

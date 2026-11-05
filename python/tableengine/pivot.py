@@ -53,11 +53,15 @@ def validate_pivot(source, layout, source_fp=None):
     from . import reuse
     proven_key=list(c['grain'])==[source.get('key')] and source_fp is not None and reuse.get('source-valid', source_fp) is not None
     if not proven_key and (grain_key is None or reuse.get('grain-ok', grain_key) is None):
-        keys=set()
-        for r in source['rows']:
-            token=tuple((r['values'][f]['type'], r['values'][f].get('raw')) for f in c['grain'])
-            if token in keys:raise TableError('PIVOT_DUPLICATE_GRAIN')
-            keys.add(token)
+        from .columns import ColumnRows
+        if isinstance(source['rows'], ColumnRows):
+            source['rows'].require_unique(c['grain'])
+        else:
+            keys=set()
+            for r in source['rows']:
+                token=tuple((r['values'][f]['type'], r['values'][f].get('raw')) for f in c['grain'])
+                if token in keys:raise TableError('PIVOT_DUPLICATE_GRAIN')
+                keys.add(token)
         if grain_key is not None: reuse.put('grain-ok', grain_key, True)
     elif grain_key is not None and reuse.get('grain-ok', grain_key) is None:
         reuse.put('grain-ok', grain_key, True)
@@ -115,6 +119,9 @@ def _reduce(rows,m):
 
 def _scope_keys(selected, dims):
     """Group identity for one scope. The key matches canonical(coordinate cells)."""
+    from .columns import ColumnRows
+    if isinstance(selected, ColumnRows):
+        return selected.scope_keys(dims)
     if not selected: return [], {}
     if not dims:
         key=canonical([]);return [key]*len(selected), {key:{}}
@@ -143,15 +150,47 @@ def _finite_cell(value):
 def _reduce_groups(selected, keys, measure):
     """One Polars aggregation for every coordinate in this scope."""
     method=measure['method'];policy=measure['missing']
+    if method=='ratio': fields=[measure['numerator'],measure['denominator']]
+    elif method=='weighted_mean': fields=[measure['field'],measure['weight']]
+    else: fields=[measure['field']]
+    from .columns import ColumnRows
+    if isinstance(selected, ColumnRows) and method!='supplied':
+        state, cols, canons = selected.reduction_frame(fields, method)
+        frame={'k':keys,'state':state}
+        for j in range(len(fields)): frame['v%d'%j]=cols[j]
+        if canons is not None: frame['canon']=canons
+        aggs=[(pl.col('state')==2).any().alias('suppressed'),(pl.col('state')==1).sum().alias('missing_n'),(pl.col('state')==3).any().alias('bad'),(pl.col('state')==4).any().alias('big'),(pl.col('state')==0).sum().alias('used')]
+        if method in ('sum','ratio','weighted_mean'):
+            for j in range(len(fields)): aggs.append(pl.col('v%d'%j).sum().alias('s%d'%j))
+        if method=='weighted_mean':
+            aggs.append((pl.col('v1')<0).fill_null(False).any().alias('neg'))
+            aggs.append((pl.col('v0')*pl.col('v1')).sum().alias('weighted'))
+        if method=='distinct_count': aggs.append(pl.col('canon').drop_nulls().n_unique().alias('distinct'))
+        out={}
+        for row in pl.DataFrame(frame).group_by('k',maintain_order=True).agg(aggs).iter_rows(named=True):
+            if row['suppressed']: raise TableError('PIVOT_SUPPRESSED_INPUT')
+            if policy=='propagate' and row['missing_n']:
+                out[row['k']]=cell(None);continue
+            if row['bad']: raise TableError('PIVOT_BINARY64_INPUT_REQUIRED: exact decimals require supplied aggregates')
+            if row['big']: raise TableError('PIVOT_INTEGER_PRECISION')
+            if method=='count': out[row['k']]=cell(int(row['used']))
+            elif method=='distinct_count': out[row['k']]=cell(int(row['distinct']))
+            elif method=='sum':
+                value=_py_float(row['s0']);out[row['k']]=_finite_cell(None if row['used']==0 else value)
+            elif method=='ratio':
+                num,den=_py_float(row['s0']),_py_float(row['s1'])
+                out[row['k']]=_finite_cell(None if row['used']==0 or den in (None,0.0) else num/den)
+            else:
+                if row['neg']: raise TableError('PIVOT_NEGATIVE_WEIGHT')
+                den=_py_float(row['s1']);weighted=_py_float(row['weighted'])
+                out[row['k']]=_finite_cell(None if row['used']==0 or den in (None,0.0) else weighted/den)
+        return out
     if method=='supplied':
         found={}
         for row,key in zip(selected,keys):
             if key in found: raise TableError('PIVOT_SUPPLIED_AGGREGATE_REQUIRED')
             found[key]=copy.deepcopy(row['values'][measure['field']])
         return found
-    if method=='ratio': fields=[measure['numerator'],measure['denominator']]
-    elif method=='weighted_mean': fields=[measure['field'],measure['weight']]
-    else: fields=[measure['field']]
     state=[0]*len(selected)
     cols=[[None]*len(selected) for _ in fields]
     canons=[None]*len(selected) if method=='distinct_count' else None
@@ -229,6 +268,9 @@ def compute_pivot(source,layout,selected,limit,source_fp=None):
     import hashlib
     semantic={k:layout[k] for k in ('rows','columns','values','filters','pivot_contract')}
     def token():
+        from .columns import ColumnRows
+        if isinstance(selected, ColumnRows):
+            return selected.marker()
         chosen=hashlib.sha256()
         for row in selected:
             ident=row['id'];raw=ident.get('raw')

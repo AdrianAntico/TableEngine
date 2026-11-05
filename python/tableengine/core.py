@@ -22,7 +22,36 @@ def collect_layout(changes, **named):
         raise TableError('CHANGES_OR_FORMALS')
     return supplied if supplied else changes
 
+def _contains_columns(value):
+    from .columns import ColumnRows
+    if isinstance(value, ColumnRows) or hasattr(value, 'to_cell') or hasattr(value, 'to_row') or hasattr(value, 'to_dict') and value.__class__.__name__ == '_ValuesView':
+        return True
+    if isinstance(value, dict):
+        return any(_contains_columns(item) for item in value.values())
+    if isinstance(value, list):
+        return any(_contains_columns(item) for item in value)
+    return False
+
+def _dump_canonical(value):
+    from .columns import ColumnRows
+    if isinstance(value, ColumnRows):
+        return value.json_array()
+    if hasattr(value, 'to_cell'):
+        value = value.to_cell()
+    elif hasattr(value, 'to_row'):
+        value = value.to_row()
+    elif value.__class__.__name__ == '_ValuesView':
+        value = value.to_dict()
+    if isinstance(value, dict):
+        return '{' + ','.join(json.dumps(key, ensure_ascii=False) + ':' + _dump_canonical(value[key]) for key in sorted(value)) + '}'
+    if isinstance(value, list):
+        return '[' + ','.join(_dump_canonical(item) for item in value) + ']'
+    return json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(',', ':'))
+
 def canonical(value):
+    """Canonical JSON. Column stores encode cells directly and match ``sort_keys`` dumps."""
+    if _contains_columns(value):
+        return _dump_canonical(value)
     return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
 
 def cell(value):
@@ -52,8 +81,13 @@ def dataset(frame, *, id, key, grain, lineage, qualifications, coverage='complet
     metadata=copy.deepcopy(field_metadata or {})
     if any('id' in m or 'label' in m for m in metadata.values()): raise TableError('FIELD_ID_IMMUTABLE')
     fields=[dict(id=f,label=f,**metadata.get(f,{})) for f in frame.columns]
+    if frame.height > 4000:
+        from .columns import ColumnRows
+        rows = ColumnRows.from_frame(frame, key)
+    else:
+        rows=[{'id':cell(r[key]),'values':{f:cell(r[f]) for f in frame.columns}} for r in frame.to_dicts()]
     result=dict(id=id,key=key,grain=copy.deepcopy(grain),lineage=copy.deepcopy(lineage),qualifications=copy.deepcopy(qualifications),coverage=coverage,fields=fields,
-                rows=[{'id':cell(r[key]),'values':{f:cell(r[f]) for f in frame.columns}} for r in frame.to_dicts()])
+                rows=rows)
     if revision is not None:result['revision']=revision
     if scope is not None:result['scope']=copy.deepcopy(scope)
     return result
@@ -184,6 +218,14 @@ def _wrap(obj, clock, seen=None):
             if wrapped is not value:
                 dict.__setitem__(node, key, wrapped)
         return node
+    from .columns import ColumnRows
+    if isinstance(obj, ColumnRows):
+        seen[ident] = obj
+        previous = getattr(obj, '_clock', None)
+        if previous is not None and previous is not clock:
+            _clock_bump(previous)
+        obj._clock = clock
+        return obj
     if isinstance(obj, list):
         if isinstance(obj, _Nodes) and getattr(obj, "_clock", None) is clock:
             seen[ident] = obj
@@ -499,8 +541,17 @@ def _joined_fails(values, pattern):
 
 def _source_digest(s):
     """Content identity of one source. Row order matters. Does not accept the source as valid."""
+    from .columns import ColumnRows
     if not isinstance(s,dict) or not isinstance(s.get('rows'),list) or not isinstance(s.get('fields'),list):
         raise TableError('SCHEMA: source')
+    rows = s.get('rows')
+    if isinstance(rows, ColumnRows):
+        shell = {key: value for key, value in s.items() if key != 'rows'}
+        try: blob = json.dumps(shell, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False).encode()
+        except (TypeError, ValueError): raise TableError('SCHEMA: source')
+        digest = hashlib.sha256(blob)
+        digest.update(rows.content_token())
+        return digest.hexdigest()
     try: blob=json.dumps(s,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode()
     except (TypeError,ValueError): raise TableError('SCHEMA: source')
     return hashlib.sha256(blob).hexdigest()
@@ -513,7 +564,14 @@ def _check_source_structure(s):
     if len(set(fields))!=len(fields) or s.get('key') not in fields or not set(s.get('grain') or [])<=set(fields): raise TableError('FIELD_GRAIN')
     from .scientific import validate_annotations
     validate_annotations(s)
-    key=s.get('key');seen=set();n=len(fields)
+    from .columns import ColumnRows
+    key=s.get('key')
+    if isinstance(s.get('rows'), ColumnRows):
+        if s['rows'].key != key:
+            s['rows'].key = key
+        s['rows'].validate_cells(fields, key)
+        return
+    seen=set();n=len(fields)
     integers=[];numbers=[]
     for row in s['rows']:
         if not isinstance(row,dict) or len(row)!=2 or 'id' not in row or 'values' not in row: raise TableError('SCHEMA: row')
@@ -620,7 +678,7 @@ def validate(d, *, trusted_source_fps=None):
             if 'widths' in b.get('column_state',{}) and not b['column_state']['widths']: raise TableError('BRANCH_WIDTH_EMPTY')
             if not set(b.get('column_state',{}).get('widths',{}))<=set(b['fields']): raise TableError('BRANCH_WIDTH_FIELD')
             _scalar(b['member'])
-            if not any(r['values'][b['parent_field']]==b['member'] for r in src['rows']): raise TableError('UNKNOWN_MEMBER')
+            if not _any_member(src['rows'], b['parent_field'], b['member']): raise TableError('UNKNOWN_MEMBER')
         if len({b['id'] for b in l['branches']})!=len(l['branches']): raise TableError('BRANCH_ID')
         from .representations import validate_forms
         validate_forms(d,sources,l)
@@ -652,7 +710,7 @@ def preview(d, *, limit=100):
     l=d['layout'];s=next(s for s in d['sources'] if s['id']==l['source'])
     if 'remote' in s:
         return dict(mode='records',remote=True,rows=[],matched=None,shown=0,truncated=True,qualifications=s['qualifications'],message='Use window_fetch with an explicit resolver; no resident data')
-    selected=[r for r in s['rows'] if all(r['values'][p['field']]==p['value'] for p in l['filters'])]
+    selected=s['rows'] if not l['filters'] else _filter_rows(s['rows'], l['filters'])
     result=dict(mode=l['mode'],grain=s['grain'],lineage=s['lineage'],qualifications=s['qualifications'],coverage=s['coverage'],
                 matched=len(selected),shown=min(limit,len(selected)),truncated=len(selected)>limit,rows=copy.deepcopy(selected[:limit]),groups=[],pivot=[],branches=[])
     if l['mode']=='grouped':
@@ -677,9 +735,9 @@ def preview(d, *, limit=100):
             seen.add(k)
         result['pivot']=[dict(coordinates={f:r['values'][f] for f in l['rows']+l['columns']},values={f:r['values'][f] for f in l['values']},row_id=r['id']) for r in selected[:limit]]
     for b in l['branches']:
-        if not any(r['values'][b['parent_field']]==b['member'] for r in selected):continue
+        if not _any_member(selected, b['parent_field'], b['member']):continue
         child=next(x for x in d['sources'] if x['id']==b['source'])
-        matches=[r for r in child['rows'] if r['values'][b['child_field']]==b['member']]
+        matches=_filter_rows(child['rows'], [{'field': b['child_field'], 'value': b['member']}])
         result['branches'].append(dict(id=b['id'],column_state=copy.deepcopy(b.get('column_state',{})),source=child['id'],grain=child['grain'],lineage=child['lineage'],qualifications=child['qualifications'],coverage=child['coverage'],matched=len(matches),truncated=len(matches)>limit,
             rows=[dict(id=r['id'],values={f:r['values'][f] for f in b['fields']}) for r in matches[:limit]]))
     result['subtotals']=copy.deepcopy(s.get('subtotals',[]));result['pinned_rows']=copy.deepcopy(l.get('pinned_rows',[]))
@@ -753,11 +811,48 @@ def save_document(d,path):
     finally:
         if os.path.exists(tmp):os.unlink(tmp)
 
+def _any_member(rows, field, member):
+    from .columns import ColumnRows
+    if isinstance(rows, ColumnRows):
+        return rows.any_equal(field, member)
+    return any(r['values'][field]==member for r in rows)
+
+def _filter_rows(rows, filters):
+    from .columns import ColumnRows
+    if isinstance(rows, ColumnRows):
+        return rows.where(filters)
+    return [r for r in rows if all(r['values'][p['field']]==p['value'] for p in filters)]
+
+def _stitch_loaded(parsed, stores):
+    from .columns import ColumnRows
+    sources = parsed.get('sources')
+    if not isinstance(sources, list):
+        return parsed
+    for source in sources:
+        rows = source.get('rows') if isinstance(source, dict) else None
+        if isinstance(rows, list) and len(rows)==1 and isinstance(rows[0], str) and len(rows[0])==14 and rows[0].startswith('TIROWS'):
+            slot = int(rows[0][6:]) - 1
+            if slot < 0 or slot >= len(stores):
+                raise TableError('DOCUMENT_JSON: row store')
+            store = stores[slot]
+            if isinstance(store, ColumnRows) and source.get('key') in store.columns:
+                store.key = source['key']
+            source['rows'] = store
+    return parsed
+
 def load_document(path):
     """Read one document and validate it. Corrupt text is refused before use."""
     try:
-        parsed=json.loads(Path(path).read_text(encoding='utf-8'))
-    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        text = Path(path).read_text(encoding='utf-8')
+        parsed = json.loads(text)
+        from .columns import ColumnRows
+        for source in parsed.get('sources') or []:
+            rows = source.get('rows') if isinstance(source, dict) else None
+            if isinstance(rows, list) and len(rows) > 4000 and not isinstance(rows, ColumnRows):
+                folded = ColumnRows.from_decoded(rows, source.get('key'))
+                if isinstance(folded, ColumnRows):
+                    source['rows'] = folded
+    except (OSError, UnicodeError, json.JSONDecodeError, TableError) as error:
         raise TableError('DOCUMENT_JSON: '+str(error)) from error
     if not isinstance(parsed, dict):
         raise TableError('SCHEMA: sources')

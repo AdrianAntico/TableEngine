@@ -3,13 +3,33 @@
 #include <R_ext/Rdynload.h>
 
 SEXP te_replace_file(SEXP, SEXP);
+SEXP te_rows_create(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP te_rows_is(SEXP);
+SEXP te_rows_set_cache(SEXP, SEXP, SEXP);
+SEXP te_rows_set_key(SEXP, SEXP);
+SEXP te_rows_vectors(SEXP);
+SEXP te_rows_subset(SEXP, SEXP);
+SEXP te_rows_copy(SEXP);
+SEXP te_rows_json_array(SEXP);
+SEXP te_extract_uniform_rows(SEXP);
+void te_rows_init(DllInfo *dll);
 
 static const R_CallMethodDef CallEntries[] = {
   {"te_replace_file", (DL_FUNC) &te_replace_file, 2},
+  {"te_rows_create", (DL_FUNC) &te_rows_create, 6},
+  {"te_rows_is", (DL_FUNC) &te_rows_is, 1},
+  {"te_rows_set_cache", (DL_FUNC) &te_rows_set_cache, 3},
+  {"te_rows_set_key", (DL_FUNC) &te_rows_set_key, 2},
+  {"te_rows_vectors", (DL_FUNC) &te_rows_vectors, 1},
+  {"te_rows_subset", (DL_FUNC) &te_rows_subset, 2},
+  {"te_rows_copy", (DL_FUNC) &te_rows_copy, 1},
+  {"te_rows_json_array", (DL_FUNC) &te_rows_json_array, 1},
+  {"te_extract_uniform_rows", (DL_FUNC) &te_extract_uniform_rows, 1},
   {NULL, NULL, 0}
 };
 
 void R_init_TableEngine(DllInfo *dll) {
+  te_rows_init(dll);
   R_registerRoutines(dll, NULL, CallEntries, NULL, NULL);
   R_useDynamicSymbols(dll, FALSE);
 }

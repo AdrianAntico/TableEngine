@@ -16,7 +16,7 @@ ti_normalize <- function(x) {
 ti_json <- function(x) {
   json_key=NULL
   # The canonical-document cache key serializes every row. Large sources are written once at save.
-  if(is.list(x)&&all(c('version','sources','layout','history','future','operations')%in%names(x))&&.ti_row_count(x)>4000L){fast=.ti_json_large(x);if(!is.null(fast))return(fast)}
+  if(is.list(x)&&all(c('version','sources','layout','history','future','operations')%in%names(x))&&.ti_row_count(x)>4000L){fast=.ti_json_large(x);if(is.null(fast))fast=.ti_stitch_rows(x,TRUE);if(!is.null(fast))return(fast)}
   if(is.list(x)&&all(c('version','sources','layout','history','future','operations')%in%names(x))&&.ti_row_count(x)<=4000L){json_key=.ti_reuse_key(x);cached=.ti_reuse_get('canonical-document',json_key);if(!is.null(cached))return(cached)}
   text=.ti_finish_json(as.character(jsonlite::toJSON(ti_normalize(x),auto_unbox=TRUE,null="null",na="null",digits=NA)))
   if(!is.null(json_key)).ti_reuse_put('canonical-document',json_key,text)
@@ -25,8 +25,11 @@ ti_json <- function(x) {
 ti_clone <- function(x) jsonlite::fromJSON(ti_json(x), simplifyVector=FALSE)
 # JSON clone keeps the installed corpus byte-stable. Above 4,000 rows, copy the rows by serialization and JSON-normalize only the shell.
 .ti_isolate <- function(d) {
-  copies=lapply(d$sources,function(s) unserialize(serialize(s$rows,NULL,version=2)))
-  shell=d;shell$sources=lapply(d$sources,function(s){s$rows=list();s})
+  # data.table::copy walks list elements and would materialize every row.
+  copies=lapply(d$sources,function(s) if(.ti_is_columnar(s$rows)) .Call("te_rows_copy", s$rows) else unserialize(serialize(s$rows, NULL, version=2)))
+  # Subsetting drops the receipt class. Replacing `$sources` on the original advances the shared write generation.
+  shell=d[names(d)]
+  shell$sources=lapply(d$sources,function(s){s$rows=list();s})
   cloned=ti_clone(shell)
   for(i in seq_along(copies)) cloned$sources[[i]]$rows=copies[[i]]
   cloned
@@ -99,7 +102,21 @@ layout_options <- function() {
   if(length(ordered)>1L) for(f in ordered[-1]) body=paste0(body,',"',.ti_escape_json(f),'":',cells[[f]])
   paste0('{"id":',cells[[key]],',"values":{',body,'}}',collapse=",")
 }
+.ti_is_columnar <- function(rows) isTRUE(.Call("te_rows_is", rows))
+.ti_column_fp <- function(rows) {
+  v=.Call("te_rows_vectors", rows)
+  digest::digest(list(v$key,v$fields,v$id_type,v$id_raw,v$id_reason,v$types,v$raws,v$reasons),algo="xxhash64",serialize=TRUE)
+}
+# One C pass. The R paste/gsub encoder allocated a character vector per column.
+.ti_encode_column_rows <- function(rows) .Call("te_rows_json_array", rows)
 .ti_bare_rows <- function(rows) {
+  if(.ti_is_columnar(rows)) {
+    if(is.null(attr(rows,"te_rows_json",exact=TRUE))&&is.null(attr(rows,"te_row_fp",exact=TRUE))) return(rows)
+    clone=unserialize(serialize(rows, NULL, version=2))
+    attr(clone,"te_rows_json")<-NULL
+    attr(clone,"te_row_fp")<-NULL
+    return(clone)
+  }
   if(is.null(attr(rows,"te_rows_json",exact=TRUE))) return(rows)
   attrs=attributes(rows);attrs$te_rows_json=NULL;attrs$te_row_fp=NULL
   attributes(rows)=if(length(attrs)) attrs else NULL
@@ -111,20 +128,35 @@ layout_options <- function() {
   if(!identical(fp,digest::digest(.ti_bare_rows(rows),algo="xxhash64",serialize=TRUE))) return(NULL)
   payload
 }
-.ti_json_large <- function(x) {
-  payloads=lapply(x$sources,function(s).ti_cached_rows_payload(s$rows))
+.ti_row_payload <- function(rows, rebuild=FALSE) {
+  if(.ti_is_columnar(rows)) {
+    dirty=isTRUE(attr(rows,"te_rows_dirty",exact=TRUE))
+    if(dirty&&!rebuild) return(NULL)
+    payload=attr(rows,"te_rows_json",exact=TRUE);fp=attr(rows,"te_row_fp",exact=TRUE)
+    current=.ti_column_fp(rows)
+    if(!dirty&&!is.null(payload)&&identical(fp,current)) return(payload)
+    encoded=.ti_encode_column_rows(rows)
+    .Call("te_rows_set_cache", rows, encoded, current)
+    return(encoded)
+  }
+  .ti_cached_rows_payload(rows)
+}
+.ti_stitch_rows <- function(x, rebuild=FALSE) {
+  if(isTRUE(rebuild)&&!any(vapply(x$sources,function(s).ti_is_columnar(s$rows),logical(1)))) return(NULL)
+  payloads=lapply(x$sources,function(s).ti_row_payload(s$rows, rebuild))
   if(!any(!vapply(payloads,is.null,logical(1)))) return(NULL)
-  shell=x
+  shell=x[names(x)]
   shell$sources=lapply(seq_along(x$sources),function(i){s=x$sources[[i]];if(!is.null(payloads[[i]]))s$rows=list(sprintf("TIROWS%08dEND",i));s})
-  text=as.character(jsonlite::toJSON(ti_normalize(shell),auto_unbox=TRUE,null="null",na="null",digits=NA))
+  text=.ti_finish_json(as.character(jsonlite::toJSON(ti_normalize(shell),auto_unbox=TRUE,null="null",na="null",digits=NA)))
   for(i in seq_along(payloads)) if(!is.null(payloads[[i]])) {
     needle=paste0('"rows":["',sprintf("TIROWS%08dEND",i),'"]')
     hit=gregexpr(needle,text,fixed=TRUE)[[1]]
     if(length(hit)!=1L||hit[[1]]<1L) return(NULL)
     text=sub(needle,paste0('"rows":[',payloads[[i]],']'),text,fixed=TRUE)
   }
-  .ti_finish_json(text)
+  text
 }
+.ti_json_large <- function(x) .ti_stitch_rows(x, FALSE)
 .te_column_cells <- function(v) {
   n=length(v);out=vector("list",n)
   if(inherits(v,"integer64")) {
@@ -156,6 +188,31 @@ layout_options <- function() {
   }
   stop("UNSUPPORTED_SCALAR")
 }
+.te_parts <- function(v) {
+  if(inherits(v,"integer64")) {
+    missing=is.na(v);raw=as.character(v);raw[missing]=NA_character_
+    return(list(type=ifelse(missing,"missing","integer"),raw=raw))
+  }
+  if(is.object(v)) stop("UNSUPPORTED_SCALAR_CLASS")
+  if(is.logical(v)) {
+    missing=is.na(v);raw=ifelse(v,"true","false");raw[missing]=NA_character_
+    return(list(type=ifelse(missing,"missing","boolean"),raw=raw))
+  }
+  if(is.integer(v)) {
+    missing=is.na(v);raw=as.character(v);raw[missing]=NA_character_
+    return(list(type=ifelse(missing,"missing","integer"),raw=raw))
+  }
+  if(is.double(v)) {
+    if(any(is.nan(v))||any(is.infinite(v))) stop("NONFINITE")
+    missing=is.na(v);raw=sprintf("%.17g",v);raw[missing]=NA_character_
+    return(list(type=ifelse(missing,"missing","number"),raw=raw))
+  }
+  if(is.character(v)) {
+    missing=is.na(v)
+    return(list(type=ifelse(missing,"missing","string"),raw=v))
+  }
+  stop("UNSUPPORTED_SCALAR")
+}
 dataset <- function(data,id,key,grain,lineage,qualifications=list(),coverage="complete",field_metadata=list(),revision=NULL,scope=NULL) {
   if (!data.table::is.data.table(data)) stop("DATA_TABLE_REQUIRED")
   if (!key %in% names(data)) stop("KEY_REQUIRED")
@@ -164,19 +221,21 @@ dataset <- function(data,id,key,grain,lineage,qualifications=list(),coverage="co
     if (anyNA(key_column) || anyDuplicated(key_column)) stop("ROW_IDENTITY")
   }
   fields=names(data)
-  columns=lapply(fields,function(f).te_column_cells(data[[f]]))
-  n=nrow(data);rows=vector("list",n);key_at=match(key,fields)
-  for(i in seq_len(n)) {
-    values=vector("list",length(fields));names(values)=fields
-    for(j in seq_along(fields)) values[[j]]=columns[[j]][[i]]
-    rows[[i]]=list(id=columns[[key_at]][[i]],values=values)
-  }
-  # jsonlite spends the large-save time walking these cell lists. Keep canonical row text only while this hash still matches.
-  if(n>4000L){
-    payload=.ti_encode_rows(data,key)
-    fp=digest::digest(rows,algo="xxhash64",serialize=TRUE)
-    attr(rows,"te_row_fp")<-fp
-    attr(rows,"te_rows_json")<-payload
+  n=nrow(data)
+  # Above the canonical-cache cutoff, columns stay resident. A typed row is built only when an operation asks for one.
+  if(n>4000L) {
+    parts=lapply(fields,function(f).te_parts(data[[f]]))
+    names(parts)=fields
+    key_part=parts[[key]]
+    rows=.Call("te_rows_create", key, fields, key_part$type, key_part$raw, lapply(parts, `[[`, "type"), lapply(parts, `[[`, "raw"))
+  } else {
+    columns=lapply(fields,function(f).te_column_cells(data[[f]]))
+    rows=vector("list",n);key_at=match(key,fields)
+    for(i in seq_len(n)) {
+      values=vector("list",length(fields));names(values)=fields
+      for(j in seq_along(fields)) values[[j]]=columns[[j]][[i]]
+      rows[[i]]=list(id=columns[[key_at]][[i]],values=values)
+    }
   }
   out=list(id=id,key=key,grain=as.list(grain),lineage=as.list(lineage),qualifications=as.list(qualifications),coverage=coverage,
        fields=lapply(fields,function(f) {m=field_metadata[[f]];if(any(c("id","label")%in%names(m)))stop("FIELD_ID_IMMUTABLE");c(list(id=f,label=f),m)}),
@@ -327,8 +386,27 @@ ti_validate_cell <- function(c) {
   for(j in seq_len(nfield)) .ti_check_typed(f_type[[j]],f_raw[[j]],f_reason[[j]],f_raw_null[[j]],f_reason_null[[j]])
   invisible(TRUE)
 }
+.ti_validate_rows_store <- function(s, fs) {
+  if(!.ti_is_columnar(s$rows)) stop("columnar shape", call.=FALSE)
+  v=.Call("te_rows_vectors", s$rows)
+  if(isTRUE(v$overrides)) stop("columnar shape", call.=FALSE)
+  key=s$key
+  if(!is.character(key)||length(key)!=1L||!key%in%fs) stop("ROW_IDENTITY", call.=FALSE)
+  if(any(v$id_type%in%c("missing","suppressed"))) stop("ROW_IDENTITY", call.=FALSE)
+  id_token=.ti_make_tokens(v$id_type, v$id_raw, is.na(v$id_raw), v$id_reason, is.na(v$id_reason))
+  key_token=.ti_make_tokens(v$types[[key]], v$raws[[key]], is.na(v$raws[[key]]), v$reasons[[key]], is.na(v$reasons[[key]]))
+  if(anyDuplicated(id_token)||!identical(id_token, key_token)) stop("ROW_IDENTITY", call.=FALSE)
+  .ti_check_typed(v$id_type, v$id_raw, v$id_reason, is.na(v$id_raw), is.na(v$id_reason))
+  for(f in fs) .ti_check_typed(v$types[[f]], v$raws[[f]], v$reasons[[f]], is.na(v$raws[[f]]), is.na(v$reasons[[f]]))
+  invisible(TRUE)
+}
 .ti_validate_resident_rows <- function(s, fs) {
   if(!length(s$rows))return(invisible(TRUE))
+  if(.ti_is_columnar(s$rows)) {
+    flat=tryCatch(.ti_validate_rows_store(s,fs),error=function(e)e)
+    if(!inherits(flat,"error")) return(invisible(TRUE))
+    if(grepl("SCHEMA cell|ROW_IDENTITY|MISSING_RAW|RAW_TEXT_REQUIRED|INTEGER_RAW|NUMBER_RAW|BOOLEAN_RAW|SUPPRESSION_CONTRACT|UNEXPECTED_REASON",conditionMessage(flat)))stop(conditionMessage(flat),call.=FALSE)
+  }
   flat=tryCatch(.ti_validate_rows_columnar(s,fs),error=function(e)e)
   if(inherits(flat,"error")){
     if(grepl("SCHEMA cell|ROW_IDENTITY|MISSING_RAW|RAW_TEXT_REQUIRED|INTEGER_RAW|NUMBER_RAW|BOOLEAN_RAW|SUPPRESSION_CONTRACT|UNEXPECTED_REASON",conditionMessage(flat)))stop(conditionMessage(flat),call.=FALSE)
@@ -336,7 +414,10 @@ ti_validate_cell <- function(c) {
   }
   invisible(TRUE)
 }
-.ti_source_fingerprint <- function(s) digest::digest(list(ti_normalize(s[setdiff(names(s),"rows")]),.ti_bare_rows(s$rows)),algo="xxhash64",serialize=TRUE)
+.ti_source_fingerprint <- function(s) {
+  rows=if(.ti_is_columnar(s$rows)) .ti_column_fp(s$rows) else .ti_bare_rows(s$rows)
+  digest::digest(list(ti_normalize(s[setdiff(names(s),"rows")]),rows),algo="xxhash64",serialize=TRUE)
+}
 # Root watch and class record the receipt. They are not part of the content digest.
 .ti_validation_body <- function(d, fingerprints) {
   meta <- d[names(d)]
@@ -351,7 +432,7 @@ validate <- function(d,schema=system.file("schema/table.schema.json",package="Ta
   validation_key=digest::digest(.ti_validation_body(d, fingerprints),algo="sha256",serialize=TRUE)
   if(!is.null(.ti_reuse_get('validated',validation_key))){.ti_remember_bound(d,validation_key,fingerprints);return(invisible(d))}
   schema_value=jsonlite::fromJSON(schema,simplifyVector=FALSE)
-  shell=d;shell$sources=lapply(d$sources,function(s){s$rows=list();s})
+  shell=d[names(d)];shell$sources=lapply(d$sources,function(s){s$rows=list();s})
   ti_schema_validate(shell,schema_value)
   ids=vapply(d$sources,function(s)s$id,character(1))
   if(anyDuplicated(ids)) stop("DUPLICATE_SOURCE")
@@ -385,7 +466,7 @@ validate <- function(d,schema=system.file("schema/table.schema.json",package="Ta
       if(!b$child_field%in%cfs||!all(unlist(b$fields)%in%cfs))stop("CHILD_SCHEMA")
       if('widths'%in%names(b$column_state)&&!length(b$column_state$widths))stop('BRANCH_WIDTH_EMPTY')
       if(!all(names(b$column_state$widths)%in%unlist(b$fields)))stop('BRANCH_WIDTH_FIELD')
-      if(!any(vapply(s$rows,function(r)ti_equal(r$values[[b$parent_field]],b$member),logical(1))))stop("UNKNOWN_MEMBER")
+      if(!.ti_any_equal(s$rows, b$parent_field, b$member))stop("UNKNOWN_MEMBER")
     }
     if(anyDuplicated(vapply(l$branches,function(b)b$id,character(1))))stop("BRANCH_ID")
     ti_validate_presentation(if(is.null(l$presentation))list() else l$presentation,s)
@@ -404,6 +485,29 @@ validate <- function(d,schema=system.file("schema/table.schema.json",package="Ta
   .ti_remember_bound(d,validation_key,fingerprints)
   invisible(d)
 }
+.ti_cell_matches <- function(type, raw, reason, want) {
+  raw_ok=if(is.null(want$raw)) is.na(raw) else !is.na(raw) & raw==as.character(want$raw)
+  type_ok=type==want$type
+  reason_ok=if(is.null(want$reason)) is.na(reason) else !is.na(reason) & reason==as.character(want$reason)
+  type_ok & raw_ok & reason_ok
+}
+.ti_any_equal <- function(rows, field, want) {
+  if(!.ti_is_columnar(rows)) return(any(vapply(rows, function(r) ti_equal(r$values[[field]], want), logical(1))))
+  v=.Call("te_rows_vectors", rows)
+  any(.ti_cell_matches(v$types[[field]], v$raws[[field]], v$reasons[[field]], want))
+}
+.ti_filter_rows <- function(rows, filters) {
+  if(!length(filters)) return(rows)
+  if(.ti_is_columnar(rows)) {
+    v=.Call("te_rows_vectors", rows)
+    keep=rep(TRUE, length(rows))
+    for(p in filters) keep=keep & .ti_cell_matches(v$types[[p$field]], v$raws[[p$field]], v$reasons[[p$field]], p$value)
+    idx=which(keep)
+    if(!length(idx)) return(list())
+    return(.Call("te_rows_subset", rows, as.integer(idx)))
+  }
+  Filter(function(r) all(vapply(filters, function(p) ti_equal(r$values[[p$field]], p$value), logical(1))), rows)
+}
 preview <- function(d,limit=100L) {
   validate(d)
   if(length(limit)!=1L||is.na(limit)||limit<1||limit>10000||limit!=floor(limit))stop("PREVIEW_LIMIT")
@@ -412,7 +516,7 @@ preview <- function(d,limit=100L) {
   cached=.ti_reuse_get('preview',plan_key);if(!is.null(cached))return(cached)
   l=d$layout;s=Filter(function(s)s$id==l$source,d$sources)[[1]]
   if(!is.null(s$remote))return(list(mode='records',remote=TRUE,rows=list(),matched=NULL,shown=0L,truncated=TRUE,qualifications=s$qualifications,message='Use window_fetch with an explicit resolver; no resident data'))
-  selected=if(!length(l$filters)) s$rows else Filter(function(r)all(vapply(l$filters,function(p)ti_equal(r$values[[p$field]],p$value),logical(1))),s$rows)
+  selected=if(!length(l$filters)) s$rows else .ti_filter_rows(s$rows, l$filters)
   shown=head(selected,limit)
   out=list(mode=l$mode,grain=s$grain,lineage=s$lineage,qualifications=s$qualifications,coverage=s$coverage,matched=length(selected),shown=length(shown),truncated=length(selected)>limit,rows=shown,groups=list(),pivot=list(),branches=list())
   if(l$mode=="grouped") {
@@ -430,9 +534,9 @@ preview <- function(d,limit=100L) {
     out$pivot=lapply(shown,function(r)list(coordinates=r$values[fields],values=r$values[unlist(l$values)],row_id=r$id))
   }
   for(b in l$branches) {
-    if(!any(vapply(selected,function(r)ti_equal(r$values[[b$parent_field]],b$member),logical(1))))next
+    if(!.ti_any_equal(selected, b$parent_field, b$member))next
     child=Filter(function(s)s$id==b$source,d$sources)[[1]]
-    matches=Filter(function(r)ti_equal(r$values[[b$child_field]],b$member),child$rows)
+    matches=.ti_filter_rows(child$rows, list(list(field=b$child_field, value=b$member)))
     out$branches[[length(out$branches)+1L]]=list(id=b$id,column_state=if(is.null(b$column_state))list() else b$column_state,source=child$id,grain=child$grain,lineage=child$lineage,qualifications=child$qualifications,coverage=child$coverage,matched=length(matches),truncated=length(matches)>limit,rows=lapply(head(matches,limit),function(r)list(id=r$id,values=r$values[unlist(b$fields)])))
   };out$subtotals=if(is.null(s$subtotals))list() else s$subtotals;out$pinned_rows=if(is.null(l$pinned_rows))list() else l$pinned_rows;if(length(l$presentation))out$presentation=resolve_style(d);result=ti_enrich_plan(d,s,l,out,selected,limit);if(identical(.ti_live_address(d),bound_addr)&&identical(if(is.null(bound_addr)) NULL else .ti_bound[[bound_addr]],bound)).ti_reuse_put('preview',plan_key,result);result
 }
@@ -484,11 +588,7 @@ command <- function(d,expected_revision,operation_id,changes=NULL,action="set",s
   if(.ti_row_count(out)<=4000L&&identical(command_key,.ti_request_key(d,operation_id,request))).ti_reuse_put('command',command_key,out)
   out
 }
-.ti_document_text <- function(d) {
-  payload=ti_json(d)
-  if(!length(d$operations)) payload=sub('"operations":\\[\\]', '"operations":{}', payload)
-  payload
-}
+.ti_document_text <- function(d) ti_json(d)
 # Windows uses MoveFileExW REPLACE_EXISTING, which does not vacate the destination first.
 # Other systems use rename, which replaces in one step. The two-rename fallback remains
 # only when the compiled routine is absent.
@@ -547,9 +647,36 @@ portable_digest <- function(d) {
   validate(d)
   digest::digest(charToRaw(enc2utf8(.ti_document_text(d))), algo="sha256", serialize=FALSE)
 }
+.ti_stitch_loaded <- function(parsed, stores) {
+  if(!is.list(parsed$sources)) return(parsed)
+  for(i in seq_along(parsed$sources)) {
+    rows=parsed$sources[[i]]$rows
+    if(length(rows)==1L && is.character(rows[[1]]) && grepl("^TIROWS[0-9]{8}$", rows[[1]])) {
+      k=as.integer(substr(rows[[1]], 7L, 14L))
+      if(is.na(k)||k<1L||k>length(stores)) stop("DOCUMENT_JSON: row store", call.=FALSE)
+      parsed$sources[[i]]$rows=stores[[k]]
+      .Call("te_rows_set_key", parsed$sources[[i]]$rows, parsed$sources[[i]]$key)
+    }
+  }
+  parsed
+}
 load_document <- function(path) {
-  parsed=tryCatch(jsonlite::fromJSON(path,simplifyVector=FALSE), error=function(e) e)
-  if(inherits(parsed,"error")) stop(paste0("DOCUMENT_JSON: ", conditionMessage(parsed)), call.=FALSE)
+  info=file.info(path)
+  parsed=NULL
+  if(!is.na(info$size) && info$size>8192) {
+    text=readChar(path, info$size, useBytes=TRUE)
+    Encoding(text)<-"UTF-8"
+    extracted=tryCatch(.Call("te_extract_uniform_rows", text), error=function(e) NULL)
+    if(is.list(extracted) && is.character(extracted$text) && length(extracted$text)==1L) {
+      shell=tryCatch(jsonlite::fromJSON(extracted$text, simplifyVector=FALSE), error=function(e) NULL)
+      if(is.list(shell)) parsed=tryCatch(.ti_stitch_loaded(shell, extracted$stores), error=function(e) e)
+      if(inherits(parsed,"error")) parsed=NULL
+    }
+  }
+  if(is.null(parsed)) {
+    parsed=tryCatch(jsonlite::fromJSON(path,simplifyVector=FALSE), error=function(e) e)
+    if(inherits(parsed,"error")) stop(paste0("DOCUMENT_JSON: ", conditionMessage(parsed)), call.=FALSE)
+  }
   validate(parsed);parsed
 }
 construction_defaults <- function() list(
