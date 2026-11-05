@@ -34,7 +34,7 @@ proposal = ti.propose_style(
     document,
     expected_revision=document["revision"],
     operation_id="presentation-dark",
-    style=style,
+    table_style=style,
 )
 # Inspect proposal["diff"] and proposal["plan"] before committing.
 styled = ti.commit_proposal(document, proposal)
@@ -62,7 +62,7 @@ proposal = propose_style(
   document = document,
   expected_revision = document$revision,
   operation_id = "presentation-dark",
-  style = style
+  table_style = style
 )
 # Inspect proposal$diff and proposal$plan before committing.
 styled = commit_proposal(document, proposal)

@@ -5,7 +5,7 @@ import tableengine as ti
 def test_supplied_annotations_and_pins(tmp_path):
     source=ti.dataset(pl.DataFrame({'id':['a','b','c'],'rate':[0.0,None,0.4]}),id='trial',key='id',grain=['id'],lineage=['owner'],qualifications=['Not causal'])
     original=source['rows'][2]['values']['rate'].copy()
-    annotated=ti.annotate_source(source,suppressions=[{'row_id':ti.cell('c'),'field':'rate','reason':'Small sample'}],subtotals=[{'id':'all','label':'Supplied population estimate','authority':'Scientific owner v1','scope':'Whole supplied population; denominator 72','qualifications':['Nonadditive rate'],'values':{'rate':ti.cell(0.125)}}])
+    annotated=ti.annotate_source(source,suppressions=[{'row_id':ti.cell('c'),'field':'rate','reason':'Small sample'}],subtotal=[{'id':'all','label':'Supplied population estimate','authority':'Scientific owner v1','scope':'Whole supplied population; denominator 72','qualifications':['Nonadditive rate'],'values':{'rate':ti.cell(0.125)}}])
     assert source['rows'][2]['values']['rate']==original
     assert annotated['rows'][2]['values']['rate']=={'type':'suppressed','raw':None,'reason':'Small sample'}
     d=ti.command(ti.document([annotated]),expected_revision=0,operation_id='pin',changes={'pinned_rows':[ti.cell('c')]})

@@ -241,9 +241,9 @@ HierarchyStyle <- function(column) {
   if (!is.character(column) || length(column) != 1L || !nzchar(column)) stop("HIERARCHY_COLUMN", call.=FALSE)
   .te_supplied("HierarchyStyle", list(column=column))
 }
-Authoring <- function(id, key, grain, lineage, qualifications, coverage="complete", field_metadata=NULL, document_id="table") {
+Authoring <- function(id, key, grain, lineage, qualifications, coverage="complete", field=NULL, document_id="table") {
   if (!is.character(id) || length(id) != 1L || !nzchar(id) || !is.character(key) || length(key) != 1L || !nzchar(key) || !is.character(document_id) || length(document_id) != 1L || !nzchar(document_id)) stop("AUTHORING_REQUIRED", call.=FALSE)
-  list(constructor="Authoring", supplied=list(id=id, key=key, grain=grain, lineage=lineage, qualifications=qualifications, coverage=coverage, field_metadata=field_metadata, document_id=document_id))
+  list(constructor="Authoring", supplied=list(id=id, key=key, grain=grain, lineage=lineage, qualifications=qualifications, coverage=coverage, field=field, document_id=document_id))
 }
 .te_entry <- function(name) {
   entries <- .te_catalog()$entries
@@ -509,16 +509,16 @@ Theme <- function(name="nocturne", extends=.te_unset, TitleStyle=.te_unset, Text
   if (is.null(authoring)) return(NULL)
   if (!is.list(authoring) || !identical(authoring$constructor, "Authoring")) stop("AUTHORING_REQUIRED", call.=FALSE)
   supplied <- authoring$supplied
-  metadata <- supplied$field_metadata
+  metadata <- supplied$field
   if (is.null(metadata)) metadata <- list()
-  source <- dataset(frame, id=supplied$id, key=supplied$key, grain=supplied$grain, lineage=supplied$lineage, qualifications=supplied$qualifications, coverage=supplied$coverage, field_metadata=metadata)
+  source <- dataset(frame, id=supplied$id, key=supplied$key, grain=supplied$grain, lineage=supplied$lineage, qualifications=supplied$qualifications, coverage=supplied$coverage, field=metadata)
   document(list(source), id=supplied$document_id)
 }
-Table <- function(data, theme="nocturne", title=NULL, subtitle=NULL, caption=NULL, density="comfortable", footnotes=NULL, TitleStyle=.te_unset, TextStyle=.te_unset, ColumnStyle=.te_unset, HeaderStyle=.te_unset, CellStyle=.te_unset, ConditionalStyle=.te_unset, FootnoteStyle=.te_unset, AnnotationStyle=.te_unset, UncertaintyStyle=.te_unset, HierarchyStyle=.te_unset, authoring=NULL) {
+Table <- function(data, Theme="nocturne", title=NULL, subtitle=NULL, caption=NULL, density="comfortable", footnotes=NULL, TitleStyle=.te_unset, TextStyle=.te_unset, ColumnStyle=.te_unset, HeaderStyle=.te_unset, CellStyle=.te_unset, ConditionalStyle=.te_unset, FootnoteStyle=.te_unset, AnnotationStyle=.te_unset, UncertaintyStyle=.te_unset, HierarchyStyle=.te_unset, Authoring=NULL) {
   if (!(density %in% c("comfortable", "compact"))) stop("DENSITY", call.=FALSE)
   if (!is.null(footnotes) && !identical(FootnoteStyle, .te_unset)) stop("FOOTNOTE_CONFLICT", call.=FALSE)
   frame <- .te_frame(data)
-  presentation <- .te_blank(if (is.list(theme)) theme else Theme(theme))
+  presentation <- .te_blank(Theme)
   presentation <- .te_put(presentation, "title", title)
   presentation <- .te_put(presentation, "subtitle", subtitle)
   presentation <- .te_put(presentation, "caption", caption)
@@ -532,15 +532,16 @@ Table <- function(data, theme="nocturne", title=NULL, subtitle=NULL, caption=NUL
     presentation$FootnoteStyle <- lapply(seq_along(footnotes), function(index) list(text=footnotes[[index]], marker=as.character(index), marker_supplied=FALSE))
   } else presentation$FootnoteStyle <- .te_notes(.te_styles_of(FootnoteStyle))
   payload <- .te_payload(frame)
-  .te_finish(payload$columns, payload$types, payload$order, .te_empty(), presentation, .te_authoring_document(frame, authoring))
+  .te_finish(payload$columns, payload$types, payload$order, .te_empty(), presentation, .te_authoring_document(frame, Authoring))
 }
+.te_resolve_theme <- function(value) if (is.list(value)) value else Theme(value)
 .te_clear <- function(name) {
   switch(name,
     TitleStyle=.te_empty(), TextStyle=.te_empty(), ColumnStyle=.te_empty(),
     HeaderStyle=list("*"=.te_empty()), CellStyle=.te_empty(), ConditionalStyle=list(),
     AnnotationStyle=list(), UncertaintyStyle=NULL, HierarchyStyle=NULL, stop("STYLE_OBJECT", call.=FALSE))
 }
-Update <- function(table, data=.te_unset, theme=.te_unset, title=.te_unset, subtitle=.te_unset, caption=.te_unset, density=.te_unset, TitleStyle=.te_unset, TextStyle=.te_unset, ColumnStyle=.te_unset, HeaderStyle=.te_unset, CellStyle=.te_unset, ConditionalStyle=.te_unset, FootnoteStyle=.te_unset, AnnotationStyle=.te_unset, UncertaintyStyle=.te_unset, HierarchyStyle=.te_unset) {
+Update <- function(table, data=.te_unset, Theme=.te_unset, title=.te_unset, subtitle=.te_unset, caption=.te_unset, density=.te_unset, TitleStyle=.te_unset, TextStyle=.te_unset, ColumnStyle=.te_unset, HeaderStyle=.te_unset, CellStyle=.te_unset, ConditionalStyle=.te_unset, FootnoteStyle=.te_unset, AnnotationStyle=.te_unset, UncertaintyStyle=.te_unset, HierarchyStyle=.te_unset) {
   if (!is.list(table) || !identical(table$constructor, "Table")) stop("UPDATE_OBJECT", call.=FALSE)
   presentation <- jsonlite::fromJSON(.te_json(table$presentation), simplifyVector=FALSE)
   columns <- table$columns
@@ -556,7 +557,7 @@ Update <- function(table, data=.te_unset, theme=.te_unset, title=.te_unset, subt
     order <- payload$order
     suppressed <- .te_empty()
   }
-  if (!identical(theme, .te_unset)) presentation <- .te_put(presentation, "theme", if (is.list(theme)) theme else Theme(theme))
+  if (!identical(Theme, .te_unset)) presentation <- .te_put(presentation, "theme", .te_resolve_theme(Theme))
   if (!identical(title, .te_unset)) presentation <- .te_put(presentation, "title", title)
   if (!identical(subtitle, .te_unset)) presentation <- .te_put(presentation, "subtitle", subtitle)
   if (!identical(caption, .te_unset)) presentation <- .te_put(presentation, "caption", caption)
@@ -985,17 +986,17 @@ presentation_gallery <- function(output) {
   performance <- data.table::data.table(model=c("ridge", "forest", "boosted"), rmse=c(0.184, 0.121, 0.098), mae=c(0.11, 0.08, 0.07), n=c(240L, 240L, 240L))
   pages <- theme_names()
   for (name in pages) {
-    table <- Table(performance, theme=name, title="Model performance", subtitle="Supplied scores. Lower error is not a declared preference.", caption=paste(name, "model performance"), ColumnStyle=list(ColumnStyle("rmse", digits=3L, header="RMSE"), ColumnStyle("mae", digits=3L, header="MAE"), ColumnStyle("n", header="Rows")), footnotes="Scores were supplied by the model owner. TableEngine did not rank them.")
+    table <- Table(performance, Theme=name, title="Model performance", subtitle="Supplied scores. Lower error is not a declared preference.", caption=paste(name, "model performance"), ColumnStyle=list(ColumnStyle("rmse", digits=3L, header="RMSE"), ColumnStyle("mae", digits=3L, header="MAE"), ColumnStyle("n", header="Rows")), footnotes="Scores were supplied by the model owner. TableEngine did not rank them.")
     tokens <- .te_resolved(table$presentation)
     html <- sub("</main>", paste0(.te_series_legend(tokens$name, tokens$palette), "</main>"), Render(table), fixed=TRUE)
     .ti_replace_file(file.path(output, paste0("theme-", name, ".html")), sub("\n+$", "", html))
   }
   families <- file.path(output, "families")
   dir.create(families)
-  Export(Table(data.table::data.table(lab=c("A", "B"), estimate=c(1.2, NA_real_), lower=c(1.0, 0.4), upper=c(1.4, 0.9)), theme="journal", title="Supplied estimates", caption="Scientific comparison", UncertaintyStyle=UncertaintyStyle("estimate", "lower", "upper", digits=2L), ColumnStyle=ColumnStyle("estimate", header="Estimate (interval)"), AnnotationStyle=AnnotationStyle("The interval was supplied. It was not computed here.")), file.path(families, "scientific.html"))
-  Export(Table(data.table::data.table(account=c("Cash", "Fees"), amount=c(1250.5, NA_real_)), theme="editorial", title="Treasury", caption="Financial amounts", ColumnStyle=ColumnStyle("amount", currency="USD", digits=2L, grouping=TRUE, header="Amount")), file.path(families, "financial.html"))
-  Export(Table(data.table::data.table(label=c("All", "North", "Clinic"), depth=c(0L, 1L, 2L), visits=c(40L, 25L, 25L)), theme="clinical", title="Supplied hierarchy", caption="Hierarchy", HierarchyStyle=HierarchyStyle("depth")), file.path(families, "hierarchy.html"))
-  Export(Table(performance, theme="nocturne", title="Explicit threshold", caption="Conditional formatting", ConditionalStyle=ConditionalStyle("rmse", "gt", 0.15, fill="#FF6E76"), AnnotationStyle=AnnotationStyle("The 0.15 cutoff was supplied by the caller. It is not a significance test.")), file.path(families, "conditional.html"))
+  Export(Table(data.table::data.table(lab=c("A", "B"), estimate=c(1.2, NA_real_), lower=c(1.0, 0.4), upper=c(1.4, 0.9)), Theme="journal", title="Supplied estimates", caption="Scientific comparison", UncertaintyStyle=UncertaintyStyle("estimate", "lower", "upper", digits=2L), ColumnStyle=ColumnStyle("estimate", header="Estimate (interval)"), AnnotationStyle=AnnotationStyle("The interval was supplied. It was not computed here.")), file.path(families, "scientific.html"))
+  Export(Table(data.table::data.table(account=c("Cash", "Fees"), amount=c(1250.5, NA_real_)), Theme="editorial", title="Treasury", caption="Financial amounts", ColumnStyle=ColumnStyle("amount", currency="USD", digits=2L, grouping=TRUE, header="Amount")), file.path(families, "financial.html"))
+  Export(Table(data.table::data.table(label=c("All", "North", "Clinic"), depth=c(0L, 1L, 2L), visits=c(40L, 25L, 25L)), Theme="clinical", title="Supplied hierarchy", caption="Hierarchy", HierarchyStyle=HierarchyStyle("depth")), file.path(families, "hierarchy.html"))
+  Export(Table(performance, Theme="nocturne", title="Explicit threshold", caption="Conditional formatting", ConditionalStyle=ConditionalStyle("rmse", "gt", 0.15, fill="#FF6E76"), AnnotationStyle=AnnotationStyle("The 0.15 cutoff was supplied by the caller. It is not a significance test.")), file.path(families, "conditional.html"))
   links <- paste0("<li><a href=\"theme-", pages, ".html\">", pages, "</a></li>", collapse="")
   family_links <- paste0("<li><a href=\"families/", c("scientific", "financial", "hierarchy", "conditional"), ".html\">", c("scientific", "financial", "hierarchy", "conditional"), "</a></li>", collapse="")
   .ti_replace_file(file.path(output, "index.html"), paste0("<!DOCTYPE html><html lang=en><meta charset=utf-8><title>TableEngine themes</title><body><h1>32 PlotEngine themes</h1><ul>", links, "</ul><ul>", family_links, "</ul></body></html>"))

@@ -35,8 +35,8 @@ def pivot_measure(field, method, *, authority, missing, numerator=None, denomina
         if v is not None:m[k]=v
     return m
 
-def pivot_contract(*, grain, measures, rows_are_disjoint, precision='binary64', totals=None, measure_axis='columns'):
-    return copy.deepcopy(dict(grain=list(grain),measures=measures,rows_are_disjoint=rows_are_disjoint,precision=precision,totals=totals or [],measure_axis=measure_axis))
+def pivot_contract(*, grain, pivot_measure, rows_are_disjoint, precision='binary64', totals=None, measure_axis='columns'):
+    return copy.deepcopy(dict(grain=list(grain),measures=pivot_measure,rows_are_disjoint=rows_are_disjoint,precision=precision,totals=totals or [],measure_axis=measure_axis))
 
 def validate_pivot(source, layout, source_fp=None):
     c=layout.get('pivot_contract')
@@ -83,11 +83,11 @@ def pivot_discover(document):
     validate(document);s=next(s for s in document['sources'] if s['id']==document['layout']['source'])
     return dict(fields=copy.deepcopy(s['fields']),grain=copy.deepcopy(s['grain']),methods=list(METHODS),required=['explicit authority per measure','disjoint observation grain','missing policy','binary64 calculation consent'],configured=copy.deepcopy(document['layout'].get('pivot_contract')),supplied='No reduction; duplicate coordinates require upstream qualified aggregates',precision='Typed exact inputs retained. Decimal computation refused; use supplied aggregates.',operations=['propose_pivot','commit_proposal','command undo/redo','save_document','load_document'])
 
-def propose_pivot(document, *, rows, columns, measures, expected_revision, operation_id, rows_are_disjoint, filters=None, totals=None, measure_axis='columns'):
+def propose_pivot(document, *, rows, columns, pivot_measure, expected_revision, operation_id, rows_are_disjoint, filter_spec=None, totals=None, measure_axis='columns'):
     from .authoring import propose
     s=next(s for s in document['sources'] if s['id']==document['layout']['source'])
-    changes=dict(mode='pivot',rows=list(rows),columns=list(columns),values=[m['field'] for m in measures],pivot_contract=pivot_contract(grain=s['grain'],measures=measures,rows_are_disjoint=rows_are_disjoint,totals=totals,measure_axis=measure_axis))
-    if filters is not None:changes['filters']=filters
+    changes=dict(mode='pivot',rows=list(rows),columns=list(columns),values=[m['field'] for m in pivot_measure],pivot_contract=pivot_contract(grain=s['grain'],pivot_measure=pivot_measure,rows_are_disjoint=rows_are_disjoint,totals=totals,measure_axis=measure_axis))
+    if filter_spec is not None:changes['filters']=filter_spec
     if document['layout'].get('pivot_view'):
         view=copy.deepcopy(document['layout']['pivot_view']);view['row_order']=[x for x in view.get('row_order',[]) if x['field'] in rows];changes['pivot_view']=view
     return propose(document,expected_revision=expected_revision,operation_id=operation_id,changes=changes)

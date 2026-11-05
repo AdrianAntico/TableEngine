@@ -26,7 +26,7 @@ proposal = ti.propose_pivot(
     document,
     rows=['region'],
     columns=['period'],
-    measures=[measure],
+    pivot_measure=[measure],
     rows_are_disjoint=True,
     expected_revision=document['revision'],
     operation_id='arrange-revenue',
@@ -47,7 +47,7 @@ proposal <- propose_pivot(
   document,
   rows = 'region',
   columns = 'period',
-  measures = list(measure),
+  pivot_measure = list(measure),
   rows_are_disjoint = TRUE,
   expected_revision = document$revision,
   operation_id = 'arrange-revenue'

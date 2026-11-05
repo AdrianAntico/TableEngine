@@ -27,11 +27,11 @@ for (name in names) {
     TitleStyle=PlotEngine::TitleStyle(text="Model performance")
   )
   table <- TableEngine::Table(
-    frame, theme=name, title="Model performance",
+    frame, Theme=name, title="Model performance",
     subtitle="Supplied scores. Lower error is not a declared preference.",
     ColumnStyle=TableEngine::ColumnStyle("rmse", digits=3L, header="RMSE")
   )
-  stopifnot(identical(TableEngine::values_digest(table), TableEngine::values_digest(TableEngine::Update(table, theme="studio"))))
+  stopifnot(identical(TableEngine::values_digest(table), TableEngine::values_digest(TableEngine::Update(table, Theme="studio"))))
   PlotEngine::Export(chart, file.path(output, paste0("plot-", name, ".html")))
   TableEngine::Export(table, file.path(output, paste0("table-", name, ".html")))
 }

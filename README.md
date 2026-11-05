@@ -6,7 +6,7 @@ Two modes share one renderer.
 
 **Ordinary presentation.** `Table(data)` draws a standalone table. The default theme is nocturne, density is comfortable, numbers align right, and a missing number stays a blank cell with an accessible name. `Inspect` reports the theme, the contrast, and the value digest. `Update` changes one part of the presentation and leaves the values in place. `Save`, `Open`, and `Export` keep that table.
 
-**Governed authoring.** `dataset` and `document` keep identity, grain, lineage, and qualifications. Aggregation, missing-data treatment, units, and suppression are never inferred. `propose` and `commit_proposal` move a revision. `style_table` records presentation on the document. `save_document` writes that document. Pass `authoring=` when one `Table` should carry both records.
+**Governed authoring.** `dataset` and `document` keep identity, grain, lineage, and qualifications. Aggregation, missing-data treatment, units, and suppression are never inferred. `propose` and `commit_proposal` move a revision. `style_table` records presentation on the document. `save_document` writes that document. Pass `Authoring=` when one `Table` should carry both records.
 
 Attaching the R package leaves `base::save`, `base::load`, `base::capabilities`, and `stats::filter` in place. The document functions are `save_document`, `load_document`, and `engine_capabilities`. An equality filter is `filter_spec`. PlotEngine uses the same verbs for charts. Call `TableEngine::Update` for a table and `PlotEngine::Update` for a chart. The worked examples are in [docs/TABLE.md](docs/TABLE.md).
 
@@ -17,7 +17,7 @@ theme_catalog = te.theme_names()
 assert len(theme_catalog) == 32 and theme_catalog[1] == "nocturne"
 theme_card = te.Table(
     pl.DataFrame({"region": ["North", "South", "West"], "visits": [1280, None, 640], "rate": [0.184, 0.121, None]}),
-    theme="journal",
+    Theme="journal",
     title="Clinic visits",
     subtitle="Supplied counts. A missing visit is not zero.",
     caption="Standard comparison",
@@ -34,7 +34,7 @@ theme_html = te.Render(theme_card)
 assert 'data-missing="true"' in theme_html and ">missing<" not in theme_html
 assert "1,280" in theme_html and "0.184" in theme_html
 theme_digest = te.values_digest(theme_card)
-theme_card = te.Update(theme_card, theme="nocturne")
+theme_card = te.Update(theme_card, Theme="nocturne")
 assert te.Inspect(theme_card)["theme"] == "nocturne" and te.values_digest(theme_card) == theme_digest
 te.Save(theme_card, "theme-card.json")
 assert te.Render(te.Open("theme-card.json")) == te.Render(theme_card)
@@ -47,7 +47,7 @@ theme_catalog <- theme_names()
 stopifnot(length(theme_catalog) == 32L, identical(theme_catalog[[2]], "nocturne"))
 theme_card <- Table(
   data.table::data.table(region=c("North","South","West"), visits=c(1280L, NA_integer_, 640L), rate=c(0.184, 0.121, NA_real_)),
-  theme="journal", title="Clinic visits", subtitle="Supplied counts. A missing visit is not zero.",
+  Theme="journal", title="Clinic visits", subtitle="Supplied counts. A missing visit is not zero.",
   caption="Standard comparison",
   ColumnStyle=list(ColumnStyle("region", header="Region"), ColumnStyle("visits", header="Visits", grouping=TRUE), ColumnStyle("rate", header="Rate", digits=3L)))
 theme_info <- Inspect(theme_card)
@@ -57,7 +57,7 @@ theme_html <- Render(theme_card)
 stopifnot(grepl('data-missing="true"', theme_html, fixed=TRUE), !grepl(">missing<", theme_html, fixed=TRUE))
 stopifnot(grepl("1,280", theme_html, fixed=TRUE), grepl("0.184", theme_html, fixed=TRUE))
 theme_digest <- values_digest(theme_card)
-theme_card <- Update(theme_card, theme="nocturne")
+theme_card <- Update(theme_card, Theme="nocturne")
 stopifnot(identical(Inspect(theme_card)$theme, "nocturne"), identical(values_digest(theme_card), theme_digest))
 Save(theme_card, "theme-card.json")
 stopifnot(identical(Render(Open("theme-card.json")), Render(theme_card)))
@@ -282,7 +282,7 @@ observations = te.dataset(
     pl.DataFrame({"id": ["a1"], "region": ["North"], "amount": [0]}),
     id="observations", key="id", grain=["id"], lineage=["Clinic owner r1"],
     qualifications=["Supplied observations. A zero is not missing."],
-    field_metadata={"amount": te.field(unit="visits", definition="Supplied visit count.")},
+    field={"amount": te.field(unit="visits", definition="Supplied visit count.")},
 )
 table = te.document([observations], id="clinic")
 assert te.layout_default_status(table)["differs_from_fresh_document"] == []
@@ -311,7 +311,7 @@ stopifnot("aggregation authority" %in% unlist(defaults$never_inferred))
 observations <- dataset(data.table::data.table(id="a1", region="North", amount=0L),
   id="observations", key="id", grain="id", lineage="Clinic owner r1",
   qualifications="Supplied observations. A zero is not missing.",
-  field_metadata=list(amount=field(unit="visits", definition="Supplied visit count.")))
+  field=list(amount=field(unit="visits", definition="Supplied visit count.")))
 table <- document(list(observations), id="clinic")
 stopifnot(length(layout_default_status(table)$differs_from_fresh_document) == 0L)
 stopifnot(length(layout_default_status(table)$explicit_presentation) == 0L)
@@ -406,7 +406,7 @@ observations = te.dataset(
                   "parent": [None, "a1", None]}),
     id="observations", key="id", grain=["id"], lineage=["Clinic owner r1"],
     qualifications=["Supplied observations. Missing amount is not zero."],
-    field_metadata={"amount": te.field(unit="visits", definition="Supplied visit count.")})
+    field={"amount": te.field(unit="visits", definition="Supplied visit count.")})
 table = te.document([observations], id="clinic")
 te.layout_options(); te.source_field_options(); te.style_options()
 te.recommend(table, "compare", rows=["region"], columns=["period"], measures=["amount"])
@@ -416,7 +416,7 @@ designed = te.commit_proposal(table, te.propose(
     headers=[te.header("where", "Where", ["region", "period"])]))
 measure = te.pivot_measure("amount", "sum", authority="Clinic owner authorized an additive visit sum", missing="exclude")
 pivoted = te.commit_proposal(designed, te.propose_pivot(
-    designed, rows=["region"], columns=["period"], measures=[measure],
+    designed, rows=["region"], columns=["period"], pivot_measure=[measure],
     expected_revision=designed["revision"], operation_id="pivot", rows_are_disjoint=True,
     totals=[{"rows_depth": 0, "columns_depth": 0}]))
 styled = te.style_table(pivoted, expected_revision=pivoted["revision"], operation_id="style",
@@ -434,7 +434,7 @@ observations <- dataset(data.table::data.table(
   amount=c(10L, NA_integer_, 0L), parent=c(NA_character_, "a1", NA_character_)),
   id="observations", key="id", grain="id", lineage="Clinic owner r1",
   qualifications="Supplied observations. Missing amount is not zero.",
-  field_metadata=list(amount=field(unit="visits", definition="Supplied visit count.")))
+  field=list(amount=field(unit="visits", definition="Supplied visit count.")))
 table <- document(list(observations), id="clinic")
 layout_options(); source_field_options(); style_options()
 recommend(table, "compare", rows="region", columns="period", measures="amount")
@@ -444,7 +444,7 @@ designed <- commit_proposal(table, propose(
   headers=list(header("where","Where",c("region","period")))))
 measure <- pivot_measure("amount", "sum", authority="Clinic owner authorized an additive visit sum", missing="exclude")
 pivoted <- commit_proposal(designed, propose_pivot(
-  designed, rows=list("region"), columns=list("period"), measures=list(measure),
+  designed, rows=list("region"), columns=list("period"), pivot_measure=list(measure),
   expected_revision=designed$revision, operation_id="pivot", rows_are_disjoint=TRUE,
   totals=list(list(rows_depth=0L, columns_depth=0L))))
 styled <- style_table(pivoted, pivoted$revision, "style", theme="dark", density="compact", units="header", title="Clinic visits")
@@ -534,7 +534,7 @@ A stale proposal refuses. The agent reads the latest revision, changes only the 
 
 | Need | Start here | Boundary |
 | --- | --- | --- |
-| A table from a frame, with a theme | `Table`, `Inspect`, `Update`, `Save`, `Open`, `Export` | Omitted style arguments inherit. `authoring=` is optional |
+| A table from a frame, with a theme | `Table`, `Inspect`, `Update`, `Save`, `Open`, `Export` | Omitted style arguments inherit. `Authoring=` is optional |
 | Records, grouped, hierarchy, pivot, comparisons | [Gallery](docs/GALLERY.md) | Supplied values; duplicate coordinates require supplied aggregates or an explicit computational contract |
 | Property and sectioned forms, headers, pins | [Capability ledger](CAPABILITY-LEDGER.md) | Native adapter feature coverage is separate from core plan coverage |
 | Selective breakdown and different-schema detail | [Scoped authoring](INTENT-AUTHORING.md) | Typed members; each child retains its own grain |

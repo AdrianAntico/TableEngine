@@ -8,9 +8,9 @@
  }
  digest::digest(as.character(ti_json(value)),algo='sha256',serialize=FALSE)
 }
-propose <- function(document,expected_revision,operation_id,changes=NULL,action='set',source,mode,rows,columns,values,filters,detail,controls,branches,parent_field,headers,column_state,window,pinned_rows,presentation,pivot_contract,pivot_view,views) {
+propose <- function(document,expected_revision,operation_id,changes=NULL,action='set',source,mode,rows,columns,values,filter_spec,detail,controls,branch,parent_field,headers,column_state,window_spec,pinned_rows,table_style,pivot_contract,pivot_view,views) {
  validate(document);if(expected_revision!=document$revision)stop('STALE_REVISION')
- built=.ti_supplied(c('source','mode','rows','columns','values','filters','detail','controls','branches','parent_field','headers','column_state','window','pinned_rows','presentation','pivot_contract','pivot_view','views'))
+ built=.ti_supplied(c('source','mode','rows','columns','values','filter_spec','detail','controls','branch','parent_field','headers','column_state','window_spec','pinned_rows','table_style','pivot_contract','pivot_view','views'))
  if(length(built)&&!missing(changes))stop('CHANGES_OR_FORMALS')
  if(length(built))changes=built
  request=list(expected_revision=expected_revision,operation_id=operation_id,changes=changes,action=action)

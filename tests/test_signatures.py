@@ -18,7 +18,29 @@ def test_public_signatures_have_real_parameters():
     discover = inspect.signature(te.discover)
     assert {'compare', 'hierarchical', 'rows', 'columns', 'values', 'parent_field', 'branches'} <= set(discover.parameters)
     style = inspect.signature(te.style_table)
-    assert {'theme', 'density', 'title', 'rules'} <= set(style.parameters)
+    assert {'theme', 'density', 'title', 'cell_style'} <= set(style.parameters)
+    assert 'rules' not in style.parameters
+    table = inspect.signature(te.Table)
+    update = inspect.signature(te.Update)
+    assert {'Theme', 'Authoring'} <= set(table.parameters)
+    assert 'theme' not in table.parameters and 'authoring' not in table.parameters
+    assert 'Theme' in update.parameters and 'theme' not in update.parameters
+    pivot = inspect.signature(te.propose_pivot)
+    assert {'pivot_measure', 'filter_spec'} <= set(pivot.parameters)
+    assert 'measures' not in pivot.parameters and 'filters' not in pivot.parameters
+    assert 'pivot_measure' in inspect.signature(te.pivot_contract).parameters
+    assert 'field' in inspect.signature(te.dataset).parameters
+    assert 'field_metadata' not in inspect.signature(te.dataset).parameters
+    assert 'field' in inspect.signature(te.Authoring).parameters
+    assert 'action_spec' in inspect.signature(te.document).parameters
+    assert 'actions' not in inspect.signature(te.document).parameters
+    assert 'sort_key' in inspect.signature(te.window_spec).parameters
+    assert 'order' not in inspect.signature(te.window_spec).parameters
+    assert 'subtotal' in inspect.signature(te.annotate_source).parameters
+    assert 'cell_style' in inspect.signature(te.table_style).parameters
+    assert {'filter_spec', 'branch', 'window_spec', 'table_style'} <= set(command.parameters)
+    assert not {'filters', 'branches', 'window', 'presentation'} & set(command.parameters)
+    assert 'measures' in recommend.parameters
     assert 'owner_handler' in inspect.signature(te.studio).parameters
     assert 'refresh_handler' in inspect.signature(te.window_studio).parameters
     view = inspect.signature(te.propose_view)

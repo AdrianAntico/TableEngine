@@ -1,7 +1,7 @@
 a=commandArgs(trailingOnly=TRUE);if(length(a)).libPaths(c(normalizePath(a[[1]]),.libPaths()))
 library(TableEngine)
 d=document(list(dataset(data.table::data.table(id=1:3,region=c('N','S','S'),period=c('A','A','B'),value=c(0,2,3)),id='source',key='id',grain=list('id'),lineage=list('synthetic'),qualifications=list('Supplied test observations'))))
-q=propose_pivot(d,rows=list('region'),columns=list('period'),measures=list(pivot_measure('value','sum',authority='Explicit additive test owner',missing='propagate')),rows_are_disjoint=TRUE,expected_revision=0L,operation_id='pivot')
+q=propose_pivot(d,rows=list('region'),columns=list('period'),pivot_measure=list(pivot_measure('value','sum',authority='Explicit additive test owner',missing='propagate')),rows_are_disjoint=TRUE,expected_revision=0L,operation_id='pivot')
 d=commit_proposal(d,q);v=view_plan(d)$views[[3]];order=rev(lapply(v$axis_members$columns,function(m)m$id));before=serialize(d,NULL)
 q=propose_view(d,'matrix',d$revision,'order',changes=list(presentation=list(column_order=order)));x=commit_proposal(d,q)
 stopifnot(identical(serialize(d,NULL),before),identical(view_plan(x)$views[[3]]$cells,v$cells),identical(x$sources,d$sources))

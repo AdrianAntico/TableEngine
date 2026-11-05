@@ -12,12 +12,17 @@ class TableError(ValueError):
 
 _MISSING = object()
 _LAYOUT_KEYS = ('source','mode','rows','columns','values','filters','detail','controls','branches','parent_field','headers','column_state','window','pinned_rows','presentation','pivot_contract','pivot_view','views')
+_FORMAL_LAYOUT = {'filter_spec':'filters','branch':'branches','window_spec':'window','table_style':'presentation'}
 
 def collect_layout(changes, **named):
     """Compile explicit layout arguments. ``changes`` remains the persisted operation record."""
-    if set(named) - set(_LAYOUT_KEYS):
-        raise TableError('LAYOUT_ONLY')
-    supplied = {k: copy.deepcopy(v) for k, v in named.items() if v is not _MISSING}
+    translated = {}
+    for key, value in named.items():
+        layout_key = _FORMAL_LAYOUT.get(key, key)
+        if layout_key not in _LAYOUT_KEYS:
+            raise TableError('LAYOUT_ONLY')
+        translated[layout_key] = value
+    supplied = {k: copy.deepcopy(v) for k, v in translated.items() if v is not _MISSING}
     if supplied and changes is not None:
         raise TableError('CHANGES_OR_FORMALS')
     return supplied if supplied else changes
@@ -68,17 +73,17 @@ def cell(value):
     if isinstance(value,str): return {'type':'string','raw':value}
     raise TableError('UNSUPPORTED_SCALAR')
 
-def dataset(frame, *, id, key, grain, lineage, qualifications, coverage='complete', field_metadata=None,revision=None,scope=None):
+def dataset(frame, *, id, key, grain, lineage, qualifications, coverage='complete', field=None,revision=None,scope=None):
     """Build a resident source from a Polars frame.
 
-    The column name is the field id and the initial label. ``field_metadata``
+    The column name is the field id and the initial label. ``field``
     maps a column name to a ``field()`` object: unit, uncertainty, qualifications,
     format (raw|number|percent), definition, and cell kind. id and label cannot
     be overridden. coverage is complete|sample|partial|top_n.
     """
     if not isinstance(frame,pl.DataFrame): raise TableError('POLARS_REQUIRED')
     if key not in frame.columns or not grain or not lineage: raise TableError('SOURCE_CONTRACT')
-    metadata=copy.deepcopy(field_metadata or {})
+    metadata=copy.deepcopy(field or {})
     if any('id' in m or 'label' in m for m in metadata.values()): raise TableError('FIELD_ID_IMMUTABLE')
     fields=[dict(id=f,label=f,**metadata.get(f,{})) for f in frame.columns]
     if frame.height > 4000:
@@ -99,19 +104,19 @@ def _clone(value):
     """Independent plain-data copy. Faster than deepcopy for large resident sources."""
     return pickle.loads(pickle.dumps(value, protocol=pickle.HIGHEST_PROTOCOL))
 
-def document(sources, *, id='table',actions=None):
+def document(sources, *, id='table',action_spec=None):
     layout=defaults(sources[0]['id'])
     # Empty, not absent: a new document records that no layout key was passed.
     layout['supplied']=[]
     d=_Document(version='0.2',id=id,revision=0,sources=_clone(sources),layout=layout,history=[],future=[],operations={})
-    if actions is not None:d['actions']=copy.deepcopy(actions)
+    if action_spec is not None:d['actions']=copy.deepcopy(action_spec)
     validate(d);return d
 
 def layout_options():
     """Layout property schemas, modes, and command actions from the document schema."""
     schema=json.loads(files('tableengine').joinpath('schema.json').read_text(encoding='utf-8'))
     layout=schema['properties']['layout']
-    return dict(keys=list(_LAYOUT_KEYS),mode=layout['properties']['mode']['enum'],actions=['set','unset','undo','redo'],properties=layout['properties'],persisted_record='changes is the operation record stored by propose and replayed by commit_proposal. Pass layout keys as command and propose arguments.')
+    return dict(keys=list(_LAYOUT_KEYS),mode=layout['properties']['mode']['enum'],actions=['set','unset','undo','redo'],properties=layout['properties'],persisted_record='changes is the operation record stored by propose and replayed by commit_proposal. A typed argument uses its constructor name. changes stores the layout key.')
 
 def source_field_options():
     """Field properties a caller may attach. Identity comes from the column name."""
@@ -765,18 +770,18 @@ def _record_supplied(layout, action, keys):
     layout['supplied'] = sorted(have)
     return layout
 
-def command(d, *, expected_revision, operation_id, changes=None, action='set', source=_MISSING, mode=_MISSING, rows=_MISSING, columns=_MISSING, values=_MISSING, filters=_MISSING, detail=_MISSING, controls=_MISSING, branches=_MISSING, parent_field=_MISSING, headers=_MISSING, column_state=_MISSING, window=_MISSING, pinned_rows=_MISSING, presentation=_MISSING, pivot_contract=_MISSING, pivot_view=_MISSING, views=_MISSING):
+def command(d, *, expected_revision, operation_id, changes=None, action='set', source=_MISSING, mode=_MISSING, rows=_MISSING, columns=_MISSING, values=_MISSING, filter_spec=_MISSING, detail=_MISSING, controls=_MISSING, branch=_MISSING, parent_field=_MISSING, headers=_MISSING, column_state=_MISSING, window_spec=_MISSING, pinned_rows=_MISSING, table_style=_MISSING, pivot_contract=_MISSING, pivot_view=_MISSING, views=_MISSING):
     """Apply one guarded layout command.
 
-    Pass any layout key as its own argument. ``action`` is set, unset, undo, or
-    redo. ``changes`` is the persisted operation record; do not pass it together
+    A typed argument uses its constructor name. ``action`` is set, unset, undo, or
+    redo. ``changes`` is the persisted operation record and stores layout keys; do not pass it together
     with layout arguments. Unset requires the layout argument to be None and
     cannot unset source. Mode is records, grouped, pivot, hierarchy, property,
     comparison, or sectioned.
     """
     trusted=_take_trust(d)
     if trusted is None: validate(d); trusted=_identity(d)[1]
-    changes=collect_layout(changes, source=source, mode=mode, rows=rows, columns=columns, values=values, filters=filters, detail=detail, controls=controls, branches=branches, parent_field=parent_field, headers=headers, column_state=column_state, window=window, pinned_rows=pinned_rows, presentation=presentation, pivot_contract=pivot_contract, pivot_view=pivot_view, views=views)
+    changes=collect_layout(changes, source=source, mode=mode, rows=rows, columns=columns, values=values, filter_spec=filter_spec, detail=detail, controls=controls, branch=branch, parent_field=parent_field, headers=headers, column_state=column_state, window_spec=window_spec, pinned_rows=pinned_rows, table_style=table_style, pivot_contract=pivot_contract, pivot_view=pivot_view, views=views)
     if not isinstance(operation_id,str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',operation_id): raise TableError('OPERATION_ID')
     if type(expected_revision)!=int: raise TableError('REVISION_TYPE')
     request=copy.deepcopy(dict(expected_revision=expected_revision,action=action,changes=changes))

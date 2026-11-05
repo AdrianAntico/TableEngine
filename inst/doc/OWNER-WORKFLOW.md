@@ -23,7 +23,7 @@ Run the example script with Rscript, passing the explicit authenticated adapter 
 
 | Step | Python | R |
 |---|---|---|
-| Author source and register action | `dataset`, field `cell={'kind':'editor','action':...}`, `document(..., actions=[...])` | `dataset`, field `cell=list(kind='editor',action=...)`, `document(..., actions=list(...))` |
+| Author source and register action | `dataset`, field `cell={'kind':'editor','action':...}`, `document(..., action_spec=[...])` | `dataset`, field `cell=list(kind='editor',action=...)`, `document(..., action_spec=list(...))` |
 | Bind source revision and typed row identity | `EditSession(document, source_id=..., row_id=..., field=..., action_id=..., expected_source_revision=..., operation_id=...)` | `edit_session(document, source_id, row_id, field, action_id, expected_source_revision, operation_id)` |
 | Validate raw value | `session.propose({'type':'decimal','raw':'0.333333333333333333'})` | `session$propose(list(type='decimal',raw='0.333333333333333333'))` |
 | Cancel without owner call | `session.cancel()` | `session$cancel()` |

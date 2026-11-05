@@ -3,7 +3,7 @@ library(TableEngine)
 run_api_layers=function(output){
  if(file.exists(output))stop('OUTPUT_EXISTS');dir.create(output,recursive=TRUE)
  # 1. Construction: supplied observations, declared identity and grain.
- source=dataset(data.table::data.table(id=c('north','south'),region=c('North','South'),n=c(200L,150L)),id='counts',key='id',grain='region',lineage='Synthetic owner r1',qualifications='Illustrative supplied counts',field_metadata=list(n=field(unit='observations',definition='Prepared count; no aggregation requested')))
+ source=dataset(data.table::data.table(id=c('north','south'),region=c('North','South'),n=c(200L,150L)),id='counts',key='id',grain='region',lineage='Synthetic owner r1',qualifications='Illustrative supplied counts',field=list(n=field(unit='observations',definition='Prepared count; no aggregation requested')))
  table=document(list(source),id='first_table')
  # 2. Composition: partition records; no calculated group totals.
  grouped=commit_proposal(table,propose(table,0L,'group-region',mode='grouped',rows=list('region')))

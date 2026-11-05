@@ -65,7 +65,7 @@ source_field_options <- function() {
 layout_options <- function() {
   schema=jsonlite::fromJSON(system.file("schema/table.schema.json",package="TableEngine"),simplifyVector=FALSE)
   layout=schema$properties$layout
-  list(keys=names(ti_defaults("")),mode=layout$properties$mode$enum,actions=list("set","unset","undo","redo"),properties=layout$properties,persisted_record="changes is the operation record stored by propose and replayed by commit_proposal. Pass layout keys as command and propose arguments.")
+  list(keys=names(ti_defaults("")),mode=layout$properties$mode$enum,actions=list("set","unset","undo","redo"),properties=layout$properties,persisted_record="changes is the operation record stored by propose and replayed by commit_proposal. A typed argument uses its constructor name. changes stores the layout key.")
 }
 .ti_escape_json <- function(x) {
   y=gsub("\\","\\\\",x,fixed=TRUE)
@@ -119,8 +119,12 @@ layout_options <- function() {
 }
 .ti_is_columnar <- function(rows) isTRUE(.Call("te_rows_is", rows))
 .ti_column_fp <- function(rows) {
+  cached=.Call("te_rows_column_fp", rows)
+  if(is.character(cached)&&length(cached)==1L&&!is.na(cached)) return(cached)
   v=.Call("te_rows_vectors", rows)
-  digest::digest(list(v$key,v$fields,v$id_type,v$id_raw,v$id_reason,v$types,v$raws,v$reasons),algo="xxhash64",serialize=TRUE)
+  fp=digest::digest(list(v$key,v$fields,v$id_type,v$id_raw,v$id_reason,v$types,v$raws,v$reasons),algo="xxhash64",serialize=TRUE)
+  .Call("te_rows_set_column_fp", rows, fp)
+  fp
 }
 # One C pass. The R paste/gsub encoder allocated a character vector per column.
 .ti_encode_column_rows <- function(rows) .Call("te_rows_json_array", rows)
@@ -130,10 +134,12 @@ layout_options <- function() {
     clone=unserialize(serialize(rows, NULL, version=2))
     attr(clone,"te_rows_json")<-NULL
     attr(clone,"te_row_fp")<-NULL
+    attr(clone,"te_column_fp")<-NULL
+    attr(clone,"te_row_marker")<-NULL
     return(clone)
   }
   if(is.null(attr(rows,"te_rows_json",exact=TRUE))) return(rows)
-  attrs=attributes(rows);attrs$te_rows_json=NULL;attrs$te_row_fp=NULL
+  attrs=attributes(rows);attrs$te_rows_json=NULL;attrs$te_row_fp=NULL;attrs$te_column_fp=NULL;attrs$te_row_marker=NULL
   attributes(rows)=if(length(attrs)) attrs else NULL
   rows
 }
@@ -228,7 +234,7 @@ layout_options <- function() {
   }
   stop("UNSUPPORTED_SCALAR")
 }
-dataset <- function(data,id,key,grain,lineage,qualifications=list(),coverage="complete",field_metadata=list(),revision=NULL,scope=NULL) {
+dataset <- function(data,id,key,grain,lineage,qualifications=list(),coverage="complete",field=list(),revision=NULL,scope=NULL) {
   if (!data.table::is.data.table(data)) stop("DATA_TABLE_REQUIRED")
   if (!key %in% names(data)) stop("KEY_REQUIRED")
   key_column=data[[key]]
@@ -253,7 +259,7 @@ dataset <- function(data,id,key,grain,lineage,qualifications=list(),coverage="co
     }
   }
   out=list(id=id,key=key,grain=as.list(grain),lineage=as.list(lineage),qualifications=as.list(qualifications),coverage=coverage,
-       fields=lapply(fields,function(f) {m=field_metadata[[f]];if(any(c("id","label")%in%names(m)))stop("FIELD_ID_IMMUTABLE");c(list(id=f,label=f),m)}),
+       fields=lapply(fields,function(f) {m=field[[f]];if(any(c("id","label")%in%names(m)))stop("FIELD_ID_IMMUTABLE");c(list(id=f,label=f),m)}),
        rows=rows)
   if(!is.null(revision))out$revision=revision
   if(!is.null(scope))out$scope=scope
@@ -263,12 +269,12 @@ dataset <- function(data,id,key,grain,lineage,qualifications=list(),coverage="co
   out
 }
 ti_defaults <- function(source) list(source=source,mode="records",rows=list(),columns=list(),values=list(),filters=list(),detail=list(),controls=list(),branches=list(),parent_field=NULL,headers=list(),column_state=list(),window=list(),pinned_rows=list(),presentation=list(),pivot_contract=list(),pivot_view=list(),views=list())
-document <- function(sources,id="table",actions=NULL) {
+document <- function(sources,id="table",action_spec=NULL) {
   layout=ti_defaults(sources[[1]]$id)
   # Empty, not absent: a new document records that no layout key was passed.
   layout$supplied=list()
   d=list(version="0.2",id=id,revision=0L,sources=sources,layout=layout,history=list(),future=list(),operations=setNames(list(),character()))
-  if(!is.null(actions))d$actions=actions
+  if(!is.null(action_spec))d$actions=action_spec
   validate(d)
   # Normalization returns a new list. Stamp that list from its own content.
   out=.ti_materialize(d)
@@ -406,16 +412,7 @@ ti_validate_cell <- function(c) {
 }
 .ti_validate_rows_store <- function(s, fs) {
   if(!.ti_is_columnar(s$rows)) stop("columnar shape", call.=FALSE)
-  v=.Call("te_rows_vectors", s$rows)
-  if(isTRUE(v$overrides)) stop("columnar shape", call.=FALSE)
-  key=s$key
-  if(!is.character(key)||length(key)!=1L||!key%in%fs) stop("ROW_IDENTITY", call.=FALSE)
-  if(any(v$id_type%in%c("missing","suppressed"))) stop("ROW_IDENTITY", call.=FALSE)
-  id_token=.ti_make_tokens(v$id_type, v$id_raw, is.na(v$id_raw), v$id_reason, is.na(v$id_reason))
-  key_token=.ti_make_tokens(v$types[[key]], v$raws[[key]], is.na(v$raws[[key]]), v$reasons[[key]], is.na(v$reasons[[key]]))
-  if(anyDuplicated(id_token)||!identical(id_token, key_token)) stop("ROW_IDENTITY", call.=FALSE)
-  .ti_check_typed(v$id_type, v$id_raw, v$id_reason, is.na(v$id_raw), is.na(v$id_reason))
-  for(f in fs) .ti_check_typed(v$types[[f]], v$raws[[f]], v$reasons[[f]], is.na(v$raws[[f]]), is.na(v$reasons[[f]]))
+  .Call("te_rows_audit", s$rows, s$key, fs)
   invisible(TRUE)
 }
 .ti_validate_resident_rows <- function(s, fs) {
@@ -565,15 +562,16 @@ preview <- function(d,limit=100L) {
   layout$supplied=as.list(sort(unique(have), method="radix"))
   layout
 }
+.ti_layout_name <- function(formal) switch(formal,filter_spec="filters",branch="branches",window_spec="window",table_style="presentation",formal)
 .ti_supplied <- function(keys) {
   parent=parent.frame();built=list()
-  for(k in keys) if(!eval(bquote(missing(.(as.name(k)))),parent)) built[k]=list(get(k,envir=parent))
+  for(k in keys) if(!eval(bquote(missing(.(as.name(k)))),parent)) built[.ti_layout_name(k)]=list(get(k,envir=parent))
   built
 }
-command <- function(d,expected_revision,operation_id,changes=NULL,action="set",source,mode,rows,columns,values,filters,detail,controls,branches,parent_field,headers,column_state,window,pinned_rows,presentation,pivot_contract,pivot_view,views) {
+command <- function(d,expected_revision,operation_id,changes=NULL,action="set",source,mode,rows,columns,values,filter_spec,detail,controls,branch,parent_field,headers,column_state,window_spec,pinned_rows,table_style,pivot_contract,pivot_view,views) {
   validate(d)
   if(!grepl("^[A-Za-z0-9_-]{1,100}$",operation_id))stop("OPERATION_ID")
-  built=.ti_supplied(c("source","mode","rows","columns","values","filters","detail","controls","branches","parent_field","headers","column_state","window","pinned_rows","presentation","pivot_contract","pivot_view","views"))
+  built=.ti_supplied(c("source","mode","rows","columns","values","filter_spec","detail","controls","branch","parent_field","headers","column_state","window_spec","pinned_rows","table_style","pivot_contract","pivot_view","views"))
   if(length(built)&&!missing(changes))stop("CHANGES_OR_FORMALS")
   if(length(built))changes=built
   request=list(expected_revision=expected_revision,action=action,changes=changes)

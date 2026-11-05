@@ -5,14 +5,14 @@ from .core import TableError,_scalar,canonical
 def suppressed(reason):
     c=dict(type='suppressed',raw=None,reason=reason);_scalar(c);return c
 
-def annotate_source(source, *, suppressions=None, subtotals=None):
+def annotate_source(source, *, suppressions=None, subtotal=None):
     s=copy.deepcopy(source)
     for item in suppressions or []:
         if item['field']==s['key']:raise TableError('IDENTITY_SUPPRESSION')
         matches=[r for r in s['rows'] if r['id']==item['row_id']]
         if len(matches)!=1 or item['field'] not in matches[0]['values']:raise TableError('SUPPRESSION_TARGET')
         matches[0]['values'][item['field']]=suppressed(item['reason'])
-    if subtotals is not None:s['subtotals']=copy.deepcopy(subtotals)
+    if subtotal is not None:s['subtotals']=copy.deepcopy(subtotal)
     validate_annotations(s);return s
 
 def validate_annotations(s):

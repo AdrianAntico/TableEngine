@@ -1,6 +1,6 @@
-window_document <- function(provider,resolver_id,lineage,field_metadata=list(),id='table') {
-  for(m in field_metadata)if(any(c('id','label')%in%names(m)))stop('FIELD_ID_IMMUTABLE')
-  info=provider$describe();fields=lapply(names(info$types),function(f)c(list(id=f,label=f),field_metadata[[f]]))
+window_document <- function(provider,resolver_id,lineage,field=list(),id='table') {
+  for(m in field)if(any(c('id','label')%in%names(m)))stop('FIELD_ID_IMMUTABLE')
+  info=provider$describe();fields=lapply(names(info$types),function(f)c(list(id=f,label=f),field[[f]]))
   source=list(id=info$source_id,revision=info$revision,key=info$key,grain=info$grain,lineage=as.list(lineage),qualifications=info$qualifications,coverage='complete',fields=fields,rows=list(),remote=list(resolver_id=resolver_id,max_window=info$max_window,full_count=info$full_count,types=info$types))
   document(list(source),id=id)
 }

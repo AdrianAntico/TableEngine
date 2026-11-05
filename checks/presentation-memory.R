@@ -46,7 +46,7 @@ frame <- bench_frame(rows)
 result <- if (identical(mode, "presentation")) {
   timed <- once(function() {
     table <- Table(frame, title="Supplied counts", ColumnStyle=ColumnStyle("amount", header="Visits"))
-    updated <- Update(table, theme="studio")
+    updated <- Update(table, Theme="studio")
     list(table=table, updated=updated)
   })
   stopifnot(
@@ -60,7 +60,7 @@ result <- if (identical(mode, "presentation")) {
 } else if (identical(mode, "authoring")) {
   timed <- once(function() Table(
     frame, title="Supplied counts",
-    authoring=Authoring("bench", "id", "id", "Synthetic benchmark r1", "Supplied values. Missing is not zero.", field_metadata=list(amount=list(unit="visits", definition="Supplied count")))
+    Authoring=Authoring("bench", "id", "id", "Synthetic benchmark r1", "Supplied values. Missing is not zero.", field=list(amount=list(unit="visits", definition="Supplied count")))
   ))
   document <- authoring_document(timed$value)
   stopifnot(length(document$sources[[1]]$rows) == rows)
@@ -70,13 +70,13 @@ result <- if (identical(mode, "presentation")) {
   built <- once(function() dataset(
     frame, id="bench", key="id", grain="id", lineage="Synthetic benchmark r1",
     qualifications="Supplied values. Missing is not zero.",
-    field_metadata=list(amount=list(unit="visits", definition="Supplied count"))
+    field=list(amount=list(unit="visits", definition="Supplied count"))
   ))
   documented <- once(function() document(list(built$value), id="bench"))
   edited <- once(function() command(documented$value, expected_revision=0L, operation_id="group", mode="grouped", rows=list("region")))
   reduction <- pivot_measure("amount", "sum", authority="Benchmark owner authorized a sum", missing="exclude")
   proposed <- once(function() propose_pivot(
-    edited$value, rows="region", columns="period", measures=list(reduction),
+    edited$value, rows="region", columns="period", pivot_measure=list(reduction),
     expected_revision=edited$value$revision, operation_id="pivot", rows_are_disjoint=TRUE,
     totals=list(list(rows_depth=0, columns_depth=0))
   ))

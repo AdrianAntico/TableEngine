@@ -5,7 +5,7 @@ import tableengine as ti
 
 def test_scoped_heatmap_permutation(tmp_path):
     d=ti.document([ti.dataset(pl.DataFrame({'id':[1,2,3],'region':['N','S','S'],'period':['A','A','B'],'value':[0.,2.,3.]}),id='source',key='id',grain=['id'],lineage=['synthetic'],qualifications=['Supplied test observations'])])
-    q=ti.propose_pivot(d,rows=['region'],columns=['period'],measures=[ti.pivot_measure('value','sum',authority='Explicit additive test owner',missing='propagate')],rows_are_disjoint=True,expected_revision=0,operation_id='pivot')
+    q=ti.propose_pivot(d,rows=['region'],columns=['period'],pivot_measure=[ti.pivot_measure('value','sum',authority='Explicit additive test owner',missing='propagate')],rows_are_disjoint=True,expected_revision=0,operation_id='pivot')
     d=ti.commit_proposal(d,q);original=copy.deepcopy(d);v=ti.view_plan(d)['views'][2]
     order=[m['id'] for m in reversed(v['axis_members']['columns'])]
     q=ti.propose_view(d,'matrix',expected_revision=d['revision'],operation_id='order',changes={'presentation':{'column_order':order}})

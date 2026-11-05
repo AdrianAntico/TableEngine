@@ -10,15 +10,15 @@ def _digest(value):
         return document_fingerprint(value)
     return hashlib.sha256(canonical(value).encode()).hexdigest()
 
-def propose(document, *, expected_revision, operation_id, changes=None, action='set', source=_MISSING, mode=_MISSING, rows=_MISSING, columns=_MISSING, values=_MISSING, filters=_MISSING, detail=_MISSING, controls=_MISSING, branches=_MISSING, parent_field=_MISSING, headers=_MISSING, column_state=_MISSING, window=_MISSING, pinned_rows=_MISSING, presentation=_MISSING, pivot_contract=_MISSING, pivot_view=_MISSING, views=_MISSING):
-    """Review one layout command before commit. Layout keys are real arguments.
+def propose(document, *, expected_revision, operation_id, changes=None, action='set', source=_MISSING, mode=_MISSING, rows=_MISSING, columns=_MISSING, values=_MISSING, filter_spec=_MISSING, detail=_MISSING, controls=_MISSING, branch=_MISSING, parent_field=_MISSING, headers=_MISSING, column_state=_MISSING, window_spec=_MISSING, pinned_rows=_MISSING, table_style=_MISSING, pivot_contract=_MISSING, pivot_view=_MISSING, views=_MISSING):
+    """Review one layout command before commit. Typed arguments use constructor names.
 
     The stored proposal keeps ``changes`` as the operation record so commit can
-    replay it. Do not pass ``changes`` together with layout arguments.
+    replay it. ``changes`` stores layout keys. Do not pass ``changes`` together with layout arguments.
     """
     validate(document)
     if expected_revision != document['revision']:raise TableError('STALE_REVISION')
-    changes=collect_layout(changes, source=source, mode=mode, rows=rows, columns=columns, values=values, filters=filters, detail=detail, controls=controls, branches=branches, parent_field=parent_field, headers=headers, column_state=column_state, window=window, pinned_rows=pinned_rows, presentation=presentation, pivot_contract=pivot_contract, pivot_view=pivot_view, views=views)
+    changes=collect_layout(changes, source=source, mode=mode, rows=rows, columns=columns, values=values, filter_spec=filter_spec, detail=detail, controls=controls, branch=branch, parent_field=parent_field, headers=headers, column_state=column_state, window_spec=window_spec, pinned_rows=pinned_rows, table_style=table_style, pivot_contract=pivot_contract, pivot_view=pivot_view, views=views)
     request=dict(expected_revision=expected_revision,operation_id=operation_id,changes=copy.deepcopy(changes),action=action)
     _trust_next(document)
     candidate=command(document,**request)

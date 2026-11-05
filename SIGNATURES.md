@@ -7,10 +7,10 @@ Package version 2.0.0. Document schema versions remain `0.1` and `0.2`. R and Py
 ## Implemented
 
 ```text
-dataset(frame, *, id, key, grain, lineage, qualifications, coverage='complete', field_metadata=None, revision=None, scope=None)
-document(sources, *, id='table', actions=None)
+dataset(frame, *, id, key, grain, lineage, qualifications, coverage='complete', field=None, revision=None, scope=None)
+document(sources, *, id='table', action_spec=None)
 cell(value)
-command(document, *, expected_revision, operation_id, changes=None, action='set', source, mode, rows, columns, values, filters, detail, controls, branches, parent_field, headers, column_state, window, pinned_rows, presentation, pivot_contract, pivot_view, views)
+command(document, *, expected_revision, operation_id, changes=None, action='set', source, mode, rows, columns, values, filter_spec, detail, controls, branch, parent_field, headers, column_state, window_spec, pinned_rows, table_style, pivot_contract, pivot_view, views)
 propose(document, *, expected_revision, operation_id, changes=None, action='set', <same layout arguments as command>)
 commit_proposal(document, proposal)
 preview(document, *, limit=100)
@@ -18,12 +18,12 @@ discover(document, *, compare=False, inspect_records=False, supporting_detail=Fa
 recommend(document, goal, *, dimensions=(), rows=(), columns=(), measures=(), parent=None)
 propose_branch(document, branch_id, changes=None, *, expected_revision, operation_id, source, parent_field, member, child_field, fields, column_state)
 style_options()
-table_style(*, theme='light', variant='auto', density='comfortable', font='system', font_size=14, accent='teal', grid='horizontal', numeric_alignment='right', units='header', uncertainty='emphasized', context='expanded', title='', subtitle='', rules=None)
+table_style(*, theme='light', variant='auto', density='comfortable', font='system', font_size=14, accent='teal', grid='horizontal', numeric_alignment='right', units='header', uncertainty='emphasized', context='expanded', title='', subtitle='', cell_style=None)
 cell_style(field, *, equals, tone='highlight', label)
-style_table(document, *, expected_revision, operation_id, style=None, theme, variant, density, font, font_size, accent, grid, numeric_alignment, units, uncertainty, context, title, subtitle, rules)
+style_table(document, *, expected_revision, operation_id, table_style=None, theme, variant, density, font, font_size, accent, grid, numeric_alignment, units, uncertainty, context, title, subtitle, cell_style)
 pivot_measure(field, method, *, authority, missing, numerator=None, denominator=None, weight=None)
-pivot_contract(*, grain, measures, rows_are_disjoint, precision='binary64', totals=None, measure_axis='columns')
-propose_pivot(document, *, rows, columns, measures, expected_revision, operation_id, rows_are_disjoint, filters=None, totals=None, measure_axis='columns')
+pivot_contract(*, grain, pivot_measure, rows_are_disjoint, precision='binary64', totals=None, measure_axis='columns')
+propose_pivot(document, *, rows, columns, pivot_measure, expected_revision, operation_id, rows_are_disjoint, filter_spec=None, totals=None, measure_axis='columns')
 propose_pivot_view(document, *, expected_revision, operation_id, collapsed=None, row_order=None, columns=None)
 propose_view(document, view_id, *, expected_revision, operation_id, changes=None, create=None, remove=False, measure, title, theme, height, labels, orientation, row_order, column_order, kind, scope)
 exploration_discover(document)
@@ -38,9 +38,9 @@ portable_digest(document)
 engine_capabilities()
 construction_defaults()
 layout_default_status(document)
-annotate_source(source, *, suppressions=None, subtotals=None)
+annotate_source(source, *, suppressions=None, subtotal=None)
 suppressed(reason)
-window_document(provider, *, resolver_id, lineage, field_metadata=None, id='table')
+window_document(provider, *, resolver_id, lineage, field=None, id='table')
 window_fetch(document, *, resolvers, request_id, offset=0, cancelled=None)
 pivot_discover(document)
 ```
@@ -51,7 +51,7 @@ R uses the same names. Shelf and role arguments are character vectors or lists o
 
 `layout_options()` returns modes `records`, `grouped`, `pivot`, `hierarchy`, `property`, `comparison`, `sectioned`, command actions `set`, `unset`, `undo`, `redo`, and the layout property schemas. `source_field_options()` returns `unit`, `uncertainty`, `qualifications`, `format` (`raw`, `number`, `percent`), `definition`, and `cell.kind` (`scalar`, `status`, `link`, `action`, `editor`). `style_options()` returns the presentation schema. `pivot_discover()` returns methods `sum`, `ratio`, `weighted_mean`, `count`, `distinct_count`, `supplied`.
 
-`dataset` takes `field_metadata` as a named collection of `field()` objects. The column name is the field id and the initial label. Callers cannot override `id` or `label`.
+`dataset` takes `field` as a named collection of `field()` objects. The column name is the field id and the initial label. Callers cannot override `id` or `label`.
 
 ## Constructors
 
@@ -65,7 +65,7 @@ header(id, label, fields)
 header_group(id, label, children)
 column_state(order=None, pinned=None, widths=None, formats=None)
 sort_key(field, descending=False)
-window_spec(limit=None, columns=None, order=None)
+window_spec(limit=None, columns=None, sort_key=None)
 action_spec(id, kind, field=None, value_type=None, nullable=None, choices=None, minimum=None, maximum=None)
 subtotal(label, values, *, id, authority, scope, qualifications)
 ```
@@ -82,15 +82,15 @@ Proposal version `1` includes `binding.fingerprint_scope` = `language`. `base_fi
 
 ## Ordinary presentation
 
-`Table` is the presentation constructor. Omitted style arguments inherit. An explicit null clears that argument. `dataset` and `document` remain the governed authoring path and are not required for display. `authoring=` opts into that path. A theme change does not change column values or the authoring document's `portable_digest`.
+`Table` is the presentation constructor. Omitted style arguments inherit. An explicit null clears that argument. `dataset` and `document` remain the governed authoring path and are not required for display. `Authoring=` opts into that path. A theme change does not change column values or the authoring document's `portable_digest`.
 
 The table's `presentation` and the document's `layout.presentation` are both kept. `Render` uses the table record. `style_table` uses the document record. `replace_authoring` and `project_authoring` do not copy one record over the other. `Save`/`Open` restore both. `save_document` writes only the document.
 
 PlotEngine exports `Update`, `Theme`, `TitleStyle`, `TextStyle`, `Save`, `Open`, `Export`, and `Render` for charts. TableEngine exports the same names for tables, with table formals. They are separate functions. Use `TableEngine::` and `PlotEngine::`. An unqualified call uses whichever package was attached later. TableEngine does not modify PlotEngine's namespace and does not import PlotEngine.
 
 ```text
-Table(data, theme='nocturne', title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, TitleStyle, TextStyle, ColumnStyle, HeaderStyle, CellStyle, ConditionalStyle, FootnoteStyle, AnnotationStyle, UncertaintyStyle, HierarchyStyle, authoring=None)
-Update(table, data, theme, title, subtitle, caption, density, TitleStyle, TextStyle, ColumnStyle, HeaderStyle, CellStyle, ConditionalStyle, FootnoteStyle, AnnotationStyle, UncertaintyStyle, HierarchyStyle)
+Table(data, Theme='nocturne', title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, TitleStyle, TextStyle, ColumnStyle, HeaderStyle, CellStyle, ConditionalStyle, FootnoteStyle, AnnotationStyle, UncertaintyStyle, HierarchyStyle, Authoring=None)
+Update(table, data, Theme, title, subtitle, caption, density, TitleStyle, TextStyle, ColumnStyle, HeaderStyle, CellStyle, ConditionalStyle, FootnoteStyle, AnnotationStyle, UncertaintyStyle, HierarchyStyle)
 Inspect(table)
 Render(table)
 Save(table_or_theme, path)
@@ -107,7 +107,7 @@ FootnoteStyle(text, marker)
 AnnotationStyle(text, column)
 UncertaintyStyle(estimate, lower, upper, digits)
 HierarchyStyle(column)
-Authoring(id, key, grain, lineage, qualifications, coverage='complete', field_metadata=None, document_id='table')
+Authoring(id, key, grain, lineage, qualifications, coverage='complete', field=None, document_id='table')
 theme_names()
 theme_tokens(name='nocturne')
 table_defaults()

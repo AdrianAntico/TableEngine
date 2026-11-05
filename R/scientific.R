@@ -1,5 +1,5 @@
 suppressed <- function(reason){c=list(type='suppressed',raw=NULL,reason=reason);ti_validate_cell(c);c}
-annotate_source <- function(source,suppressions=list(),subtotals=NULL) {
+annotate_source <- function(source,suppressions=list(),subtotal=NULL) {
   s=ti_clone(source)
   for(item in suppressions){
     if(item$field==s$key)stop('IDENTITY_SUPPRESSION')
@@ -7,7 +7,7 @@ annotate_source <- function(source,suppressions=list(),subtotals=NULL) {
     if(length(indices)!=1L||!item$field%in%names(s$rows[[indices]]$values))stop('SUPPRESSION_TARGET')
     s$rows[[indices]]$values[[item$field]]=suppressed(item$reason)
   }
-  if(!is.null(subtotals))s$subtotals=ti_clone(subtotals)
+  if(!is.null(subtotal))s$subtotals=ti_clone(subtotal)
   ti_validate_annotations(s);s
 }
 ti_validate_annotations <- function(s){

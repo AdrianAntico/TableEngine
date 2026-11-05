@@ -66,7 +66,7 @@ def main():
     if mode == "presentation":
         def present():
             table = te.Table(frame, title="Supplied counts", ColumnStyle=te.ColumnStyle("amount", header="Visits"))
-            return table, te.Update(table, theme="studio")
+            return table, te.Update(table, Theme="studio")
         (table, updated), seconds = once(present)
         assert table["authoring"] is None
         assert te.values_digest(table) == te.values_digest(updated)
@@ -78,10 +78,10 @@ def main():
         table, seconds = once(lambda: te.Table(
             frame,
             title="Supplied counts",
-            authoring=te.Authoring(
+            Authoring=te.Authoring(
                 "bench", "id", ["id"], ["Synthetic benchmark r1"],
                 ["Supplied values. Missing is not zero."],
-                field_metadata={"amount": {"unit": "visits", "definition": "Supplied count"}},
+                field={"amount": {"unit": "visits", "definition": "Supplied count"}},
             ),
         ))
         document = te.authoring_document(table)
@@ -91,13 +91,13 @@ def main():
         source, build_s = once(lambda: te.dataset(
             frame, id="bench", key="id", grain=["id"], lineage=["Synthetic benchmark r1"],
             qualifications=["Supplied values. Missing is not zero."],
-            field_metadata={"amount": {"unit": "visits", "definition": "Supplied count"}},
+            field={"amount": {"unit": "visits", "definition": "Supplied count"}},
         ))
         document, document_s = once(lambda: te.document([source], id="bench"))
         edited, edit_s = once(lambda: te.command(document, expected_revision=0, operation_id="group", mode="grouped", rows=["region"]))
         reduction = te.pivot_measure("amount", "sum", authority="Benchmark owner authorized a sum", missing="exclude")
         proposal, pivot_propose_s = once(lambda: te.propose_pivot(
-            edited, rows=["region"], columns=["period"], measures=[reduction],
+            edited, rows=["region"], columns=["period"], pivot_measure=[reduction],
             expected_revision=edited["revision"], operation_id="pivot", rows_are_disjoint=True,
             totals=[{"rows_depth": 0, "columns_depth": 0}],
         ))

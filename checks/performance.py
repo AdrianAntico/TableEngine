@@ -51,7 +51,7 @@ def measure(rows, output):
     source, build_s = once(lambda: te.dataset(
         frame, id='bench', key='id', grain=['id'], lineage=['Synthetic benchmark r1'],
         qualifications=['Supplied values. Missing is not zero.'],
-        field_metadata={'amount': {'unit': 'visits', 'definition': 'Supplied count'}},
+        field={'amount': {'unit': 'visits', 'definition': 'Supplied count'}},
     ))
     document, document_s = once(lambda: te.document([source], id='bench'))
     edited, edit_s = once(lambda: te.command(
@@ -59,7 +59,7 @@ def measure(rows, output):
     ))
     measure = te.pivot_measure('amount', 'sum', authority='Benchmark owner authorized a sum', missing='exclude')
     proposal, pivot_propose_s = once(lambda: te.propose_pivot(
-        edited, rows=['region'], columns=['period'], measures=[measure],
+        edited, rows=['region'], columns=['period'], pivot_measure=[measure],
         expected_revision=edited['revision'], operation_id='pivot', rows_are_disjoint=True,
         totals=[{'rows_depth': 0, 'columns_depth': 0}],
     ))

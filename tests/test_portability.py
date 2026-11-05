@@ -19,7 +19,7 @@ def clinic():
         pl.DataFrame({'id': ['a1'], 'region': ['North'], 'amount': [0]}),
         id='observations', key='id', grain=['id'], lineage=['Clinic owner r1'],
         qualifications=['Supplied observations. A zero is not missing.'],
-        field_metadata={'amount': te.field(unit='visits', definition='Supplied visit count.')},
+        field={'amount': te.field(unit='visits', definition='Supplied visit count.')},
     )
     return te.document([observations], id='clinic')
 

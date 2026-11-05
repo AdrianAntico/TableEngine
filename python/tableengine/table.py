@@ -318,7 +318,7 @@ def HierarchyStyle(column):
     return _style("HierarchyStyle", (("column", column),))
 
 
-def Authoring(id, key, grain, lineage, qualifications, coverage="complete", field_metadata=None, document_id="table"):
+def Authoring(id, key, grain, lineage, qualifications, coverage="complete", field=None, document_id="table"):
     if not all(isinstance(item, str) and item for item in (id, key, document_id)):
         raise TableError("AUTHORING_REQUIRED")
     return {
@@ -330,7 +330,7 @@ def Authoring(id, key, grain, lineage, qualifications, coverage="complete", fiel
             "lineage": lineage,
             "qualifications": qualifications,
             "coverage": coverage,
-            "field_metadata": field_metadata,
+            "field": field,
             "document_id": document_id,
         },
     }
@@ -639,7 +639,7 @@ def _authoring_document(frame, authoring):
         lineage=supplied["lineage"],
         qualifications=supplied["qualifications"],
         coverage=supplied["coverage"],
-        field_metadata=supplied["field_metadata"],
+        field=supplied["field"],
     )
     return document([source], id=supplied["document_id"])
 
@@ -679,13 +679,13 @@ def _prepare_notes(notes):
     return prepared
 
 
-def Table(data, theme="nocturne", title=None, subtitle=None, caption=None, density="comfortable", footnotes=None, TitleStyle=_UNSET, TextStyle=_UNSET, ColumnStyle=_UNSET, HeaderStyle=_UNSET, CellStyle=_UNSET, ConditionalStyle=_UNSET, FootnoteStyle=_UNSET, AnnotationStyle=_UNSET, UncertaintyStyle=_UNSET, HierarchyStyle=_UNSET, authoring=None):
+def Table(data, Theme="nocturne", title=None, subtitle=None, caption=None, density="comfortable", footnotes=None, TitleStyle=_UNSET, TextStyle=_UNSET, ColumnStyle=_UNSET, HeaderStyle=_UNSET, CellStyle=_UNSET, ConditionalStyle=_UNSET, FootnoteStyle=_UNSET, AnnotationStyle=_UNSET, UncertaintyStyle=_UNSET, HierarchyStyle=_UNSET, Authoring=None):
     if density not in ("comfortable", "compact"):
         raise TableError("DENSITY")
     if footnotes is not None and FootnoteStyle is not _UNSET:
         raise TableError("FOOTNOTE_CONFLICT")
     frame = _as_frame(data)
-    presentation = _blank_presentation(theme if isinstance(theme, dict) else Theme(theme))
+    presentation = _blank_presentation(Theme)
     presentation["title"] = title
     presentation["subtitle"] = subtitle
     presentation["caption"] = caption
@@ -700,10 +700,10 @@ def Table(data, theme="nocturne", title=None, subtitle=None, caption=None, densi
         presentation["FootnoteStyle"] = [{"text": item, "marker": str(index + 1), "marker_supplied": False} for index, item in enumerate(footnotes)]
     else:
         presentation["FootnoteStyle"] = _prepare_notes(_styles_of(FootnoteStyle) or [])
-    return _finish(*_frame_payload(frame), {}, presentation, _authoring_document(frame, authoring))
+    return _finish(*_frame_payload(frame), {}, presentation, _authoring_document(frame, Authoring))
 
 
-def Update(table, data=_UNSET, theme=_UNSET, title=_UNSET, subtitle=_UNSET, caption=_UNSET, density=_UNSET, TitleStyle=_UNSET, TextStyle=_UNSET, ColumnStyle=_UNSET, HeaderStyle=_UNSET, CellStyle=_UNSET, ConditionalStyle=_UNSET, FootnoteStyle=_UNSET, AnnotationStyle=_UNSET, UncertaintyStyle=_UNSET, HierarchyStyle=_UNSET):
+def Update(table, data=_UNSET, Theme=_UNSET, title=_UNSET, subtitle=_UNSET, caption=_UNSET, density=_UNSET, TitleStyle=_UNSET, TextStyle=_UNSET, ColumnStyle=_UNSET, HeaderStyle=_UNSET, CellStyle=_UNSET, ConditionalStyle=_UNSET, FootnoteStyle=_UNSET, AnnotationStyle=_UNSET, UncertaintyStyle=_UNSET, HierarchyStyle=_UNSET):
     if not isinstance(table, dict) or table.get("constructor") != "Table":
         raise TableError("UPDATE_OBJECT")
     presentation = json.loads(json.dumps(table["presentation"]))
@@ -714,8 +714,8 @@ def Update(table, data=_UNSET, theme=_UNSET, title=_UNSET, subtitle=_UNSET, capt
             raise TableError("AUTHORING_DATA")
         columns, types, order = _frame_payload(_as_frame(data))
         suppressed = {}
-    if theme is not _UNSET:
-        presentation["theme"] = theme if isinstance(theme, dict) else Theme(theme)
+    if Theme is not _UNSET:
+        presentation["theme"] = _blank_presentation(Theme)["theme"]
     if title is not _UNSET:
         presentation["title"] = title
     if subtitle is not _UNSET:
@@ -1380,7 +1380,7 @@ def presentation_gallery(output):
     for name in theme_names():
         table = Table(
             performance,
-            theme=name,
+            Theme=name,
             title="Model performance",
             subtitle="Supplied scores. Lower error is not a declared preference.",
             caption=f"{name} model performance",
@@ -1399,7 +1399,7 @@ def presentation_gallery(output):
     families.mkdir()
     scientific = Table(
         pl.DataFrame({"lab": ["A", "B"], "estimate": [1.2, None], "lower": [1.0, 0.4], "upper": [1.4, 0.9]}),
-        theme="journal",
+        Theme="journal",
         title="Supplied estimates",
         caption="Scientific comparison",
         UncertaintyStyle=UncertaintyStyle("estimate", "lower", "upper", digits=2),
@@ -1408,21 +1408,21 @@ def presentation_gallery(output):
     )
     financial = Table(
         pl.DataFrame({"account": ["Cash", "Fees"], "amount": [1250.5, None]}),
-        theme="editorial",
+        Theme="editorial",
         title="Treasury",
         caption="Financial amounts",
         ColumnStyle=ColumnStyle("amount", currency="USD", digits=2, grouping=True, header="Amount"),
     )
     hierarchy = Table(
         pl.DataFrame({"label": ["All", "North", "Clinic"], "depth": [0, 1, 2], "visits": [40, 25, 25]}),
-        theme="clinical",
+        Theme="clinical",
         title="Supplied hierarchy",
         caption="Hierarchy",
         HierarchyStyle=HierarchyStyle("depth"),
     )
     ruled = Table(
         performance,
-        theme="nocturne",
+        Theme="nocturne",
         title="Explicit threshold",
         caption="Conditional formatting",
         ConditionalStyle=ConditionalStyle("rmse", "gt", 0.15, fill="#FF6E76"),

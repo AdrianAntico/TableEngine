@@ -86,7 +86,7 @@ def test_every_theme_keeps_readable_contrast_and_chart_grid_is_recorded():
     hidden = []
     for name in te.theme_names():
         tokens = te.theme_tokens(name)
-        info = te.Inspect(te.Table(pl.DataFrame({"x": [1]}), theme=name))
+        info = te.Inspect(te.Table(pl.DataFrame({"x": [1]}), Theme=name))
         assert info["contrast_body"] >= 4.5
         assert info["contrast_muted"] >= 4.5
         assert tokens["grid_style"] in {"solid", "dashed", "dotted"}
@@ -113,7 +113,7 @@ def test_conditional_rules_reject_inferred_authority_and_missing_is_not_zero():
     with pytest.raises(te.TableError, match="CONDITIONAL_AUTHORITY"):
         te.ConditionalStyle("n", "significant", 0.05)
     with pytest.raises(te.TableError, match="THEME_UNKNOWN"):
-        te.Table(frame(), theme="light")
+        te.Table(frame(), Theme="light")
     table = te.Table(
         frame(),
         ConditionalStyle=te.ConditionalStyle("n", "gt", 100, fill="#FF6E76"),
@@ -160,11 +160,11 @@ def test_save_open_export_round_trip(tmp_path):
 def test_theme_update_does_not_change_authoring_digest(tmp_path):
     table = te.Table(
         pl.DataFrame({"id": ["a1"], "amount": [0]}),
-        theme="nocturne",
-        authoring=te.Authoring("observations", "id", ["id"], ["Clinic owner r1"], ["A zero is not missing."]),
+        Theme="nocturne",
+        Authoring=te.Authoring("observations", "id", ["id"], ["Clinic owner r1"], ["A zero is not missing."]),
     )
     original = te.portable_digest(te.authoring_document(table))
-    styled = te.Update(table, theme="journal", ColumnStyle=te.ColumnStyle("amount", digits=1))
+    styled = te.Update(table, Theme="journal", ColumnStyle=te.ColumnStyle("amount", digits=1))
     assert te.portable_digest(te.authoring_document(styled)) == original
     assert te.values_digest(styled) == te.values_digest(table)
     assert styled["columns"]["amount"] == [0]
@@ -184,7 +184,7 @@ def test_theme_update_does_not_change_authoring_digest(tmp_path):
 def test_suppressed_cells_stay_distinct_from_missing(tmp_path):
     table = te.Table(
         pl.DataFrame({"id": ["a1", "a2"], "amount": [5, 0]}),
-        authoring=te.Authoring("observations", "id", ["id"], ["Owner"], ["Supplied."]),
+        Authoring=te.Authoring("observations", "id", ["id"], ["Owner"], ["Supplied."]),
     )
     source = te.annotate_source(
         te.authoring_document(table)["sources"][0],
@@ -236,7 +236,7 @@ def test_integer_archive_digest_is_stable_and_style_updates_reuse_it():
         footnotes=["Supplied."],
     )
     assert te.values_digest(table) == "afc86eb084903fecfca25b02b7c8783e43f0341d17641ada160658df769bc72a"
-    assert te.values_digest(te.Update(table, theme="studio")) == te.values_digest(table)
+    assert te.values_digest(te.Update(table, Theme="studio")) == te.values_digest(table)
     changed = te.Update(table, data=pl.DataFrame({"model": ["ridge", "forest"], "n": [241, None]}))
     assert te.values_digest(changed) != te.values_digest(table)
 
@@ -269,13 +269,13 @@ def test_gallery_index_and_scientific_page_share_one_line_ending(tmp_path):
 def test_table_styles_stay_beside_the_governed_presentation(tmp_path):
     table = te.Table(
         pl.DataFrame({"id": ["a1"], "amount": [1.25]}),
-        theme="nocturne",
+        Theme="nocturne",
         TitleStyle=te.TitleStyle(text="Shown", fontSize=22),
         ColumnStyle=te.ColumnStyle("amount", digits=2),
-        authoring=te.Authoring("observations", "id", ["id"], ["Owner"], ["Supplied."]),
+        Authoring=te.Authoring("observations", "id", ["id"], ["Owner"], ["Supplied."]),
     )
     before = te.portable_digest(te.authoring_document(table))
-    styled = te.Update(table, theme="journal", ColumnStyle=te.ColumnStyle("amount", digits=3))
+    styled = te.Update(table, Theme="journal", ColumnStyle=te.ColumnStyle("amount", digits=3))
     document = te.authoring_document(styled)
     assert te.portable_digest(document) == before
     assert document["layout"]["presentation"] == {}
@@ -361,6 +361,6 @@ def test_headers_intervals_missing_and_hierarchy_are_visible():
     assert "padding-left:32px" in nested and "box-shadow:inset 3px 0 0 var(--te-emphasis)" in nested
     ruled = te.Table(pl.DataFrame({"n": [10, 20]}), ConditionalStyle=te.ConditionalStyle("n", "gt", 15, fill="#FF6E76"))
     assert te.Render(ruled).count('<td class="te-number"><span class="te-mark" style="background:#FF6E76">20</span></td>') == 1
-    journal = te.Render(te.Table(pl.DataFrame({"n": [1]}), theme="journal", title="Journal"))
+    journal = te.Render(te.Table(pl.DataFrame({"n": [1]}), Theme="journal", title="Journal"))
     assert "letter-spacing: 0;" in journal
     assert "letter-spacing: -0.015em" not in journal

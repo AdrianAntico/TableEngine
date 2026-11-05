@@ -6,19 +6,19 @@ import tableengine as te
 def test_constructors_are_typed_and_round_trip(tmp_path):
     amount = te.field(unit='visits', uncertainty='supplied count', qualifications=['owner-stated'], format='raw', definition='Supplied visit count.', cell_kind='scalar')
     frame = pl.DataFrame({'id':['a1','b1'],'region':['North','South'],'amount':[10,0]})
-    source = te.dataset(frame, id='observations', key='id', grain=['id'], lineage=['owner'], qualifications=['supplied'], field_metadata={'amount': amount})
+    source = te.dataset(frame, id='observations', key='id', grain=['id'], lineage=['owner'], qualifications=['supplied'], field={'amount': amount})
     notes = te.dataset(pl.DataFrame({'parent_id':['a1'],'text':['Follow-up']}), id='notes', key='parent_id', grain=['parent_id'], lineage=['owner'], qualifications=['notes'])
     total = te.subtotal('Clinic', {'amount': 10}, id='clinic', authority='Clinic owner', scope='both regions', qualifications=['supplied aggregate'])
-    source = te.annotate_source(source, subtotals=[total])
+    source = te.annotate_source(source, subtotal=[total])
     action = te.action_spec('edit_amount', 'edit', field='amount', value_type='number', nullable=False, minimum=0, maximum=1000)
-    document = te.document([source, notes], id='clinic', actions=[action])
+    document = te.document([source, notes], id='clinic', action_spec=[action])
     state = te.column_state(order=['region','amount','id'], pinned=['region'], widths={'amount': 160}, formats={'amount':'raw'})
     grouped = te.command(document, expected_revision=0, operation_id='shape',
         headers=[te.header('where','Where',['region'])],
         column_state=state,
-        filters=[te.filter_spec('region','North')],
-        window=te.window_spec(limit=50, columns=['region','amount'], order=[te.sort_key('region', descending=False)]),
-        branches=[te.branch('notes','notes','id', te.cell('a1'), 'parent_id', ['text'], column_state=te.column_state(widths={'text':80}))])
+        filter_spec=[te.filter_spec('region','North')],
+        window_spec=te.window_spec(limit=50, columns=['region','amount'], sort_key=[te.sort_key('region', descending=False)]),
+        branch=[te.branch('notes','notes','id', te.cell('a1'), 'parent_id', ['text'], column_state=te.column_state(widths={'text':80}))])
     assert grouped['sources'][0]['fields'][2]['unit']=='visits'
     assert grouped['sources'][0]['subtotals'][0]['values']['amount']['raw']=='10'
     assert grouped['layout']['filters'][0]['value']=={'type':'string','raw':'North'}

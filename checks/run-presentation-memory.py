@@ -84,7 +84,7 @@ def main():
     note = (
         "Each trial is a new process. R finished before Python started. "
         "gc() was not called. presentation is Table, one theme Update, and Inspect checks outside the timer. "
-        "authoring is Table(authoring=) for the same 100,000-row frame. "
+        "authoring is Table(Authoring=) for the same 100,000-row frame. "
         "closure repeats checks/performance.R and checks/performance.py at 100,000 rows once per process; "
         "its seconds field is the reopen. These working sets are not the published in-process multi-size figures."
     )

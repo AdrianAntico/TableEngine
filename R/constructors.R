@@ -68,14 +68,14 @@ sort_key <- function(field,descending=FALSE) {
   list(field=.te_id(field,"ORDER"),descending=descending)
 }
 
-window_spec <- function(limit=NULL,columns=NULL,order=NULL) {
+window_spec <- function(limit=NULL,columns=NULL,sort_key=NULL) {
   result=list()
   if(!is.null(limit)){ if(!is.numeric(limit)||length(limit)!=1L||limit<1||limit>10000||limit!=floor(limit))stop("WINDOW_BOUND");result$limit=as.integer(limit) }
   if(!is.null(columns))result$columns=as.list(.te_names(columns,"PROJECTION"))
-  if(!is.null(order)){
-    if(!is.list(order))stop("ORDER")
-    for(item in order)if(is.null(item$field)||is.null(item$descending)||!is.logical(item$descending))stop("ORDER")
-    result$order=lapply(order,function(item)list(field=.te_id(item$field,"ORDER"),descending=item$descending))
+  if(!is.null(sort_key)){
+    if(!is.list(sort_key))stop("ORDER")
+    for(item in sort_key)if(is.null(item$field)||is.null(item$descending)||!is.logical(item$descending))stop("ORDER")
+    result$order=lapply(sort_key,function(item)list(field=.te_id(item$field,"ORDER"),descending=item$descending))
   }
   result
 }

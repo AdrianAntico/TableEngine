@@ -3,7 +3,7 @@ testthat::test_that('content-bound snapshots preserve guards and owned scientifi
  clear_runtime_cache()
  s=dataset(data.table::data.table(id=1:4,zone=c('A','A','B','B'),period=c('T','T','T','U'),amount=c(10,30,5,8),rate=c(.1,.3,.5,.8),num=c(1,9,5,8),den=c(10,30,10,10),score=c(2,8,4,6),weight=c(1,3,2,1)),id='sales',key='id',grain='id',lineage='synthetic',qualifications='Owner values',revision='r1')
  d=document(list(s));ms=list(pivot_measure('amount','sum',authority='Owner',missing='propagate'),pivot_measure('rate','ratio',authority='Owner',missing='exclude',numerator='num',denominator='den'),pivot_measure('score','weighted_mean',authority='Owner',missing='exclude',weight='weight'))
- p=propose_pivot(d,rows='zone',columns='period',measures=ms,expected_revision=0,operation_id='pivot',rows_are_disjoint=TRUE,totals=list(list(rows_depth=0,columns_depth=0)));d=commit_proposal(d,p)
+ p=propose_pivot(d,rows='zone',columns='period',pivot_measure=ms,expected_revision=0,operation_id='pivot',rows_are_disjoint=TRUE,totals=list(list(rows_depth=0,columns_depth=0)));d=commit_proposal(d,p)
  total=function(x)Filter(function(r)r$kind=='total',preview(x)$pivot)[[1]]$values
  original=total(d);testthat::expect_equal(original$amount$raw,'53')
  p=propose_style(d,expected_revision=1,operation_id='style',theme='dark');stores=runtime_cache_info()$stores;x=commit_proposal(d,p);testthat::expect_equal(runtime_cache_info()$stores,stores);good=owned(x)

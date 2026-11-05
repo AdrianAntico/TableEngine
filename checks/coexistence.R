@@ -28,7 +28,7 @@ local({
   })
   if (!identical(Update, getExportedValue("TableEngine", "Update"))) stop("reverse attachment did not mask Update")
   frame <- data.table::data.table(model=c("ridge", "forest"), rmse=c(0.184, 0.121))
-  table <- TableEngine::Table(frame, theme="nocturne", TitleStyle=TableEngine::TitleStyle(text="Model Performance", fontSize=22L), ColumnStyle=TableEngine::ColumnStyle("rmse", digits=3L))
+  table <- TableEngine::Table(frame, Theme="nocturne", TitleStyle=TableEngine::TitleStyle(text="Model Performance", fontSize=22L), ColumnStyle=TableEngine::ColumnStyle("rmse", digits=3L))
   table <- TableEngine::Update(table, ColumnStyle=TableEngine::ColumnStyle("rmse", digits=4L))
   chart <- PlotEngine::Bars(data=frame, x="model", y="rmse", theme="studio", TitleStyle=PlotEngine::TitleStyle(text="Model Performance"))
   chart <- PlotEngine::Update(chart, TitleStyle=PlotEngine::TitleStyle(text="Model Performance"))

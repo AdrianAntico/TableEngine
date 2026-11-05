@@ -3,10 +3,10 @@ import copy
 from .core import TableError, document, validate, cell
 
 
-def window_document(provider, *, resolver_id, lineage, field_metadata=None, id='table'):
-    if any('id' in m or 'label' in m for m in (field_metadata or {}).values()):raise TableError('FIELD_ID_IMMUTABLE')
+def window_document(provider, *, resolver_id, lineage, field=None, id='table'):
+    if any('id' in m or 'label' in m for m in (field or {}).values()):raise TableError('FIELD_ID_IMMUTABLE')
     info=provider.describe()
-    fields=[dict(id=name,label=name,**copy.deepcopy((field_metadata or {}).get(name,{}))) for name in info['types']]
+    fields=[dict(id=name,label=name,**copy.deepcopy((field or {}).get(name,{}))) for name in info['types']]
     source=dict(id=info['source_id'],revision=info['revision'],key=info['key'],grain=info['grain'],lineage=list(lineage),qualifications=info['qualifications'],coverage='complete',fields=fields,rows=[],remote=dict(resolver_id=resolver_id,max_window=info['max_window'],full_count=info['full_count'],types=info['types']))
     return document([source],id=id)
 

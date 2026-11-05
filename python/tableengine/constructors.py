@@ -157,8 +157,8 @@ def sort_key(field, descending=False):
     return {'field': _ident(field, 'ORDER'), 'descending': descending}
 
 
-def window_spec(limit=None, columns=None, order=None):
-    """Bounded window. ``limit`` is 1 to 10000. ``order`` contains ``sort_key`` objects."""
+def window_spec(limit=None, columns=None, sort_key=None):
+    """Bounded window. ``limit`` is 1 to 10000. ``sort_key`` contains ``sort_key`` objects. The stored record key remains ``order``."""
     result = {}
     if limit is not None:
         if type(limit) is not int or isinstance(limit, bool) or not 1 <= limit <= 10000:
@@ -166,11 +166,11 @@ def window_spec(limit=None, columns=None, order=None):
         result['limit'] = limit
     if columns is not None:
         result['columns'] = _names(columns, 'PROJECTION')
-    if order is not None:
-        if isinstance(order, dict) or not isinstance(order, (list, tuple)):
+    if sort_key is not None:
+        if isinstance(sort_key, dict) or not isinstance(sort_key, (list, tuple)):
             raise TableError('ORDER')
         compiled = []
-        for item in order:
+        for item in sort_key:
             if not isinstance(item, dict) or set(item) != {'field', 'descending'} or type(item['descending']) is not bool:
                 raise TableError('ORDER')
             compiled.append({'field': _ident(item['field'], 'ORDER'), 'descending': item['descending']})

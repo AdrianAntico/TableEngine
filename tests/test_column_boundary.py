@@ -41,7 +41,7 @@ def _document(n):
 def _sums(document):
     reduction = te.pivot_measure("amount", "sum", authority="Owner authorized a sum", missing="exclude")
     proposal = te.propose_pivot(
-        document, rows=["region"], columns=["period"], measures=[reduction],
+        document, rows=["region"], columns=["period"], pivot_measure=[reduction],
         expected_revision=document["revision"], operation_id="pivot", rows_are_disjoint=True,
         totals=[{"rows_depth": 0, "columns_depth": 0}],
     )
@@ -148,7 +148,7 @@ def test_filter_revision_window_and_reopen_keep_the_rows(tmp_path):
         te.command(document, expected_revision=9, operation_id="stale", mode="grouped", rows=["region"])
     filtered = te.command(
         document, expected_revision=0, operation_id="keep",
-        filters=[te.filter_spec("region", "North")],
+        filter_spec=[te.filter_spec("region", "North")],
     )
     assert te.preview(filtered)["matched"] == sum(i % 2 == 0 for i in range(4001))
     grouped = te.command(document, expected_revision=0, operation_id="group", mode="grouped", rows=["region"])

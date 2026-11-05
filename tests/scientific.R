@@ -1,6 +1,6 @@
 args=commandArgs(TRUE);root=args[[1]];.libPaths(c(args[[2]],.libPaths()));library(TableEngine,lib.loc=args[[2]])
 s=dataset(data.table::data.table(id=c('a','b','c'),rate=c(0,NA_real_,0.4)),id='trial',key='id',grain='id',lineage='owner',qualifications='Not causal')
-s=annotate_source(s,suppressions=list(list(row_id=cell('c'),field='rate',reason='Small sample')),subtotals=list(list(id='all',label='Supplied population estimate',authority='Scientific owner v1',scope='Whole supplied population; denominator 72',qualifications=list('Nonadditive rate'),values=list(rate=cell(0.125)))))
+s=annotate_source(s,suppressions=list(list(row_id=cell('c'),field='rate',reason='Small sample')),subtotal=list(list(id='all',label='Supplied population estimate',authority='Scientific owner v1',scope='Whole supplied population; denominator 72',qualifications=list('Nonadditive rate'),values=list(rate=cell(0.125)))))
 d=command(document(list(s)),0L,'pin',changes=list(pinned_rows=list(cell('c'))))
 p=preview(d);stopifnot(p$matched==3L,length(p$rows)==3L,length(p$subtotals)==1L,p$rows[[3]]$values$rate$type=='suppressed',is.null(p$rows[[3]]$values$rate$raw))
 if(length(args)<3L)stop('OUTPUT_PATH_REQUIRED');save_document(d,args[[3]])

@@ -20,7 +20,7 @@ def main(python_target, r_library, output, rscript):
         }),
         id='observations', key='id', grain=['id'], lineage=['Round-trip owner r1'],
         qualifications=['Zero, missing, escaped text, and signed zero stay distinct.'],
-        field_metadata={'amount': te.field(unit='visits', definition='Supplied count.')},
+        field={'amount': te.field(unit='visits', definition='Supplied count.')},
     )
     py_path = out / 'python-document.json'
     te.save_document(te.document([source], id='roundtrip'), py_path)
@@ -42,7 +42,7 @@ def main(python_target, r_library, output, rscript):
         "origin <- dataset(data.table::data.table(id=c('a1','a2'), region=c('North','South'), note=c('line \"one\"', paste0('line', intToUtf8(10L), 'two')), amount=c(0L, NA_integer_), signed=c(-0, 0)),\n"
         "  id='observations', key='id', grain='id', lineage='Round-trip owner r1',\n"
         "  qualifications='Zero, missing, escaped text, and signed zero stay distinct.',\n"
-        "  field_metadata=list(amount=field(unit='visits', definition='Supplied count.')))\n"
+        "  field=list(amount=field(unit='visits', definition='Supplied count.')))\n"
         "made <- document(list(origin), id='roundtrip')\n"
         "save_document(made, file.path(out, 'r-document.json'))\n"
         "digest_con <- file(file.path(out, 'r-digests.txt'), open='wb')\n"

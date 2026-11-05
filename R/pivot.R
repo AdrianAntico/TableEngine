@@ -18,7 +18,7 @@ pivot_measure <- function(field,method,authority,missing,numerator=NULL,denomina
  for(k in c('numerator','denominator','weight'))if(!is.null(get(k)))m[[k]]=get(k)
  m
 }
-pivot_contract <- function(grain,measures,rows_are_disjoint,precision='binary64',totals=list(),measure_axis='columns')list(grain=as.list(grain),measures=measures,rows_are_disjoint=rows_are_disjoint,precision=precision,totals=totals,measure_axis=measure_axis)
+pivot_contract <- function(grain,pivot_measure,rows_are_disjoint,precision='binary64',totals=list(),measure_axis='columns')list(grain=as.list(grain),measures=pivot_measure,rows_are_disjoint=rows_are_disjoint,precision=precision,totals=totals,measure_axis=measure_axis)
 ti_validate_pivot <- function(s,l,source_key=NULL) {
  c=l$pivot_contract;if(!length(c))return(invisible(TRUE))
  if(!setequal(names(c),c('grain','measures','rows_are_disjoint','precision','totals','measure_axis')))stop('PIVOT_CONTRACT_KEYS')
@@ -58,10 +58,10 @@ pivot_discover <- function(d) {
  validate(d);s=Filter(function(s)s$id==d$layout$source,d$sources)[[1]]
  list(fields=s$fields,grain=s$grain,methods=as.list(c('sum','ratio','weighted_mean','count','distinct_count','supplied')),required=as.list(c('explicit authority per measure','disjoint observation grain','missing policy','binary64 calculation consent')),configured=d$layout$pivot_contract,supplied='No reduction; duplicate coordinates require upstream qualified aggregates',precision='Typed exact inputs retained. Decimal computation refused; use supplied aggregates.',operations=as.list(c('propose_pivot','commit_proposal','command undo/redo','save_document','load_document')))
 }
-propose_pivot <- function(d,rows,columns,measures,expected_revision,operation_id,rows_are_disjoint,filters=NULL,totals=list(),measure_axis='columns') {
+propose_pivot <- function(d,rows,columns,pivot_measure,expected_revision,operation_id,rows_are_disjoint,filter_spec=NULL,totals=list(),measure_axis='columns') {
  s=Filter(function(s)s$id==d$layout$source,d$sources)[[1]]
- changes=list(mode='pivot',rows=as.list(rows),columns=as.list(columns),values=lapply(measures,function(m)m$field),pivot_contract=pivot_contract(s$grain,measures,rows_are_disjoint,totals=totals,measure_axis=measure_axis))
- if(!is.null(filters))changes$filters=filters
+ changes=list(mode='pivot',rows=as.list(rows),columns=as.list(columns),values=lapply(pivot_measure,function(m)m$field),pivot_contract=pivot_contract(s$grain,pivot_measure,rows_are_disjoint,totals=totals,measure_axis=measure_axis))
+ if(!is.null(filter_spec))changes$filters=filter_spec
  if(length(d$layout$pivot_view)){view=d$layout$pivot_view;view$row_order=Filter(function(x)x$field%in%rows,view$row_order);changes$pivot_view=view}
  propose(d,expected_revision,operation_id,changes)
 }
@@ -151,22 +151,18 @@ ti_pivot_reduce <- function(rows,m) {
  state[big]=4L;state[unparsed]=3L
  list(state=state,nums=ifelse(state==0L,nums,NA_real_))
 }
-.ti_reduce_measure <- function(selected,keys,m) {
- if(m$method=='supplied') {
-  counts=data.table::data.table(k=keys)[,.N,by=k]
-  if(any(counts$N!=1L)) stop('PIVOT_SUPPLIED_AGGREGATE_REQUIRED')
-  out=list();for(i in seq_along(keys)) out[[keys[[i]]]]=selected[[i]]$values[[m$field]];return(out)
- }
+.ti_prepare_measure <- function(selected,m) {
+ if(m$method=='supplied') return(NULL)
  if(m$method%in%c('count','distinct_count')) {
   col=.ti_field_column(selected,m$field)
   state=ifelse(col$types=='suppressed',2L,ifelse(col$types=='missing',1L,0L))
-  dt=data.table::data.table(k=keys,state=state)
+  canon=NULL
   if(m$method=='distinct_count') {
    raws=col$raws;raws[is.na(raws)]='';reasons=col$reasons
-   dt$canon=ifelse(state==0L,paste(nchar(col$types),col$types,nchar(raws),raws,nchar(reasons),reasons,sep=':'),NA_character_)
-   agg=dt[,.(suppressed=any(state==2L),missing_n=sum(state==1L),bad=FALSE,big=FALSE,used=sum(state==0L),distinct=data.table::uniqueN(canon,na.rm=TRUE)),by=k]
-  } else agg=dt[,.(suppressed=any(state==2L),missing_n=sum(state==1L),bad=FALSE,big=FALSE,used=sum(state==0L)),by=k]
- } else {
+   canon=ifelse(state==0L,paste(nchar(col$types),col$types,nchar(raws),raws,nchar(reasons),reasons,sep=':'),NA_character_)
+  }
+  return(list(state=state,canon=canon,nums=NULL))
+ }
  fields=if(m$method=='ratio') c(m$numerator,m$denominator) else c(m$field,if(m$method=='weighted_mean') m$weight)
  columns=lapply(fields,function(f).ti_field_column(selected,f))
  states=lapply(columns,function(col).ti_combine_state(col$types,col$raws))
@@ -174,10 +170,23 @@ ti_pivot_reduce <- function(rows,m) {
  if(length(states)>1L) for(extra in states[-1]) state=ifelse(state==2L|extra$state==2L,2L,ifelse(state==1L|extra$state==1L,1L,ifelse(state==3L|extra$state==3L,3L,ifelse(state==4L|extra$state==4L,4L,0L))))
  # A missing companion clears numeric state so propagate does not also raise a type error.
  if(length(states)>1L) for(j in seq_along(states)) states[[j]]$nums[state!=0L]=NA_real_
- dt=data.table::data.table(k=keys,state=state)
- for(j in seq_along(states)) dt[[paste0('v',j)]]=states[[j]]$nums
- agg=if(m$method=='weighted_mean') dt[,.(suppressed=any(state==2L),missing_n=sum(state==1L),bad=any(state==3L),big=any(state==4L),used=sum(state==0L),s1=sum(v1,na.rm=TRUE),s2=sum(v2,na.rm=TRUE),weighted=sum(v1*v2,na.rm=TRUE),neg=any(v2<0,na.rm=TRUE)),by=k] else if(m$method=='ratio') dt[,.(suppressed=any(state==2L),missing_n=sum(state==1L),bad=any(state==3L),big=any(state==4L),used=sum(state==0L),s1=sum(v1,na.rm=TRUE),s2=sum(v2,na.rm=TRUE)),by=k] else dt[,.(suppressed=any(state==2L),missing_n=sum(state==1L),bad=any(state==3L),big=any(state==4L),used=sum(state==0L),s1=sum(v1,na.rm=TRUE)),by=k]
+ list(state=state,canon=NULL,nums=lapply(states,function(s)s$nums))
+}
+.ti_reduce_measure <- function(selected,keys,m,prep=NULL) {
+ if(m$method=='supplied') {
+  counts=data.table::data.table(k=keys)[,.N,by=k]
+  if(any(counts$N!=1L)) stop('PIVOT_SUPPLIED_AGGREGATE_REQUIRED')
+  out=list();for(i in seq_along(keys)) out[[keys[[i]]]]=selected[[i]]$values[[m$field]];return(out)
  }
+ if(is.null(prep)) prep=.ti_prepare_measure(selected,m)
+ # Grouping reorders by reference. Copy so a second scope still sees row order.
+ dt=data.table::data.table(k=keys,state=prep$state)
+ if(!is.null(prep$canon)) dt$canon=prep$canon
+ if(!is.null(prep$nums)) for(j in seq_along(prep$nums)) dt[[paste0('v',j)]]=prep$nums[[j]]
+ dt=data.table::copy(dt)
+ if(m$method=='distinct_count') agg=dt[,.(suppressed=any(state==2L),missing_n=sum(state==1L),bad=FALSE,big=FALSE,used=sum(state==0L),distinct=data.table::uniqueN(canon,na.rm=TRUE)),by=k]
+ else if(m$method=='count') agg=dt[,.(suppressed=any(state==2L),missing_n=sum(state==1L),bad=FALSE,big=FALSE,used=sum(state==0L)),by=k]
+ else agg=if(m$method=='weighted_mean') dt[,.(suppressed=any(state==2L),missing_n=sum(state==1L),bad=any(state==3L),big=any(state==4L),used=sum(state==0L),s1=sum(v1,na.rm=TRUE),s2=sum(v2,na.rm=TRUE),weighted=sum(v1*v2,na.rm=TRUE),neg=any(v2<0,na.rm=TRUE)),by=k] else if(m$method=='ratio') dt[,.(suppressed=any(state==2L),missing_n=sum(state==1L),bad=any(state==3L),big=any(state==4L),used=sum(state==0L),s1=sum(v1,na.rm=TRUE),s2=sum(v2,na.rm=TRUE)),by=k] else dt[,.(suppressed=any(state==2L),missing_n=sum(state==1L),bad=any(state==3L),big=any(state==4L),used=sum(state==0L),s1=sum(v1,na.rm=TRUE)),by=k]
  out=list()
  for(i in seq_len(nrow(agg))) {
   row=agg[i]
@@ -201,10 +210,11 @@ ti_pivot_reduce <- function(rows,m) {
 }
 .ti_compute_pivot_uncached <- function(s,l,selected,limit,source_fp=NULL) {
  c=l$pivot_contract;ti_validate_pivot(s,l,source_fp);scopes=c(list(list(rows_depth=length(l$rows),columns_depth=length(l$columns))),c$totals);out=list()
+ prepared=if(length(selected)) lapply(c$measures,function(m).ti_prepare_measure(selected,m)) else list()
  if(length(selected)) for(scope in scopes) {
   dims=unlist(c(head(l$rows,scope$rows_depth),head(l$columns,scope$columns_depth)))
   sk=.ti_scope_keys(selected,dims)
-  reduced=lapply(c$measures,function(m).ti_reduce_measure(selected,sk$keys,m))
+  reduced=lapply(seq_along(c$measures),function(i).ti_reduce_measure(selected,sk$keys,c$measures[[i]],prepared[[i]]))
   measure_ids=vapply(c$measures,function(m)m$field,character(1))
   counts=data.table::data.table(k=sk$keys)[,.N,by=k];count_of=setNames(counts$N,counts$k)
   for(key in names(sk$reps)) {
@@ -219,9 +229,13 @@ ti_pivot_reduce <- function(rows,m) {
 .ti_selected_marker <- function(rows) {
  if(!length(rows)) return('0')
  if(.ti_is_columnar(rows)) {
+  cached=.Call("te_rows_marker", rows)
+  if(is.character(cached)&&length(cached)==1L&&!is.na(cached)) return(cached)
   v=.Call("te_rows_vectors", rows)
   raws=v$id_raw;raws[is.na(raws)]=''
-  return(digest::digest(list(v$id_type,raws),algo='xxhash64',serialize=TRUE))
+  marker=digest::digest(list(v$id_type,raws),algo='xxhash64',serialize=TRUE)
+  .Call("te_rows_set_marker", rows, marker)
+  return(marker)
  }
  types=vapply(rows,function(r)r$id$type,character(1))
  raws=vapply(rows,function(r){raw=r$id$raw;if(is.null(raw)) '' else as.character(raw)},character(1))

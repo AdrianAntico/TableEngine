@@ -30,7 +30,7 @@ boundary_document <- function(n) {
 pivot_detail <- function(doc) {
   reduction <- pivot_measure("amount", "sum", authority = "Owner authorized a sum", missing = "exclude")
   proposal <- propose_pivot(
-    doc, rows = "region", columns = "period", measures = list(reduction),
+    doc, rows = "region", columns = "period", pivot_measure = list(reduction),
     expected_revision = doc$revision, operation_id = "pivot", rows_are_disjoint = TRUE,
     totals = list(list(rows_depth = 0, columns_depth = 0))
   )
@@ -90,7 +90,7 @@ test_that("columnar edits, filters, revisions, and reopening stay consistent", {
   validate(doc)
   expect_false(identical(TableEngine:::.ti_live_address(doc), addr))
   expect_error(command(doc, 9L, "stale", mode = "grouped", rows = list("region")), "STALE_REVISION")
-  filtered <- command(doc, 0L, "keep", filters = list(list(field = "region", value = cell("North"))))
+  filtered <- command(doc, 0L, "keep", filter_spec = list(list(field = "region", value = cell("North"))))
   expect_equal(preview(filtered)$matched, sum(boundary_frame(4001L)$region == "North"))
   grouped <- command(doc, 0L, "group", mode = "grouped", rows = list("region"))
   expect_identical(grouped$layout$mode, "grouped")
@@ -140,6 +140,26 @@ test_that("hierarchy agrees across representations and refuses a broken tree", {
     orphan$sources[[1]]$rows[[2]]$values$parent <- cell("missing-parent")
     expect_error(command(orphan, 0L, "orphan", mode = "hierarchy", parent_field = "parent"), "ORPHAN_PARENT")
   }
+})
+
+test_that("a columnar fingerprint follows the cells and clears when they change", {
+  src <- dataset(boundary_frame(4001L), id = "s", key = "id", grain = "id", lineage = "owner", qualifications = "supplied")
+  rows <- src$rows
+  fp <- TableEngine:::.ti_column_fp(rows)
+  marker <- TableEngine:::.ti_selected_marker(rows)
+  expect_identical(TableEngine:::.ti_column_fp(rows), fp)
+  expect_identical(TableEngine:::.ti_selected_marker(rows), marker)
+  copy <- .Call("te_rows_copy", rows, PACKAGE = "TableEngine")
+  expect_identical(.Call("te_rows_column_fp", copy, PACKAGE = "TableEngine"), fp)
+  rows[[1]] <- rows[[2]]
+  expect_false(identical(TableEngine:::.ti_column_fp(rows), fp))
+  expect_identical(.Call("te_rows_column_fp", copy, PACKAGE = "TableEngine"), fp)
+  .Call("te_rows_set_key", copy, "id", PACKAGE = "TableEngine")
+  expect_null(.Call("te_rows_column_fp", copy, PACKAGE = "TableEngine"))
+  expect_identical(TableEngine:::.ti_column_fp(copy), fp)
+  copy[[1]] <- copy[[3]]
+  expect_false(identical(TableEngine:::.ti_column_fp(copy), fp))
+  expect_false(identical(TableEngine:::.ti_selected_marker(copy), marker))
 })
 
 test_that("a large columnar pivot matches data.table without walking every row", {

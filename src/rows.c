@@ -2,6 +2,7 @@
 #include <R.h>
 #include <Rinternals.h>
 #include <R_ext/Altrep.h>
+#include <R_ext/Utils.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,7 +20,10 @@ static R_altrep_class_t te_rows_class;
 #define TE_TYPES 5
 #define TE_RAWS 6
 #define TE_REASONS 7
-#define TE_SLOTS 8
+/* Caches live in the payload. Subassignment restores attributes after Set_elt. */
+#define TE_COLUMN_FP 8
+#define TE_ROW_MARKER 9
+#define TE_SLOTS 10
 
 static const char *te_chars(SEXP x) {
   return Rf_translateCharUTF8(x);
@@ -137,8 +141,15 @@ static SEXP te_writable(SEXP x, SEXP data, int slot) {
   return vec;
 }
 
+static void te_clear_column_fp(SEXP x) {
+  SEXP data = te_data1(x);
+  if (XLENGTH(data) > TE_COLUMN_FP) SET_VECTOR_ELT(data, TE_COLUMN_FP, R_NilValue);
+  if (XLENGTH(data) > TE_ROW_MARKER) SET_VECTOR_ELT(data, TE_ROW_MARKER, R_NilValue);
+}
+
 static void te_mark_dirty(SEXP x) {
   Rf_setAttrib(x, Rf_install("te_rows_dirty"), Rf_ScalarLogical(1));
+  te_clear_column_fp(x);
 }
 
 static void te_write_cell(SEXP type_vec, SEXP raw_vec, SEXP reason_vec, R_xlen_t i, SEXP cell) {
@@ -296,6 +307,8 @@ static SEXP te_new_rows(SEXP key, SEXP fields, SEXP id_type, SEXP id_raw, SEXP t
   SET_VECTOR_ELT(data, TE_TYPES, types);
   SET_VECTOR_ELT(data, TE_RAWS, raws);
   SET_VECTOR_ELT(data, TE_REASONS, reasons);
+  SET_VECTOR_ELT(data, TE_COLUMN_FP, R_NilValue);
+  SET_VECTOR_ELT(data, TE_ROW_MARKER, R_NilValue);
   SEXP out = PROTECT(R_new_altrep(te_rows_class, data, R_NilValue));
   UNPROTECT(3);
   return out;
@@ -319,7 +332,44 @@ SEXP te_rows_set_key(SEXP rows, SEXP key) {
     R_set_altrep_data1(rows, data);
   }
   SET_VECTOR_ELT(data, TE_KEY, key);
+  te_clear_column_fp(rows);
   return rows;
+}
+
+static SEXP te_cache_get(SEXP rows, int slot) {
+  SEXP data, fp;
+  if (!R_altrep_inherits(rows, te_rows_class)) Rf_error("SCHEMA: row");
+  data = te_data1(rows);
+  if (XLENGTH(data) <= slot) return R_NilValue;
+  fp = VECTOR_ELT(data, slot);
+  if (TYPEOF(fp) != STRSXP || XLENGTH(fp) != 1 || STRING_ELT(fp, 0) == NA_STRING) return R_NilValue;
+  return fp;
+}
+
+static SEXP te_cache_set(SEXP rows, int slot, SEXP fp) {
+  SEXP data;
+  if (!R_altrep_inherits(rows, te_rows_class)) Rf_error("SCHEMA: row");
+  if (TYPEOF(fp) != STRSXP || XLENGTH(fp) != 1 || STRING_ELT(fp, 0) == NA_STRING) Rf_error("SCHEMA: row");
+  data = te_data1(rows);
+  if (XLENGTH(data) <= slot) Rf_error("SCHEMA: row");
+  SET_VECTOR_ELT(data, slot, fp);
+  return rows;
+}
+
+SEXP te_rows_column_fp(SEXP rows) {
+  return te_cache_get(rows, TE_COLUMN_FP);
+}
+
+SEXP te_rows_set_column_fp(SEXP rows, SEXP fp) {
+  return te_cache_set(rows, TE_COLUMN_FP, fp);
+}
+
+SEXP te_rows_marker(SEXP rows) {
+  return te_cache_get(rows, TE_ROW_MARKER);
+}
+
+SEXP te_rows_set_marker(SEXP rows, SEXP marker) {
+  return te_cache_set(rows, TE_ROW_MARKER, marker);
 }
 
 SEXP te_rows_set_cache(SEXP rows, SEXP payload, SEXP fp) {
@@ -432,6 +482,282 @@ SEXP te_rows_subset(SEXP rows, SEXP index) {
     UNPROTECT(6);
     return created;
   }
+}
+
+/* Same acceptance rules as the resident cell checker. A fault code is the
+   earliest check that any cell fails. "columnar shape" asks R to walk rows. */
+
+static int te_allowed_kind(const char *k) {
+  return strcmp(k, "missing") == 0 || strcmp(k, "string") == 0 || strcmp(k, "integer") == 0 ||
+    strcmp(k, "decimal") == 0 || strcmp(k, "number") == 0 || strcmp(k, "boolean") == 0 ||
+    strcmp(k, "suppressed") == 0;
+}
+
+static int te_integer_text(const char *s) {
+  if (*s == '-') s++;
+  if (*s == '0') return s[1] == '\0';
+  if (*s < '1' || *s > '9') return 0;
+  s++;
+  while (*s >= '0' && *s <= '9') s++;
+  return *s == '\0';
+}
+
+static int te_number_text(const char *s) {
+  if (*s == '+' || *s == '-') s++;
+  if (*s == '.') {
+    s++;
+    if (*s < '0' || *s > '9') return 0;
+    while (*s >= '0' && *s <= '9') s++;
+  } else if (*s >= '0' && *s <= '9') {
+    while (*s >= '0' && *s <= '9') s++;
+    if (*s == '.') {
+      s++;
+      while (*s >= '0' && *s <= '9') s++;
+    }
+  } else return 0;
+  if (*s == 'e' || *s == 'E') {
+    s++;
+    if (*s == '+' || *s == '-') s++;
+    if (*s < '0' || *s > '9') return 0;
+    while (*s >= '0' && *s <= '9') s++;
+  }
+  return *s == '\0';
+}
+
+static const char *te_stable_text(SEXP s) {
+  if (s == NA_STRING) return NULL;
+  if (Rf_getCharCE(s) == CE_UTF8) return CHAR(s);
+  {
+    const char *p = CHAR(s);
+    while (*p) {
+      if ((unsigned char) *p > 127) return Rf_translateCharUTF8(s);
+      p++;
+    }
+  }
+  return CHAR(s);
+}
+
+static int te_same_text(SEXP a, SEXP b) {
+  const char *left, *right;
+  char *owned;
+  size_t n;
+  if (a == b) return 1;
+  if (a == NA_STRING || b == NA_STRING) return 0;
+  if (Rf_getCharCE(a) == Rf_getCharCE(b)) return strcmp(CHAR(a), CHAR(b)) == 0;
+  left = te_stable_text(a);
+  if (left == NULL) return 0;
+  n = strlen(left);
+  owned = (char *) R_alloc(n + 1, 1);
+  memcpy(owned, left, n + 1);
+  right = te_stable_text(b);
+  return right != NULL && strcmp(owned, right) == 0;
+}
+
+static uint64_t te_fnv(const char *s) {
+  uint64_t h = 14695981039346656037ULL;
+  if (s == NULL) return h;
+  while (*s) {
+    h ^= (unsigned char) *s++;
+    h *= 1099511628211ULL;
+  }
+  return h;
+}
+
+static uint64_t te_hash_text(SEXP s) {
+  if (s == NA_STRING) return 0x9e3779b97f4a7c15ULL;
+  return te_fnv(te_stable_text(s));
+}
+
+/* Identity tokens match .ti_make_tokens: a missing raw or reason is "". */
+static const char *te_token_text(SEXP s) {
+  if (s == NA_STRING) return "";
+  return te_stable_text(s);
+}
+
+static int te_same_token(SEXP a, SEXP b) {
+  const char *left, *right;
+  char *owned;
+  size_t n;
+  if (a == b) return 1;
+  if (a != NA_STRING && b != NA_STRING && Rf_getCharCE(a) == Rf_getCharCE(b))
+    return strcmp(CHAR(a), CHAR(b)) == 0;
+  left = te_token_text(a);
+  if (left == NULL) return 0;
+  n = strlen(left);
+  owned = (char *) R_alloc(n + 1, 1);
+  memcpy(owned, left, n + 1);
+  right = te_token_text(b);
+  return right != NULL && strcmp(owned, right) == 0;
+}
+
+static uint64_t te_hash_token(SEXP s) {
+  if (s == NA_STRING) return te_fnv("");
+  return te_fnv(te_stable_text(s));
+}
+
+static int te_cell_fault(SEXP type, SEXP raw, SEXP reason, R_xlen_t i) {
+  SEXP type_ch = STRING_ELT(type, i);
+  const char *kind_text;
+  char kind[16];
+  int raw_null, reason_null, missing, suppressed;
+  size_t n;
+  if (type_ch == NA_STRING) return 1;
+  kind_text = te_stable_text(type_ch);
+  n = strlen(kind_text);
+  if (n == 0 || n >= sizeof kind || !te_allowed_kind(kind_text)) return 1;
+  memcpy(kind, kind_text, n + 1);
+  raw_null = STRING_ELT(raw, i) == NA_STRING;
+  reason_null = STRING_ELT(reason, i) == NA_STRING;
+  missing = strcmp(kind, "missing") == 0;
+  suppressed = strcmp(kind, "suppressed") == 0;
+  if (missing && !raw_null) return 2;
+  if (suppressed) {
+    const char *rs = reason_null ? "" : te_stable_text(STRING_ELT(reason, i));
+    if (!raw_null || reason_null || rs == NULL || rs[0] == '\0') return 3;
+  }
+  if (!missing && !suppressed && !reason_null) return 4;
+  if (missing && !reason_null) return 5;
+  if (!missing && !suppressed && raw_null) return 6;
+  if (strcmp(kind, "integer") == 0 && (raw_null || !te_integer_text(te_stable_text(STRING_ELT(raw, i))))) return 7;
+  if ((strcmp(kind, "decimal") == 0 || strcmp(kind, "number") == 0) &&
+      (raw_null || !te_number_text(te_stable_text(STRING_ELT(raw, i))))) return 8;
+  if (strcmp(kind, "number") == 0) {
+    char *end = NULL;
+    double value = R_strtod(te_stable_text(STRING_ELT(raw, i)), &end);
+    if (!R_FINITE(value)) return 9;
+  }
+  if (strcmp(kind, "boolean") == 0) {
+    const char *rs = raw_null ? "" : te_stable_text(STRING_ELT(raw, i));
+    if (raw_null || (strcmp(rs, "true") != 0 && strcmp(rs, "false") != 0)) return 10;
+  }
+  return 0;
+}
+
+static const char *te_fault_code(int fault) {
+  switch (fault) {
+    case 1: return "SCHEMA cell";
+    case 2: return "MISSING_RAW";
+    case 3: return "SUPPRESSION_CONTRACT";
+    case 4: return "UNEXPECTED_REASON";
+    case 5: return "UNEXPECTED_REASON";
+    case 6: return "RAW_TEXT_REQUIRED";
+    case 7: return "INTEGER_RAW";
+    case 8: return "NUMBER_RAW";
+    case 9: return "NUMBER_RAW";
+    case 10: return "BOOLEAN_RAW";
+    default: return "SCHEMA cell";
+  }
+}
+
+static int te_column_fault(SEXP type, SEXP raw, SEXP reason, R_xlen_t n) {
+  int worst = 0;
+  R_xlen_t i;
+  if (TYPEOF(type) != STRSXP || TYPEOF(raw) != STRSXP || TYPEOF(reason) != STRSXP) return 1;
+  if (XLENGTH(type) != n || XLENGTH(raw) != n || XLENGTH(reason) != n) return 1;
+  for (i = 0; i < n; i++) {
+    int fault = te_cell_fault(type, raw, reason, i);
+    if (fault != 0 && (worst == 0 || fault < worst)) worst = fault;
+  }
+  return worst;
+}
+
+static int te_field_at(SEXP fields, SEXP name, R_xlen_t *out) {
+  R_xlen_t j;
+  for (j = 0; j < XLENGTH(fields); j++) {
+    if (te_same_text(STRING_ELT(fields, j), name)) {
+      *out = j;
+      return 1;
+    }
+  }
+  return 0;
+}
+
+SEXP te_rows_audit(SEXP rows, SEXP key, SEXP fields) {
+  SEXP data, store_fields, over, slots, types, raws, reasons;
+  SEXP id_type, id_raw, id_reason, key_type, key_raw, key_reason;
+  R_xlen_t n, nfield, i, j, slot_n, mask, key_at;
+  int *table;
+  int worst = 0;
+  if (!R_altrep_inherits(rows, te_rows_class)) Rf_error("columnar shape");
+  if (TYPEOF(key) != STRSXP || XLENGTH(key) != 1 || STRING_ELT(key, 0) == NA_STRING) Rf_error("ROW_IDENTITY");
+  if (TYPEOF(fields) != STRSXP) Rf_error("columnar shape");
+  data = te_data1(rows);
+  over = R_altrep_data2(rows);
+  if (over != R_NilValue) {
+    for (j = 0; j < XLENGTH(over); j++) {
+      if (VECTOR_ELT(over, j) != R_NilValue) Rf_error("columnar shape");
+    }
+  }
+  store_fields = VECTOR_ELT(data, TE_FIELDS);
+  n = XLENGTH(VECTOR_ELT(data, TE_ID_TYPE));
+  if (n > 2147483647) Rf_error("columnar shape");
+  for (j = 0; j < XLENGTH(fields); j++) {
+    R_xlen_t ignore;
+    if (STRING_ELT(fields, j) == NA_STRING || !te_field_at(store_fields, STRING_ELT(fields, j), &ignore)) Rf_error("columnar shape");
+  }
+  {
+    R_xlen_t ignore;
+    if (!te_field_at(fields, STRING_ELT(key, 0), &ignore)) Rf_error("ROW_IDENTITY");
+  }
+  id_type = VECTOR_ELT(data, TE_ID_TYPE);
+  id_raw = VECTOR_ELT(data, TE_ID_RAW);
+  id_reason = VECTOR_ELT(data, TE_ID_REASON);
+  for (i = 0; i < n; i++) {
+    const char *kind = STRING_ELT(id_type, i) == NA_STRING ? NULL : te_stable_text(STRING_ELT(id_type, i));
+    if (kind != NULL && (strcmp(kind, "missing") == 0 || strcmp(kind, "suppressed") == 0)) Rf_error("ROW_IDENTITY");
+  }
+  if (!te_field_at(store_fields, STRING_ELT(key, 0), &key_at)) Rf_error("ROW_IDENTITY");
+  types = VECTOR_ELT(data, TE_TYPES);
+  raws = VECTOR_ELT(data, TE_RAWS);
+  reasons = VECTOR_ELT(data, TE_REASONS);
+  key_type = VECTOR_ELT(types, key_at);
+  key_raw = VECTOR_ELT(raws, key_at);
+  key_reason = VECTOR_ELT(reasons, key_at);
+  slot_n = 1;
+  while (slot_n < n * 2) slot_n <<= 1;
+  slots = PROTECT(Rf_allocVector(INTSXP, slot_n));
+  table = INTEGER(slots);
+  memset(table, 0, sizeof(int) * (size_t) slot_n);
+  mask = slot_n - 1;
+  for (i = 0; i < n; i++) {
+    uint64_t h = te_hash_text(STRING_ELT(id_type, i));
+    R_xlen_t slot;
+    h ^= te_hash_token(STRING_ELT(id_raw, i)) + 0x9e3779b97f4a7c15ULL + (h << 6) + (h >> 2);
+    h ^= te_hash_token(STRING_ELT(id_reason, i)) + 0x9e3779b97f4a7c15ULL + (h << 6) + (h >> 2);
+    if (!te_same_text(STRING_ELT(id_type, i), STRING_ELT(key_type, i)) ||
+        !te_same_token(STRING_ELT(id_raw, i), STRING_ELT(key_raw, i)) ||
+        !te_same_token(STRING_ELT(id_reason, i), STRING_ELT(key_reason, i))) {
+      UNPROTECT(1);
+      Rf_error("ROW_IDENTITY");
+    }
+    slot = (R_xlen_t) (h & mask);
+    for (;;) {
+      int found = table[slot];
+      if (found == 0) {
+        table[slot] = (int) i + 1;
+        break;
+      }
+      if (te_same_text(STRING_ELT(id_type, i), STRING_ELT(id_type, found - 1)) &&
+          te_same_token(STRING_ELT(id_raw, i), STRING_ELT(id_raw, found - 1)) &&
+          te_same_token(STRING_ELT(id_reason, i), STRING_ELT(id_reason, found - 1))) {
+        UNPROTECT(1);
+        Rf_error("ROW_IDENTITY");
+      }
+      slot = (slot + 1) & mask;
+    }
+  }
+  UNPROTECT(1);
+  worst = te_column_fault(id_type, id_raw, id_reason, n);
+  if (worst != 0) Rf_error("%s", te_fault_code(worst));
+  nfield = XLENGTH(fields);
+  for (j = 0; j < nfield; j++) {
+    R_xlen_t at = 0;
+    int fault;
+    if (!te_field_at(store_fields, STRING_ELT(fields, j), &at)) Rf_error("columnar shape");
+    fault = te_column_fault(VECTOR_ELT(types, at), VECTOR_ELT(raws, at), VECTOR_ELT(reasons, at), n);
+    if (fault != 0) Rf_error("%s", te_fault_code(fault));
+  }
+  return R_NilValue;
 }
 
 void te_rows_init(DllInfo *dll) {

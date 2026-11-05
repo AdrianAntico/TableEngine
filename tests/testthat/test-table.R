@@ -84,7 +84,7 @@ test_that("omission inherits, NULL clears, and a theme change keeps values", {
   expect_false(grepl("te-swatch", html, fixed=TRUE))
   expect_false(grepl("te-palette", html, fixed=TRUE))
   expect_error(ConditionalStyle("n", "significant", 0.05), "CONDITIONAL_AUTHORITY")
-  expect_error(Table(frame(), theme="light"), "THEME_UNKNOWN")
+  expect_error(Table(frame(), Theme="light"), "THEME_UNKNOWN")
 })
 
 test_that("save, open, and csv export preserve integers, missingness, and order", {
@@ -109,13 +109,13 @@ test_that("save, open, and csv export preserve integers, missingness, and order"
 })
 
 test_that("authoring digest is stable across theme updates and suppressed cells stay distinct", {
-  table <- Table(data.table::data.table(id="a1", amount=0L), theme="nocturne", authoring=Authoring("observations", "id", "id", "Clinic owner r1", "A zero is not missing."))
+  table <- Table(data.table::data.table(id="a1", amount=0L), Theme="nocturne", Authoring=Authoring("observations", "id", "id", "Clinic owner r1", "A zero is not missing."))
   original <- portable_digest(authoring_document(table))
-  styled <- Update(table, theme="journal", ColumnStyle=ColumnStyle("amount", digits=1L))
+  styled <- Update(table, Theme="journal", ColumnStyle=ColumnStyle("amount", digits=1L))
   expect_identical(portable_digest(authoring_document(styled)), original)
   expect_identical(values_digest(styled), values_digest(table))
   expect_error(Update(styled, data=data.table::data.table(id="a1", amount=1L)), "AUTHORING_DATA")
-  wider <- Table(data.table::data.table(id=c("a1", "a2"), amount=c(5L, 0L)), authoring=Authoring("observations", "id", "id", "Owner", "Supplied."))
+  wider <- Table(data.table::data.table(id=c("a1", "a2"), amount=c(5L, 0L)), Authoring=Authoring("observations", "id", "id", "Owner", "Supplied."))
   source <- annotate_source(authoring_document(wider)$sources[[1]], suppressions=list(list(field="amount", row_id=cell("a2"), reason="small cell")))
   document <- authoring_document(wider)
   document$sources[[1]] <- source
@@ -168,7 +168,7 @@ test_that("currency, grouping, percent, and derived themes are explicit", {
 test_that("the values digest stays byte-stable and a style update reuses it", {
   table <- Table(data.table::data.table(model=c("ridge", "forest"), n=c(240L, NA_integer_)), title="Model Performance", ColumnStyle=ColumnStyle("n", digits=0L, header="Rows"), footnotes="Supplied.")
   expect_identical(values_digest(table), "afc86eb084903fecfca25b02b7c8783e43f0341d17641ada160658df769bc72a")
-  expect_identical(values_digest(Update(table, theme="studio")), values_digest(table))
+  expect_identical(values_digest(Update(table, Theme="studio")), values_digest(table))
   changed <- Update(table, data=data.table::data.table(model=c("ridge", "forest"), n=c(241L, NA_integer_)))
   expect_false(identical(values_digest(changed), values_digest(table)))
   one <- Table(data.table::data.table(id="a1", amount=0L))
@@ -215,9 +215,9 @@ test_that("unstyled numbers follow the plain contract and the gallery ends in on
 })
 
 test_that("table styles stay beside the governed presentation", {
-  table <- Table(data.table::data.table(id="a1", amount=1.25), theme="nocturne", TitleStyle=TitleStyle(text="Shown", fontSize=22L), ColumnStyle=ColumnStyle("amount", digits=2L), authoring=Authoring("observations", "id", "id", "Owner", "Supplied."))
+  table <- Table(data.table::data.table(id="a1", amount=1.25), Theme="nocturne", TitleStyle=TitleStyle(text="Shown", fontSize=22L), ColumnStyle=ColumnStyle("amount", digits=2L), Authoring=Authoring("observations", "id", "id", "Owner", "Supplied."))
   before <- portable_digest(authoring_document(table))
-  styled <- Update(table, theme="journal", ColumnStyle=ColumnStyle("amount", digits=3L))
+  styled <- Update(table, Theme="journal", ColumnStyle=ColumnStyle("amount", digits=3L))
   document <- authoring_document(styled)
   expect_identical(portable_digest(document), before)
   # document() materializes layout through JSON, so an empty presentation is an object.
@@ -297,7 +297,7 @@ test_that("headers, intervals, missing cells, and hierarchy stay visible", {
   ruled <- Render(Table(data.table::data.table(n=c(10, 20)), ConditionalStyle=ConditionalStyle("n", "gt", 15, fill="#FF6E76")))
   expect_true(grepl('<td class="te-number"><span class="te-mark" style="background:#FF6E76">20</span></td>', ruled, fixed=TRUE))
   expect_false(grepl('style="background:#FF6E76">20</td>', ruled, fixed=TRUE))
-  journal <- Render(Table(data.table::data.table(n=1L), theme="journal", title="Journal"))
+  journal <- Render(Table(data.table::data.table(n=1L), Theme="journal", title="Journal"))
   expect_true(grepl("letter-spacing: 0;", journal, fixed=TRUE))
   expect_false(grepl("letter-spacing: -0.015em", journal, fixed=TRUE))
 })

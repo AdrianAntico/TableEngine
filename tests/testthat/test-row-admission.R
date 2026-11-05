@@ -73,7 +73,7 @@ test_that("a columnar pivot groups on the stored columns", {
   )
   doc <- document(list(dataset(dt, id="observations", key="id", grain="id", lineage="probe", qualifications="q")), id="wide")
   reduction <- pivot_measure("amount", "sum", authority="Owner", missing="exclude")
-  proposal <- propose_pivot(doc, rows="region", columns="period", measures=list(reduction), expected_revision=0L, operation_id="pivot", rows_are_disjoint=TRUE, totals=list(list(rows_depth=0, columns_depth=0)))
+  proposal <- propose_pivot(doc, rows="region", columns="period", pivot_measure=list(reduction), expected_revision=0L, operation_id="pivot", rows_are_disjoint=TRUE, totals=list(list(rows_depth=0, columns_depth=0)))
   pivoted <- commit_proposal(doc, proposal)
   detail <- Filter(function(row) row$kind=="detail", preview(pivoted)$pivot)
   oracle <- dt[!is.na(amount), .(total=sum(as.numeric(amount))), by=.(region, period)]

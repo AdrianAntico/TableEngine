@@ -7,6 +7,11 @@ SEXP te_rows_create(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP te_rows_is(SEXP);
 SEXP te_rows_set_cache(SEXP, SEXP, SEXP);
 SEXP te_rows_set_key(SEXP, SEXP);
+SEXP te_rows_column_fp(SEXP);
+SEXP te_rows_set_column_fp(SEXP, SEXP);
+SEXP te_rows_marker(SEXP);
+SEXP te_rows_set_marker(SEXP, SEXP);
+SEXP te_rows_audit(SEXP, SEXP, SEXP);
 SEXP te_rows_vectors(SEXP);
 SEXP te_rows_subset(SEXP, SEXP);
 SEXP te_rows_copy(SEXP);
@@ -22,6 +27,11 @@ static const R_CallMethodDef CallEntries[] = {
   {"te_rows_is", (DL_FUNC) &te_rows_is, 1},
   {"te_rows_set_cache", (DL_FUNC) &te_rows_set_cache, 3},
   {"te_rows_set_key", (DL_FUNC) &te_rows_set_key, 2},
+  {"te_rows_column_fp", (DL_FUNC) &te_rows_column_fp, 1},
+  {"te_rows_set_column_fp", (DL_FUNC) &te_rows_set_column_fp, 2},
+  {"te_rows_marker", (DL_FUNC) &te_rows_marker, 1},
+  {"te_rows_set_marker", (DL_FUNC) &te_rows_set_marker, 2},
+  {"te_rows_audit", (DL_FUNC) &te_rows_audit, 3},
   {"te_rows_vectors", (DL_FUNC) &te_rows_vectors, 1},
   {"te_rows_subset", (DL_FUNC) &te_rows_subset, 2},
   {"te_rows_copy", (DL_FUNC) &te_rows_copy, 1},

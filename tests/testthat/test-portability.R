@@ -7,7 +7,7 @@ testthat::test_that('defaults, shelves, and corrupt documents stay explicit', {
   observations <- dataset(data.table::data.table(id='a1', region='North', amount=0L),
     id='observations', key='id', grain='id', lineage='Clinic owner r1',
     qualifications='Supplied observations. A zero is not missing.',
-    field_metadata=list(amount=field(unit='visits', definition='Supplied visit count.')))
+    field=list(amount=field(unit='visits', definition='Supplied visit count.')))
   table <- document(list(observations), id='clinic')
   testthat::expect_length(layout_default_status(table)$differs_from_fresh_document, 0L)
   testthat::expect_length(layout_default_status(table)$explicit_presentation, 0L)

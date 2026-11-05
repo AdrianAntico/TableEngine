@@ -22,7 +22,7 @@ header(id, label, fields)
 header_group(id, label, children)
 column_state(order = NULL, pinned = NULL, widths = NULL, formats = NULL)
 sort_key(field, descending = FALSE)
-window_spec(limit = NULL, columns = NULL, order = NULL)
+window_spec(limit = NULL, columns = NULL, sort_key = NULL)
 action_spec(id, kind, field = NULL, value_type = NULL, nullable = NULL,
     choices = NULL, minimum = NULL, maximum = NULL)
 subtotal(label, values, id, authority, scope, qualifications)
@@ -37,7 +37,7 @@ subtotal(label, values, id, authority, scope, qualifications)
 \item{id, source, parent_field, member, child_field, fields, children, label}{Identifiers and members already used by the document schema.}
 \item{column_state, order, pinned, widths, formats}{Column order, pins, integer widths of at least 40, and raw, number, or percent formats.}
 \item{descending}{FALSE or TRUE.}
-\item{limit, columns, order}{Window limit from 1 to 10000, projected columns, and \code{sort_key} objects.}
+\item{limit, columns, sort_key}{Window limit from 1 to 10000, projected columns, and sort specifications.}
 \item{kind}{read or edit.}
 \item{value_type, nullable, choices, minimum, maximum}{Explicit edit constraints.}
 \item{values}{Named supplied cells or scalars. A subtotal is not an observation.}

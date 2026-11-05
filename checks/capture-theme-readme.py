@@ -96,7 +96,7 @@ def write_html(path, table, legend=False):
 def standard_table(name):
     return te.Table(
         pl.DataFrame({"region": ["North", "South", "West"], "visits": [1280, None, 640], "rate": [0.184, 0.121, None]}),
-        theme=name,
+        Theme=name,
         title="Clinic visits",
         subtitle="Supplied counts. A missing visit is not zero.",
         caption="Standard comparison",
@@ -117,7 +117,7 @@ def records_table(name):
             "rate": [0.184, 0.121, None],
             "status": ["reported", "held", "partial"],
         }),
-        theme=name,
+        Theme=name,
         title="Clinic records",
         subtitle="One note, one suppressed count, and one missing rate.",
         caption=name,
@@ -128,7 +128,7 @@ def records_table(name):
             te.ColumnStyle("status", header="Status"),
         ],
         CellStyle=te.CellStyle(1, "region", note="Primary clinic"),
-        authoring=te.Authoring("observations", "region", ["region"], ["Clinic owner r1"], ["One visit count is suppressed."]),
+        Authoring=te.Authoring("observations", "region", ["region"], ["Clinic owner r1"], ["One visit count is suppressed."]),
     )
     authored = te.authoring_document(base)
     authored["sources"][0]["rows"][1]["values"]["visits"] = te.suppressed("below threshold")
@@ -138,7 +138,7 @@ def records_table(name):
 def scientific_table(name):
     return te.Table(
         pl.DataFrame({"lab": ["A", "B"], "estimate": [1.2, None], "lower": [1.0, 0.4], "upper": [1.4, 0.9]}),
-        theme=name,
+        Theme=name,
         title="Supplied estimates",
         subtitle="The interval was supplied. It was not computed here.",
         caption=name,
@@ -155,7 +155,7 @@ def scientific_table(name):
 def financial_table(name):
     return te.Table(
         pl.DataFrame({"account": ["Cash", "Fees"], "amount": [1250.5, None]}),
-        theme=name,
+        Theme=name,
         title="Treasury",
         subtitle="Currency and grouping are column styles. A missing amount stays blank.",
         caption=name,
@@ -169,7 +169,7 @@ def financial_table(name):
 def grouped_table(name):
     return te.Table(
         pl.DataFrame({"region": ["North", "South"], "visits": [1280, None], "rate": [0.184, 0.091]}),
-        theme=name,
+        Theme=name,
         title="Grouped headers",
         subtitle="Place and Activity are supplied header groups.",
         caption=name,
@@ -184,7 +184,7 @@ def grouped_table(name):
 def hierarchy_table(name):
     return te.Table(
         pl.DataFrame({"label": ["All", "North", "Clinic"], "depth": [0, 1, 2], "visits": [40, 25, 25]}),
-        theme=name,
+        Theme=name,
         title="Supplied hierarchy",
         subtitle="Depth is supplied. The label indents; the depth value stays visible.",
         caption=name,
@@ -200,7 +200,7 @@ def hierarchy_table(name):
 def conditional_table(name):
     return te.Table(
         pl.DataFrame({"model": ["ridge", "forest"], "rmse": [0.184, 0.098]}),
-        theme=name,
+        Theme=name,
         title="Explicit threshold",
         subtitle="The cutoff and both cell colors were supplied by the caller.",
         caption=name,
@@ -222,12 +222,12 @@ def governed_frame():
         }),
         id="observations", key="id", grain=["id"], lineage=["Clinic owner r1"],
         qualifications=["Supplied observations. Missing amount is not zero."],
-        field_metadata={"amount": te.field(unit="visits", definition="Supplied visit count.")},
+        field={"amount": te.field(unit="visits", definition="Supplied visit count.")},
     )
     document = te.document([source], id="clinic")
     measure = te.pivot_measure("amount", "sum", authority="Clinic owner authorized an additive visit sum", missing="exclude")
     pivoted = te.commit_proposal(document, te.propose_pivot(
-        document, rows=["region"], columns=["period"], measures=[measure],
+        document, rows=["region"], columns=["period"], pivot_measure=[measure],
         expected_revision=0, operation_id="pivot", rows_are_disjoint=True,
         totals=[{"rows_depth": 0, "columns_depth": 0}],
     ))
@@ -252,7 +252,7 @@ def governed_frame():
 def governed_table(name, frame):
     return te.Table(
         frame,
-        theme=name,
+        Theme=name,
         title="Authorized visit sum",
         subtitle="Collapsed coordinates stay blank. The total is the authorized reduction, not a second one.",
         caption=name,
@@ -275,7 +275,7 @@ def wide_table():
                 "Southern qualification supplied with the row.",
             ],
         }),
-        theme="journal",
+        Theme="journal",
         title="Wide qualification",
         subtitle="The note column is 720 pixels. Arrow keys scroll it into view.",
         caption="journal",
@@ -324,50 +324,50 @@ write_html <- function(path, table) {
 for (name in themes) {
   write_html(file.path(root, "r", "standard", paste0(name, ".html")), Table(
     data.table::data.table(region=c("North","South","West"), visits=c(1280L, NA_integer_, 640L), rate=c(0.184, 0.121, NA_real_)),
-    theme=name, title="Clinic visits", subtitle="Supplied counts. A missing visit is not zero.",
+    Theme=name, title="Clinic visits", subtitle="Supplied counts. A missing visit is not zero.",
     caption="Standard comparison", footnotes="The same three rows and column widths in every theme.",
     ColumnStyle=list(ColumnStyle("region", header="Region"), ColumnStyle("visits", header="Visits", grouping=TRUE), ColumnStyle("rate", header="Rate", digits=3L))))
   base <- Table(
     data.table::data.table(region=c("North","South","West"), visits=c(1280L, 12L, 640L), rate=c(0.184, 0.121, NA_real_), status=c("reported","held","partial")),
-    theme=name, title="Clinic records", subtitle="One note, one suppressed count, and one missing rate.", caption=name,
+    Theme=name, title="Clinic records", subtitle="One note, one suppressed count, and one missing rate.", caption=name,
     ColumnStyle=list(ColumnStyle("region", header="Region"), ColumnStyle("visits", header="Visits", grouping=TRUE), ColumnStyle("rate", header="Rate", digits=3L), ColumnStyle("status", header="Status")),
     CellStyle=CellStyle(1L, "region", note="Primary clinic"),
-    authoring=Authoring("observations", "region", "region", "Clinic owner r1", "One visit count is suppressed."))
+    Authoring=Authoring("observations", "region", "region", "Clinic owner r1", "One visit count is suppressed."))
   authored <- authoring_document(base)
   authored$sources[[1]]$rows[[2]]$values$visits <- suppressed("below threshold")
   write_html(file.path(root, "r", "records", paste0(name, ".html")), project_authoring(replace_authoring(base, authored)))
   write_html(file.path(root, "r", "scientific", paste0(name, ".html")), Table(
     data.table::data.table(lab=c("A","B"), estimate=c(1.2, NA_real_), lower=c(1.0, 0.4), upper=c(1.4, 0.9)),
-    theme=name, title="Supplied estimates", subtitle="The interval was supplied. It was not computed here.", caption=name,
+    Theme=name, title="Supplied estimates", subtitle="The interval was supplied. It was not computed here.", caption=name,
     UncertaintyStyle=UncertaintyStyle("estimate", "lower", "upper", digits=2L),
     ColumnStyle=list(ColumnStyle("lab", header="Lab"), ColumnStyle("estimate", header="Estimate (interval)"), ColumnStyle("lower", header="Lower"), ColumnStyle("upper", header="Upper"))))
   write_html(file.path(root, "r", "financial", paste0(name, ".html")), Table(
     data.table::data.table(account=c("Cash","Fees"), amount=c(1250.5, NA_real_)),
-    theme=name, title="Treasury", subtitle="Currency and grouping are column styles. A missing amount stays blank.", caption=name,
+    Theme=name, title="Treasury", subtitle="Currency and grouping are column styles. A missing amount stays blank.", caption=name,
     ColumnStyle=list(ColumnStyle("account", header="Account"), ColumnStyle("amount", currency="USD", digits=2L, grouping=TRUE, header="Amount"))))
   write_html(file.path(root, "r", "grouped", paste0(name, ".html")), Table(
     data.table::data.table(region=c("North","South"), visits=c(1280L, NA_integer_), rate=c(0.184, 0.091)),
-    theme=name, title="Grouped headers", subtitle="Place and Activity are supplied header groups.", caption=name,
+    Theme=name, title="Grouped headers", subtitle="Place and Activity are supplied header groups.", caption=name,
     ColumnStyle=list(
       ColumnStyle("region", group="Place", header="Region"),
       ColumnStyle("visits", group="Activity", header="Visits", grouping=TRUE),
       ColumnStyle("rate", group="Activity", header="Rate", digits=3L))))
   write_html(file.path(root, "r", "hierarchy", paste0(name, ".html")), Table(
     data.table::data.table(label=c("All","North","Clinic"), depth=c(0L,1L,2L), visits=c(40L,25L,25L)),
-    theme=name, title="Supplied hierarchy", subtitle="Depth is supplied. The label indents; the depth value stays visible.", caption=name,
+    Theme=name, title="Supplied hierarchy", subtitle="Depth is supplied. The label indents; the depth value stays visible.", caption=name,
     HierarchyStyle=HierarchyStyle("depth"), ColumnStyle=list(ColumnStyle("label", header="Label"), ColumnStyle("depth", header="Depth"), ColumnStyle("visits", header="Visits"))))
   write_html(file.path(root, "r", "conditional", paste0(name, ".html")), Table(
     data.table::data.table(model=c("ridge","forest"), rmse=c(0.184, 0.098)),
-    theme=name, title="Explicit threshold", subtitle="The cutoff and both cell colors were supplied by the caller.", caption=name,
+    Theme=name, title="Explicit threshold", subtitle="The cutoff and both cell colors were supplied by the caller.", caption=name,
     ColumnStyle=list(ColumnStyle("model", header="Model"), ColumnStyle("rmse", header="RMSE", digits=3L)),
     ConditionalStyle=ConditionalStyle("rmse", "gt", 0.15, fill="#FF6E76", color="#1A1020")))
   source <- dataset(data.table::data.table(id=c("a1","a2","b1"), region=c("North","North","South"), period=c("2024","2025","2024"), amount=c(10L, NA_integer_, 0L)),
     id="observations", key="id", grain="id", lineage="Clinic owner r1",
     qualifications="Supplied observations. Missing amount is not zero.",
-    field_metadata=list(amount=field(unit="visits", definition="Supplied visit count.")))
+    field=list(amount=field(unit="visits", definition="Supplied visit count.")))
   clinic <- document(list(source), id="clinic")
   measure <- pivot_measure("amount", "sum", authority="Clinic owner authorized an additive visit sum", missing="exclude")
-  pivoted <- commit_proposal(clinic, propose_pivot(clinic, rows=list("region"), columns=list("period"), measures=list(measure),
+  pivoted <- commit_proposal(clinic, propose_pivot(clinic, rows=list("region"), columns=list("period"), pivot_measure=list(measure),
     expected_revision=0L, operation_id="pivot", rows_are_disjoint=TRUE, totals=list(list(rows_depth=0L, columns_depth=0L))))
   plan <- preview(pivoted)
   text_cell <- function(cell) if (is.null(cell) || identical(cell$type, "missing") || is.null(cell$raw)) NA_character_ else as.character(cell$raw)
@@ -378,18 +378,18 @@ for (name in themes) {
     visits=vapply(plan$pivot, function(item) number_cell(item$values$amount), numeric(1)),
     kind=vapply(plan$pivot, function(item) as.character(item$kind), character(1)))
   write_html(file.path(root, "r", "governed", paste0(name, ".html")), Table(
-    frame, theme=name, title="Authorized visit sum",
+    frame, Theme=name, title="Authorized visit sum",
     subtitle="Collapsed coordinates stay blank. The total is the authorized reduction, not a second one.",
     caption=name, ColumnStyle=list(ColumnStyle("region", header="Region"), ColumnStyle("period", header="Period"), ColumnStyle("visits", header="Visits", digits=2L), ColumnStyle("kind", header="Scope"))))
 }
 write_html(file.path(root, "r", "wide.html"), Table(
   data.table::data.table(region=c("North","South"), visits=c(1280L, 640L),
     note=c("Owner qualification for the northern clinics, supplied with the row.", "Southern qualification supplied with the row.")),
-  theme="journal", title="Wide qualification", subtitle="The note column is 720 pixels. Arrow keys scroll it into view.", caption="journal",
+  Theme="journal", title="Wide qualification", subtitle="The note column is 720 pixels. Arrow keys scroll it into view.", caption="journal",
   ColumnStyle=list(ColumnStyle("region", header="Region"), ColumnStyle("visits", header="Visits", grouping=TRUE), ColumnStyle("note", header="Qualification", width=720L))))
 compact <- Table(
   data.table::data.table(region=c("North","South","West"), visits=c(1280L, NA_integer_, 640L), rate=c(0.184, 0.121, NA_real_)),
-  theme="nocturne", title="Clinic visits", subtitle="Supplied counts. A missing visit is not zero.",
+  Theme="nocturne", title="Clinic visits", subtitle="Supplied counts. A missing visit is not zero.",
   caption="Standard comparison", footnotes="The same three rows and column widths in every theme.",
   ColumnStyle=list(ColumnStyle("region", header="Region"), ColumnStyle("visits", header="Visits", grouping=TRUE), ColumnStyle("rate", header="Rate", digits=3L)))
 write_html(file.path(root, "r", "compact.html"), Update(compact, density="compact", caption="Compact density"))

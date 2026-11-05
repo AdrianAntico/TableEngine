@@ -14,7 +14,7 @@ provider = ti.WindowSource(
 doc = ti.window_document(provider, resolver_id='assay_owner', lineage=['Assay owner v1'])
 doc = ti.command(
     doc, expected_revision=0, operation_id='page-design',
-    window=ti.window_spec(limit=10, columns=['specimen', 'estimate'], order=[ti.sort_key('estimate')]))
+    window_spec=ti.window_spec(limit=10, columns=['specimen', 'estimate'], sort_key=[ti.sort_key('estimate')]))
 response = ti.window_fetch(doc, resolvers={'assay_owner': provider}, request_id='1')
 ti.save_document(doc, 'assay.json')
 doc = ti.load_document('assay.json')

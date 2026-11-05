@@ -8,7 +8,7 @@ run_workflows <- function(output) {
     amount=c(10L, NA_integer_, 0L), parent=c(NA_character_, 'a1', NA_character_)
   ), id='observations', key='id', grain='id', lineage='Clinic owner r1',
      qualifications='Supplied observations. Missing amount is not zero.',
-     field_metadata=list(amount=field(unit='visits', definition='Supplied visit count. No silent zero fill.')))
+     field=list(amount=field(unit='visits', definition='Supplied visit count. No silent zero fill.')))
   notes <- dataset(data.table::data.table(note_id='n1', parent_id='a1', text='Follow-up scheduled', extra='internal'),
     id='notes', key='note_id', grain='note_id', lineage='Clinic notes r1', qualifications='Supporting records at their own grain.')
   table <- document(list(observations, notes), id='clinic')
@@ -19,13 +19,13 @@ run_workflows <- function(output) {
     table, 0L, 'design',
     column_state=column_state(order=c('region','period','amount','id','parent'), widths=list(amount=160L)),
     headers=list(header('where','Where',c('region','period')), header('measure','Amount','amount')),
-    branches=list(branch('notes','notes','id', cell('a1'), 'parent_id', c('text','extra')))
+    branch=list(branch('notes','notes','id', cell('a1'), 'parent_id', c('text','extra')))
   ))
   narrowed <- commit_proposal(designed, propose_branch(designed, 'notes', expected_revision=designed$revision, operation_id='narrow-notes', fields=list('text')))
   stopifnot(identical(narrowed$layout$headers, designed$layout$headers))
   measure <- pivot_measure('amount', 'sum', authority='Clinic owner authorized an additive visit sum', missing='exclude')
   pivoted <- commit_proposal(narrowed, propose_pivot(
-    narrowed, rows=list('region'), columns=list('period'), measures=list(measure),
+    narrowed, rows=list('region'), columns=list('period'), pivot_measure=list(measure),
     expected_revision=narrowed$revision, operation_id='pivot', rows_are_disjoint=TRUE,
     totals=list(list(rows_depth=0L, columns_depth=0L))
   ))

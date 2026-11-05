@@ -23,7 +23,7 @@ def run(output):
         id='observations', key='id', grain=['id'],
         lineage=['Clinic owner r1'],
         qualifications=['Supplied observations. Missing amount is not zero.'],
-        field_metadata={'amount': te.field(unit='visits', definition='Supplied visit count. No silent zero fill.')},
+        field={'amount': te.field(unit='visits', definition='Supplied visit count. No silent zero fill.')},
     )
     notes = te.dataset(
         pl.DataFrame({
@@ -49,7 +49,7 @@ def run(output):
         table, expected_revision=0, operation_id='design',
         column_state=te.column_state(order=['region', 'period', 'amount', 'id', 'parent'], widths={'amount': 160}),
         headers=[te.header('where', 'Where', ['region', 'period']), te.header('measure', 'Amount', ['amount'])],
-        branches=[te.branch('notes', 'notes', 'id', te.cell('a1'), 'parent_id', ['text', 'extra'])],
+        branch=[te.branch('notes', 'notes', 'id', te.cell('a1'), 'parent_id', ['text', 'extra'])],
     ))
     narrowed = te.commit_proposal(designed, te.propose_branch(
         designed, 'notes', expected_revision=designed['revision'], operation_id='narrow-notes', fields=['text'],
@@ -58,7 +58,7 @@ def run(output):
     assert narrowed['layout']['column_state'] == designed['layout']['column_state']
     measure = te.pivot_measure('amount', 'sum', authority='Clinic owner authorized an additive visit sum', missing='exclude')
     pivoted = te.commit_proposal(narrowed, te.propose_pivot(
-        narrowed, rows=['region'], columns=['period'], measures=[measure],
+        narrowed, rows=['region'], columns=['period'], pivot_measure=[measure],
         expected_revision=narrowed['revision'], operation_id='pivot', rows_are_disjoint=True,
         totals=[{'rows_depth': 0, 'columns_depth': 0}],
     ))
