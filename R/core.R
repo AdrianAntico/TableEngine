@@ -78,6 +78,21 @@ layout_options <- function() {
   for(i in c(1:7,11,14:31)) y=gsub(intToUtf8(i),sprintf("\\u%04x",i),y,fixed=TRUE)
   y
 }
+.ti_column_cell_json <- function(types, raws, reasons) {
+  n <- length(types)
+  if (is.null(reasons) || length(reasons) != n) reasons <- rep(NA_character_, n)
+  raw_missing <- is.na(raws) | types %in% c("missing", "suppressed")
+  reason_present <- !is.na(reasons)
+  raw_text <- raws
+  raw_text[raw_missing | is.na(raw_text)] <- ""
+  reason_text <- reasons
+  reason_text[!reason_present] <- ""
+  raw_json <- ifelse(raw_missing, "null", paste0("\"", .ti_escape_json(raw_text), "\""))
+  type_json <- .ti_escape_json(types)
+  plain <- paste0("{\"raw\":", raw_json, ",\"type\":\"", type_json, "\"}")
+  detailed <- paste0("{\"raw\":", raw_json, ",\"reason\":\"", .ti_escape_json(reason_text), "\",\"type\":\"", type_json, "\"}")
+  ifelse(reason_present, detailed, plain)
+}
 .ti_cell_json <- function(raw,type) {
   missing=is.na(raw)
   out=paste0('{"raw":"',.ti_escape_json(ifelse(missing,"",raw)),'","type":"',type,'"}')

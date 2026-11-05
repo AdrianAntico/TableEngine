@@ -443,54 +443,114 @@ class ColumnRows(list):
 
     def scope_keys(self, dims):
         from .core import canonical
+        n = self._n
         if not dims:
             key = canonical([])
-            return [key] * self._n, {key: {}}
-        keys = []
+            return [key] * n, {key: {}}
+        cols = [self.columns[field] for field in dims]
+        raws = []
+        uniform = True
+        for types, values, reasons in cols:
+            if reasons is not None or not types or any(kind != types[0] for kind in types):
+                uniform = False
+                break
+            raws.append(values)
+        keys = [None] * n
         reps = {}
         cache = {}
-        cols = [self.columns[field] for field in dims]
-        for index in range(self._n):
-            token = tuple((cols[j][0][index], cols[j][1][index], None if cols[j][2] is None else cols[j][2][index]) for j in range(len(dims)))
+        width = len(dims)
+        if uniform:
+            if width == 1:
+                column = raws[0]
+                field = dims[0]
+                for index in range(n):
+                    token = column[index]
+                    hit = cache.get(token)
+                    if hit is None:
+                        cells = [self.cell_dict(field, index)]
+                        hit = canonical(cells)
+                        cache[token] = hit
+                        reps[hit] = {field: cells[0]}
+                    keys[index] = hit
+                return keys, reps
+            if width == 2:
+                left, right = raws
+                first, second = dims
+                for index in range(n):
+                    token = (left[index], right[index])
+                    hit = cache.get(token)
+                    if hit is None:
+                        cells = [self.cell_dict(first, index), self.cell_dict(second, index)]
+                        hit = canonical(cells)
+                        cache[token] = hit
+                        reps[hit] = {first: cells[0], second: cells[1]}
+                    keys[index] = hit
+                return keys, reps
+            for index in range(n):
+                token = tuple(raws[j][index] for j in range(width))
+                hit = cache.get(token)
+                if hit is None:
+                    cells = [self.cell_dict(field, index) for field in dims]
+                    hit = canonical(cells)
+                    cache[token] = hit
+                    reps[hit] = {field: cells[pos] for pos, field in enumerate(dims)}
+                keys[index] = hit
+            return keys, reps
+        for index in range(n):
+            token = tuple((cols[j][0][index], cols[j][1][index], None if cols[j][2] is None else cols[j][2][index]) for j in range(width))
             hit = cache.get(token)
             if hit is None:
                 cells = [self.cell_dict(field, index) for field in dims]
                 hit = canonical(cells)
                 cache[token] = hit
                 reps[hit] = {field: cells[pos] for pos, field in enumerate(dims)}
-            keys.append(hit)
+            keys[index] = hit
         return keys, reps
 
     def reduction_frame(self, fields, method):
-        state = [0] * self._n
-        cols = [[None] * self._n for _ in fields]
-        canons = [None] * self._n if method == 'distinct_count' else None
+        n = self._n
+        state = [0] * n
+        cols = [[None] * n for _ in fields]
+        distinct = method == 'distinct_count'
+        canons = [None] * n if distinct else None
         series = [self.columns[name] for name in fields]
-        for index in range(self._n):
-            kinds = [series[j][0][index] for j in range(len(fields))]
-            if any(kind == 'suppressed' for kind in kinds):
+        width = len(fields)
+        counting = method in ('count', 'distinct_count')
+        limit = 9007199254740992
+        for index in range(n):
+            suppressed = False
+            missing = False
+            kinds = [None] * width
+            for j in range(width):
+                kind = series[j][0][index]
+                kinds[j] = kind
+                if kind == 'suppressed':
+                    suppressed = True
+                elif kind == 'missing':
+                    missing = True
+            if suppressed:
                 state[index] = 2
                 continue
-            if any(kind == 'missing' for kind in kinds):
+            if missing:
                 state[index] = 1
                 continue
-            if method in ('count', 'distinct_count'):
-                if method == 'distinct_count':
+            if counting:
+                if distinct:
                     canons[index] = json.dumps(self.cell_dict(fields[0], index), sort_keys=True, separators=(',', ':'), ensure_ascii=False)
                 continue
-            numbers = []
             bad = False
             big = False
+            numbers = [None] * width
             for pos, kind in enumerate(kinds):
                 raw = series[pos][1][index]
                 if kind == 'integer':
                     iv = int(raw)
-                    if abs(iv) > 2**53:
+                    if iv > limit or iv < -limit:
                         big = True
                         break
-                    numbers.append(float(iv))
+                    numbers[pos] = float(iv)
                 elif kind == 'number':
-                    numbers.append(float(raw))
+                    numbers[pos] = float(raw)
                 else:
                     bad = True
                     break

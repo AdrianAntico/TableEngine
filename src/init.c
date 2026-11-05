@@ -13,6 +13,7 @@ SEXP te_rows_copy(SEXP);
 SEXP te_rows_json_array(SEXP);
 SEXP te_extract_uniform_rows(SEXP);
 SEXP te_native_balance(void);
+SEXP te_native_fail_next(SEXP);
 void te_rows_init(DllInfo *dll);
 
 static const R_CallMethodDef CallEntries[] = {
@@ -27,6 +28,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"te_rows_json_array", (DL_FUNC) &te_rows_json_array, 1},
   {"te_extract_uniform_rows", (DL_FUNC) &te_extract_uniform_rows, 1},
   {"te_native_balance", (DL_FUNC) &te_native_balance, 0},
+  {"te_native_fail_next", (DL_FUNC) &te_native_fail_next, 1},
   {NULL, NULL, 0}
 };
 

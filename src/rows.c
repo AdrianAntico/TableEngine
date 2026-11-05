@@ -503,9 +503,19 @@ static void te_xfree(void *p) {
   free(h);
 }
 
+static int te_alloc_budget = -1;
+
+static int te_take_alloc(void) {
+  if (te_alloc_budget < 0) return 1;
+  if (te_alloc_budget == 0) return 0;
+  te_alloc_budget--;
+  return 1;
+}
+
 static void *te_xalloc(size_t bytes) {
   TeBlk *h;
   if (!te_current || bytes > SIZE_MAX - sizeof(TeBlk)) return NULL;
+  if (!te_take_alloc()) return NULL;
   h = (TeBlk *) malloc(sizeof(TeBlk) + bytes);
   if (!h) return NULL;
   h->magic = TE_MAGIC;
@@ -531,6 +541,7 @@ static void *te_xrealloc(void *p, size_t bytes) {
     if (te_unwinding) return NULL;
     Rf_error("native balance");
   }
+  if (!te_take_alloc()) return NULL;
   old = h->bytes;
   g = (TeBlk *) realloc(h, sizeof(TeBlk) + bytes);
   if (!g) return NULL;
@@ -556,6 +567,7 @@ static void te_pool_clean(void *data, Rboolean jump) {
   }
   te_unwinding--;
   te_current = pool->outer;
+  te_alloc_budget = -1;
 }
 
 typedef struct {
@@ -581,6 +593,13 @@ static SEXP te_guard(SEXP (*fn)(SEXP), SEXP arg) {
   out = R_UnwindProtect(te_guard_body, &call, te_pool_clean, &pool, cont);
   UNPROTECT(1);
   return out;
+}
+
+SEXP te_native_fail_next(SEXP n) {
+  if (TYPEOF(n) != INTSXP || XLENGTH(n) != 1 || INTEGER(n)[0] == NA_INTEGER || INTEGER(n)[0] < 0)
+    Rf_error("SCHEMA: row");
+  te_alloc_budget = INTEGER(n)[0];
+  return R_NilValue;
 }
 
 SEXP te_native_balance(void) {

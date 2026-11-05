@@ -21,8 +21,21 @@ ti_header_paths <- function(headers,order) {
 }
 ti_hierarchy_index <- function(s,parent_field) {
   if(is.null(parent_field)||!parent_field%in%vapply(s$fields,function(f)f$id,character(1)))stop("PARENT_FIELD")
-  keys=vapply(s$rows,function(r)as.character(ti_json(r$id)),character(1))
-  parents=vapply(s$rows,function(r)if(r$values[[parent_field]]$type=="missing")"" else as.character(ti_json(r$values[[parent_field]])),character(1))
+  if(.ti_is_columnar(s$rows)) {
+    vectors=.Call("te_rows_vectors", s$rows)
+    if(!isTRUE(vectors$overrides)) {
+      keys=.ti_column_cell_json(vectors$id_type, vectors$id_raw, vectors$id_reason)
+      parent_type=vectors$types[[parent_field]]
+      parents=.ti_column_cell_json(parent_type, vectors$raws[[parent_field]], vectors$reasons[[parent_field]])
+      parents[parent_type=="missing"]=""
+    } else {
+      keys=vapply(s$rows,function(r)as.character(ti_json(r$id)),character(1))
+      parents=vapply(s$rows,function(r)if(r$values[[parent_field]]$type=="missing")"" else as.character(ti_json(r$values[[parent_field]])),character(1))
+    }
+  } else {
+    keys=vapply(s$rows,function(r)as.character(ti_json(r$id)),character(1))
+    parents=vapply(s$rows,function(r)if(r$values[[parent_field]]$type=="missing")"" else as.character(ti_json(r$values[[parent_field]])),character(1))
+  }
   if(any(parents!=""&!parents%in%keys))stop("ORPHAN_PARENT")
   levels=rep(NA_integer_,length(keys));names(levels)=keys
   for(key in keys) {
@@ -78,14 +91,34 @@ ti_enrich_plan <- function(d,s,l,out,selected,limit) {
   out$fields=s$fields;out$scope=if(is.null(s$scope))list() else s$scope;out$column_state=if(is.null(l$column_state))list() else l$column_state
   out$header_paths=ti_header_paths(l$headers,order);out$hierarchy=list();out$attributes=list();out$sections=list()
   if(l$mode=="hierarchy") {
-    h=ti_hierarchy_index(s,l$parent_field);selected_keys=vapply(selected,function(r)as.character(ti_json(r$id)),character(1))
-    stack=h$keys[h$parents==""];ordered=list()
-    while(length(stack)) {
-      key=stack[[1]];stack=tail(stack,-1L)
-      if(key%in%selected_keys)ordered=append(ordered,list(s$rows[[match(key,h$keys)]]))
-      stack=c(h$keys[h$parents==key],stack)
+    h=ti_hierarchy_index(s,l$parent_field)
+    all_selected=length(selected)==length(h$keys)
+    if(!all_selected && .ti_is_columnar(selected)) {
+      vectors=.Call("te_rows_vectors", selected)
+      selected_keys=if(!isTRUE(vectors$overrides)) .ti_column_cell_json(vectors$id_type, vectors$id_raw, vectors$id_reason) else vapply(selected,function(r)as.character(ti_json(r$id)),character(1))
+    } else if(!all_selected) selected_keys=vapply(selected,function(r)as.character(ti_json(r$id)),character(1))
+    chosen=if(all_selected) NULL else new.env(hash=TRUE, parent=emptyenv())
+    if(!all_selected) for(k in selected_keys) if(!exists(k, chosen, inherits=FALSE)) chosen[[k]]=TRUE
+    child_rows=data.table::data.table(node=h$keys, parent=h$parents)
+    grouped=child_rows[nzchar(parent), .(children=list(node)), by=parent]
+    children=setNames(grouped$children, grouped$parent)
+    roots=child_rows[parent=="", node]
+    positions=setNames(seq_along(h$keys), h$keys)
+    stack=character(length(h$keys));sp=0L
+    for(i in rev(seq_along(roots))) { sp=sp+1L; stack[[sp]]=roots[[i]] }
+    cap=min(as.integer(limit), length(h$keys))
+    ordered=vector("list", cap); n_out=0L
+    while(sp>0L && n_out<cap) {
+      key=stack[[sp]];sp=sp-1L
+      if(all_selected || exists(key, chosen, inherits=FALSE)) {
+        n_out=n_out+1L
+        ordered[[n_out]]=s$rows[[positions[[key]]]]
+      }
+      kids=children[[key]]
+      if(!is.null(kids)) for(j in rev(seq_along(kids))) { sp=sp+1L; stack[[sp]]=kids[[j]] }
     }
-    out$rows=head(ordered,limit);shown=vapply(out$rows,function(r)as.character(ti_json(r$id)),character(1))
+    ordered=ordered[seq_len(n_out)]
+    out$rows=ordered;shown=vapply(out$rows,function(r)as.character(ti_json(r$id)),character(1))
     out$hierarchy=lapply(out$rows,function(r) {
       key=as.character(ti_json(r$id));parent=h$parents[[match(key,h$keys)]]
       list(row=r,level=unname(h$levels[[key]]),parent_id=if(parent=="")NULL else s$rows[[match(parent,h$keys)]]$id,parent_visible=parent==""||parent%in%shown)

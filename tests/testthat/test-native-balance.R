@@ -118,3 +118,45 @@ test_that("native row scratch is released after malformed input and interrupted 
     expect_identical(bal(), zero)
   }
 })
+
+test_that("an injected allocation failure drains the scratch pool", {
+  bal <- function() .Call("te_native_balance", PACKAGE = "TableEngine")
+  zero <- c(blocks = 0, bytes = 0)
+  rows <- .Call(
+    "te_rows_create",
+    "id",
+    c("amount", "note"),
+    c("string", "string", "missing", "string"),
+    c("a1", "b", NA_character_, "c"),
+    list(
+      c("integer", "integer", "integer", "number"),
+      c("string", "string", "string", "string")
+    ),
+    list(
+      c("0", "-0", NA_character_, "1.5"),
+      c("say \"hi\"\nnext", "caf\u00e9", "a\\b", "\u0001")
+    ),
+    PACKAGE = "TableEngine"
+  )
+  expected <- paste0(c(
+    '{"id":{"raw":"a1","type":"string"},"values":{"amount":{"raw":"0","type":"integer"},"note":{"raw":"say \\"hi\\"\\nnext","type":"string"}}}',
+    '{"id":{"raw":"b","type":"string"},"values":{"amount":{"raw":"-0","type":"integer"},"note":{"raw":"caf\u00e9","type":"string"}}}',
+    '{"id":{"raw":null,"type":"missing"},"values":{"amount":{"raw":null,"type":"integer"},"note":{"raw":"a\\\\b","type":"string"}}}',
+    '{"id":{"raw":"c","type":"string"},"values":{"amount":{"raw":"1.5","type":"number"},"note":{"raw":"\\u0001","type":"string"}}}'
+  ), collapse = ",")
+  for (budget in c(0L, 2L, 4L)) {
+    expect_null(.Call("te_native_fail_next", budget, PACKAGE = "TableEngine"))
+    expect_error(.Call("te_rows_json_array", rows, PACKAGE = "TableEngine"), "SCHEMA")
+    expect_identical(bal(), zero)
+  }
+  expect_identical(.Call("te_rows_json_array", rows, PACKAGE = "TableEngine"), expected)
+  expect_identical(bal(), zero)
+  expect_error(.Call("te_native_fail_next", -1L, PACKAGE = "TableEngine"), "SCHEMA")
+  expect_error(.Call("te_native_fail_next", NA_integer_, PACKAGE = "TableEngine"), "SCHEMA")
+  expect_error(.Call("te_native_fail_next", 1.5, PACKAGE = "TableEngine"), "SCHEMA")
+  expect_null(.Call("te_native_fail_next", 0L, PACKAGE = "TableEngine"))
+  expect_null(.Call("te_extract_uniform_rows", '{"rows":[{"id":{"raw":"a","type":"string"},"values":{}}]}', PACKAGE = "TableEngine"))
+  expect_identical(bal(), zero)
+  expect_identical(.Call("te_rows_json_array", rows, PACKAGE = "TableEngine"), expected)
+  expect_identical(bal(), zero)
+})

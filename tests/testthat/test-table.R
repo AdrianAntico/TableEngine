@@ -196,7 +196,9 @@ test_that("unstyled numbers follow the plain contract and the gallery ends in on
   expect_false(13L %in% as.integer(index))
   scientific <- readBin(file.path(output, "families", "scientific.html"), "raw", file.info(file.path(output, "families", "scientific.html"))$size)
   body <- rawToChar(scientific)
-  expect_true(grepl(">1</td>", body, fixed=TRUE))
+  expect_true(grepl(">1.20 (1.00, 1.40)<", body, fixed=TRUE))
+  expect_true(grepl(">1.00</td>", body, fixed=TRUE))
+  expect_true(grepl(">1.40</td>", body, fixed=TRUE))
   expect_false(grepl(">1.0<", body, fixed=TRUE))
   expect_false(grepl("\r", body, fixed=TRUE))
   nocturne <- rawToChar(readBin(file.path(output, "theme-nocturne.html"), "raw", file.info(file.path(output, "theme-nocturne.html"))$size))
@@ -250,6 +252,65 @@ test_that("table styles stay beside the governed presentation", {
   expect_false(grepl("journal", stored, fixed=TRUE))
   expect_true(grepl("\"theme\":\"dark\"", stored, fixed=TRUE))
   unlink(c(archive, doc_path))
+})
+
+test_that("headers, intervals, missing cells, and hierarchy stay visible", {
+  expect_error(ColumnStyle("amount", group=""), "HEADER_GROUP")
+  expect_error(ColumnStyle("amount", group=1L), "HEADER_GROUP")
+  shown <- Table(
+    data.table::data.table(region=c("North", "South"), estimate=c(1.2, NA_real_), lower=c(1.0, 0.4), upper=c(1.4, 0.9), amount=c(1250.5, NA_real_)),
+    title="Comparison", subtitle="The same supplied rows in every theme.", caption="Standard comparison",
+    UncertaintyStyle=UncertaintyStyle("estimate", "lower", "upper", digits=2L),
+    ColumnStyle=list(
+      ColumnStyle("region", group="Place", header="Region"),
+      ColumnStyle("estimate", group="Uncertainty", header="Estimate"),
+      ColumnStyle("lower", group="Uncertainty", header="Lower"),
+      ColumnStyle("upper", group="Uncertainty", header="Upper"),
+      ColumnStyle("amount", currency="USD", digits=2L, grouping=TRUE, header="Amount")
+    ),
+    HeaderStyle=HeaderStyle("amount", align="left")
+  )
+  html <- Render(shown)
+  expect_true(grepl('<th scope="colgroup" class="te-group" data-col="1" colspan="3">Uncertainty</th>', html, fixed=TRUE))
+  expect_true(grepl('<th scope="col" class="te-numeric" data-col="1">Estimate</th>', html, fixed=TRUE))
+  expect_true(grepl('<th scope="col" class="te-numeric" data-col="4" style="text-align:left">Amount</th>', html, fixed=TRUE))
+  expect_true(grepl(">1.20 (1.00, 1.40)<", html, fixed=TRUE))
+  expect_true(grepl(">1.00<", html, fixed=TRUE))
+  expect_true(grepl(">1.40<", html, fixed=TRUE))
+  expect_true(grepl('class="te-number te-missing"', html, fixed=TRUE))
+  expect_true(grepl('data-missing="true" aria-label="missing"></td>', html, fixed=TRUE))
+  expect_false(grepl(">missing<", html, fixed=TRUE))
+  expect_true(grepl("letter-spacing: -0.015em", html, fixed=TRUE))
+  expect_true(grepl("th.te-numeric", html, fixed=TRUE))
+  expect_true(grepl("border-bottom: 2px solid var(--te-foreground)", html, fixed=TRUE))
+  expect_true(grepl("white-space: nowrap", html, fixed=TRUE))
+  expect_true(grepl("border-bottom: 1px solid var(--te-label)", html, fixed=TRUE))
+  expect_true(grepl('td.te-missing::after { content: ""; display: inline-block; width: 1em;', html, fixed=TRUE))
+  tree <- Table(data.table::data.table(name=c("All", "North"), depth=c(0L, 1L), n=c(10L, 4L)), HierarchyStyle=HierarchyStyle("depth"))
+  nested <- Render(tree)
+  expect_true(grepl("padding-left:12px", nested, fixed=TRUE))
+  expect_true(grepl("padding-left:32px", nested, fixed=TRUE))
+  expect_true(grepl("box-shadow:inset 3px 0 0 var(--te-emphasis)", nested, fixed=TRUE))
+})
+
+test_that("columnar hierarchy keys match canonical cells", {
+  types <- c("string", "integer", "integer", "string", "string", "string", "string", "suppressed", "boolean", "missing")
+  raws <- c("a1", "-0", NA_character_, "say \"hi\"\nnext", "caf\u00e9", "a\\b", "\u0001", "ignored", "false", NA_character_)
+  reasons <- c(NA_character_, NA_character_, NA_character_, NA_character_, NA_character_, NA_character_, NA_character_, "say \"no\"", NA_character_, NA_character_)
+  got <- TableEngine:::.ti_column_cell_json(types, raws, reasons)
+  cells <- list(
+    list(raw="a1", type="string"),
+    list(raw="-0", type="integer"),
+    list(raw=NULL, type="integer"),
+    list(raw="say \"hi\"\nnext", type="string"),
+    list(raw="caf\u00e9", type="string"),
+    list(raw="a\\b", type="string"),
+    list(raw="\u0001", type="string"),
+    list(raw=NULL, reason="say \"no\"", type="suppressed"),
+    list(raw="false", type="boolean"),
+    list(raw=NULL, type="missing")
+  )
+  expect_identical(got, vapply(cells, function(cell) as.character(TableEngine:::ti_json(cell)), character(1)))
 })
 
 test_that("a foreign trust proof is recomputed and the fallback window is explicit", {

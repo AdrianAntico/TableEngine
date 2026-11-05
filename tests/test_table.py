@@ -254,7 +254,8 @@ def test_gallery_index_and_scientific_page_share_one_line_ending(tmp_path):
     index = (output / "index.html").read_bytes()
     assert index.endswith(b"</html>\n") and b"\r" not in index
     scientific = (output / "families" / "scientific.html").read_text(encoding="utf-8")
-    assert ">1</td>" in scientific and ">1.0<" not in scientific
+    assert ">1.20 (1.00, 1.40)<" in scientific and ">1.00</td>" in scientific and ">1.40</td>" in scientific
+    assert ">1.0<" not in scientific
     assert scientific.endswith("</html>\n") and "\r" not in scientific
     nocturne = (output / "theme-nocturne.html").read_text(encoding="utf-8")
     assert "list-style: none" in nocturne and "<sup>1</sup>" in nocturne
@@ -304,3 +305,55 @@ def test_table_styles_stay_beside_the_governed_presentation(tmp_path):
     stored = doc_path.read_text(encoding="utf-8")
     assert "journal" not in stored and '"theme":"dark"' in stored
     assert 'data-theme="journal"' in te.Render(projected)
+
+
+def test_headers_intervals_missing_and_hierarchy_are_visible():
+    with pytest.raises(te.TableError, match="HEADER_GROUP"):
+        te.ColumnStyle("amount", group="")
+    with pytest.raises(te.TableError, match="HEADER_GROUP"):
+        te.ColumnStyle("amount", group=1)
+    shown = te.Table(
+        pl.DataFrame({
+            "region": ["North", "South"],
+            "estimate": [1.2, None],
+            "lower": [1.0, 0.4],
+            "upper": [1.4, 0.9],
+            "amount": [1250.5, None],
+        }),
+        title="Comparison",
+        subtitle="The same supplied rows in every theme.",
+        caption="Standard comparison",
+        UncertaintyStyle=te.UncertaintyStyle("estimate", "lower", "upper", digits=2),
+        ColumnStyle=[
+            te.ColumnStyle("region", group="Place", header="Region"),
+            te.ColumnStyle("estimate", group="Uncertainty", header="Estimate"),
+            te.ColumnStyle("lower", group="Uncertainty", header="Lower"),
+            te.ColumnStyle("upper", group="Uncertainty", header="Upper"),
+            te.ColumnStyle("amount", currency="USD", digits=2, grouping=True, header="Amount"),
+        ],
+        HeaderStyle=te.HeaderStyle("amount", align="left"),
+        HierarchyStyle=te.HierarchyStyle("lower"),
+    )
+    html = te.Render(shown)
+    assert '<th scope="colgroup" class="te-group" data-col="1" colspan="3">Uncertainty</th>' in html
+    assert '<th scope="col" class="te-numeric" data-col="1">Estimate</th>' in html
+    assert '<th scope="col" class="te-numeric" data-col="4" style="text-align:left">Amount</th>' in html
+    assert ">1.20 (1.00, 1.40)<" in html
+    assert ">1.00<" in html and ">1.40<" in html
+    assert 'class="te-number te-missing"' in html
+    assert 'data-missing="true" aria-label="missing"></td>' in html
+    assert ">missing<" not in html
+    assert "letter-spacing: -0.015em" in html and "th.te-numeric" in html
+    assert "border-bottom: 2px solid var(--te-foreground)" in html
+    assert "white-space: nowrap" in html
+    assert "border-bottom: 1px solid var(--te-label)" in html
+    assert 'td.te-missing::after { content: ""; display: inline-block; width: 1em;' in html
+    tree = te.Table(
+        pl.DataFrame({"name": ["All", "North"], "depth": [0, 1], "n": [10, 4]}),
+        HierarchyStyle=te.HierarchyStyle("depth"),
+    )
+    nested = te.Render(tree)
+    assert "padding-left:12px" in nested
+    assert "padding-left:32px" in nested and "box-shadow:inset 3px 0 0 var(--te-emphasis)" in nested
+    ruled = te.Table(pl.DataFrame({"n": [10, 20]}), ConditionalStyle=te.ConditionalStyle("n", "gt", 15, fill="#FF6E76"))
+    assert te.Render(ruled).count('<td class="te-number" style="background:#FF6E76">20</td>') == 1
