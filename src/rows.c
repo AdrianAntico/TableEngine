@@ -2,6 +2,7 @@
 #include <R.h>
 #include <Rinternals.h>
 #include <R_ext/Altrep.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -456,10 +457,151 @@ static int te_skip_ws(const unsigned char *s, size_t n, size_t *i) {
   return *i < n;
 }
 
+/* Encoder and extractor scratch share one malloc pool. te_guard drains it
+   when the .Call returns and when Rf_error longjmps. Early te_xfree calls
+   only drop a buffer before the next scan step. */
+
+#define TE_MAGIC 0x54456E6753616665ULL
+
+typedef struct TePool TePool;
+
+typedef struct TeBlk {
+  uint64_t magic;
+  struct TeBlk *prev;
+  struct TeBlk *next;
+  TePool *pool;
+  size_t bytes;
+  size_t pad;
+} TeBlk;
+
+struct TePool {
+  TeBlk *head;
+  TePool *outer;
+};
+
+static TePool *te_current = NULL;
+static size_t te_live_blocks = 0;
+static size_t te_live_bytes = 0;
+static int te_unwinding = 0;
+
+static void te_xfree(void *p) {
+  TeBlk *h;
+  TePool *pool;
+  if (!p) return;
+  h = ((TeBlk *) p) - 1;
+  if (h->magic != TE_MAGIC) {
+    if (te_unwinding) return;
+    Rf_error("native balance");
+  }
+  pool = h->pool;
+  if (h->prev) h->prev->next = h->next;
+  else if (pool) pool->head = h->next;
+  if (h->next) h->next->prev = h->prev;
+  h->magic = 0;
+  te_live_blocks--;
+  te_live_bytes -= h->bytes;
+  free(h);
+}
+
+static void *te_xalloc(size_t bytes) {
+  TeBlk *h;
+  if (!te_current || bytes > SIZE_MAX - sizeof(TeBlk)) return NULL;
+  h = (TeBlk *) malloc(sizeof(TeBlk) + bytes);
+  if (!h) return NULL;
+  h->magic = TE_MAGIC;
+  h->prev = NULL;
+  h->next = te_current->head;
+  h->pool = te_current;
+  h->bytes = bytes;
+  h->pad = 0;
+  if (te_current->head) te_current->head->prev = h;
+  te_current->head = h;
+  te_live_blocks++;
+  te_live_bytes += bytes;
+  return (void *) (h + 1);
+}
+
+static void *te_xrealloc(void *p, size_t bytes) {
+  TeBlk *h, *g;
+  size_t old;
+  if (!p) return te_xalloc(bytes);
+  if (bytes > SIZE_MAX - sizeof(TeBlk)) return NULL;
+  h = ((TeBlk *) p) - 1;
+  if (h->magic != TE_MAGIC) {
+    if (te_unwinding) return NULL;
+    Rf_error("native balance");
+  }
+  old = h->bytes;
+  g = (TeBlk *) realloc(h, sizeof(TeBlk) + bytes);
+  if (!g) return NULL;
+  if (g != h) {
+    if (g->prev) g->prev->next = g;
+    else if (g->pool) g->pool->head = g;
+    if (g->next) g->next->prev = g;
+  }
+  te_live_bytes = te_live_bytes - old + bytes;
+  g->bytes = bytes;
+  return (void *) (g + 1);
+}
+
+static void te_pool_clean(void *data, Rboolean jump) {
+  TePool *pool = (TePool *) data;
+  (void) jump;
+  te_unwinding++;
+  while (pool->head) {
+    TeBlk *h = pool->head;
+    if (h->magic != TE_MAGIC) break;
+    te_xfree((void *) (h + 1));
+    if (pool->head == h) break;
+  }
+  te_unwinding--;
+  te_current = pool->outer;
+}
+
+typedef struct {
+  SEXP (*fn)(SEXP);
+  SEXP arg;
+} TeCall;
+
+static SEXP te_guard_body(void *data) {
+  TeCall *call = (TeCall *) data;
+  return call->fn(call->arg);
+}
+
+static SEXP te_guard(SEXP (*fn)(SEXP), SEXP arg) {
+  TePool pool;
+  TeCall call;
+  SEXP cont, out;
+  cont = PROTECT(R_MakeUnwindCont());
+  memset(&pool, 0, sizeof pool);
+  pool.outer = te_current;
+  te_current = &pool;
+  call.fn = fn;
+  call.arg = arg;
+  out = R_UnwindProtect(te_guard_body, &call, te_pool_clean, &pool, cont);
+  UNPROTECT(1);
+  return out;
+}
+
+SEXP te_native_balance(void) {
+  SEXP out = PROTECT(Rf_allocVector(REALSXP, 2));
+  SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
+  REAL(out)[0] = (double) te_live_blocks;
+  REAL(out)[1] = (double) te_live_bytes;
+  SET_STRING_ELT(names, 0, te_chr("blocks"));
+  SET_STRING_ELT(names, 1, te_chr("bytes"));
+  Rf_setAttrib(out, R_NamesSymbol, names);
+  UNPROTECT(2);
+  return out;
+}
+
 static int te_append(char **buf, size_t *len, size_t *cap, unsigned char c) {
-  if (*len + 1 >= *cap) {
-    size_t next = (*cap < 64) ? 64 : (*cap * 2);
-    char *grown = (char *) realloc(*buf, next);
+  if (*len == SIZE_MAX || *len + 1 >= *cap) {
+    size_t next;
+    char *grown;
+    if (*len == SIZE_MAX || *cap > SIZE_MAX / 2) return 0;
+    next = (*cap < 64) ? 64 : (*cap * 2);
+    grown = (char *) te_xrealloc(*buf, next);
     if (!grown) return 0;
     *buf = grown;
     *cap = next;
@@ -547,7 +689,7 @@ static int te_field_less(const char *a, const char *b) {
   return strcmp(a, b) < 0;
 }
 
-SEXP te_rows_json_array(SEXP rows) {
+static SEXP te_rows_json_body(SEXP rows) {
   SEXP data, fields, types, raws, reasons, id_type, id_raw, id_reason;
   char *buf = NULL;
   size_t len = 0, cap = 0;
@@ -560,14 +702,16 @@ SEXP te_rows_json_array(SEXP rows) {
   nfield = XLENGTH(fields);
   n = te_rows_length(rows);
   if (nfield < 1) Rf_error("FIELD_GRAIN");
-  names = (char **) calloc((size_t) nfield, sizeof(char *));
-  order = (int *) calloc((size_t) nfield, sizeof(int));
-  if (!names || !order) { free(names); free(order); Rf_error("SCHEMA: row"); }
+  if ((size_t) nfield > SIZE_MAX / sizeof(char *) || (size_t) nfield > SIZE_MAX / sizeof(int)) Rf_error("SCHEMA: row");
+  names = (char **) te_xalloc((size_t) nfield * sizeof(char *));
+  order = (int *) te_xalloc((size_t) nfield * sizeof(int));
+  if (!names || !order) Rf_error("SCHEMA: row");
   for (j = 0; j < nfield; j++) {
     const char *nm = te_chars(STRING_ELT(fields, j));
-    names[j] = (char *) malloc(strlen(nm) + 1);
+    size_t nlen = strlen(nm);
+    names[j] = (char *) te_xalloc(nlen + 1);
     if (!names[j]) Rf_error("SCHEMA: row");
-    memcpy(names[j], nm, strlen(nm) + 1);
+    memcpy(names[j], nm, nlen + 1);
     order[j] = (int) j;
   }
   for (j = 1; j < nfield; j++) {
@@ -605,13 +749,13 @@ SEXP te_rows_json_array(SEXP rows) {
   {
     SEXP out = PROTECT(Rf_mkCharLenCE(buf ? buf : "", (int) len, CE_UTF8));
     SEXP wrapped = PROTECT(Rf_ScalarString(out));
-    for (j = 0; j < nfield; j++) free(names[j]);
-    free(names);
-    free(order);
-    free(buf);
     UNPROTECT(2);
     return wrapped;
   }
+}
+
+SEXP te_rows_json_array(SEXP rows) {
+  return te_guard(te_rows_json_body, rows);
 }
 
 static int te_hex(unsigned char c) {
@@ -751,17 +895,24 @@ static int te_parse_cell(Parse *p, int field_at, int is_id) {
 
 static int te_field_index(Parse *p, const char *name, int *is_new) {
   int j;
+  char **grown;
+  char *copy;
+  size_t nlen;
   *is_new = 0;
   for (j = 0; j < p->nfield; j++) {
     if (strcmp(p->names[j], name) == 0) return j;
   }
   if (p->fill || p->nrows > 0) return -1;
   *is_new = 1;
-  p->names = (char **) realloc(p->names, (size_t) (p->nfield + 1) * sizeof(char *));
-  if (!p->names) return -1;
-  p->names[p->nfield] = (char *) malloc(strlen(name) + 1);
-  if (!p->names[p->nfield]) return -1;
-  memcpy(p->names[p->nfield], name, strlen(name) + 1);
+  if ((size_t) p->nfield >= SIZE_MAX / sizeof(char *) - 1) return -1;
+  grown = (char **) te_xrealloc(p->names, (size_t) (p->nfield + 1) * sizeof(char *));
+  if (!grown) return -1;
+  p->names = grown;
+  nlen = strlen(name);
+  copy = (char *) te_xalloc(nlen + 1);
+  if (!copy) return -1;
+  memcpy(copy, name, nlen + 1);
+  p->names[p->nfield] = copy;
   return p->nfield++;
 }
 
@@ -814,11 +965,15 @@ static int te_parse_row(Parse *p) {
 
 static void te_free_names(Parse *p) {
   int j;
-  for (j = 0; j < p->nfield; j++) free(p->names[j]);
-  free(p->names);
-  p->names = NULL;
-  free(p->decode);
+  if (p->names) {
+    for (j = 0; j < p->nfield; j++) te_xfree(p->names[j]);
+    te_xfree(p->names);
+    p->names = NULL;
+  }
+  te_xfree(p->decode);
   p->decode = NULL;
+  p->decode_len = 0;
+  p->decode_cap = 0;
 }
 
 static int te_count_array(Parse *p) {
@@ -894,8 +1049,10 @@ static SEXP te_try_array(const unsigned char *s, size_t n, size_t *i) {
   fill.i = start;
   fill.nrows = count.nrows;
   fill.nfield = count.nfield;
-  fill.names = count.names;
+  fill.names = count.names; /* count owns this table; do not free it from fill */
   if (!te_fill_array(&fill)) {
+    te_xfree(fill.decode);
+    fill.decode = NULL;
     te_free_names(&count);
     return R_NilValue;
   }
@@ -911,11 +1068,13 @@ static SEXP te_try_array(const unsigned char *s, size_t n, size_t *i) {
   SET_VECTOR_ELT(data, TE_REASONS, fill.reasons);
   SET_VECTOR_ELT(data, TE_ID_REASON, fill.id_reason);
   UNPROTECT(8); /* fill's 7 plus key. store holds the vectors. */
+  te_xfree(fill.decode);
+  fill.decode = NULL;
   te_free_names(&count);
   return store;
 }
 
-SEXP te_extract_uniform_rows(SEXP text) {
+static SEXP te_extract_impl(SEXP text) {
   const unsigned char *s;
   size_t n, i;
   int spans_n = 0, spans_cap = 0, k;
@@ -937,10 +1096,12 @@ SEXP te_extract_uniform_rows(SEXP text) {
       size_t dlen = 0, dcap = 0;
       int is_rows;
       if (!te_parse_string(s, n, &after, &decoded, &dlen, &dcap, 1)) {
-        free(decoded); free(starts); free(ends); UNPROTECT(1); return R_NilValue;
+        te_xfree(decoded);
+        UNPROTECT(1);
+        return R_NilValue;
       }
       is_rows = decoded && strcmp(decoded, "rows") == 0;
-      free(decoded);
+      te_xfree(decoded);
       if (is_rows) {
         size_t j = after;
         if (te_skip_ws(s, n, &j) && s[j] == ':') {
@@ -951,9 +1112,23 @@ SEXP te_extract_uniform_rows(SEXP text) {
             if (store != R_NilValue) {
               SEXP grown;
               if (spans_n == spans_cap) {
-                spans_cap = spans_cap == 0 ? 4 : spans_cap * 2;
-                starts = (size_t *) realloc(starts, (size_t) spans_cap * sizeof(size_t));
-                ends = (size_t *) realloc(ends, (size_t) spans_cap * sizeof(size_t));
+                int next_cap = spans_cap == 0 ? 4 : spans_cap * 2;
+                size_t *grown_starts, *grown_ends;
+                if (spans_cap > INT_MAX / 2) {
+                  UNPROTECT(2);
+                  return R_NilValue;
+                }
+                grown_starts = (size_t *) te_xrealloc(starts, (size_t) next_cap * sizeof(size_t));
+                grown_ends = (size_t *) te_xrealloc(ends, (size_t) next_cap * sizeof(size_t));
+                if (!grown_starts || !grown_ends) {
+                  if (grown_starts) starts = grown_starts;
+                  if (grown_ends) ends = grown_ends;
+                  UNPROTECT(2);
+                  return R_NilValue;
+                }
+                starts = grown_starts;
+                ends = grown_ends;
+                spans_cap = next_cap;
               }
               starts[spans_n] = j;
               ends[spans_n] = end;
@@ -977,7 +1152,8 @@ SEXP te_extract_uniform_rows(SEXP text) {
     i++;
   }
   if (spans_n == 0) {
-    free(starts); free(ends); UNPROTECT(1); return R_NilValue;
+    UNPROTECT(1);
+    return R_NilValue;
   }
   cursor = 0;
   for (k = 0; k < spans_n; k++) {
@@ -986,23 +1162,27 @@ SEXP te_extract_uniform_rows(SEXP text) {
     int written = snprintf(marker, sizeof(marker), "[\"TIROWS%08d\"]", k + 1);
     for (m = cursor; m < starts[k]; m++) {
       if (!te_append(&shell, &shell_len, &shell_cap, s[m])) {
-        free(shell); free(starts); free(ends); UNPROTECT(1); return R_NilValue;
+        UNPROTECT(1);
+        return R_NilValue;
       }
     }
     for (m = 0; m < (size_t) written; m++) {
       if (!te_append(&shell, &shell_len, &shell_cap, (unsigned char) marker[m])) {
-        free(shell); free(starts); free(ends); UNPROTECT(1); return R_NilValue;
+        UNPROTECT(1);
+        return R_NilValue;
       }
     }
     cursor = ends[k];
   }
   for (i = cursor; i < n; i++) {
     if (!te_append(&shell, &shell_len, &shell_cap, s[i])) {
-      free(shell); free(starts); free(ends); UNPROTECT(1); return R_NilValue;
+      UNPROTECT(1);
+      return R_NilValue;
     }
   }
   if (!te_append(&shell, &shell_len, &shell_cap, 0)) {
-    free(shell); free(starts); free(ends); UNPROTECT(1); return R_NilValue;
+    UNPROTECT(1);
+    return R_NilValue;
   }
   out = PROTECT(Rf_allocVector(VECSXP, 2));
   names = PROTECT(Rf_allocVector(STRSXP, 2));
@@ -1011,7 +1191,10 @@ SEXP te_extract_uniform_rows(SEXP text) {
   SET_VECTOR_ELT(out, 0, Rf_mkString(shell));
   SET_VECTOR_ELT(out, 1, stores);
   Rf_setAttrib(out, R_NamesSymbol, names);
-  free(shell); free(starts); free(ends);
   UNPROTECT(3);
   return out;
+}
+
+SEXP te_extract_uniform_rows(SEXP text) {
+  return te_guard(te_extract_impl, text);
 }
