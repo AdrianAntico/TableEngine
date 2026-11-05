@@ -19,6 +19,8 @@ SEXP te_rows_json_array(SEXP);
 SEXP te_extract_uniform_rows(SEXP);
 SEXP te_native_balance(void);
 SEXP te_native_fail_next(SEXP);
+SEXP te_html_simple(SEXP, SEXP, SEXP);
+SEXP te_html_join(SEXP);
 void te_rows_init(DllInfo *dll);
 
 static const R_CallMethodDef CallEntries[] = {
@@ -39,6 +41,8 @@ static const R_CallMethodDef CallEntries[] = {
   {"te_extract_uniform_rows", (DL_FUNC) &te_extract_uniform_rows, 1},
   {"te_native_balance", (DL_FUNC) &te_native_balance, 0},
   {"te_native_fail_next", (DL_FUNC) &te_native_fail_next, 1},
+  {"te_html_simple", (DL_FUNC) &te_html_simple, 3},
+  {"te_html_join", (DL_FUNC) &te_html_join, 1},
   {NULL, NULL, 0}
 };
 

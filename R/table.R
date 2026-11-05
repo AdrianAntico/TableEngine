@@ -659,7 +659,8 @@ Theme <- function(name="nocturne", extends=.te_unset, TitleStyle=.te_unset, Text
   names <- names(frame)
   columns <- setNames(lapply(names, function(name) .te_values(frame[[name]])), names)
   types <- setNames(lapply(names, function(name) .te_kind(frame[[name]])), names)
-  list(columns=columns, types=types, order=as.list(names))
+  # `native` is copied here, shared by a style-only Update, and omitted from Save.
+  list(columns=columns, types=types, order=as.list(names), native=data.table::copy(frame))
 }
 .te_styles_of <- function(items) {
   if (identical(items, .te_unset)) return(list())
@@ -793,12 +794,14 @@ Theme <- function(name="nocturne", extends=.te_unset, TitleStyle=.te_unset, Text
   payload <- list(columns=encoded, order=as.list(order), suppressed=if (length(suppressed)) suppressed else .te_empty(), types=types)
   digest::digest(charToRaw(enc2utf8(.te_json(payload))), algo="sha256", serialize=FALSE)
 }
-.te_finish <- function(columns, types, order, suppressed, presentation, authoring, values_digest=NULL) {
+.te_finish <- function(columns, types, order, suppressed, presentation, authoring, values_digest=NULL, native=NULL) {
   order <- as.list(order)
   if (!length(suppressed)) suppressed <- .te_empty()
   .te_check_columns(presentation, unlist(order, use.names=FALSE))
   if (is.null(values_digest)) values_digest <- .te_digest(columns, order, suppressed, types)
-  list(constructor="Table", contract="tableengine.table", version="1", columns=columns, order=order, types=types, suppressed=suppressed, presentation=presentation, authoring=authoring, values_digest=values_digest)
+  out <- list(constructor="Table", contract="tableengine.table", version="1", columns=columns, order=order, types=types, suppressed=suppressed, presentation=presentation, authoring=authoring, values_digest=values_digest)
+  if (!is.null(native)) out$native <- native
+  out
 }
 .te_notes <- function(style) {
   if (identical(style, .te_unset) || is.null(style)) return(list())
@@ -846,7 +849,7 @@ Table <- function(data, Theme="nocturne", title=NULL, subtitle=NULL, caption=NUL
     presentation$FootnoteStyle <- lapply(seq_along(footnotes), function(index) list(text=footnotes[[index]], marker=as.character(index), marker_supplied=FALSE))
   } else presentation$FootnoteStyle <- .te_notes(FootnoteStyle)
   payload <- .te_payload(frame)
-  .te_finish(payload$columns, payload$types, payload$order, .te_empty(), presentation, .te_authoring_document(frame, Authoring))
+  .te_finish(payload$columns, payload$types, payload$order, .te_empty(), presentation, .te_authoring_document(frame, Authoring), native=payload$native)
 }
 .te_resolve_theme <- function(value) if (is.list(value)) value else Theme(value)
 .te_clear <- function(name) {
@@ -863,6 +866,7 @@ Update <- function(table, data=.te_unset, Theme=.te_unset, title=.te_unset, subt
   order <- table$order
   suppressed <- table$suppressed
   authoring <- table$authoring
+  native <- table$native
   if (!identical(data, .te_unset)) {
     if (!is.null(authoring)) stop("AUTHORING_DATA", call.=FALSE)
     payload <- .te_payload(.te_frame(data))
@@ -870,6 +874,7 @@ Update <- function(table, data=.te_unset, Theme=.te_unset, title=.te_unset, subt
     types <- payload$types
     order <- payload$order
     suppressed <- .te_empty()
+    native <- payload$native
   }
   if (!identical(Theme, .te_unset)) presentation <- .te_put(presentation, "theme", .te_resolve_theme(Theme))
   if (!identical(title, .te_unset)) presentation <- .te_put(presentation, "title", title)
@@ -892,7 +897,7 @@ Update <- function(table, data=.te_unset, Theme=.te_unset, title=.te_unset, subt
   }
   if (!identical(FootnoteStyle, .te_unset)) presentation$FootnoteStyle <- if (is.null(FootnoteStyle)) list() else .te_notes(FootnoteStyle)
   kept <- if (identical(data, .te_unset)) table$values_digest else NULL
-  .te_finish(columns, types, order, suppressed, presentation, authoring, kept)
+  .te_finish(columns, types, order, suppressed, presentation, authoring, kept, native)
 }
 authoring_document <- function(table) {
   if (!is.list(table) || is.null(table$authoring)) stop("AUTHORING_REQUIRED", call.=FALSE)
@@ -1103,67 +1108,9 @@ Render <- function(table) {
   title <- if (!is.null(title_style$text)) title_style$text else presentation$title
   subtitle <- if (!is.null(title_style$subtext)) title_style$subtext else presentation$subtitle
   columns <- unlist(table$order, use.names=FALSE)
-  nrow <- length(table$columns[[columns[[1]]]])
   header_all <- presentation$HeaderStyle[["*"]]
   if (is.null(header_all)) header_all <- .te_empty()
-  body <- character(nrow)
-  for (row_index in seq_len(nrow)) {
-    cells <- character()
-    for (column in columns) {
-      value <- table$columns[[column]][[row_index]]
-      hidden <- column %in% names(table$suppressed) && row_index %in% unlist(table$suppressed[[column]])
-      text <- if (hidden) "suppressed" else .te_cell_text(table, column, row_index, value)
-      classes <- if (table$types[[column]] %in% c("integer", "number")) "te-number" else character()
-      styles <- character()
-      mark_styles <- character()
-      column_style <- presentation$ColumnStyle[[column]]
-      if (is.null(column_style)) column_style <- .te_empty()
-      if (!is.null(column_style$width)) styles <- c(styles, paste0("width:", column_style$width, "px;min-width:", column_style$width, "px"))
-      if (!is.null(column_style$fontSize)) styles <- c(styles, paste0("font-size:", column_style$fontSize, "px"))
-      if (!is.null(column_style$fontFamily)) styles <- c(styles, paste0("font-family:", column_style$fontFamily))
-      if (!is.null(column_style$align)) styles <- c(styles, paste0("text-align:", column_style$align))
-      if (!is.null(column_style$color)) styles <- c(styles, paste0("color:", column_style$color))
-      hierarchy <- presentation$HierarchyStyle
-      if (!hidden && !is.null(hierarchy) && identical(column, columns[[1]])) {
-        depth <- table$columns[[hierarchy$column]][[row_index]]
-        if (is.numeric(depth) && !is.na(depth) && depth >= 0 && depth == as.integer(depth)) {
-          styles <- c(styles, paste0("padding-left:", 12 + as.integer(depth) * 20, "px"))
-          if (as.integer(depth) > 0L) styles <- c(styles, "box-shadow:inset 3px 0 0 var(--te-emphasis)")
-        }
-      }
-      cell_style <- presentation$CellStyle[[paste0(row_index, ":", column)]]
-      note <- NULL
-      if (!is.null(cell_style)) {
-        if (!is.null(cell_style$fill)) styles <- c(styles, paste0("background:", cell_style$fill))
-        if (!is.null(cell_style$color)) styles <- c(styles, paste0("color:", cell_style$color))
-        note <- cell_style$note
-      }
-      if (!hidden) {
-        for (rule in presentation$ConditionalStyle) {
-          if (!identical(rule$column, column)) next
-          if (isTRUE(.te_match(value, rule$comparison, rule$value))) {
-            if (!is.null(rule$fill)) mark_styles <- c(mark_styles, paste0("background:", rule$fill))
-            if (!is.null(rule$color)) mark_styles <- c(mark_styles, paste0("color:", rule$color))
-          }
-        }
-      }
-      style_attr <- if (length(styles)) paste0(' style="', paste(styles, collapse=";"), '"') else ""
-      if (hidden) {
-        classes <- c(classes, "te-suppressed")
-        cells <- c(cells, paste0("<td class=\"", paste(classes, collapse=" "), "\"", style_attr, " data-suppressed=\"true\">", .te_escape(text), "</td>"))
-      } else if (is.null(text)) {
-        classes <- c(classes, "te-missing")
-        cells <- c(cells, paste0("<td class=\"", paste(classes, collapse=" "), "\"", style_attr, " data-missing=\"true\" aria-label=\"missing\"></td>"))
-      } else {
-        class_attr <- if (length(classes)) paste0(" class=\"", paste(classes, collapse=" "), "\"") else ""
-        shown <- .te_escape(text)
-        if (length(mark_styles)) shown <- paste0("<span class=\"te-mark\" style=\"", paste(mark_styles, collapse=";"), "\">", shown, "</span>")
-        note_html <- if (!is.null(note)) paste0("<span class=\"te-note\">", .te_escape(note), "</span>") else ""
-        cells <- c(cells, paste0("<td", class_attr, style_attr, ">", shown, note_html, "</td>"))
-      }
-    }
-    body[[row_index]] <- paste0("<tr>", paste(cells, collapse=""), "</tr>")
-  }
+  body_html <- .te_body(table)
   heads <- character()
   for (index in seq_along(columns)) {
     column <- columns[[index]]
@@ -1255,7 +1202,7 @@ Render <- function(table) {
   title_html <- if (!is.null(title)) paste0("<h1 class=\"te-title\"", title_attr, ">", .te_escape(title), "</h1>") else ""
   subtitle_html <- if (!is.null(subtitle)) paste0("<p class=\"te-subtitle\">", .te_escape(subtitle), "</p>") else ""
   footnote_html <- if (length(notes)) paste0("<ol class=\"te-footnotes\">", paste(notes, collapse=""), "</ol>") else ""
-  paste0("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>", .te_escape(caption), "</title>\n<style>", .te_css(tokens, presentation$density), "</style>\n</head>\n<body>\n<main class=\"te-wrap\" data-theme=\"", .te_escape(tokens$name), "\" data-design-commit=\"", tokens$design_commit, "\">\n", title_html, subtitle_html, annotations, "\n<div class=\"te-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"", .te_escape(caption), "\">\n<table class=\"te-table\">\n<caption>", .te_escape(caption), "</caption>\n", head_html, "\n<tbody>", paste(body, collapse=""), "</tbody>\n</table>\n</div>\n", footnote_html, "\n</main>\n<script>\ndocument.addEventListener('keydown', function (event) {\n  var keys = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'];\n  if (keys.indexOf(event.key) < 0) return;\n  var cell = document.activeElement;\n  var grid = document.querySelector('.te-table');\n  if (!grid) return;\n  if (!cell || (cell.tagName !== 'TD' && cell.tagName !== 'TH')) {\n    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {\n      var enter = grid.querySelector('th,td');\n      if (enter) { enter.tabIndex = 0; enter.focus(); event.preventDefault(); }\n    }\n    return;\n  }\n  function rowAt(row, direction) {\n    var sibling = direction < 0 ? row.previousElementSibling : row.nextElementSibling;\n    if (sibling && sibling.children && sibling.children.length) return sibling;\n    var section = row.parentNode;\n    var next = direction < 0 ? section.previousElementSibling : section.nextElementSibling;\n    while (next && next.tagName !== 'THEAD' && next.tagName !== 'TBODY') next = direction < 0 ? next.previousElementSibling : next.nextElementSibling;\n    if (!next) return null;\n    var landed = direction < 0 ? next.lastElementChild : next.firstElementChild;\n    return landed && landed.children && landed.children.length ? landed : null;\n  }\n  var row = cell.parentNode, cells = Array.prototype.slice.call(row.children), index = cells.indexOf(cell);\n  var colAttr = cell.getAttribute('data-col');\n  var col = colAttr === null ? index : Number(colAttr);\n  function cover(targetRow, column) {\n    var nodes = targetRow.children;\n    for (var i = 0; i < nodes.length; i++) {\n      var startAttr = nodes[i].getAttribute('data-col');\n      var start = startAttr === null ? i : Number(startAttr);\n      var spanAttr = nodes[i].getAttribute('colspan');\n      var span = spanAttr === null ? 1 : Number(spanAttr);\n      if (column >= start && column < start + span) return nodes[i];\n    }\n    return null;\n  }\n  var target = null;\n  if (event.key === 'ArrowLeft') target = cells[index - 1];\n  if (event.key === 'ArrowRight') target = cells[index + 1];\n  if (event.key === 'Home') target = cells[0];\n  if (event.key === 'End') target = cells[cells.length - 1];\n  if (event.key === 'ArrowUp') { var up = rowAt(row, -1); if (up) target = cover(up, col); }\n  if (event.key === 'ArrowDown') { var down = rowAt(row, 1); if (down) target = cover(down, col); }\n  if (target) {\n    target.tabIndex = 0; target.focus();\n    var scroller = target.closest('.te-scroll');\n    if (scroller) {\n      var cellBox = target.getBoundingClientRect();\n      var box = scroller.getBoundingClientRect();\n      if (cellBox.right > box.right) scroller.scrollLeft += cellBox.right - box.right + 8;\n      if (cellBox.left < box.left) scroller.scrollLeft -= box.left - cellBox.left + 8;\n    }\n    event.preventDefault();\n  }\n});\n</script>\n</body>\n</html>\n")
+  paste0("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>", .te_escape(caption), "</title>\n<style>", .te_css(tokens, presentation$density), "</style>\n</head>\n<body>\n<main class=\"te-wrap\" data-theme=\"", .te_escape(tokens$name), "\" data-design-commit=\"", tokens$design_commit, "\">\n", title_html, subtitle_html, annotations, "\n<div class=\"te-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"", .te_escape(caption), "\">\n<table class=\"te-table\">\n<caption>", .te_escape(caption), "</caption>\n", head_html, "\n<tbody>", body_html, "</tbody>\n</table>\n</div>\n", footnote_html, "\n</main>\n<script>\ndocument.addEventListener('keydown', function (event) {\n  var keys = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'];\n  if (keys.indexOf(event.key) < 0) return;\n  var cell = document.activeElement;\n  var grid = document.querySelector('.te-table');\n  if (!grid) return;\n  if (!cell || (cell.tagName !== 'TD' && cell.tagName !== 'TH')) {\n    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {\n      var enter = grid.querySelector('th,td');\n      if (enter) { enter.tabIndex = 0; enter.focus(); event.preventDefault(); }\n    }\n    return;\n  }\n  function rowAt(row, direction) {\n    var sibling = direction < 0 ? row.previousElementSibling : row.nextElementSibling;\n    if (sibling && sibling.children && sibling.children.length) return sibling;\n    var section = row.parentNode;\n    var next = direction < 0 ? section.previousElementSibling : section.nextElementSibling;\n    while (next && next.tagName !== 'THEAD' && next.tagName !== 'TBODY') next = direction < 0 ? next.previousElementSibling : next.nextElementSibling;\n    if (!next) return null;\n    var landed = direction < 0 ? next.lastElementChild : next.firstElementChild;\n    return landed && landed.children && landed.children.length ? landed : null;\n  }\n  var row = cell.parentNode, cells = Array.prototype.slice.call(row.children), index = cells.indexOf(cell);\n  var colAttr = cell.getAttribute('data-col');\n  var col = colAttr === null ? index : Number(colAttr);\n  function cover(targetRow, column) {\n    var nodes = targetRow.children;\n    for (var i = 0; i < nodes.length; i++) {\n      var startAttr = nodes[i].getAttribute('data-col');\n      var start = startAttr === null ? i : Number(startAttr);\n      var spanAttr = nodes[i].getAttribute('colspan');\n      var span = spanAttr === null ? 1 : Number(spanAttr);\n      if (column >= start && column < start + span) return nodes[i];\n    }\n    return null;\n  }\n  var target = null;\n  if (event.key === 'ArrowLeft') target = cells[index - 1];\n  if (event.key === 'ArrowRight') target = cells[index + 1];\n  if (event.key === 'Home') target = cells[0];\n  if (event.key === 'End') target = cells[cells.length - 1];\n  if (event.key === 'ArrowUp') { var up = rowAt(row, -1); if (up) target = cover(up, col); }\n  if (event.key === 'ArrowDown') { var down = rowAt(row, 1); if (down) target = cover(down, col); }\n  if (target) {\n    target.tabIndex = 0; target.focus();\n    var scroller = target.closest('.te-scroll');\n    if (scroller) {\n      var cellBox = target.getBoundingClientRect();\n      var box = scroller.getBoundingClientRect();\n      if (cellBox.right > box.right) scroller.scrollLeft += cellBox.right - box.right + 8;\n      if (cellBox.left < box.left) scroller.scrollLeft -= box.left - cellBox.left + 8;\n    }\n    event.preventDefault();\n  }\n});\n</script>\n</body>\n</html>\n")
 }
 .te_canonical <- function(table) {
   payload <- list(authoring=table$authoring, columns=table$columns, contract="tableengine.table", order=as.list(table$order), presentation=table$presentation, suppressed=if (length(table$suppressed)) table$suppressed else .te_empty(), types=table$types, version="1")

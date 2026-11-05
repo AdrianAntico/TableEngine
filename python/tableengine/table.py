@@ -845,6 +845,18 @@ def _frame_payload(frame):
     return columns, types, list(frame.columns)
 
 
+def _own_frame(frame):
+    """Admission snapshot. Arrow rebuilds an owned frame; clone() would share buffers.
+
+    Canonical JSON does not include it. A style-only Update keeps this object.
+    It is replaced only when the columns are replaced.
+    """
+    owned = pl.from_arrow(frame.to_arrow())
+    if isinstance(owned, pl.Series):
+        owned = owned.to_frame()
+    return owned
+
+
 def _styles_of(items):
     if items is _UNSET:
         return []
@@ -1009,11 +1021,11 @@ def _digest(columns, order, suppressed, types):
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
-def _finish(columns, types, order, suppressed, presentation, authoring, values_digest=None):
+def _finish(columns, types, order, suppressed, presentation, authoring, values_digest=None, native=None):
     _check_columns(presentation, order)
     if values_digest is None:
         values_digest = _digest(columns, order, suppressed, types)
-    return {
+    finished = {
         "constructor": "Table",
         "contract": "tableengine.table",
         "version": "1",
@@ -1025,6 +1037,9 @@ def _finish(columns, types, order, suppressed, presentation, authoring, values_d
         "authoring": authoring,
         "values_digest": values_digest,
     }
+    if native is not None:
+        finished["native"] = native
+    return finished
 
 
 def _prepare_notes(notes):
@@ -1074,7 +1089,8 @@ def Table(data, Theme="nocturne", title=None, subtitle=None, caption=None, densi
         presentation["FootnoteStyle"] = [{"text": item, "marker": str(index + 1), "marker_supplied": False} for index, item in enumerate(footnotes)]
     else:
         presentation["FootnoteStyle"] = _footnotes_from(FootnoteStyle)
-    return _finish(*_frame_payload(frame), {}, presentation, _authoring_document(frame, Authoring))
+    columns, types, order = _frame_payload(frame)
+    return _finish(columns, types, order, {}, presentation, _authoring_document(frame, Authoring), native=_own_frame(frame))
 
 
 def Update(table, data=_UNSET, Theme=_UNSET, title=_UNSET, subtitle=_UNSET, caption=_UNSET, density=_UNSET, TitleStyle=_UNSET, TextStyle=_UNSET, ColumnStyle=_UNSET, HeaderPath=_UNSET, HeaderStyle=_UNSET, CellStyle=_UNSET, ConditionalStyle=_UNSET, FootnoteStyle=_UNSET, AnnotationStyle=_UNSET, UncertaintyStyle=_UNSET, HierarchyStyle=_UNSET):
@@ -1083,11 +1099,14 @@ def Update(table, data=_UNSET, Theme=_UNSET, title=_UNSET, subtitle=_UNSET, capt
     presentation = json.loads(json.dumps(table["presentation"]))
     columns, types, order, suppressed = table["columns"], table["types"], list(table["order"]), json.loads(json.dumps(table["suppressed"]))
     authoring = table["authoring"]
+    native = table.get("native")
     if data is not _UNSET:
         if authoring is not None:
             raise TableError("AUTHORING_DATA")
-        columns, types, order = _frame_payload(_as_frame(data))
+        frame = _as_frame(data)
+        columns, types, order = _frame_payload(frame)
         suppressed = {}
+        native = _own_frame(frame)
     if Theme is not _UNSET:
         presentation["theme"] = _blank_presentation(Theme)["theme"]
     if title is not _UNSET:
@@ -1122,7 +1141,7 @@ def Update(table, data=_UNSET, Theme=_UNSET, title=_UNSET, subtitle=_UNSET, capt
     if FootnoteStyle is not _UNSET:
         presentation["FootnoteStyle"] = [] if FootnoteStyle is None else _footnotes_from(FootnoteStyle)
     kept = table["values_digest"] if data is _UNSET else None
-    return _finish(columns, types, order, suppressed, presentation, authoring, kept)
+    return _finish(columns, types, order, suppressed, presentation, authoring, kept, native)
 
 
 def authoring_document(table):
@@ -1403,6 +1422,384 @@ table.te-table {{ border-collapse: collapse; width: max-content; min-width: 100%
 }}"""
 
 
+_HTML_ESCAPES = (("&", "&amp;"), ("<", "&lt;"), (">", "&gt;"), ('"', "&quot;"), ("'", "&#x27;"))
+
+
+def _escape_series(series):
+    """Same replacements as html.escape(quote=True), in the same order. Nulls stay null."""
+    if series.dtype == pl.Null:
+        return series
+    out = series.cast(pl.String)
+    for old, new in _HTML_ESCAPES:
+        out = out.str.replace_all(old, new, literal=True)
+    return out
+
+
+def _escape_column(values):
+    """Match html.escape, including apostrophes as &#x27;."""
+    if not values:
+        return []
+    series = pl.Series("t", values)
+    if series.dtype == pl.Null:
+        return [None] * len(values)
+    return _escape_series(series).to_list()
+
+
+def _native_cells(text, numeric, style_attr):
+    if numeric:
+        missing = f'<td class="te-number te-missing"{style_attr} data-missing="true" aria-label="missing"></td>'
+        prefix = f'<td class="te-number"{style_attr}>'
+    else:
+        missing = f'<td class="te-missing"{style_attr} data-missing="true" aria-label="missing"></td>'
+        prefix = f"<td{style_attr}>"
+    escaped = _escape_series(text)
+    return escaped.to_frame("t").select(
+        pl.when(pl.col("t").is_null())
+        .then(pl.lit(missing))
+        .otherwise(pl.concat_str([pl.lit(prefix), pl.col("t"), pl.lit("</td>")]))
+        .alias("c")
+    ).to_series()
+
+
+def _join_series(cell_columns):
+    count = cell_columns[0].len() if cell_columns else 0
+    if not count:
+        return ""
+    renamed = [column.alias(f"c{index}") for index, column in enumerate(cell_columns)]
+    pieces = [pl.lit("<tr>")]
+    pieces.extend(pl.col(column.name) for column in renamed)
+    pieces.append(pl.lit("</tr>"))
+    rows = pl.DataFrame(renamed).select(pl.concat_str(pieces).alias("r")).to_series()
+    chunk = 65536
+    parts = []
+    for start in range(0, count, chunk):
+        parts.append("".join(rows.slice(start, min(chunk, count - start)).to_list()))
+    return "".join(parts)
+
+
+def _native_fast_body(table, columns, count):
+    """Plain integer and string snapshots. One Polars pass per column, then a row join.
+
+    Returns None when any column needs the portable formatter: numbers, dates,
+    logicals, styled numeric text, rules, hierarchy, notes, or suppression.
+    Removing ``native`` must render the same bytes from ``columns``.
+    """
+    native = table.get("native")
+    if native is None or getattr(native, "height", None) != count:
+        return None
+    presentation = table["presentation"]
+    if (
+        presentation.get("ConditionalStyle")
+        or presentation.get("CellStyle")
+        or presentation.get("HierarchyStyle")
+        or presentation.get("UncertaintyStyle")
+        or table.get("suppressed")
+    ):
+        return None
+    prepared = []
+    for column in columns:
+        kind = table["types"][column]
+        style = presentation.get("ColumnStyle", {}).get(column) or {}
+        if style.get("date") is True:
+            return None
+        if kind in ("integer", "number") and any(key in style for key in ("digits", "percent", "scientific", "currency", "grouping")):
+            return None
+        if column not in native.columns:
+            return None
+        series = native.get_column(column)
+        if kind == "integer" and series.dtype.is_integer():
+            text = series.cast(pl.String)
+            numeric = True
+        elif kind == "character" and series.dtype in (pl.String, pl.Utf8):
+            text = series
+            numeric = False
+        else:
+            return None
+        base = _style_base(style)
+        prepared.append(_native_cells(text, numeric, f' style="{base}"' if base else ""))
+    return _join_series(prepared)
+
+
+def _comparison_series(table, column, values, kind):
+    """Integer and Float64 snapshots compare without a Python element loop.
+
+    Float32 and other numeric storage stay on the portable values. Those values
+    were already widened by admission, and a narrower native comparison would
+    not match that contract. Open and project_authoring have no snapshot.
+    """
+    native = table.get("native")
+    if native is not None and column in getattr(native, "columns", ()):
+        series = native.get_column(column)
+        if kind == "integer" and series.dtype.is_integer():
+            return series
+        if kind == "number" and series.dtype == pl.Float64:
+            return series
+    return pl.Series("v", values)
+
+
+def _reject_unordered(series, comparison, expected):
+    """Polars compares some mismatched types to null. Python raises TypeError."""
+    sample = series.drop_nulls()
+    if sample.len() == 0:
+        return
+    value = sample.head(1).to_list()[0]
+    try:
+        if comparison == "between":
+            expected[0] <= value <= expected[1]
+        elif comparison == "gt":
+            value > expected
+        elif comparison == "gte":
+            value >= expected
+        elif comparison == "lt":
+            value < expected
+        else:
+            value <= expected
+    except TypeError as exc:
+        raise TableError("CONDITIONAL_COMPARISON") from exc
+
+
+def _rule_mask(table, column, values, kind, comparison, expected):
+    count = len(values)
+    if not count or kind == "logical":
+        return [False] * count
+    try:
+        series = _comparison_series(table, column, values, kind)
+    except Exception as exc:
+        raise TableError("CONDITIONAL_COMPARISON") from exc
+    if series.dtype == pl.Boolean:
+        return [False] * count
+    try:
+        if comparison == "between":
+            hit = (series >= expected[0]) & (series <= expected[1])
+        elif comparison == "gt":
+            hit = series > expected
+        elif comparison == "gte":
+            hit = series >= expected
+        elif comparison == "lt":
+            hit = series < expected
+        elif comparison == "lte":
+            hit = series <= expected
+        elif comparison == "eq":
+            hit = series == expected
+        elif comparison == "neq":
+            hit = series != expected
+        else:
+            raise TableError("CONDITIONAL_COMPARISON")
+        if comparison not in ("eq", "neq"):
+            _reject_unordered(series, comparison, expected)
+    except TableError:
+        raise
+    except Exception as exc:
+        if comparison not in ("eq", "neq"):
+            raise TableError("CONDITIONAL_COMPARISON") from exc
+        mask = []
+        for value in values:
+            if value is None or isinstance(value, bool):
+                mask.append(False)
+                continue
+            try:
+                equal = value == expected
+            except Exception as inner:
+                raise TableError("CONDITIONAL_COMPARISON") from inner
+            mask.append(bool(equal) if comparison == "eq" else not bool(equal))
+        return mask
+    return hit.fill_null(False).to_list()
+
+
+def _format_plain(values, kind):
+    if kind == "integer":
+        out = []
+        for value in values:
+            if value is None:
+                out.append(None)
+            elif isinstance(value, int) and not isinstance(value, bool):
+                out.append(str(value))
+            else:
+                out.append(_display_number(value, {}))
+        return out
+    if kind == "number":
+        out = []
+        for value in values:
+            if value is None:
+                out.append(None)
+            else:
+                number = float(value)
+                out.append("0" if number == 0.0 else format(number, ".12g"))
+        return out
+    if kind == "logical":
+        return [None if value is None else ("TRUE" if value else "FALSE") for value in values]
+    return [None if value is None else value if isinstance(value, str) else str(value) for value in values]
+
+
+def _column_text(table, column, columns):
+    values = columns[column]
+    style = table["presentation"]["ColumnStyle"].get(column) or {}
+    kind = table["types"][column]
+    if style.get("date") is True and all(value is None or isinstance(value, str) for value in values):
+        return [None if value is None else value.split("T", 1)[0] for value in values]
+    numeric = kind in ("integer", "number")
+    if numeric and any(key in style for key in ("digits", "percent", "scientific", "currency", "grouping")):
+        return [None if value is None else _display_number(value, style) for value in values]
+    uncertainty = table["presentation"]["UncertaintyStyle"]
+    if uncertainty and column == uncertainty["estimate"] and numeric:
+        lower = columns[uncertainty["lower"]]
+        upper = columns[uncertainty["upper"]]
+        digits = uncertainty.get("digits")
+        rule = {"digits": digits} if digits is not None else {}
+        out = []
+        for value, low, high in zip(values, lower, upper):
+            if value is None:
+                out.append(None)
+            elif low is None or high is None:
+                out.append(_display_number(value, rule))
+            else:
+                out.append(f"{_display_number(value, rule)} ({_display_number(low, rule)}, {_display_number(high, rule)})")
+        return out
+    if uncertainty and column in (uncertainty["lower"], uncertainty["upper"]) and numeric and uncertainty.get("digits") is not None:
+        rule = {"digits": uncertainty["digits"]}
+        return [None if value is None else _display_number(value, rule) for value in values]
+    return _format_plain(values, kind)
+
+
+def _style_base(style):
+    bits = []
+    if style.get("width"):
+        bits.append(f"width:{style['width']}px;min-width:{style['width']}px")
+    if style.get("fontSize"):
+        bits.append(f"font-size:{style['fontSize']}px")
+    if style.get("fontFamily"):
+        bits.append(f"font-family:{style['fontFamily']}")
+    if style.get("align"):
+        bits.append(f"text-align:{style['align']}")
+    if style.get("color"):
+        bits.append(f"color:{style['color']}")
+    return ";".join(bits)
+
+
+def _append_piece(current, piece):
+    if not piece:
+        return current
+    return f"{current};{piece}" if current else piece
+
+
+def _column_cells(table, column, columns, hidden, first):
+    kind = table["types"][column]
+    numeric = kind in ("integer", "number")
+    presentation = table["presentation"]
+    style = presentation["ColumnStyle"].get(column) or {}
+    values = columns[column]
+    text = _column_text(table, column, columns)
+    if any(hidden):
+        text = list(text)
+        for index, flag in enumerate(hidden):
+            if flag:
+                text[index] = "suppressed"
+    escaped = _escape_column(text)
+    base = _style_base(style)
+    rules = [rule for rule in presentation["ConditionalStyle"] if rule.get("column") == column]
+    cell_hits = [cell for cell in presentation["CellStyle"].values() if cell.get("column") == column]
+    hierarchy = presentation["HierarchyStyle"]
+    hierarchical = bool(first and hierarchy)
+    if not any(hidden) and not rules and not cell_hits and not hierarchical:
+        style_attr = f' style="{base}"' if base else ""
+        if numeric:
+            missing = f'<td class="te-number te-missing"{style_attr} data-missing="true" aria-label="missing"></td>'
+            prefix = f'<td class="te-number"{style_attr}>'
+        else:
+            missing = f'<td class="te-missing"{style_attr} data-missing="true" aria-label="missing"></td>'
+            prefix = f"<td{style_attr}>"
+        return [missing if value is None else prefix + value + "</td>" for value in escaped]
+    count = len(values)
+    style_body = [base] * count
+    if hierarchical:
+        for index, depth in enumerate(columns[hierarchy["column"]]):
+            if hidden[index] or isinstance(depth, bool) or not isinstance(depth, int) or depth < 0:
+                continue
+            piece = f"padding-left:{12 + depth * 20}px"
+            if depth:
+                piece = piece + ";box-shadow:inset 3px 0 0 var(--te-emphasis)"
+            style_body[index] = _append_piece(style_body[index], piece)
+    notes = [""] * count
+    for cell in cell_hits:
+        row = cell.get("row")
+        if not isinstance(row, int) or isinstance(row, bool) or row < 1 or row > count:
+            continue
+        index = row - 1
+        if cell.get("fill"):
+            style_body[index] = _append_piece(style_body[index], f"background:{cell['fill']}")
+        if cell.get("color"):
+            style_body[index] = _append_piece(style_body[index], f"color:{cell['color']}")
+        if not hidden[index] and text[index] is not None and cell.get("note"):
+            notes[index] = f'<span class="te-note">{html.escape(str(cell["note"]))}</span>'
+    marks = [""] * count
+    for rule in rules:
+        mask = _rule_mask(table, column, values, kind, rule["comparison"], rule["value"])
+        fill = rule.get("fill")
+        color = rule.get("color")
+        for index, hit in enumerate(mask):
+            if not hit or hidden[index]:
+                continue
+            if fill:
+                marks[index] = _append_piece(marks[index], f"background:{fill}")
+            if color:
+                marks[index] = _append_piece(marks[index], f"color:{color}")
+    cells = [""] * count
+    for index, value in enumerate(escaped):
+        style_attr = f' style="{style_body[index]}"' if style_body[index] else ""
+        if hidden[index]:
+            classes = "te-number te-suppressed" if numeric else "te-suppressed"
+            cells[index] = f'<td class="{classes}"{style_attr} data-suppressed="true">{value}</td>'
+        elif value is None:
+            classes = "te-number te-missing" if numeric else "te-missing"
+            cells[index] = f'<td class="{classes}"{style_attr} data-missing="true" aria-label="missing"></td>'
+        else:
+            shown = f'<span class="te-mark" style="{marks[index]}">{value}</span>' if marks[index] else value
+            class_attr = ' class="te-number"' if numeric else ""
+            cells[index] = f"<td{class_attr}{style_attr}>{shown}{notes[index]}</td>"
+    return cells
+
+
+def _join_rows(cell_columns):
+    count = len(cell_columns[0]) if cell_columns else 0
+    if not count:
+        return ""
+    chunk = 65536
+    parts = []
+    for start in range(0, count, chunk):
+        stop = min(start + chunk, count)
+        block = []
+        for index in range(start, stop):
+            row = ["<tr>"]
+            for column in cell_columns:
+                row.append(column[index])
+            row.append("</tr>")
+            block.append("".join(row))
+        parts.append("".join(block))
+    return "".join(parts)
+
+
+def _columnar_body(table):
+    """Column-wise text, Polars masks and escaping, then one row join."""
+    columns = list(table["order"])
+    stored = table["columns"]
+    count = len(stored[columns[0]]) if columns else 0
+    if not count:
+        return ""
+    fast = _native_fast_body(table, columns, count)
+    if fast is not None:
+        return fast
+    suppressed = table["suppressed"]
+    hidden = {}
+    for column in columns:
+        flags = [False] * count
+        for row in suppressed.get(column, ()):
+            if isinstance(row, int) and not isinstance(row, bool) and 1 <= row <= count:
+                flags[row - 1] = True
+        hidden[column] = flags
+    cells = [_column_cells(table, column, stored, hidden[column], index == 0) for index, column in enumerate(columns)]
+    return _join_rows(cells)
+
+
 def Render(table):
     """Standalone HTML. Configuration alone is not the rendered table."""
     if not isinstance(table, dict) or table.get("constructor") != "Table":
@@ -1413,72 +1810,8 @@ def Render(table):
     title = title_style.get("text", presentation["title"])
     subtitle = title_style.get("subtext", presentation["subtitle"])
     columns = list(table["order"])
-    nrow = len(table["columns"][columns[0]])
     header_all = presentation["HeaderStyle"].get("*", {})
-    suppressed = table["suppressed"]
-    body = []
-    for row_index in range(nrow):
-        cells = []
-        for column in columns:
-            value = table["columns"][column][row_index]
-            hidden = (row_index + 1) in suppressed.get(column, [])
-            text = "suppressed" if hidden else _cell_text(table, column, row_index, value)
-            classes = ["te-number"] if table["types"][column] in ("integer", "number") else []
-            styles = []
-            mark_styles = []
-            column_style = presentation["ColumnStyle"].get(column, {})
-            if column_style.get("width"):
-                styles.append(f"width:{column_style['width']}px;min-width:{column_style['width']}px")
-            if column_style.get("fontSize"):
-                styles.append(f"font-size:{column_style['fontSize']}px")
-            if column_style.get("fontFamily"):
-                styles.append(f"font-family:{column_style['fontFamily']}")
-            align = column_style.get("align")
-            if align:
-                styles.append(f"text-align:{align}")
-            if column_style.get("color"):
-                styles.append(f"color:{column_style['color']}")
-            hierarchy = presentation["HierarchyStyle"]
-            if hierarchy and column == columns[0] and not hidden:
-                depth = table["columns"][hierarchy["column"]][row_index]
-                if isinstance(depth, int) and not isinstance(depth, bool) and depth >= 0:
-                    styles.append(f"padding-left:{12 + depth * 20}px")
-                    if depth:
-                        styles.append("box-shadow:inset 3px 0 0 var(--te-emphasis)")
-            cell_style = presentation["CellStyle"].get(f"{row_index + 1}:{column}")
-            note = None
-            if cell_style:
-                if cell_style.get("fill"):
-                    styles.append(f"background:{cell_style['fill']}")
-                if cell_style.get("color"):
-                    styles.append(f"color:{cell_style['color']}")
-                note = cell_style.get("note")
-            if not hidden:
-                for rule in presentation["ConditionalStyle"]:
-                    if rule["column"] != column:
-                        continue
-                    if _matches(value, rule["comparison"], rule["value"]):
-                        if rule.get("fill"):
-                            mark_styles.append(f"background:{rule['fill']}")
-                        if rule.get("color"):
-                            mark_styles.append(f"color:{rule['color']}")
-            style_attr = f' style="{";".join(styles)}"' if styles else ""
-            if hidden:
-                classes.append("te-suppressed")
-                class_attr = f' class="{" ".join(classes)}"'
-                cells.append(f'<td{class_attr}{style_attr} data-suppressed="true">{html.escape(text)}</td>')
-            elif text is None:
-                classes.append("te-missing")
-                class_attr = f' class="{" ".join(classes)}"'
-                cells.append(f'<td{class_attr}{style_attr} data-missing="true" aria-label="missing"></td>')
-            else:
-                class_attr = f' class="{" ".join(classes)}"' if classes else ""
-                shown = html.escape(text)
-                if mark_styles:
-                    shown = f'<span class="te-mark" style="{";".join(mark_styles)}">{shown}</span>'
-                note_html = f'<span class="te-note">{html.escape(str(note))}</span>' if note else ""
-                cells.append(f"<td{class_attr}{style_attr}>{shown}{note_html}</td>")
-        body.append(f"<tr>{''.join(cells)}</tr>")
+    body_html = _columnar_body(table)
     def column_header(index, column):
         column_style = presentation["ColumnStyle"].get(column, {})
         label = column_style.get("header") or column
@@ -1585,7 +1918,7 @@ def Render(table):
 <table class="te-table">
 <caption>{html.escape(str(caption))}</caption>
 {head_html}
-<tbody>{''.join(body)}</tbody>
+<tbody>{body_html}</tbody>
 </table>
 </div>
 {footnote_html}
