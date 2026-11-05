@@ -12,8 +12,9 @@ _MAX_ENTRIES=128
 def _plain(x):
     t=type(x)
     if t in (str,int,float,bool,type(None)):return True
-    if t is list:return all(_plain(v) for v in x)
-    if t is dict:return all(type(k) is str and _plain(v) for k,v in x.items())
+    # Governed documents use dict and list subclasses so mutation can invalidate a receipt.
+    if isinstance(x,list):return all(_plain(v) for v in x)
+    if isinstance(x,dict):return all(type(k) is str and _plain(v) for k,v in x.items())
     return False
 
 def key(value):
@@ -54,4 +55,8 @@ def clear_runtime_cache():
     core._forget_identity()
 
 def runtime_cache_info():
-    with _lock:return dict(_stats,entries=len(_entries),bytes=_bytes,max_entries=_MAX_ENTRIES,max_bytes=_MAX_BYTES)
+    with _lock:
+        info=dict(_stats,entries=len(_entries),bytes=_bytes,max_entries=_MAX_ENTRIES,max_bytes=_MAX_BYTES)
+    from . import core
+    info.update(core.identity_cache_info())
+    return info

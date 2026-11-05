@@ -1,4 +1,5 @@
-import copy, hashlib, json, math, os, pickle, re, tempfile
+import copy, hashlib, json, math, os, pickle, re, tempfile, weakref
+from collections import OrderedDict
 from decimal import Decimal
 from pathlib import Path
 from importlib.resources import files
@@ -21,7 +22,36 @@ def collect_layout(changes, **named):
         raise TableError('CHANGES_OR_FORMALS')
     return supplied if supplied else changes
 
+def _contains_columns(value):
+    from .columns import ColumnRows
+    if isinstance(value, ColumnRows) or hasattr(value, 'to_cell') or hasattr(value, 'to_row') or hasattr(value, 'to_dict') and value.__class__.__name__ == '_ValuesView':
+        return True
+    if isinstance(value, dict):
+        return any(_contains_columns(item) for item in value.values())
+    if isinstance(value, list):
+        return any(_contains_columns(item) for item in value)
+    return False
+
+def _dump_canonical(value):
+    from .columns import ColumnRows
+    if isinstance(value, ColumnRows):
+        return value.json_array()
+    if hasattr(value, 'to_cell'):
+        value = value.to_cell()
+    elif hasattr(value, 'to_row'):
+        value = value.to_row()
+    elif value.__class__.__name__ == '_ValuesView':
+        value = value.to_dict()
+    if isinstance(value, dict):
+        return '{' + ','.join(json.dumps(key, ensure_ascii=False) + ':' + _dump_canonical(value[key]) for key in sorted(value)) + '}'
+    if isinstance(value, list):
+        return '[' + ','.join(_dump_canonical(item) for item in value) + ']'
+    return json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(',', ':'))
+
 def canonical(value):
+    """Canonical JSON. Column stores encode cells directly and match ``sort_keys`` dumps."""
+    if _contains_columns(value):
+        return _dump_canonical(value)
     return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
 
 def cell(value):
@@ -51,8 +81,13 @@ def dataset(frame, *, id, key, grain, lineage, qualifications, coverage='complet
     metadata=copy.deepcopy(field_metadata or {})
     if any('id' in m or 'label' in m for m in metadata.values()): raise TableError('FIELD_ID_IMMUTABLE')
     fields=[dict(id=f,label=f,**metadata.get(f,{})) for f in frame.columns]
+    if frame.height > 4000:
+        from .columns import ColumnRows
+        rows = ColumnRows.from_frame(frame, key)
+    else:
+        rows=[{'id':cell(r[key]),'values':{f:cell(r[f]) for f in frame.columns}} for r in frame.to_dicts()]
     result=dict(id=id,key=key,grain=copy.deepcopy(grain),lineage=copy.deepcopy(lineage),qualifications=copy.deepcopy(qualifications),coverage=coverage,fields=fields,
-                rows=[{'id':cell(r[key]),'values':{f:cell(r[f]) for f in frame.columns}} for r in frame.to_dicts()])
+                rows=rows)
     if revision is not None:result['revision']=revision
     if scope is not None:result['scope']=copy.deepcopy(scope)
     return result
@@ -65,7 +100,10 @@ def _clone(value):
     return pickle.loads(pickle.dumps(value, protocol=pickle.HIGHEST_PROTOCOL))
 
 def document(sources, *, id='table',actions=None):
-    d=dict(version='0.2',id=id,revision=0,sources=_clone(sources),layout=defaults(sources[0]['id']),history=[],future=[],operations={})
+    layout=defaults(sources[0]['id'])
+    # Empty, not absent: a new document records that no layout key was passed.
+    layout['supplied']=[]
+    d=_Document(version='0.2',id=id,revision=0,sources=_clone(sources),layout=layout,history=[],future=[],operations={})
     if actions is not None:d['actions']=copy.deepcopy(actions)
     validate(d);return d
 
@@ -83,7 +121,7 @@ def source_field_options():
 
 def engine_capabilities():
     from .studio import studio_capabilities
-    return dict(exploration={'discover':'exploration_discover','views':'exploration_views','plan':'view_plan','propose':'propose_view','guide':'EXPLORATION.md'},runtime_reuse={'info':'runtime_cache_info','clear':'clear_runtime_cache','identity':'actual schema/source/semantic content; no revision-only trust','guide':'REUSE.md'},pivot_computation={'discover':'pivot_discover','measure':'pivot_measure','propose':'propose_pivot','precision':'explicit binary64; supplied exact aggregates'},presentation={'contract':'1','discover':'style_options','construct':'table_style','propose':'propose_style','commit':'style_table','rendering':'Standalone HTML from Table(); document layout.presentation remains the governed style record'},table={'construct':'Table','update':'Update','inspect':'Inspect','render':'Render','save':'Save','open':'Open','export':'Export','themes':'theme_names','tokens':'theme_tokens','defaults':'table_defaults','design':'plotengine.designs 1.0','default_theme':'nocturne'},examples={'python':'python -m tableengine.flagship_examples --output NEW_DIRECTORY','r':'system.file("examples/flagships.R", package="TableEngine")','guide':'FLAGSHIPS.md'},authoring=['recommend','propose','propose_branch','commit_proposal'],version='0.2',package_version='1.2.0',discoverability=['layout_options','source_field_options','style_options','pivot_discover','exploration_discover','construction_defaults','layout_default_status','portable_digest','field','filter_spec','branch','header','header_group','column_state','sort_key','window_spec','action_spec','subtotal','Table','Update','Inspect','Render','Theme','Save','Open','Export','TitleStyle','TextStyle','ColumnStyle','HeaderStyle','CellStyle','ConditionalStyle','FootnoteStyle','AnnotationStyle','UncertaintyStyle','HierarchyStyle','Authoring','theme_names','theme_tokens','table_defaults','authoring_document','replace_authoring','project_authoring','values_digest'],structures=['records','grouped','pivot','hierarchy','property','comparison','sectioned'],navigation=['member_breakdown','related_detail'],
+    return dict(exploration={'discover':'exploration_discover','views':'exploration_views','plan':'view_plan','propose':'propose_view','guide':'EXPLORATION.md'},runtime_reuse={'info':'runtime_cache_info','clear':'clear_runtime_cache','identity':'actual schema/source/semantic content; no revision-only trust','guide':'REUSE.md'},pivot_computation={'discover':'pivot_discover','measure':'pivot_measure','propose':'propose_pivot','precision':'explicit binary64; supplied exact aggregates'},presentation={'contract':'1','discover':'style_options','construct':'table_style','propose':'propose_style','commit':'style_table','rendering':'Standalone HTML from Table(); document layout.presentation remains the governed style record'},table={'construct':'Table','update':'Update','inspect':'Inspect','render':'Render','save':'Save','open':'Open','export':'Export','themes':'theme_names','tokens':'theme_tokens','defaults':'table_defaults','design':'plotengine.designs 1.0','default_theme':'nocturne'},examples={'python':'python -m tableengine.flagship_examples --output NEW_DIRECTORY','r':'system.file("examples/flagships.R", package="TableEngine")','guide':'FLAGSHIPS.md'},authoring=['recommend','propose','propose_branch','commit_proposal'],version='0.2',package_version='2.0.0',discoverability=['layout_options','source_field_options','style_options','pivot_discover','exploration_discover','construction_defaults','layout_default_status','portable_digest','field','filter_spec','branch','header','header_group','column_state','sort_key','window_spec','action_spec','subtotal','Table','Update','Inspect','Render','Theme','Save','Open','Export','TitleStyle','TextStyle','ColumnStyle','HeaderStyle','CellStyle','ConditionalStyle','FootnoteStyle','AnnotationStyle','UncertaintyStyle','HierarchyStyle','Authoring','theme_names','theme_tokens','table_defaults','authoring_document','replace_authoring','project_authoring','values_digest'],structures=['records','grouped','pivot','hierarchy','property','comparison','sectioned'],navigation=['member_breakdown','related_detail'],
                 cells=['typed_scalar','status','link','symbolic_action','validated_editor_contract'],commands=['set','unset','undo','redo'],delivery=['bounded_record_windows','latest_response_gate'],
                 unsupported=['rank_predicate','external_transaction_undo','production_SC_integration'],
                 ownership={'core':'TableEngine','interactive_ui':'ShinyCapabilities','placement_export':'ReportIntelligence','calculation':'TableEngine explicit pivot reductions; upstream scientific estimates','report_publishing':'Deferred. ReportIntelligence is not a TableEngine dependency.'},studio=studio_capabilities())
@@ -103,7 +141,7 @@ def construction_defaults():
             'aggregation authority', 'missing-data treatment', 'rate or ratio method',
             'grain', 'source owner', 'units', 'qualifications', 'suppression',
         ],
-        'note': 'Administrative defaults apply when the argument is omitted. Keys stored in layout.presentation were supplied. Absent presentation keys stay at the administrative defaults, and resolve_style fills them. A stored layout value outside presentation does not record whether the caller supplied it. Scientific authority is never inferred.',
+        'note': 'Administrative defaults apply when the argument is omitted. Keys stored in layout.presentation were supplied. Absent presentation keys stay at the administrative defaults, and resolve_style fills them. layout.supplied records every layout key passed to command, including a value equal to its administrative default. An empty array means the caller passed none. A document with no layout.supplied field does not record omission. Undo and redo restore the field with the layout. Scientific authority is never inferred.',
     }
 
 def layout_default_status(document):
@@ -112,10 +150,14 @@ def layout_default_status(document):
     fresh = defaults(document['layout']['source'])
     differs = sorted(key for key in fresh if document['layout'].get(key) != fresh[key])
     presentation = document['layout'].get('presentation') or {}
+    recorded = 'supplied' in document['layout']
+    supplied = list(document['layout'].get('supplied') or [])
     return {
         'differs_from_fresh_document': differs,
         'equal_to_fresh_document': sorted(key for key in fresh if key not in differs),
         'explicit_presentation': sorted(presentation),
+        'explicit_layout': sorted(supplied),
+        'layout_provenance': 'recorded' if recorded else 'absent',
         'note': construction_defaults()['note'],
     }
 
@@ -138,46 +180,331 @@ def _scalar(c):
     elif t=='boolean' and v not in ('true','false'): raise TableError('BOOLEAN_RAW')
 
 _SHELL = None
-_FINGERPRINTS = {}
-_SOURCE_FPS = {}
-_LIVE = {}
+# Receipts are (weakref, validation key, source fingerprints, generation).
+# The document is not retained. A dead weakref cannot authorize another object.
+_RECEIPTS = OrderedDict()
+_IDENTITY_MAX_ENTRIES = 64
+_IDENTITY_MAX_BYTES = 256 * 1024
+
+def _clock_bump(clock):
+    if clock is not None:
+        clock[0] += 1
+
+def _wrap(obj, clock, seen=None):
+    """Return containers whose writes advance ``clock``. Built-in dict and list cannot change class."""
+    if clock is None or obj is None or isinstance(obj, (str, int, float, bool)):
+        return obj
+    if seen is None:
+        seen = {}
+    ident = id(obj)
+    if ident in seen:
+        return seen[ident]
+    if isinstance(obj, _Document):
+        seen[ident] = obj
+        for key, value in list(obj.items()):
+            wrapped = _wrap(value, clock, seen)
+            if wrapped is not value:
+                dict.__setitem__(obj, key, wrapped)
+        return obj
+    if isinstance(obj, dict):
+        if isinstance(obj, _Node) and getattr(obj, "_clock", None) is clock:
+            seen[ident] = obj
+            return obj
+        node = obj if isinstance(obj, _Node) else _Node()
+        if node is not obj:
+            for key, value in obj.items():
+                dict.__setitem__(node, key, value)
+        seen[ident] = node
+        seen[id(node)] = node
+        previous = getattr(node, "_clock", None)
+        if previous is not None and previous is not clock:
+            _clock_bump(previous)
+        node._clock = clock
+        for key, value in list(node.items()):
+            wrapped = _wrap(value, clock, seen)
+            if wrapped is not value:
+                dict.__setitem__(node, key, wrapped)
+        return node
+    from .columns import ColumnRows
+    if isinstance(obj, ColumnRows):
+        seen[ident] = obj
+        previous = getattr(obj, '_clock', None)
+        if previous is not None and previous is not clock:
+            _clock_bump(previous)
+        obj._clock = clock
+        return obj
+    if isinstance(obj, list):
+        if isinstance(obj, _Nodes) and getattr(obj, "_clock", None) is clock:
+            seen[ident] = obj
+            return obj
+        node = obj if isinstance(obj, _Nodes) else _Nodes()
+        if node is not obj:
+            for value in obj:
+                list.append(node, value)
+        seen[ident] = node
+        seen[id(node)] = node
+        previous = getattr(node, "_clock", None)
+        if previous is not None and previous is not clock:
+            _clock_bump(previous)
+        node._clock = clock
+        for index, value in enumerate(list(node)):
+            wrapped = _wrap(value, clock, seen)
+            if wrapped is not value:
+                list.__setitem__(node, index, wrapped)
+        return node
+    return obj
+
+def _wrap_updates(mapping, clock, args, kwargs):
+    if clock is None:
+        return
+    if args:
+        other = args[0]
+        items = other.items() if isinstance(other, dict) else other
+        for key, value in items:
+            wrapped = _wrap(value, clock)
+            if wrapped is not value:
+                dict.__setitem__(mapping, key, wrapped)
+    for key, value in kwargs.items():
+        wrapped = _wrap(value, clock)
+        if wrapped is not value:
+            dict.__setitem__(mapping, key, wrapped)
+
+class _Node(dict):
+    """Nested document node. A write advances the root generation."""
+    def __deepcopy__(self, memo):
+        cloned = {}
+        memo[id(self)] = cloned
+        for key, value in self.items():
+            cloned[copy.deepcopy(key, memo)] = copy.deepcopy(value, memo)
+        return cloned
+    def _bump(self):
+        _clock_bump(getattr(self, "_clock", None))
+    def __setitem__(self, key, value):
+        dict.__setitem__(self, key, _wrap(value, getattr(self, "_clock", None)))
+        self._bump()
+    def __delitem__(self, key):
+        dict.__delitem__(self, key); self._bump()
+    def update(self, *args, **kwargs):
+        dict.update(self, *args, **kwargs)
+        _wrap_updates(self, getattr(self, "_clock", None), args, kwargs)
+        self._bump()
+    def pop(self, *args):
+        value = dict.pop(self, *args); self._bump(); return value
+    def popitem(self):
+        value = dict.popitem(self); self._bump(); return value
+    def clear(self):
+        dict.clear(self); self._bump()
+    def setdefault(self, key, default=None):
+        missing = key not in self
+        if missing:
+            default = _wrap(default, getattr(self, "_clock", None))
+        value = dict.setdefault(self, key, default)
+        if missing:
+            self._bump()
+        return value
+    def __ior__(self, other):
+        dict.__ior__(self, other)
+        _wrap_updates(self, getattr(self, "_clock", None), (other,), {})
+        self._bump()
+        return self
+
+class _Nodes(list):
+    """Nested document list. A structural write advances the root generation."""
+    def __deepcopy__(self, memo):
+        cloned = []
+        memo[id(self)] = cloned
+        cloned.extend(copy.deepcopy(value, memo) for value in self)
+        return cloned
+    def _bump(self):
+        _clock_bump(getattr(self, "_clock", None))
+    def __setitem__(self, index, value):
+        clock = getattr(self, "_clock", None)
+        if isinstance(index, slice):
+            value = [_wrap(item, clock) for item in value]
+        else:
+            value = _wrap(value, clock)
+        list.__setitem__(self, index, value)
+        self._bump()
+    def __delitem__(self, index):
+        list.__delitem__(self, index); self._bump()
+    def append(self, value):
+        list.append(self, _wrap(value, getattr(self, "_clock", None)))
+        self._bump()
+    def extend(self, values):
+        clock = getattr(self, "_clock", None)
+        list.extend(self, [_wrap(value, clock) for value in values])
+        self._bump()
+    def insert(self, index, value):
+        list.insert(self, index, _wrap(value, getattr(self, "_clock", None)))
+        self._bump()
+    def pop(self, index=-1):
+        value = list.pop(self, index); self._bump(); return value
+    def clear(self):
+        list.clear(self); self._bump()
+    def remove(self, value):
+        list.remove(self, value); self._bump()
+    def reverse(self):
+        list.reverse(self); self._bump()
+    def sort(self, *args, **kwargs):
+        list.sort(self, *args, **kwargs); self._bump()
+    def __iadd__(self, values):
+        clock = getattr(self, "_clock", None)
+        list.extend(self, [_wrap(value, clock) for value in values])
+        self._bump()
+        return self
+    def __imul__(self, count):
+        list.__imul__(self, count); self._bump(); return self
+
+class _Document(dict):
+    """Top-level governed document. The validation cache does not retain it."""
+    def __init__(self, *args, **kwargs):
+        # dict.__init__ writes through this subclass, so the clock exists first.
+        self._clock = [0]
+        self._te_adopted = False
+        super().__init__(*args, **kwargs)
+    def __deepcopy__(self, memo):
+        cloned = _Document()
+        memo[id(self)] = cloned
+        for key, value in self.items():
+            dict.__setitem__(cloned, key, copy.deepcopy(value, memo))
+        cloned._clock = [0]
+        cloned._te_adopted = False
+        return cloned
+    def _bump(self):
+        _clock_bump(getattr(self, "_clock", None))
+    def __setitem__(self, key, value):
+        if getattr(self, "_te_adopted", False):
+            value = _wrap(value, self._clock)
+        dict.__setitem__(self, key, value)
+        self._bump()
+    def __delitem__(self, key):
+        dict.__delitem__(self, key); self._bump()
+    def update(self, *args, **kwargs):
+        dict.update(self, *args, **kwargs)
+        if getattr(self, "_te_adopted", False):
+            _wrap_updates(self, self._clock, args, kwargs)
+        self._bump()
+    def pop(self, *args):
+        value = dict.pop(self, *args); self._bump(); return value
+    def popitem(self):
+        value = dict.popitem(self); self._bump(); return value
+    def clear(self):
+        dict.clear(self); self._bump()
+    def setdefault(self, key, default=None):
+        missing = key not in self
+        if missing and getattr(self, "_te_adopted", False):
+            default = _wrap(default, self._clock)
+        value = dict.setdefault(self, key, default)
+        if missing:
+            self._bump()
+        return value
+    def __ior__(self, other):
+        dict.__ior__(self, other)
+        if getattr(self, "_te_adopted", False):
+            _wrap_updates(self, self._clock, (other,), {})
+        self._bump()
+        return self
+
+def _adopt(d):
+    """Point nested writes at this document's generation. One walk, then O(1) checks."""
+    if not isinstance(d, _Document) or getattr(d, "_te_adopted", False):
+        return
+    if getattr(d, "_clock", None) is None:
+        d._clock = [0]
+    _wrap(d, d._clock)
+    d._te_adopted = True
+
+def _generation(d):
+    clock = getattr(d, "_clock", None)
+    return None if clock is None else clock[0]
+
+def _receipt_bytes(slot):
+    return len(slot[1]) + sum(len(item) for item in slot[2])
+
+def _identity_bytes():
+    return sum(_receipt_bytes(slot) for slot in _RECEIPTS.values())
+
+def _purge_dead():
+    dead = [ident for ident, slot in _RECEIPTS.items() if slot[0]() is None]
+    for ident in dead:
+        _RECEIPTS.pop(ident, None)
 
 class _Trust:
-    """One-shot proof for one live document object. The object itself is held so its id cannot be recycled while the proof is armed."""
-    doc = None
-    fps = None
+    """One-shot proof. A weak reference cannot keep the document alive."""
+    def __init__(self):
+        self._ref = None
+        self.fps = None
+        self.gen = None
+    @property
+    def doc(self):
+        return None if self._ref is None else self._ref()
+    @doc.setter
+    def doc(self, value):
+        if value is None:
+            self._ref = None
+        else:
+            try:
+                self._ref = weakref.ref(value)
+            except TypeError:
+                self._ref = None
+            self.gen = _generation(value)
 
 _trust = _Trust()
 
 def _forget_identity():
-    _FINGERPRINTS.clear()
-    _SOURCE_FPS.clear()
-    _LIVE.clear()
+    _RECEIPTS.clear()
     _trust.doc = None
     _trust.fps = None
+    _trust.gen = None
+
+def identity_cache_info():
+    """Bounded metadata for live-document receipts. Documents themselves are not owned."""
+    _purge_dead()
+    return {
+        "identity_entries": len(_RECEIPTS),
+        "identity_bytes": _identity_bytes(),
+        "identity_max_entries": _IDENTITY_MAX_ENTRIES,
+        "identity_max_bytes": _IDENTITY_MAX_BYTES,
+    }
+
+def _content_key(d):
+    """Validation key for cache identity. A miss recomputes; it never collapses to a shared empty key."""
+    key = _identity(d)[0]
+    if key is None:
+        key = document_fingerprint(d)
+    return key
 
 def _identity(d):
-    """Cached validation key and source fingerprints for this object, or misses when the id was recycled."""
-    if _LIVE.get(id(d)) is not d:
-        _FINGERPRINTS.pop(id(d), None)
-        _SOURCE_FPS.pop(id(d), None)
-        _LIVE.pop(id(d), None)
+    """Cached validation key and source fingerprints, or a miss when the object or its generation changed."""
+    slot = _RECEIPTS.get(id(d))
+    if slot is None:
         return None, None
-    return _FINGERPRINTS.get(id(d)), _SOURCE_FPS.get(id(d))
+    if slot[0]() is not d or _generation(d) != slot[3]:
+        _RECEIPTS.pop(id(d), None)
+        return None, None
+    _RECEIPTS.move_to_end(id(d))
+    return slot[1], slot[2]
 
 def _trust_next(d):
     _key, fps = _identity(d)
-    _trust.doc = d if fps is not None else None
-    _trust.fps = fps
-
-def _take_trust(d):
-    if _trust.doc is d and _trust.fps is not None:
-        fps = _trust.fps
+    if fps is None:
         _trust.doc = None
         _trust.fps = None
-        return fps
+        _trust.gen = None
+        return
+    _trust.doc = d
+    _trust.fps = fps
+    _trust.gen = _generation(d)
+
+def _take_trust(d):
+    doc = _trust.doc
+    fps = _trust.fps
+    gen = _trust.gen
     _trust.doc = None
     _trust.fps = None
+    _trust.gen = None
+    if doc is d and fps is not None and _generation(d) == gen:
+        return fps
     return None
 
 def _shell_validator():
@@ -221,8 +548,17 @@ def _joined_fails(values, pattern):
 
 def _source_digest(s):
     """Content identity of one source. Row order matters. Does not accept the source as valid."""
+    from .columns import ColumnRows
     if not isinstance(s,dict) or not isinstance(s.get('rows'),list) or not isinstance(s.get('fields'),list):
         raise TableError('SCHEMA: source')
+    rows = s.get('rows')
+    if isinstance(rows, ColumnRows):
+        shell = {key: value for key, value in s.items() if key != 'rows'}
+        try: blob = json.dumps(shell, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False).encode()
+        except (TypeError, ValueError): raise TableError('SCHEMA: source')
+        digest = hashlib.sha256(blob)
+        digest.update(rows.content_token())
+        return digest.hexdigest()
     try: blob=json.dumps(s,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode()
     except (TypeError,ValueError): raise TableError('SCHEMA: source')
     return hashlib.sha256(blob).hexdigest()
@@ -235,7 +571,14 @@ def _check_source_structure(s):
     if len(set(fields))!=len(fields) or s.get('key') not in fields or not set(s.get('grain') or [])<=set(fields): raise TableError('FIELD_GRAIN')
     from .scientific import validate_annotations
     validate_annotations(s)
-    key=s.get('key');seen=set();n=len(fields)
+    from .columns import ColumnRows
+    key=s.get('key')
+    if isinstance(s.get('rows'), ColumnRows):
+        if s['rows'].key != key:
+            s['rows'].key = key
+        s['rows'].validate_cells(fields, key)
+        return
+    seen=set();n=len(fields)
     integers=[];numbers=[]
     for row in s['rows']:
         if not isinstance(row,dict) or len(row)!=2 or 'id' not in row or 'values' not in row: raise TableError('SCHEMA: row')
@@ -261,12 +604,20 @@ def _fingerprint_source(s, structural):
     return digest
 
 def _remember(d, validation_key, source_fps):
-    _FINGERPRINTS[id(d)]=validation_key
-    _SOURCE_FPS[id(d)]=tuple(source_fps)
-    _LIVE[id(d)]=d
-    if len(_FINGERPRINTS)>64:
-        oldest=next(iter(_FINGERPRINTS))
-        _FINGERPRINTS.pop(oldest,None);_SOURCE_FPS.pop(oldest,None);_LIVE.pop(oldest,None)
+    """Store a receipt. Plain dicts are not weak-referenceable and are not retained."""
+    if not isinstance(d, _Document):
+        return
+    _adopt(d)
+    _purge_dead()
+    fps = tuple(source_fps)
+    try:
+        ref = weakref.ref(d)
+    except TypeError:
+        return
+    _RECEIPTS[id(d)] = (ref, validation_key, fps, _generation(d))
+    _RECEIPTS.move_to_end(id(d))
+    while _RECEIPTS and (len(_RECEIPTS) > _IDENTITY_MAX_ENTRIES or _identity_bytes() > _IDENTITY_MAX_BYTES):
+        _RECEIPTS.popitem(last=False)
 
 def document_fingerprint(d):
     """Content digest of a document. A repeated call reads rows and does not rebuild the document."""
@@ -334,7 +685,7 @@ def validate(d, *, trusted_source_fps=None):
             if 'widths' in b.get('column_state',{}) and not b['column_state']['widths']: raise TableError('BRANCH_WIDTH_EMPTY')
             if not set(b.get('column_state',{}).get('widths',{}))<=set(b['fields']): raise TableError('BRANCH_WIDTH_FIELD')
             _scalar(b['member'])
-            if not any(r['values'][b['parent_field']]==b['member'] for r in src['rows']): raise TableError('UNKNOWN_MEMBER')
+            if not _any_member(src['rows'], b['parent_field'], b['member']): raise TableError('UNKNOWN_MEMBER')
         if len({b['id'] for b in l['branches']})!=len(l['branches']): raise TableError('BRANCH_ID')
         from .representations import validate_forms
         validate_forms(d,sources,l)
@@ -366,7 +717,7 @@ def preview(d, *, limit=100):
     l=d['layout'];s=next(s for s in d['sources'] if s['id']==l['source'])
     if 'remote' in s:
         return dict(mode='records',remote=True,rows=[],matched=None,shown=0,truncated=True,qualifications=s['qualifications'],message='Use window_fetch with an explicit resolver; no resident data')
-    selected=[r for r in s['rows'] if all(r['values'][p['field']]==p['value'] for p in l['filters'])]
+    selected=s['rows'] if not l['filters'] else _filter_rows(s['rows'], l['filters'])
     result=dict(mode=l['mode'],grain=s['grain'],lineage=s['lineage'],qualifications=s['qualifications'],coverage=s['coverage'],
                 matched=len(selected),shown=min(limit,len(selected)),truncated=len(selected)>limit,rows=copy.deepcopy(selected[:limit]),groups=[],pivot=[],branches=[])
     if l['mode']=='grouped':
@@ -391,9 +742,9 @@ def preview(d, *, limit=100):
             seen.add(k)
         result['pivot']=[dict(coordinates={f:r['values'][f] for f in l['rows']+l['columns']},values={f:r['values'][f] for f in l['values']},row_id=r['id']) for r in selected[:limit]]
     for b in l['branches']:
-        if not any(r['values'][b['parent_field']]==b['member'] for r in selected):continue
+        if not _any_member(selected, b['parent_field'], b['member']):continue
         child=next(x for x in d['sources'] if x['id']==b['source'])
-        matches=[r for r in child['rows'] if r['values'][b['child_field']]==b['member']]
+        matches=_filter_rows(child['rows'], [{'field': b['child_field'], 'value': b['member']}])
         result['branches'].append(dict(id=b['id'],column_state=copy.deepcopy(b.get('column_state',{})),source=child['id'],grain=child['grain'],lineage=child['lineage'],qualifications=child['qualifications'],coverage=child['coverage'],matched=len(matches),truncated=len(matches)>limit,
             rows=[dict(id=r['id'],values={f:r['values'][f] for f in b['fields']}) for r in matches[:limit]]))
     result['subtotals']=copy.deepcopy(s.get('subtotals',[]));result['pinned_rows']=copy.deepcopy(l.get('pinned_rows',[]))
@@ -404,6 +755,15 @@ def preview(d, *, limit=100):
     result=enrich_plan(d,s,l,result,selected,limit)
     if _identity(d)[0]==plan_key.split(':',1)[0]:reuse.put('preview',plan_key,result)
     return copy.deepcopy(result)
+
+def _record_supplied(layout, action, keys):
+    have = set(layout.get('supplied') or [])
+    if action == 'set':
+        have.update(keys)
+    else:
+        have.difference_update(keys)
+    layout['supplied'] = sorted(have)
+    return layout
 
 def command(d, *, expected_revision, operation_id, changes=None, action='set', source=_MISSING, mode=_MISSING, rows=_MISSING, columns=_MISSING, values=_MISSING, filters=_MISSING, detail=_MISSING, controls=_MISSING, branches=_MISSING, parent_field=_MISSING, headers=_MISSING, column_state=_MISSING, window=_MISSING, pinned_rows=_MISSING, presentation=_MISSING, pivot_contract=_MISSING, pivot_view=_MISSING, views=_MISSING):
     """Apply one guarded layout command.
@@ -424,7 +784,7 @@ def command(d, *, expected_revision, operation_id, changes=None, action='set', s
         if d['operations'][operation_id]['request']!=request: raise TableError('IDEMPOTENCY_CONFLICT')
         return _clone(d)
     if expected_revision!=d['revision']: raise TableError('STALE_REVISION')
-    command_key=hashlib.sha256(canonical([_identity(d)[0],operation_id,request]).encode()).hexdigest()
+    command_key=hashlib.sha256(canonical([_content_key(d),operation_id,request]).encode()).hexdigest()
     cached=reuse.get('command',command_key)
     if cached is not None:return cached
     out=_clone(d);before=copy.deepcopy(out['layout'])
@@ -441,6 +801,7 @@ def command(d, *, expected_revision, operation_id, changes=None, action='set', s
                 if value is not None or key=='source': raise TableError('UNSET_REQUIRES_NULL')
                 out['layout'][key]=defaults(out['layout']['source'])[key]
             else:out['layout'][key]=copy.deepcopy(value)
+        _record_supplied(out['layout'], action, list(changes))
         out['history'].append(before);out['future']=[]
     else:raise TableError('UNKNOWN_COMMAND')
     out['revision']+=1
@@ -467,10 +828,50 @@ def save_document(d,path):
     finally:
         if os.path.exists(tmp):os.unlink(tmp)
 
+def _any_member(rows, field, member):
+    from .columns import ColumnRows
+    if isinstance(rows, ColumnRows):
+        return rows.any_equal(field, member)
+    return any(r['values'][field]==member for r in rows)
+
+def _filter_rows(rows, filters):
+    from .columns import ColumnRows
+    if isinstance(rows, ColumnRows):
+        return rows.where(filters)
+    return [r for r in rows if all(r['values'][p['field']]==p['value'] for p in filters)]
+
+def _stitch_loaded(parsed, stores):
+    from .columns import ColumnRows
+    sources = parsed.get('sources')
+    if not isinstance(sources, list):
+        return parsed
+    for source in sources:
+        rows = source.get('rows') if isinstance(source, dict) else None
+        if isinstance(rows, list) and len(rows)==1 and isinstance(rows[0], str) and len(rows[0])==14 and rows[0].startswith('TIROWS'):
+            slot = int(rows[0][6:]) - 1
+            if slot < 0 or slot >= len(stores):
+                raise TableError('DOCUMENT_JSON: row store')
+            store = stores[slot]
+            if isinstance(store, ColumnRows) and source.get('key') in store.columns:
+                store.key = source['key']
+            source['rows'] = store
+    return parsed
+
 def load_document(path):
     """Read one document and validate it. Corrupt text is refused before use."""
     try:
-        d=json.loads(Path(path).read_text(encoding='utf-8'))
-    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        text = Path(path).read_text(encoding='utf-8')
+        parsed = json.loads(text)
+        from .columns import ColumnRows
+        for source in parsed.get('sources') or []:
+            rows = source.get('rows') if isinstance(source, dict) else None
+            if isinstance(rows, list) and len(rows) > 4000 and not isinstance(rows, ColumnRows):
+                folded = ColumnRows.from_decoded(rows, source.get('key'))
+                if isinstance(folded, ColumnRows):
+                    source['rows'] = folded
+    except (OSError, UnicodeError, json.JSONDecodeError, TableError) as error:
         raise TableError('DOCUMENT_JSON: '+str(error)) from error
+    if not isinstance(parsed, dict):
+        raise TableError('SCHEMA: sources')
+    d=_Document(parsed)
     validate(d);return d

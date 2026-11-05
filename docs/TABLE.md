@@ -8,7 +8,7 @@ PlotEngine and TableEngine can be loaded together. The shared names are ordinary
 
 Ordinary HTML does not draw the theme palette. A theme gallery page adds a labeled series-color list. Family and production tables do not.
 
-A table with `authoring=` keeps two presentation records. `Render`, `Inspect`, and HTML export read the table record: the PlotEngine theme and the typed table styles. `layout.presentation` on the governed document is the other record. Its administrative theme is `light`, and `style_table` changes that record, the revision, and `portable_digest`. `Update` changes the table record and leaves the document untouched. `replace_authoring` and `project_authoring` keep the table record and adopt the supplied document, including its `layout.presentation`. `Save` and `Open` restore both. `save_document` writes only the governed document, so the table archive is the file that carries both.
+A table with `authoring=` keeps two presentation records. `Render`, `Inspect`, and HTML export read the table record: the PlotEngine theme and the typed table styles. `layout.presentation` on the governed document is the other record. Its administrative theme is `light`, and `style_table` changes that record, the revision, and `portable_digest`. `Update` changes the table record and leaves the document untouched. A `Table()` theme is not an entry in `layout.supplied`. That array records governed layout keys passed to `command`. `replace_authoring` and `project_authoring` keep the table record and adopt the supplied document, including its `layout.presentation`. `Save` and `Open` restore both. `save_document` writes only the governed document, so the table archive is the file that carries both.
 
 ```python
 import polars as pl

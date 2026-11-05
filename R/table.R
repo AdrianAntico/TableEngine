@@ -6,6 +6,15 @@
 .te_currency <- c(USD="$", EUR="€", GBP="£")
 .te_aligns <- c("left", "right", "center")
 .te_grids <- c("solid", "dashed", "dotted")
+# Canonical identity is the LF byte image. CRLF and lone CR are transport only.
+.te_canonical_sha256 <- "bc6244635defa88eea3d2211d92e3f1ed13251b6f1ffef61999c389b2d8a45a6"
+.te_canonical_bytes <- 517857L
+.te_theme_order <- c(
+  "studio", "nocturne", "editorial", "aurora", "copper", "ink", "laboratory", "fieldnotes",
+  "blueprint", "observatory", "clinical", "journal", "gazette", "folio", "atlas", "letterpress",
+  "contrast-light", "contrast-dark", "signal", "vellum", "swiss", "graphite", "silence", "porcelain",
+  "linen", "arctic", "slate", "velvet", "ember", "circuit", "bauhaus", "orchid"
+)
 
 .te_pin <- function() {
   if (!is.null(.te_state$pin)) return(.te_state$pin)
@@ -14,24 +23,55 @@
   .te_state$pin <- jsonlite::fromJSON(path, simplifyVector=FALSE)
   .te_state$pin
 }
+# Newline canonicalization only. A changed color, name, or byte still fails the digest.
+.te_canonical_newlines <- function(raw) {
+  if (!is.raw(raw) || any(raw == as.raw(0L))) stop("DESIGN_PIN", call.=FALSE)
+  if (length(raw) >= 3L && identical(raw[seq_len(3L)], as.raw(c(0xef, 0xbb, 0xbf)))) stop("DESIGN_PIN", call.=FALSE)
+  cr <- as.raw(13L)
+  lf <- as.raw(10L)
+  if (!length(raw) || !any(raw == cr)) return(raw)
+  nxt <- c(raw[-1L], as.raw(0L))
+  kept <- raw[!(raw == cr & nxt == lf)]
+  kept[kept == cr] <- lf
+  kept
+}
+.te_catalog_from_raw <- function(raw) {
+  canonical <- .te_canonical_newlines(raw)
+  if (!identical(length(canonical), .te_canonical_bytes)) stop("DESIGN_PIN", call.=FALSE)
+  if (!identical(digest::digest(canonical, algo="sha256", serialize=FALSE), .te_canonical_sha256)) stop("DESIGN_PIN", call.=FALSE)
+  pin <- .te_pin()
+  if (!identical(pin$sha256, .te_canonical_sha256) || !identical(as.integer(pin$bytes), .te_canonical_bytes) || !identical(pin$canonical, "lf")) stop("DESIGN_PIN", call.=FALSE)
+  if (!identical(pin$commit, "a44d2988333ed5a86762453b75086a9eb6221be2") || !identical(pin$contract, "plotengine.designs") || !identical(as.integer(pin$themes), 32L)) stop("DESIGN_PIN", call.=FALSE)
+  text <- rawToChar(canonical)
+  Encoding(text) <- "UTF-8"
+  catalog <- jsonlite::fromJSON(text, simplifyVector=FALSE)
+  if (!identical(catalog$contract, "plotengine.designs") || !identical(catalog$version, "1.0")) stop("DESIGN_PIN", call.=FALSE)
+  if (!identical(names(catalog$entries), .te_theme_order)) stop("DESIGN_PIN", call.=FALSE)
+  if (!identical(catalog$entries$nocturne$native$backgroundColor, "#100C2A")) stop("DESIGN_PIN", call.=FALSE)
+  for (name in .te_theme_order) {
+    entry <- catalog$entries[[name]]
+    if (!identical(entry$name, name) || is.null(entry$native) || !length(entry$settings$colors)) stop("DESIGN_PIN", call.=FALSE)
+  }
+  catalog
+}
 .te_catalog <- function() {
   if (!is.null(.te_state$catalog)) return(.te_state$catalog)
   path <- system.file("designs", "plotengine-curated-1.0.json", package="TableEngine")
   if (!nzchar(path)) stop("DESIGN_PIN", call.=FALSE)
-  raw <- readBin(path, "raw", file.info(path)$size)
-  if (!identical(digest::digest(raw, algo="sha256", serialize=FALSE), .te_pin()$sha256)) stop("DESIGN_PIN", call.=FALSE)
-  catalog <- jsonlite::fromJSON(path, simplifyVector=FALSE)
-  if (!identical(catalog$contract, "plotengine.designs") || length(catalog$entries) != 32L) stop("DESIGN_PIN", call.=FALSE)
-  .te_state$catalog <- catalog
-  catalog
+  size <- file.info(path)$size
+  raw <- readBin(path, "raw", size)
+  if (!identical(length(raw), as.integer(size))) stop("DESIGN_PIN", call.=FALSE)
+  .te_state$catalog <- .te_catalog_from_raw(raw)
+  .te_state$catalog
 }
 theme_names <- function() names(.te_catalog()$entries)
 table_defaults <- function() {
+  .te_catalog()
   pin <- .te_pin()
   list(
     theme="nocturne", density="comfortable", numeric_align="right", text_align="left",
     missing_display="missing", suppressed_display="suppressed", currency_digits=2L,
-    design_commit=pin$commit, design_sha256=pin$sha256,
+    design_commit=pin$commit, design_sha256=.te_canonical_sha256,
     chart_grid_translation="A table always draws a 1px separator in the theme grid color. chart_grid records whether the chart itself showed that line.",
     never_inferred=list("aggregation authority", "currency conversion", "favorable outcome", "significance", "suppression", "thresholds", "uncertainty intervals", "units")
   )
@@ -99,7 +139,7 @@ TextStyle <- function(fontFamily=.te_unset, fontSize=.te_unset, color=.te_unset)
     color=.te_optional(color, function(v) .te_color(v, TRUE))
   ))
 }
-ColumnStyle <- function(column, digits=.te_unset, percent=.te_unset, scientific=.te_unset, date=.te_unset, grouping=.te_unset, width=.te_unset, align=.te_unset, header=.te_unset, fontFamily=.te_unset, fontSize=.te_unset, color=.te_unset, currency=.te_unset) {
+ColumnStyle <- function(column, digits=.te_unset, percent=.te_unset, scientific=.te_unset, date=.te_unset, grouping=.te_unset, width=.te_unset, align=.te_unset, header=.te_unset, fontFamily=.te_unset, fontSize=.te_unset, color=.te_unset, currency=.te_unset, group=.te_unset) {
   if (!is.character(column) || length(column) != 1L || !nzchar(column)) stop("COLUMN_UNKNOWN", call.=FALSE)
   .te_supplied("ColumnStyle", list(
     column=column,
@@ -129,6 +169,11 @@ ColumnStyle <- function(column, digits=.te_unset, percent=.te_unset, scientific=
     currency=.te_optional(currency, function(v) {
       if (is.null(v)) return(NULL)
       if (!is.character(v) || length(v) != 1L || is.na(match(v, names(.te_currency)))) stop("CURRENCY_UNKNOWN", call.=FALSE)
+      v
+    }),
+    group=.te_optional(group, function(v) {
+      if (is.null(v)) return(NULL)
+      if (!is.character(v) || length(v) != 1L || is.na(v) || !nzchar(v)) stop("HEADER_GROUP", call.=FALSE)
       v
     })
   ))
@@ -710,6 +755,9 @@ Inspect <- function(table) {
     if (is.null(lower) || is.null(upper)) return(.te_number(value, rule))
     return(paste0(.te_number(value, rule), " (", .te_number(lower, rule), ", ", .te_number(upper, rule), ")"))
   }
+  if (!is.null(uncertainty) && column %in% c(uncertainty$lower, uncertainty$upper) && kind %in% c("integer", "number") && !is.null(uncertainty$digits)) {
+    return(.te_number(value, list(digits=uncertainty$digits)))
+  }
   if (identical(kind, "logical")) return(if (isTRUE(value)) "TRUE" else "FALSE")
   if (kind %in% c("integer", "number")) return(.te_number(value, style))
   as.character(value)
@@ -725,7 +773,7 @@ Inspect <- function(table) {
   scale <- if (identical(density, "compact")) 0.62 else 1
   pad_x <- max(8, as.integer(round(tokens$padding_x * scale)))
   pad_y <- max(6, as.integer(round(tokens$padding_y * scale * 0.45)))
-  paste0(":root {\n  --te-background: ", tokens$background, ";\n  --te-foreground: ", tokens$foreground, ";\n  --te-muted: ", tokens$muted, ";\n  --te-label: ", tokens$label, ";\n  --te-title: ", tokens$title_color, ";\n  --te-title-size: ", tokens$title_size, "px;\n  --te-title-weight: ", tokens$title_weight, ";\n  --te-font: ", tokens$font_family, ";\n  --te-font-size: ", tokens$font_size, "px;\n  --te-grid: ", tokens$grid, ";\n  --te-surface: ", tokens$surface, ";\n  --te-border: ", tokens$border, ";\n  --te-emphasis: ", tokens$emphasis, ";\n  --te-focus: ", tokens$focus, ";\n  --te-pad-x: ", pad_x, "px;\n  --te-pad-y: ", pad_y, "px;\n  --te-radius: ", tokens$radius, "px;\n}\nbody { margin: 0; background: var(--te-background); color: var(--te-foreground); font-family: var(--te-font); font-size: var(--te-font-size); }\n.te-wrap { padding: var(--te-pad-y) var(--te-pad-x) calc(var(--te-pad-y) * 1.4); }\n.te-title { margin: 0; color: var(--te-title); font-size: var(--te-title-size); font-weight: var(--te-title-weight); line-height: 1.2; }\n.te-subtitle, .te-annotation { color: var(--te-muted); margin: 6px 0 0; }\n.te-scroll { overflow-x: auto; margin-top: 14px; border: 1px solid var(--te-border); border-radius: var(--te-radius); background: var(--te-surface); scroll-behavior: smooth; }\ntable.te-table { border-collapse: collapse; width: max-content; min-width: 100%; }\n.te-table caption { text-align: left; caption-side: bottom; padding: 8px var(--te-pad-x); color: var(--te-muted); }\n.te-table th, .te-table td { border-bottom: 1px ", tokens$grid_style, " var(--te-grid); padding: var(--te-pad-y) 12px; vertical-align: top; }\n.te-table th { color: var(--te-label); font-weight: 600; text-align: left; position: sticky; top: 0; background: var(--te-surface); z-index: 2; }\n.te-table td.te-number { text-align: right; font-variant-numeric: tabular-nums; }\n.te-table td.te-missing, .te-table td.te-suppressed { color: var(--te-muted); }\n.te-note { display: block; color: var(--te-muted); font-size: 0.85em; }\n.te-table tr:focus-visible, .te-table td:focus-visible, .te-table th:focus-visible { outline: 2px solid var(--te-focus); outline-offset: -2px; }\n.te-footnotes { list-style: none; margin: 0; color: var(--te-muted); padding: 0 var(--te-pad-x) 8px; }\n@media (prefers-reduced-motion: reduce) {\n  .te-scroll { scroll-behavior: auto; }\n}\n@media (max-width: 640px) {\n  .te-wrap { padding: 12px; }\n  .te-title { font-size: max(20px, calc(var(--te-title-size) * 0.72)); }\n  .te-table th:first-child, .te-table td:first-child { position: sticky; left: 0; background: var(--te-surface); }\n  .te-table th:first-child { z-index: 3; }\n  .te-table td:first-child { z-index: 1; }\n}")
+  paste0(":root {\n  --te-background: ", tokens$background, ";\n  --te-foreground: ", tokens$foreground, ";\n  --te-muted: ", tokens$muted, ";\n  --te-label: ", tokens$label, ";\n  --te-title: ", tokens$title_color, ";\n  --te-title-size: ", tokens$title_size, "px;\n  --te-title-weight: ", tokens$title_weight, ";\n  --te-font: ", tokens$font_family, ";\n  --te-font-size: ", tokens$font_size, "px;\n  --te-grid: ", tokens$grid, ";\n  --te-surface: ", tokens$surface, ";\n  --te-border: ", tokens$border, ";\n  --te-emphasis: ", tokens$emphasis, ";\n  --te-focus: ", tokens$focus, ";\n  --te-pad-x: ", pad_x, "px;\n  --te-pad-y: ", pad_y, "px;\n  --te-radius: ", tokens$radius, "px;\n}\nbody { margin: 0; background: var(--te-background); color: var(--te-foreground); font-family: var(--te-font); font-size: var(--te-font-size); }\n.te-wrap { padding: var(--te-pad-y) var(--te-pad-x) calc(var(--te-pad-y) * 1.4); }\n.te-title { margin: 0; color: var(--te-title); font-size: var(--te-title-size); font-weight: var(--te-title-weight); line-height: 1.15; letter-spacing: -0.015em; }\n.te-subtitle, .te-annotation { color: var(--te-muted); margin: 6px 0 0; max-width: 70ch; }\n.te-scroll { overflow-x: auto; margin-top: 14px; border: 1px solid var(--te-border); border-radius: var(--te-radius); background: var(--te-surface); scroll-behavior: smooth; }\ntable.te-table { border-collapse: collapse; width: max-content; min-width: 100%; }\n.te-table caption { text-align: left; caption-side: bottom; padding: 8px var(--te-pad-x); color: var(--te-muted); font-size: 0.88em; border-top: 1px solid var(--te-border); }\n.te-table th, .te-table td { border-bottom: 1px ", tokens$grid_style, " var(--te-grid); padding: var(--te-pad-y) 12px; vertical-align: baseline; }\n.te-table th { color: var(--te-label); font-weight: 600; text-align: left; position: sticky; top: 0; background: var(--te-surface); z-index: 2; }\n.te-table thead th { font-size: 0.92em; letter-spacing: 0.01em; vertical-align: bottom; }\n.te-table thead tr:last-child th { border-bottom: 2px solid var(--te-foreground); }\n.te-table th.te-numeric, .te-table td.te-number { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }\n.te-table th.te-group { text-align: center; font-size: 0.78em; letter-spacing: 0.06em; color: var(--te-muted); font-weight: 600; padding-top: calc(var(--te-pad-y) * 0.7); padding-bottom: calc(var(--te-pad-y) * 0.35); border-bottom: 1px solid var(--te-label); }\n.te-table td.te-missing, .te-table td.te-suppressed { color: var(--te-muted); }\n.te-table td.te-missing::after { content: \"\"; display: inline-block; width: 1em; border-bottom: 1px solid var(--te-muted); vertical-align: baseline; }\n.te-table td.te-suppressed { font-style: italic; }\n.te-note { display: block; color: var(--te-muted); font-size: 0.85em; }\n.te-table tr:focus-visible, .te-table td:focus-visible, .te-table th:focus-visible { outline: 2px solid var(--te-focus); outline-offset: -2px; }\n.te-footnotes { list-style: none; margin: 0; color: var(--te-muted); padding: 0 var(--te-pad-x) 8px; }\n@media (prefers-reduced-motion: reduce) {\n  .te-scroll { scroll-behavior: auto; }\n}\n@media (max-width: 640px) {\n  .te-wrap { padding: 12px; }\n  .te-title { font-size: max(20px, calc(var(--te-title-size) * 0.72)); }\n  .te-table th:first-child, .te-table td:first-child { position: sticky; left: 0; background: var(--te-surface); }\n  .te-table th:first-child { z-index: 3; }\n  .te-table td:first-child { z-index: 1; }\n}")
 }
 Render <- function(table) {
   if (!is.list(table) || !identical(table$constructor, "Table")) stop("UPDATE_OBJECT", call.=FALSE)
@@ -757,7 +805,10 @@ Render <- function(table) {
       hierarchy <- presentation$HierarchyStyle
       if (!hidden && !is.null(hierarchy) && identical(column, columns[[1]])) {
         depth <- table$columns[[hierarchy$column]][[row_index]]
-        if (is.numeric(depth) && !is.na(depth) && depth >= 0 && depth == as.integer(depth)) styles <- c(styles, paste0("padding-left:", 12 + as.integer(depth) * 16, "px"))
+        if (is.numeric(depth) && !is.na(depth) && depth >= 0 && depth == as.integer(depth)) {
+          styles <- c(styles, paste0("padding-left:", 12 + as.integer(depth) * 20, "px"))
+          if (as.integer(depth) > 0L) styles <- c(styles, "box-shadow:inset 3px 0 0 var(--te-emphasis)")
+        }
       }
       cell_style <- presentation$CellStyle[[paste0(row_index, ":", column)]]
       note <- NULL
@@ -810,9 +861,34 @@ Render <- function(table) {
     if (!is.null(weight)) styles <- c(styles, paste0("font-weight:", weight))
     if (!is.null(align)) styles <- c(styles, paste0("text-align:", align))
     if (!is.null(column_style$width)) styles <- c(styles, paste0("width:", column_style$width, "px;min-width:", column_style$width, "px"))
+    classes <- if (table$types[[column]] %in% c("integer", "number")) "te-numeric" else character()
+    class_attr <- if (length(classes)) paste0(" class=\"", paste(classes, collapse=" "), "\"") else ""
     style_attr <- if (length(styles)) paste0(' style="', paste(styles, collapse=";"), '"') else ""
     tab <- if (index == 1L) " tabindex=\"0\"" else ""
-    heads <- c(heads, paste0("<th scope=\"col\"", tab, style_attr, ">", .te_escape(label), "</th>"))
+    heads <- c(heads, paste0("<th scope=\"col\"", class_attr, tab, " data-col=\"", index - 1L, "\"", style_attr, ">", .te_escape(label), "</th>"))
+  }
+  group_labels <- vapply(columns, function(column) {
+    style <- presentation$ColumnStyle[[column]]
+    group <- if (is.null(style)) NULL else style$group
+    if (is.character(group) && length(group) == 1L && !is.na(group)) group else ""
+  }, character(1))
+  if (any(nzchar(group_labels))) {
+    band <- character()
+    at <- 1L
+    ncolumn <- length(columns)
+    while (at <= ncolumn) {
+      label <- group_labels[[at]]
+      span <- 1L
+      if (nzchar(label)) {
+        while (at + span <= ncolumn && identical(group_labels[[at + span]], label)) span <- span + 1L
+      }
+      span_attr <- if (span > 1L) paste0(" colspan=\"", span, "\"") else ""
+      band <- c(band, paste0("<th scope=\"colgroup\" class=\"te-group\" data-col=\"", at - 1L, "\"", span_attr, ">", .te_escape(label), "</th>"))
+      at <- at + span
+    }
+    head_html <- paste0("<thead><tr>", paste(band, collapse=""), "</tr><tr>", paste(heads, collapse=""), "</tr></thead>")
+  } else {
+    head_html <- paste0("<thead><tr>", paste(heads, collapse=""), "</tr></thead>")
   }
   notes <- character()
   if (length(presentation$FootnoteStyle)) {
@@ -827,7 +903,7 @@ Render <- function(table) {
   title_html <- if (!is.null(title)) paste0("<h1 class=\"te-title\"", title_attr, ">", .te_escape(title), "</h1>") else ""
   subtitle_html <- if (!is.null(subtitle)) paste0("<p class=\"te-subtitle\">", .te_escape(subtitle), "</p>") else ""
   footnote_html <- if (length(notes)) paste0("<ol class=\"te-footnotes\">", paste(notes, collapse=""), "</ol>") else ""
-  paste0("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>", .te_escape(caption), "</title>\n<style>", .te_css(tokens, presentation$density), "</style>\n</head>\n<body>\n<main class=\"te-wrap\" data-theme=\"", .te_escape(tokens$name), "\" data-design-commit=\"", tokens$design_commit, "\">\n", title_html, subtitle_html, annotations, "\n<div class=\"te-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"", .te_escape(caption), "\">\n<table class=\"te-table\">\n<caption>", .te_escape(caption), "</caption>\n<thead><tr>", paste(heads, collapse=""), "</tr></thead>\n<tbody>", paste(body, collapse=""), "</tbody>\n</table>\n</div>\n", footnote_html, "\n</main>\n<script>\ndocument.addEventListener('keydown', function (event) {\n  var keys = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'];\n  if (keys.indexOf(event.key) < 0) return;\n  var cell = document.activeElement;\n  var grid = document.querySelector('.te-table');\n  if (!grid) return;\n  if (!cell || (cell.tagName !== 'TD' && cell.tagName !== 'TH')) {\n    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {\n      var enter = grid.querySelector('th,td');\n      if (enter) { enter.tabIndex = 0; enter.focus(); event.preventDefault(); }\n    }\n    return;\n  }\n  function rowAt(row, direction) {\n    var sibling = direction < 0 ? row.previousElementSibling : row.nextElementSibling;\n    if (sibling && sibling.children && sibling.children.length) return sibling;\n    var section = row.parentNode;\n    var next = direction < 0 ? section.previousElementSibling : section.nextElementSibling;\n    while (next && next.tagName !== 'THEAD' && next.tagName !== 'TBODY') next = direction < 0 ? next.previousElementSibling : next.nextElementSibling;\n    if (!next) return null;\n    var landed = direction < 0 ? next.lastElementChild : next.firstElementChild;\n    return landed && landed.children && landed.children.length ? landed : null;\n  }\n  var row = cell.parentNode, cells = Array.prototype.slice.call(row.children), index = cells.indexOf(cell);\n  var target = null;\n  if (event.key === 'ArrowLeft') target = cells[index - 1];\n  if (event.key === 'ArrowRight') target = cells[index + 1];\n  if (event.key === 'Home') target = cells[0];\n  if (event.key === 'End') target = cells[cells.length - 1];\n  if (event.key === 'ArrowUp') { var up = rowAt(row, -1); if (up) target = up.children[index]; }\n  if (event.key === 'ArrowDown') { var down = rowAt(row, 1); if (down) target = down.children[index]; }\n  if (target) {\n    target.tabIndex = 0; target.focus();\n    var scroller = target.closest('.te-scroll');\n    if (scroller) {\n      var cellBox = target.getBoundingClientRect();\n      var box = scroller.getBoundingClientRect();\n      if (cellBox.right > box.right) scroller.scrollLeft += cellBox.right - box.right + 8;\n      if (cellBox.left < box.left) scroller.scrollLeft -= box.left - cellBox.left + 8;\n    }\n    event.preventDefault();\n  }\n});\n</script>\n</body>\n</html>\n")
+  paste0("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>", .te_escape(caption), "</title>\n<style>", .te_css(tokens, presentation$density), "</style>\n</head>\n<body>\n<main class=\"te-wrap\" data-theme=\"", .te_escape(tokens$name), "\" data-design-commit=\"", tokens$design_commit, "\">\n", title_html, subtitle_html, annotations, "\n<div class=\"te-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"", .te_escape(caption), "\">\n<table class=\"te-table\">\n<caption>", .te_escape(caption), "</caption>\n", head_html, "\n<tbody>", paste(body, collapse=""), "</tbody>\n</table>\n</div>\n", footnote_html, "\n</main>\n<script>\ndocument.addEventListener('keydown', function (event) {\n  var keys = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'];\n  if (keys.indexOf(event.key) < 0) return;\n  var cell = document.activeElement;\n  var grid = document.querySelector('.te-table');\n  if (!grid) return;\n  if (!cell || (cell.tagName !== 'TD' && cell.tagName !== 'TH')) {\n    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {\n      var enter = grid.querySelector('th,td');\n      if (enter) { enter.tabIndex = 0; enter.focus(); event.preventDefault(); }\n    }\n    return;\n  }\n  function rowAt(row, direction) {\n    var sibling = direction < 0 ? row.previousElementSibling : row.nextElementSibling;\n    if (sibling && sibling.children && sibling.children.length) return sibling;\n    var section = row.parentNode;\n    var next = direction < 0 ? section.previousElementSibling : section.nextElementSibling;\n    while (next && next.tagName !== 'THEAD' && next.tagName !== 'TBODY') next = direction < 0 ? next.previousElementSibling : next.nextElementSibling;\n    if (!next) return null;\n    var landed = direction < 0 ? next.lastElementChild : next.firstElementChild;\n    return landed && landed.children && landed.children.length ? landed : null;\n  }\n  var row = cell.parentNode, cells = Array.prototype.slice.call(row.children), index = cells.indexOf(cell);\n  var colAttr = cell.getAttribute('data-col');\n  var col = colAttr === null ? index : Number(colAttr);\n  function cover(targetRow, column) {\n    var nodes = targetRow.children;\n    for (var i = 0; i < nodes.length; i++) {\n      var startAttr = nodes[i].getAttribute('data-col');\n      var start = startAttr === null ? i : Number(startAttr);\n      var spanAttr = nodes[i].getAttribute('colspan');\n      var span = spanAttr === null ? 1 : Number(spanAttr);\n      if (column >= start && column < start + span) return nodes[i];\n    }\n    return null;\n  }\n  var target = null;\n  if (event.key === 'ArrowLeft') target = cells[index - 1];\n  if (event.key === 'ArrowRight') target = cells[index + 1];\n  if (event.key === 'Home') target = cells[0];\n  if (event.key === 'End') target = cells[cells.length - 1];\n  if (event.key === 'ArrowUp') { var up = rowAt(row, -1); if (up) target = cover(up, col); }\n  if (event.key === 'ArrowDown') { var down = rowAt(row, 1); if (down) target = cover(down, col); }\n  if (target) {\n    target.tabIndex = 0; target.focus();\n    var scroller = target.closest('.te-scroll');\n    if (scroller) {\n      var cellBox = target.getBoundingClientRect();\n      var box = scroller.getBoundingClientRect();\n      if (cellBox.right > box.right) scroller.scrollLeft += cellBox.right - box.right + 8;\n      if (cellBox.left < box.left) scroller.scrollLeft -= box.left - cellBox.left + 8;\n    }\n    event.preventDefault();\n  }\n});\n</script>\n</body>\n</html>\n")
 }
 .te_canonical <- function(table) {
   payload <- list(authoring=table$authoring, columns=table$columns, contract="tableengine.table", order=as.list(table$order), presentation=table$presentation, suppressed=if (length(table$suppressed)) table$suppressed else .te_empty(), types=table$types, version="1")

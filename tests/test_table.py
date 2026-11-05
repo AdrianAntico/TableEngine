@@ -11,7 +11,7 @@ import tableengine as te
 
 ROOT = Path(__file__).resolve().parents[1]
 PIN = "a44d2988333ed5a86762453b75086a9eb6221be2"
-SHA = "ad9a548ea4a24b66cc23744bd55e389e2c4220e6557d0915c7b648992063eabe"
+SHA = "bc6244635defa88eea3d2211d92e3f1ed13251b6f1ffef61999c389b2d8a45a6"
 
 
 def frame():
@@ -19,13 +19,40 @@ def frame():
 
 
 def test_design_pin_matches_both_packaged_copies():
+    from tableengine import table as table_mod
     packaged = files("tableengine").joinpath("plotengine-curated-1.0.json").read_bytes()
     pin = json.loads(files("tableengine").joinpath("PLOTENGINE-PIN.json").read_text(encoding="utf-8"))
-    assert hashlib.sha256(packaged).hexdigest() == pin["sha256"] == SHA
+    canonical = table_mod._canonical_newlines(packaged)
+    assert hashlib.sha256(canonical).hexdigest() == pin["sha256"] == SHA
+    assert len(canonical) == pin["bytes"] == 517857 and pin["canonical"] == "lf"
     assert pin["commit"] == PIN and pin["themes"] == 32 and pin["default"] == "nocturne"
-    source = ROOT / "inst" / "designs" / "plotengine-curated-1.0.json"
-    if source.exists():
-        assert source.read_bytes() == packaged
+    crlf = canonical.replace(b"\n", b"\r\n")
+    assert hashlib.sha256(crlf).hexdigest() == "ad9a548ea4a24b66cc23744bd55e389e2c4220e6557d0915c7b648992063eabe"
+    assert table_mod._catalog_from_bytes(crlf)["entries"]["nocturne"]["native"]["backgroundColor"] == "#100C2A"
+    assert table_mod._catalog_from_bytes(canonical.replace(b"\n", b"\r", 1))["contract"] == "plotengine.designs"
+    flipped = bytearray(canonical)
+    flipped[80] ^= 1
+    with pytest.raises(te.TableError, match="DESIGN_PIN"):
+        table_mod._catalog_from_bytes(bytes(flipped))
+    with pytest.raises(te.TableError, match="DESIGN_PIN"):
+        table_mod._catalog_from_bytes(b"")
+    with pytest.raises(te.TableError, match="DESIGN_PIN"):
+        table_mod._catalog_from_bytes(b"\xef\xbb\xbf" + canonical)
+    catalogs = []
+    pins = []
+    for relative in (Path("inst/designs/plotengine-curated-1.0.json"), Path("python/tableengine/plotengine-curated-1.0.json")):
+        source = ROOT / relative
+        if source.exists():
+            catalogs.append(table_mod._canonical_newlines(source.read_bytes()))
+    for relative in (Path("inst/designs/PLOTENGINE-PIN.json"), Path("python/tableengine/PLOTENGINE-PIN.json")):
+        source = ROOT / relative
+        if source.exists():
+            pins.append(table_mod._canonical_newlines(source.read_bytes()))
+    if catalogs:
+        assert catalogs == [canonical] * len(catalogs)
+    if len(pins) == 2:
+        assert pins[0] == pins[1]
+        assert json.loads(pins[0])["sha256"] == SHA
 
 
 def test_public_table_formals_are_explicit():
@@ -35,7 +62,7 @@ def test_public_table_formals_are_explicit():
         assert "..." not in str(inspect.signature(getattr(te, name)))
         assert "kwargs" not in inspect.signature(getattr(te, name)).parameters
     caps = te.engine_capabilities()
-    assert caps["package_version"] == "1.2.0"
+    assert caps["package_version"] == "2.0.0"
     assert caps["table"]["default_theme"] == "nocturne"
     assert "Table" in caps["discoverability"]
     assert "save" not in te.__all__
@@ -51,6 +78,7 @@ def test_nocturne_tokens_are_the_pinned_plotengine_identity():
     assert tokens["grid"] == "#363448" and tokens["radius"] == 10 and tokens["dark"] is True
     assert tokens["design_commit"] == PIN
     assert te.table_defaults()["theme"] == "nocturne"
+    assert te.table_defaults()["design_sha256"] == SHA
 
 
 def test_every_theme_keeps_readable_contrast_and_chart_grid_is_recorded():
@@ -226,7 +254,8 @@ def test_gallery_index_and_scientific_page_share_one_line_ending(tmp_path):
     index = (output / "index.html").read_bytes()
     assert index.endswith(b"</html>\n") and b"\r" not in index
     scientific = (output / "families" / "scientific.html").read_text(encoding="utf-8")
-    assert ">1</td>" in scientific and ">1.0<" not in scientific
+    assert ">1.20 (1.00, 1.40)<" in scientific and ">1.00</td>" in scientific and ">1.40</td>" in scientific
+    assert ">1.0<" not in scientific
     assert scientific.endswith("</html>\n") and "\r" not in scientific
     nocturne = (output / "theme-nocturne.html").read_text(encoding="utf-8")
     assert "list-style: none" in nocturne and "<sup>1</sup>" in nocturne
@@ -276,3 +305,55 @@ def test_table_styles_stay_beside_the_governed_presentation(tmp_path):
     stored = doc_path.read_text(encoding="utf-8")
     assert "journal" not in stored and '"theme":"dark"' in stored
     assert 'data-theme="journal"' in te.Render(projected)
+
+
+def test_headers_intervals_missing_and_hierarchy_are_visible():
+    with pytest.raises(te.TableError, match="HEADER_GROUP"):
+        te.ColumnStyle("amount", group="")
+    with pytest.raises(te.TableError, match="HEADER_GROUP"):
+        te.ColumnStyle("amount", group=1)
+    shown = te.Table(
+        pl.DataFrame({
+            "region": ["North", "South"],
+            "estimate": [1.2, None],
+            "lower": [1.0, 0.4],
+            "upper": [1.4, 0.9],
+            "amount": [1250.5, None],
+        }),
+        title="Comparison",
+        subtitle="The same supplied rows in every theme.",
+        caption="Standard comparison",
+        UncertaintyStyle=te.UncertaintyStyle("estimate", "lower", "upper", digits=2),
+        ColumnStyle=[
+            te.ColumnStyle("region", group="Place", header="Region"),
+            te.ColumnStyle("estimate", group="Uncertainty", header="Estimate"),
+            te.ColumnStyle("lower", group="Uncertainty", header="Lower"),
+            te.ColumnStyle("upper", group="Uncertainty", header="Upper"),
+            te.ColumnStyle("amount", currency="USD", digits=2, grouping=True, header="Amount"),
+        ],
+        HeaderStyle=te.HeaderStyle("amount", align="left"),
+        HierarchyStyle=te.HierarchyStyle("lower"),
+    )
+    html = te.Render(shown)
+    assert '<th scope="colgroup" class="te-group" data-col="1" colspan="3">Uncertainty</th>' in html
+    assert '<th scope="col" class="te-numeric" data-col="1">Estimate</th>' in html
+    assert '<th scope="col" class="te-numeric" data-col="4" style="text-align:left">Amount</th>' in html
+    assert ">1.20 (1.00, 1.40)<" in html
+    assert ">1.00<" in html and ">1.40<" in html
+    assert 'class="te-number te-missing"' in html
+    assert 'data-missing="true" aria-label="missing"></td>' in html
+    assert ">missing<" not in html
+    assert "letter-spacing: -0.015em" in html and "th.te-numeric" in html
+    assert "border-bottom: 2px solid var(--te-foreground)" in html
+    assert "white-space: nowrap" in html
+    assert "border-bottom: 1px solid var(--te-label)" in html
+    assert 'td.te-missing::after { content: ""; display: inline-block; width: 1em;' in html
+    tree = te.Table(
+        pl.DataFrame({"name": ["All", "North"], "depth": [0, 1], "n": [10, 4]}),
+        HierarchyStyle=te.HierarchyStyle("depth"),
+    )
+    nested = te.Render(tree)
+    assert "padding-left:12px" in nested
+    assert "padding-left:32px" in nested and "box-shadow:inset 3px 0 0 var(--te-emphasis)" in nested
+    ruled = te.Table(pl.DataFrame({"n": [10, 20]}), ConditionalStyle=te.ConditionalStyle("n", "gt", 15, fill="#FF6E76"))
+    assert te.Render(ruled).count('<td class="te-number" style="background:#FF6E76">20</td>') == 1

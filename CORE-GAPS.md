@@ -1,6 +1,6 @@
 # Core gaps before the finish-line edits
 
-Recorded at `f5e02bcc0484e4ac61a7cfd13c485659fd3755c1` (tree `560e4fc8dbdd93880e92b95cd69cbedd81a5340d`) before the behavior changes for issue 1. Studio and ReportIntelligence stay deferred. This list is the priority order, not a readiness score.
+Recorded at `f5e02bcc0484e4ac61a7cfd13c485659fd3755c1` (tree `560e4fc8dbdd93880e92b95cd69cbedd81a5340d`) before the behavior changes for issue 1. Studio and ReportIntelligence stay deferred. This list is the priority order, not a readiness score. Item 7 is the omission record as it stood then. The 2.0.0 branch stores that record in `layout.supplied`. The item below stays the original list.
 
 ## Must fix
 

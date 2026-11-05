@@ -441,3 +441,164 @@ Installed PlotEngine 0.3.0 and TableEngine 1.2.0 share eight exported names: `Ex
 Playwright with `channel=chrome` and device scale 1 retook the 94 screenshots at 1280×800 and 390×844. `innerWidth` at the mobile viewport was 390. The editorial financial cell `$1,250.50` had right edge 377, and the Fees amount stayed blank. The scientific page showed `1.20 (1.00, 1.40)` and an empty cell whose accessible name is `missing`. On the nocturne theme page, ArrowDown from the region focused `model`, ArrowRight focused `RMSE`, ArrowDown entered `0.184`, ArrowUp returned to `RMSE`, and End on that body row focused `240`. A column with width 720 focused its `Note` header inside the 390 viewport 1,200 ms after End: `scrollWidth` 869, `clientWidth` 364, `scrollLeft` 505, right edge 376.828125. The studio chart still shows its toolbox, dataZoom slider, and "Source: unspecified; currentness: unknown". The studio table does not copy those controls.
 
 The 100,000-row benchmarks were not rerun. Closure reopen and authoring row expansion are unchanged. Proposal fingerprints stay language-private. Layout fields outside `presentation` still cannot record omission. There is no live screen-reader pass. The evidence is Windows only. Studio, ReportIntelligence, and the Shiny adapter were not changed. These observations are not a Product-Ready certification.
+
+## Canonical theme identity
+
+The 1.2.0 appendix above records both catalog copies as the 538,465-byte file whose SHA-256 is `ad9a548ea4a24b66cc23744bd55e389e2c4220e6557d0915c7b648992063eabe`. That sentence stays as the historical Windows checkout. It is the CRLF transport image of the git blob. The blob of `inst/designs/plotengine-curated-1.0.json` and `python/tableengine/plotengine-curated-1.0.json` is 517,857 bytes, SHA-256 `bc6244635defa88eea3d2211d92e3f1ed13251b6f1ffef61999c389b2d8a45a6`, and it contains no CR. Package 2.0.0 canonicalizes CRLF and lone CR to LF, then requires that LF image. The digest and the length are constants in the R and Python loaders. `PLOTENGINE-PIN.json` names the same digest, length, and `canonical: lf`. Changing only the pin file cannot authorize a different catalog. A missing, truncated, BOM-prefixed, NUL-containing, or one-byte-changed catalog raises `DESIGN_PIN`. `.gitattributes` checks the two catalogs and the two pin files out as LF. PlotEngine was not modified. This appendix does not assign a score.
+
+
+## Foundational 2.0.0 implementer evidence
+
+This appendix is the implementer's record for package 2.0.0. It does not assign an 8, a 9, or a 10. The gates an acceptor uses are in `checks/INDEPENDENT-QUALIFICATION-2.0.md`. Ordinary presentation and sophisticated authoring are measured separately. The product commit is `7ef3f554afbfd09f35990dc022460f507a6ea0ef`, tree `8663eeafa2c45d15ccb79495bfca75e34ca8118c`. The commit that adds this appendix and that handoff changes neither `R/`, `src/`, `python/tableengine/`, `inst/`, `tests/`, nor `fixtures/`. Document schema versions stay `0.1` and `0.2`. Proposal version stays `1`.
+
+The host is Windows. R is 4.5.2, built with gcc 14.3.0. Python is 3.12.6. The isolated Python target uses polars 2.1.0 and jsonschema 4.26.0. The user-site polars package was left at 1.35.2. Installed R companions used by the checks are testthat 3.3.1, jsonlite 2.0.0, data.table 1.17.8, and digest 0.6.39. PlotEngine 0.3.0 was loaded only for `checks/coexistence.R`, from `C:\Users\Bizon\AppData\Local\Temp\te-pelib`. PlotEngine, TextEngine, SLI, ForecastIntelligence, ReportIntelligence, and Studio were not modified. Issue 3 stays open.
+
+### What was installed
+
+`C:\Users\Bizon\AppData\Local\Temp\te-rlib-lf` is `R CMD INSTALL` of a `core.autocrlf=false` checkout of `7ef3f55`. `C:\Users\Bizon\AppData\Local\Temp\te-rlib-crlfsrc` is `R CMD INSTALL` of a `core.autocrlf=true` checkout of the same commit. `C:\Users\Bizon\AppData\Local\Temp\te-rlib-p4` is the earlier install of the worktree that was committed as `7ef3f55`. `C:\Users\Bizon\AppData\Local\Temp\te-py-20` is the Python install used for the suites, the benchmark, the documentation fences, and the identity probe. `te-py-lf` and `te-py-crlf` are `--no-deps` installs of the two checkouts, with dependencies imported from `te-py-20`.
+
+### Theme identity
+
+The git blob of both catalog copies is 517,857 bytes, SHA-256 `bc6244635defa88eea3d2211d92e3f1ed13251b6f1ffef61999c389b2d8a45a6`, with no CR. Replacing each LF with CRLF produces 538,465 bytes, SHA-256 `ad9a548ea4a24b66cc23744bd55e389e2c4220e6557d0915c7b648992063eabe`. Both pin files are 557 bytes, SHA-256 `398cb2ab18e4d23b1b032a3c2758170f4ceeb67f6d4ac4b15b16a41df97104f9`.
+
+The LF R install, the CRLF-checkout R install, `te-py-20`, `te-py-lf`, and `te-py-crlf` each store that 517,857-byte catalog. Each of those installs reports `design_sha256` `bc6244635defa88eea3d2211d92e3f1ed13251b6f1ffef61999c389b2d8a45a6`, package 2.0.0, and 32 themes. A copy of the LF R library whose catalog bytes were replaced with the 538,465-byte CRLF image still reports that same digest and 32 themes. The same replacement in a Python package copy does the same. Flipping catalog byte 80 raises `DESIGN_PIN` from R and from Python. The `core.autocrlf=true` checkout keeps the catalog as LF because `.gitattributes` sets `eol=lf` on the two catalogs and the two pin files. `R/core.R` in that checkout is the converted text file; the catalog is not.
+
+Three wheels carry the same catalog member and the same pin member. The LF-checkout wheel is 134,694 bytes, SHA-256 `35f65b14f6e56b52fcc71d0fc528f2efa37dc7d38f3b7dc1dc138b805981dd24`. The CRLF-checkout wheel is 135,240 bytes, SHA-256 `abe5b081da9836acd2a0d7bab5430af7aeb21ea2686d4f55d0ab242d3c509da6`. The wheel built from the campaign worktree is 135,000 bytes, SHA-256 `2291243a7974ea23d562690219d6b42dc6ece0501ad7b456c712b2b7463e9638`. The wheel files differ because the rest of the checkout follows the worktree's newlines. The catalog member does not. The LF sdist is 144,497 bytes, SHA-256 `d2d6aff230ff5088767554aeb57a2013bfebc83a6af67378a8c39b99af4a3aae`. The CRLF-checkout sdist is 144,782 bytes, SHA-256 `5f6a6666776cd86a80dfeaf4513d61d7d075fc4a5f3388c13979eff494f3823f`. Both sdists contain the 517,857-byte catalog and the 557-byte pin.
+
+WSL reports Python 3.8.10. The package requires Python 3.11 or newer, so that interpreter is not a second operating system for this contract.
+
+One Python-spawned `Rscript` process exited `3221225477` before producing output. The same four libraries, started directly with `Rscript`, then loaded: the LF install, the CRLF catalog copy, and the CRLF-checkout install printed the canonical digest, and the flipped catalog raised `DESIGN_PIN`.
+
+### Installed behavior
+
+`checks/test-installed.R` ran five times against `te-rlib-p4`. Each process exited 0, including canonical rows, constructors, corpus, flagships, forms, identity, intent widths, JSON reuse, portability, reuse, row admission, runtime, signatures, table, windows, and workflows. `checks/test-installed.py` ran five times against `te-py-20`. Each process reported 121 passed. `tests/scientific.R`, `tests/bounded.R`, and `tests/view-order.R` exited 0 against `te-rlib-p4`. `checks/documentation-examples.py` against `te-py-20` and `te-rlib-lf` printed `{'python': 10, 'R': 11}` and exited 0.
+
+`checks/presentation-parity.py` wrote `C:\Users\Bizon\AppData\Local\Temp\te-parity-20`. R and Python each produced 37 gallery HTML files. `archive.json` is 673 bytes, SHA-256 `04b8c2eaf8fed340d1e6e64a03a33ccf91c4243fef13af83f29a31c7b42675ff`. `archive.html` is 5,547 bytes, SHA-256 `ca0a447435e6450d27ac9b591b1d7a3ab04f2af289c022443ae0d383e16e9119`. `tokens.json` is 17,220 bytes, SHA-256 `6dd365f578dc8091f4f9dc0c4844fa375d63f083ad4df7aa429fc27e52aac69d`. Each pair is byte-identical and contains no CR. `digest.txt` records `afc86eb084903fecfca25b02b7c8783e43f0341d17641ada160658df769bc72a`. `checks/coexistence.R` recorded shared names `Export`, `Open`, `Render`, `Save`, `TextStyle`, `Theme`, `TitleStyle`, and `Update`, table theme `nocturne`, chart class `vi_visualization`, and `qualified` true.
+
+Edge headless, device scale 1, opened the Python gallery. At 390×844, `innerWidth` was 390. The financial amount `$1,250.50` had right edge 377, and the fee cell text was empty. The scientific body contained `1.20 (1.00, 1.40)`. The missing scientific cell's text was empty, its `aria-label` was `missing`, and the accessibility tree exposed `cell "missing"`. Family pages did not contain `Series colors for` or `te-swatch`. At 1280×800 the nocturne region label and caption were `nocturne model performance`, and the page contained `Series colors for nocturne`. From that region, ArrowDown focused `model`, ArrowRight focused `RMSE`, ArrowDown focused `0.184`, ArrowUp focused `RMSE`, ArrowDown focused `0.184`, and End focused `240`. This gallery has no 720px column, so a wide-column scroll offset was not measured. A screen reader was not used.
+
+### Memory
+
+`checks/identity-memory.R` on `te-rlib-lf` reported held and released receipt `object.size` 1,392 bytes, identity entries 1, and identity bytes 80 after the document binding was removed. The script stops if the released receipt reaches 200,000 bytes. It does not call `clear_runtime_cache()`. `checks/identity-memory.py` on `te-py-20` reported held traced bytes 4,332,225, working set 58,011,648, identity entries 1, and identity bytes 128. After collection the traced bytes were 296,626, the working set was 54,005,760, and the identity entries and bytes were 0. The working set stayed in the same range after the traced allocations fell. Caps reported by the probe are 64 entries and 262,144 bytes.
+
+A separate fresh process built the 100,000-row, four-column authoring document and measured the column store. R `object.size` of the vectors returned by `te_rows_vectors` was 23,207,136 bytes. The ALTREP wrapper was not passed to `object.size`. The process working set while that document was held was 330,629,120 bytes. After `clear_runtime_cache()`, identity entries were 0 and identity bytes were 0. Python's column object measured 25,028,539 bytes by a single-count walk of the vectors. Traced allocations were 43,518,293 bytes while the document was held and 26,373,710 bytes after the document was released and the column object was kept. `clear_runtime_cache()` left identity entries and bytes at 0. The installed identity test constructs 70 documents and expects 64 receipts, with the oldest address absent.
+
+### 100,000-row fresh processes
+
+`checks/run-presentation-memory.py` wrote `C:\Users\Bizon\AppData\Local\Temp\te-bench-20` from `te-rlib-lf` and `te-py-20`. Three processes per workload, R before Python, no `gc()` between trials. The median is the middle of the three ordered trials. Published comparison points are unchanged: presentation R 0.40 s and Python 0.094 s; authoring construction R 6.37 s and Python 2.44 s; fresh-process closure reopen R 4.79 s and Python 1.985 s.
+
+| Workload | R median | R trials | Python median | Python trials |
+|---|---:|---|---:|---|
+| Presentation | 0.41 s | 0.40, 0.41, 0.41 | 0.0996 s | 0.0996, 0.1001, 0.0950 |
+| Authoring construction | 1.22 s | 1.24, 1.22, 1.22 | 0.647 s | 0.656, 0.647, 0.612 |
+| Closure reopen | 1.45 s | 1.45, 1.44, 1.53 | 0.7565 s | 0.7565, 0.7586, 0.7559 |
+
+Closure stage medians, in seconds:
+
+| Stage | R | Python |
+|---|---:|---:|
+| Build | 0.20 | 0.0253 |
+| Document | 0.65 | 0.469 |
+| Edit | 0.90 | 0.128 |
+| Pivot proposal | 1.34 | 0.797 |
+| Pivot commit | 0.78 | 0.124 |
+| Preview | 0.08 | 0.162 |
+| Save | 0.52 | 1.907 |
+| Reopen | 1.45 | 0.756 |
+
+Both languages reported 5 pivot cells and 5,883 missing source cells. The slowest trial in each workload, and in each closure stage, was at most 1.06 times that row's median. Python save is the slow closure stage. The trial figures above are rounded from the runner's JSON.
+
+Working sets below are process working sets, sampled after the timed section. The closure script counts missing cells by walking rows after the timer, and that walk materializes a columnar source. Those closure working sets are not the column-store size.
+
+| Workload | R working set | R peak | Python working set | Python peak |
+|---|---:|---:|---:|---:|
+| Presentation | 165,711,872 | 169,578,496 | 74,387,456 | 79,683,584 |
+| Authoring | 360,456,192 | 377,700,352 | 111,681,536 | 181,583,872 |
+| Closure, after the row walk | 264,876,032 | 454,836,224 | 380,694,528 | 407,420,928 |
+
+### Limits left in view
+
+R keeps an address receipt until `clear_runtime_cache()`. Python drops the receipt when the document is collected, and the working set does not follow the traced-byte drop. `layout.supplied` records keys the engine saw; a hand-edited document can still name keys the caller did not pass, and the schema rejects a key outside the layout vocabulary. The C encoder's error path can leak the buffer it allocated before `Rf_error`. Hierarchy and link walks still visit rows. Python `scope_keys` and `reduction_frame` still walk rows in Python. A screen reader was not used. A second operating system was not available. These measurements are not a certification.
+
+## Foundational Excellence 3.0 implementer evidence
+
+This appendix records the engineering after the 2.0.0 measurements. It does not assign an 8, a 9, or a 10. The gates in `checks/INDEPENDENT-QUALIFICATION-2.0.md` are unchanged. Ordinary presentation and sophisticated authoring stay separate. Package version stays 2.0.0. Document schema versions stay `0.1` and `0.2`. Proposal version stays `1`.
+
+The installed product commit is `6be6862370f47feba506dd8c4264dfbbe386cf20`, tree `75802d31f853a6c03a6d171264be4554c3f76bdb`. Its parent is `8501af0e95bbb7685c3053bd012c4001ff718912`.
+
+| Commit | Tree | What it changed |
+| --- | --- | --- |
+| `bfb28663f31cdd9bc4d14f15ce3f753351556d9d` | `e655f84798d2506eb3982511f07a4c5383011ce7` | Native row scratch is released when `Rf_error` interrupts encoding |
+| `8501af0e95bbb7685c3053bd012c4001ff718912` | `b46fda93bbf222a4502e72c1ac3c95ddfbf65235` | Plain columnar cells are quoted in one pass, and canonical JSON stays the same |
+| `6be6862370f47feba506dd8c4264dfbbe386cf20` | `75802d31f853a6c03a6d171264be4554c3f76bdb` | Columnar science at the 4,000-row boundary, and receipt eviction under the byte cap |
+
+`bfb2866` is a child of `7ba3342d44d7279dc71e8dc5f9ff6e556d60486a`, tree `f05f7efd55e4706dec11d7d5ec2be7cc9724a498`. The commit that adds this appendix changes neither `R/`, `src/`, `python/tableengine/`, `inst/`, `tests/`, nor `fixtures/`. An acceptor who installs that later commit installs this same product.
+
+The host is Windows. R is 4.5.2. The LF and CRLF install logs record gcc 14.3.0, `-O2 -Wall -std=gnu2x`, and no compiler warning. Python is 3.12.6. `C:\Users\Bizon\AppData\Local\Temp\te-py-lf31` imports polars 2.1.0 and jsonschema 4.26.0. The user-site polars package was left at 1.35.2. WSL reports Python 3.8.10. The package requires Python 3.11 or newer, so that interpreter is not a second operating system. PlotEngine, TextEngine, SLI, ForecastIntelligence, ReportIntelligence, and Studio were not modified. Issue 3 stays open.
+
+### Native row scratch
+
+Encoder and extractor scratch in `src/rows.c` share one malloc pool. `te_guard` drains that pool when the `.Call` returns and when `Rf_error` longjmps. Early `te_xfree` calls only drop a buffer before the next scan step. `te_native_balance` reports the traced live block count and byte count. That pair is not the process working set, and it is not the memory R's garbage collector reports.
+
+`tests/testthat/test-native-balance.R` repeats malformed extracts, a 300,000-quote truncated string, extracts at 3,999, 4,000, and 4,001 rows, a byte oracle for signed zero, missing values, a backslash, `café`, a control character, a number, a quote, and a newline, a suppressed reason, and a schema error after 799 encoded rows. After each path the balance is 0 blocks and 0 bytes. Both installed R suites include that file and finished with `DONE`. A forced `malloc` failure was not injected. `te_replace_file` remains `MoveFileExW` with `MOVEFILE_REPLACE_EXISTING` and `MOVEFILE_WRITE_THROUGH`. A kill during that call was not run.
+
+### Python governed save
+
+The 2.0.0 closure median for Python `save_document` at 100,000 rows was 1.907 s. The writer now builds one fragment list and joins it once. A column whose raw values need no JSON escape is wrapped in quotes without a per-cell `json.dumps`. Validation still runs. The portable digest is still the SHA-256 of the canonical text without the trailing newline that `save_document` writes.
+
+`checks/run-presentation-memory.py` wrote `C:\Users\Bizon\AppData\Local\Temp\te-bench-31` from `te-rlib-lf31` and `te-py-lf31`. Three fresh processes per workload, R before Python, no `gc()` between trials. The median is the middle of the three ordered trials. `te-bench-20` was left in place. Published comparison points in the 2.0.0 appendix stay in place.
+
+| Workload | R median | R trials | Python median | Python trials |
+| --- | ---: | --- | ---: | --- |
+| Presentation | 0.41 s | 0.41, 0.41, 0.41 | 0.0948 s | 0.0961, 0.0947, 0.0948 |
+| Authoring construction | 1.27 s | 1.27, 1.25, 1.27 | 0.6419 s | 0.6419, 0.6378, 0.6487 |
+| Closure reopen | 1.53 s | 1.55, 1.53, 1.52 | 0.7708 s | 0.7811, 0.7493, 0.7708 |
+
+Closure stage medians, in seconds. Python figures are rounded from the trial JSON. The Python save median is `0.42420819983817637`. Its trials are `0.42227760003879666`, `0.42420819983817637`, and `0.43638049997389317`.
+
+| Stage | R | Python |
+| --- | ---: | ---: |
+| Build | 0.22 | 0.0263 |
+| Document | 0.68 | 0.4980 |
+| Edit | 0.92 | 0.1438 |
+| Pivot proposal | 1.37 | 0.7968 |
+| Pivot commit | 0.81 | 0.1350 |
+| Preview | 0.08 | 0.1653 |
+| Save | 0.55 | 0.4242 |
+| Reopen | 1.53 | 0.7708 |
+
+R save trials were 0.53, 0.55, and 0.55. The 2.0.0 R save median was 0.52. R `proc.time` resolution on this host is 0.01 s. Both languages reported 5 pivot cells and 5,883 missing source cells. The slowest trial in each closure stage was at most 1.15 times that stage's median. Python pivot commit was the widest of those ratios: trials 0.1346, 0.1350, and 0.1540 against median 0.1350.
+
+Working sets below are process working sets. The closure script counts missing cells by walking rows after the timer, and that walk materializes a columnar source. Those closure working sets are not the column-store size.
+
+| Workload | R working set | R peak | Python working set | Python peak |
+| --- | ---: | ---: | ---: | ---: |
+| Presentation | 166,002,688 | 169,287,680 | 74,457,088 | 79,818,752 |
+| Authoring | 360,497,152 | 377,712,640 | 111,562,752 | 181,653,504 |
+| Closure, after the row walk | 265,101,312 | 469,221,376 | 380,510,208 | 406,855,680 |
+
+### Columnar science and receipts
+
+Installed `column-boundary` tests cover 3,999, 4,000, and 4,001 rows, plus a 100,000-row pivot. At 4,000 rows and below, the source stays a resident list. Above 4,000 it is columnar. The Python tests compare pivot sums with Polars. The R tests compare them with data.table. At 4,001 rows the columnar reduction matches the same document after materialization. The files also cover missing and suppressed observations, integer precision, a non-numeric measure, hierarchy parents and levels, a cycle, an orphan, a North filter, a stale revision, grouped undo, `window_fetch` on a resident document, and save/reopen. The 100,000-row Python pivot does not materialize the source and does not save it. The 100,000-row R pivot does not walk every row.
+
+`scope_keys`, `reduction_frame`, and hierarchy traversal still walk rows in Python. R hierarchy still visits rows. The column layout was not changed, so the 2.0.0 four-column store sizes, 23,207,136 bytes in R and 25,028,539 bytes in Python, were not measured again.
+
+A one-source Python receipt is 128 bytes: a 64-character validation key and a 64-character source fingerprint. A one-source R receipt is 80 bytes: a 64-character SHA-256 key and a 16-character xxhash64 fingerprint. The caps stay 64 entries and 262,144 bytes. The new tests remember four documents with 1,100 fingerprints of 64 characters. Three receipts remain, the oldest address is absent, and the newest receipt stays. A Python deepcopy has no receipt. Mutating that clone leaves the original receipt and the original preview raw `1`, and validating the clone raises `INTEGER_RAW`. An R unserialize clone has no receipt. Its preview raises `INTEGER_RAW`, and the original preview still shows raw `1` until the original itself is mutated. Interleaved documents keep separate receipts. After a Python document is collected, the next document does not reuse the released key. A change between the structural check and the second digest raises `INPUT_CHANGED_DURING_VALIDATION`. `checks/identity-memory.R` and `checks/identity-memory.py` were not rerun on these installs. The 2.0.0 probe remains the working-set measurement for a released receipt.
+
+### Installs, archives, and presentation bytes
+
+`C:\Users\Bizon\AppData\Local\Temp\te-rlib-lf31` is `R CMD INSTALL` of a `core.autocrlf=false` checkout of `6be6862` at `C:\Users\Bizon\AppData\Local\Temp\te-wt-lf`. `C:\Users\Bizon\AppData\Local\Temp\te-rlib-crlf31` is `R CMD INSTALL` of a `core.autocrlf=true` checkout of the same commit at `te-wt-crlf`. `te-py-lf31` and `te-py-crlf31` are `--no-deps` installs of those checkouts onto a copy of `te-py-20`.
+
+`checks/test-installed.R` ran once on each R library. Both processes printed `DONE`, including `column-boundary`, `identity`, and `native-balance`. `checks/test-installed.py` ran once on each Python target. `te-py-lf31` reported 135 passed in 15.02 s. `te-py-crlf31` reported 135 passed in 14.64 s. The acceptor instruction is still five processes of each suite. These runs are one process per line ending.
+
+The catalog member is 517,857 bytes, SHA-256 `bc6244635defa88eea3d2211d92e3f1ed13251b6f1ffef61999c389b2d8a45a6`, with no CR, in both R installs, both Python targets, both wheels, and both sdists. Both pin members are 557 bytes, SHA-256 `398cb2ab18e4d23b1b032a3c2758170f4ceeb67f6d4ac4b15b16a41df97104f9`, with no CR. These three commits do not change the schema files. Both schema blobs remain 68,664 bytes.
+
+The LF wheel is 135,327 bytes, SHA-256 `9425d39a8f2a02e6b6dc51f730b69b60b4bcbc4cba25ca18dc4736ea58cc7d60`. The CRLF wheel is 135,880 bytes, SHA-256 `11fba98205943723ca9cafe3f16c88766f4c1b13782441cbe17fd691a4b4eb41`. The LF sdist is `C:\Users\Bizon\AppData\Local\Temp\te-dist-lf31\tableengine-2.0.0.tar.gz`, 147,694 bytes, SHA-256 `40362cef7fac60371d4fa12875cd38077957df6b3a72c049dc22a5c93ee9c8f6`. The CRLF sdist is `C:\Users\Bizon\AppData\Local\Temp\te-dist-31\tableengine-2.0.0-crlf.tar.gz`, 148,011 bytes, SHA-256 `7a22e099741188d5e95a6f7761b99897e53483cc20e7e260ecde25b968f97ce7`. `columns.py` is 35,422 bytes with no CR in the LF archives and 36,437 bytes with 1,015 CR in the CRLF archives. The catalog member stays LF in both.
+
+`checks/presentation-parity.py` wrote `C:\Users\Bizon\AppData\Local\Temp\te-parity-31`. R and Python produced 41 files, including 37 gallery HTML files. Each pair is byte-identical and contains no CR. `archive.json` is 673 bytes, SHA-256 `04b8c2eaf8fed340d1e6e64a03a33ccf91c4243fef13af83f29a31c7b42675ff`. `archive.html` is 5,547 bytes, SHA-256 `ca0a447435e6450d27ac9b591b1d7a3ab04f2af289c022443ae0d383e16e9119`. `tokens.json` is 17,220 bytes, SHA-256 `6dd365f578dc8091f4f9dc0c4844fa375d63f083ad4df7aa429fc27e52aac69d`. `digest.txt` records `afc86eb084903fecfca25b02b7c8783e43f0341d17641ada160658df769bc72a`. These are the same bytes as `te-parity-20`. The Edge measurements in the 2.0.0 appendix describe this HTML. This round did not open a browser. A screen reader was not used.
+
+`checks/documentation-examples.py` against `te-py-lf31` and `te-rlib-lf31` printed `{'python': 10, 'R': 11}` and exited 0. `Table()` and `Update()` were left as they stood. Rendering was not changed. `checks/coexistence.R` was not rerun.
+
+### Limits left in view
+
+A second operating system was not available. A screen reader was not used. The installed suites ran once per line ending, and the acceptor gate remains five processes. `malloc` failure was not injected. A kill during `MoveFileExW` was not run. Python `scope_keys`, `reduction_frame`, and hierarchy traversal still walk rows. R hierarchy still visits rows. The column-store byte counts and the identity-memory probes were not repeated. These measurements are not a certification.

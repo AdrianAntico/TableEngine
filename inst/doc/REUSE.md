@@ -34,6 +34,13 @@ concurrently while a public operation is executing. Reuse is an optimization,
 not a sandbox against hostile runtime code or an external authorization grant.
 Python exotic non-JSON object types do not inherit JSON validation certificates.
 
+Identity receipts are separate from those snapshots. A receipt stores a
+validation key and source fingerprints. It does not store the document.
+Python also stores a weak reference and a write generation. R stores the
+object address and a write generation. The limits are 64 receipts and 256 KiB.
+The oldest receipt leaves first. A nested write or a recycled address misses.
+clear_runtime_cache() drops the receipts and the one-shot trust proof.
+
 ```python
 import tableengine as ti
 # First use pays validation/computation costs; repeated exact content may reuse.

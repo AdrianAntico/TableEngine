@@ -1,6 +1,6 @@
 # TableEngine public signatures
 
-Package version 1.2.0. Document schema versions remain `0.1` and `0.2`. R and Python share these names. Arguments below are the real formals an IDE completes. Accepted values that already have a schema are returned by the named options functions.
+Package version 2.0.0. Document schema versions remain `0.1` and `0.2`. R and Python share these names. Arguments below are the real formals an IDE completes. Accepted values that already have a schema are returned by the named options functions.
 
 `changes` on `command` and `propose` is the persisted operation record. `commit_proposal` replays that record. Pass layout arguments or `changes`, not both (`CHANGES_OR_FORMALS`).
 
@@ -46,6 +46,8 @@ pivot_discover(document)
 ```
 
 R uses the same names. Shelf and role arguments are character vectors or lists of field ids. `missing()` distinguishes an omitted layout argument from an explicit null.
+
+`layout.supplied` is not a command argument. `document()` stores an empty array. `command` with `set` adds the keys that were passed, including a value equal to the administrative default. `unset` removes those keys and restores the default. `undo` and `redo` restore the stored array with the layout. A proposal diff includes `supplied` when that array changes. `layout_default_status()$explicit_layout` is that array. `layout_provenance` is `recorded` when the field is present and `absent` when a loaded document has no field. Saving such a document does not invent the field. `layout_options()$keys` stays the command arguments and does not include `supplied`.
 
 `layout_options()` returns modes `records`, `grouped`, `pivot`, `hierarchy`, `property`, `comparison`, `sectioned`, command actions `set`, `unset`, `undo`, `redo`, and the layout property schemas. `source_field_options()` returns `unit`, `uncertainty`, `qualifications`, `format` (`raw`, `number`, `percent`), `definition`, and `cell.kind` (`scalar`, `status`, `link`, `action`, `editor`). `style_options()` returns the presentation schema. `pivot_discover()` returns methods `sum`, `ratio`, `weighted_mean`, `count`, `distinct_count`, `supplied`.
 
@@ -97,7 +99,7 @@ Export(table, path, format='html')
 Theme(name='nocturne', extends, TitleStyle, TextStyle, ColumnStyle, HeaderStyle)
 TitleStyle(text, subtext, fontSize, fontFamily, fontWeight, color, backgroundColor)
 TextStyle(fontFamily, fontSize, color)
-ColumnStyle(column, digits, percent, scientific, date, grouping, width, align, header, fontFamily, fontSize, color, currency)
+ColumnStyle(column, digits, percent, scientific, date, grouping, width, align, header, fontFamily, fontSize, color, currency, group)
 HeaderStyle(column, fill, color, fontSize, fontWeight, align)
 CellStyle(row, column, fill, color, note)
 ConditionalStyle(column, comparison, value, fill, color, clear=False)

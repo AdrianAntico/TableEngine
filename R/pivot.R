@@ -31,7 +31,13 @@ ti_validate_pivot <- function(s,l,source_key=NULL) {
  if(!identical(vapply(c$measures,function(m)m$field,character(1)),unlist(l$values,use.names=FALSE)))stop('PIVOT_MEASURE_SHELF')
  grain=unlist(c$grain,use.names=FALSE)
  proven=length(grain)==1L&&identical(grain,s$key)&&!is.null(source_key)&&!is.null(.ti_reuse_get('source-valid',source_key))
- if(!proven){keys=vapply(s$rows,function(r)paste(vapply(unname(r$values[grain]),.ti_cell_token,character(1)),collapse="\x1e"),character(1));if(anyDuplicated(keys))stop('PIVOT_DUPLICATE_GRAIN')}
+ if(!proven && .ti_is_columnar(s$rows)) {
+  v=.Call("te_rows_vectors", s$rows)
+  tokens=lapply(grain,function(field) paste(v$types[[field]], v$raws[[field]], sep="\x1e"))
+  keys=tokens[[1]]
+  if(length(tokens)>1L) for(extra in tokens[-1]) keys=paste(keys, extra, sep="\x1e")
+  if(anyDuplicated(keys)) stop('PIVOT_DUPLICATE_GRAIN')
+ } else if(!proven){keys=vapply(s$rows,function(r)paste(vapply(unname(r$values[grain]),.ti_cell_token,character(1)),collapse="\x1e"),character(1));if(anyDuplicated(keys))stop('PIVOT_DUPLICATE_GRAIN')}
  for(m in c$measures) {
   needed=switch(m$method,ratio=c('numerator','denominator'),weighted_mean='weight',character())
   if(!m$method%in%c('sum','ratio','weighted_mean','count','distinct_count','supplied')||!setequal(names(m),c('field','method','authority','missing',needed)))stop('PIVOT_MEASURE_CONTRACT')
@@ -86,6 +92,26 @@ ti_pivot_reduce <- function(rows,m) {
   key=ti_json(list())
   return(list(keys=rep(key,length(selected)),reps=setNames(list(setNames(list(),character())),key)))
  }
+ if(.ti_is_columnar(selected)) {
+  v=.Call("te_rows_vectors", selected)
+  by=list();by_names=character()
+  for(j in seq_along(dims)) {
+   field=dims[[j]]
+   by[[length(by)+1L]]=v$types[[field]];by_names[[length(by_names)+1L]]=paste0('t',j)
+   by[[length(by)+1L]]=v$raws[[field]];by_names[[length(by_names)+1L]]=paste0('w',j)
+   reasons=v$reasons[[field]]
+   if(!all(is.na(reasons))) { reasons[is.na(reasons)]=''; by[[length(by)+1L]]=reasons; by_names[[length(by_names)+1L]]=paste0('r',j) }
+  }
+  names(by)=by_names
+  dt=data.table::as.data.table(by)
+  dt[,gid:=.GRP,by=by_names]
+  first=dt[,.(i=.I[1L]),by=gid]
+  canon_of=character(max(dt$gid));reps=list()
+  for(k in seq_len(nrow(first))) {
+   i=first$i[[k]];canon=ti_json(unname(selected[[i]]$values[dims]));canon_of[[first$gid[[k]]]]=canon;reps[[canon]]=selected[[i]]$values[dims]
+  }
+  return(list(keys=canon_of[dt$gid],reps=reps))
+ } else {
  tokens=vector('list',length(dims))
  for(j in seq_along(dims)) {
   field=dims[[j]]
@@ -93,6 +119,7 @@ ti_pivot_reduce <- function(rows,m) {
   raws=vapply(selected,function(r){raw=r$values[[field]]$raw;if(is.null(raw)) '' else as.character(raw)},character(1))
   reasons=vapply(selected,function(r){reason=r$values[[field]]$reason;if(is.null(reason)) '' else as.character(reason)},character(1))
   tokens[[j]]=paste(nchar(types),types,nchar(raws),raws,nchar(reasons),reasons,sep=':')
+ }
  }
  joined=tokens[[1]]
  if(length(dims)>1L) for(j in seq(2L,length(dims))) joined=paste(nchar(joined),joined,nchar(tokens[[j]]),tokens[[j]],sep=':')
@@ -103,9 +130,17 @@ ti_pivot_reduce <- function(rows,m) {
  list(keys=canons[match(joined,joined[idx])],reps=reps)
 }
 .ti_field_column <- function(selected,field) {
+ if(.ti_is_columnar(selected)) {
+  v=.Call("te_rows_vectors", selected)
+  types=v$types[[field]];raws=v$raws[[field]];reasons=v$reasons[[field]]
+  raws[is.na(raws)|types%in%c('missing','suppressed')]=NA_character_
+  reasons[is.na(reasons)]=''
+  return(list(types=types,raws=raws,reasons=reasons))
+ }
  types=vapply(selected,function(r)r$values[[field]]$type,character(1))
  raws=vapply(selected,function(r){raw=r$values[[field]]$raw;if(is.null(raw)) NA_character_ else as.character(raw)},character(1))
- list(types=types,raws=raws)
+ reasons=vapply(selected,function(r){reason=r$values[[field]]$reason;if(is.null(reason)) '' else as.character(reason)},character(1))
+ list(types=types,raws=raws,reasons=reasons)
 }
 .ti_combine_state <- function(types,raws) {
  ok=types%in%c('integer','number')
@@ -127,7 +162,7 @@ ti_pivot_reduce <- function(rows,m) {
   state=ifelse(col$types=='suppressed',2L,ifelse(col$types=='missing',1L,0L))
   dt=data.table::data.table(k=keys,state=state)
   if(m$method=='distinct_count') {
-   raws=col$raws;raws[is.na(raws)]='';reasons=vapply(selected,function(r){reason=r$values[[m$field]]$reason;if(is.null(reason)) '' else as.character(reason)},character(1))
+   raws=col$raws;raws[is.na(raws)]='';reasons=col$reasons
    dt$canon=ifelse(state==0L,paste(nchar(col$types),col$types,nchar(raws),raws,nchar(reasons),reasons,sep=':'),NA_character_)
    agg=dt[,.(suppressed=any(state==2L),missing_n=sum(state==1L),bad=FALSE,big=FALSE,used=sum(state==0L),distinct=data.table::uniqueN(canon,na.rm=TRUE)),by=k]
   } else agg=dt[,.(suppressed=any(state==2L),missing_n=sum(state==1L),bad=FALSE,big=FALSE,used=sum(state==0L)),by=k]
@@ -183,6 +218,11 @@ ti_pivot_reduce <- function(rows,m) {
 }
 .ti_selected_marker <- function(rows) {
  if(!length(rows)) return('0')
+ if(.ti_is_columnar(rows)) {
+  v=.Call("te_rows_vectors", rows)
+  raws=v$id_raw;raws[is.na(raws)]=''
+  return(digest::digest(list(v$id_type,raws),algo='xxhash64',serialize=TRUE))
+ }
  types=vapply(rows,function(r)r$id$type,character(1))
  raws=vapply(rows,function(r){raw=r$id$raw;if(is.null(raw)) '' else as.character(raw)},character(1))
  digest::digest(list(types,raws),algo='xxhash64',serialize=TRUE)

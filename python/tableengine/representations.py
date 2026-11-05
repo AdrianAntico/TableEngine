@@ -51,10 +51,25 @@ def flatten_headers(headers,order):
 
 def hierarchy_index(s,parent_field):
     if parent_field not in [f['id'] for f in s['fields']]:raise TableError('PARENT_FIELD')
-    rows={canonical(r['id']):r for r in s['rows']};parents={};levels={}
-    for key,r in rows.items():
-        parent=r['values'][parent_field];parents[key]=None if parent['type']=='missing' else canonical(parent)
-        if parents[key] is not None and parents[key] not in rows:raise TableError('ORPHAN_PARENT')
+    source_rows=s['rows']
+    from .columns import ColumnRows,_cells_json
+    if isinstance(source_rows, ColumnRows):
+        id_json=_cells_json(source_rows.id_type, source_rows.id_raw, source_rows.id_reason)
+        id_seen=set(id_json)
+        parent_types, _parent_raws, _parent_reasons=source_rows.columns[parent_field]
+        parent_json=_cells_json(parent_types, _parent_raws, _parent_reasons)
+        rows={};parents={}
+        for index,key in enumerate(id_json):
+            rows[key]=source_rows[index]
+            parent=None if parent_types[index]=='missing' else parent_json[index]
+            parents[key]=parent
+            if parent is not None and parent not in id_seen:raise TableError('ORPHAN_PARENT')
+    else:
+        rows={canonical(r['id']):r for r in source_rows};parents={}
+        for key,r in rows.items():
+            parent=r['values'][parent_field];parents[key]=None if parent['type']=='missing' else canonical(parent)
+            if parents[key] is not None and parents[key] not in rows:raise TableError('ORPHAN_PARENT')
+    levels={}
     for key in rows:
         chain=[];cursor=key
         while cursor is not None and cursor not in levels:
@@ -69,16 +84,22 @@ def enrich_plan(d,s,l,result,selected,limit):
     result.update(fields=copy.deepcopy(s['fields']),scope=copy.deepcopy(s.get('scope',{})),column_state=copy.deepcopy(l.get('column_state',{})),header_paths=flatten_headers(l.get('headers',[]),order),hierarchy=[],attributes=[],sections=[])
     if l['mode']=='hierarchy':
         rows,parents,levels=hierarchy_index(s,l['parent_field'])
-        selected_ids={canonical(r['id']) for r in selected};children={key:[] for key in rows};roots=[]
+        from .columns import ColumnRows,_cells_json
+        if isinstance(selected, ColumnRows):
+            selected_ids=set(_cells_json(selected.id_type, selected.id_raw, selected.id_reason))
+        else:
+            selected_ids={canonical(r['id']) for r in selected}
+        children={key:[] for key in rows};roots=[]
         for key,parent in parents.items():
             if parent is None:roots.append(key)
             else:children[parent].append(key)
         stack=list(reversed(roots));ordered=[]
-        while stack:
+        while stack and len(ordered)<limit:
             key=stack.pop()
             if key in selected_ids:ordered.append(copy.deepcopy(rows[key]))
+            if len(ordered)>=limit:break
             stack.extend(reversed(children[key]))
-        result['rows']=ordered[:limit];shown={canonical(r['id']) for r in result['rows']}
+        result['rows']=ordered;shown={canonical(r['id']) for r in result['rows']}
         result['hierarchy']=[dict(row=copy.deepcopy(r),level=levels[canonical(r['id'])],parent_id=copy.deepcopy(rows[parents[canonical(r['id'])]]['id']) if parents[canonical(r['id'])] is not None else None,parent_visible=parents[canonical(r['id'])] is None or parents[canonical(r['id'])] in shown) for r in result['rows']]
     if l['mode'] in ('property','comparison'):
         if l['mode']=='property' and len(selected)>1:raise TableError('PROPERTY_ONE_ENTITY: filter one entity or choose comparison')

@@ -1,0 +1,239 @@
+"""Resident and columnar sources keep the same scientific results around 4,000 rows."""
+import polars as pl
+import pytest
+
+import tableengine as te
+from tableengine.columns import ColumnRows
+from tableengine.core import _identity
+from tableengine.pivot import _reduce_groups, _scope_keys
+from tableengine.representations import hierarchy_index
+
+
+def _frame(n):
+    amount = [None if i % 17 == 0 else i % 50 for i in range(n)]
+    rate = [1.5] * n
+    rate[3 % n] = -0.0
+    rate[4 % n] = None
+    flag = [True if i % 2 == 0 else False for i in range(n)]
+    flag[5 % n] = None
+    note = ["plain"] * n
+    note[0] = "caf\u00e9"
+    return pl.DataFrame({
+        "id": [f"r{i:04d}" for i in range(n)],
+        "region": ["North" if i % 2 == 0 else "South" for i in range(n)],
+        "period": ["2024" if i % 3 else "2025" for i in range(n)],
+        "when": ["2024-01-15"] * n,
+        "amount": amount,
+        "rate": rate,
+        "flag": flag,
+        "note": note,
+    })
+
+
+def _document(n):
+    source = te.dataset(
+        _frame(n), id="observations", key="id", grain=["id"],
+        lineage=["owner"], qualifications=["supplied"],
+    )
+    return te.document([source], id="boundary")
+
+
+def _sums(document):
+    reduction = te.pivot_measure("amount", "sum", authority="Owner authorized a sum", missing="exclude")
+    proposal = te.propose_pivot(
+        document, rows=["region"], columns=["period"], measures=[reduction],
+        expected_revision=document["revision"], operation_id="pivot", rows_are_disjoint=True,
+        totals=[{"rows_depth": 0, "columns_depth": 0}],
+    )
+    pivoted = te.commit_proposal(document, proposal)
+    found = {}
+    for row in te.preview(pivoted, limit=20)["pivot"]:
+        if row["kind"] != "detail":
+            continue
+        found[(row["coordinates"]["region"]["raw"], row["coordinates"]["period"]["raw"])] = (
+            float(row["values"]["amount"]["raw"]), row["observation_count"],
+        )
+    return found
+
+
+def _oracle(n):
+    frame = _frame(n)
+    out = {}
+    grouped = frame.group_by(["region", "period"]).agg(
+        pl.col("amount").sum().alias("total"),
+        pl.len().alias("observations"),
+    )
+    for region, period, total, observations in grouped.iter_rows():
+        out[(region, period)] = (float(total), observations)
+    return out
+
+
+@pytest.mark.parametrize("n", [3999, 4000, 4001])
+def test_storage_and_pivot_agree_with_the_frame(n):
+    document = _document(n)
+    rows = document["sources"][0]["rows"]
+    assert isinstance(rows, ColumnRows) is (n > 4000)
+    assert document["sources"][0]["id"] == "observations"
+    assert document["sources"][0]["lineage"] == ["owner"]
+    assert document["sources"][0]["grain"] == ["id"]
+    if isinstance(rows, ColumnRows):
+        missing = rows.columns["amount"][0].count("missing")
+        assert rows.id_raw[0] == "r0000"
+        assert rows.columns["note"][1][0] == "caf\u00e9"
+        assert rows.columns["rate"][1][3] == "-0"
+        assert rows.columns["flag"][0][5] == "missing"
+        assert rows.columns["when"][1][0] == "2024-01-15"
+        assert rows.columns["flag"][1][0] == "true"
+    else:
+        missing = sum(row["values"]["amount"]["type"] == "missing" for row in rows)
+        assert rows[0]["values"]["note"]["raw"] == "caf\u00e9"
+        assert rows[3]["values"]["rate"]["raw"] == "-0"
+        assert rows[5]["values"]["flag"]["type"] == "missing"
+        assert rows[0]["values"]["when"]["raw"] == "2024-01-15"
+        assert rows[0]["values"]["flag"]["raw"] == "true"
+    assert missing == sum(i % 17 == 0 for i in range(n))
+    assert _sums(document) == _oracle(n)
+
+
+def test_columnar_scope_and_reduction_match_materialized_rows():
+    rows = _document(4001)["sources"][0]["rows"]
+    plain = rows.materialize()
+    for dims in ([], ["region"], ["region", "period"]):
+        column_keys, column_reps = _scope_keys(rows, dims)
+        plain_keys, plain_reps = _scope_keys(plain, dims)
+        assert column_keys == plain_keys
+        assert column_reps == plain_reps
+    keys, _reps = _scope_keys(rows, ["region", "period"])
+    for method, field in (("sum", "amount"), ("count", "amount"), ("distinct_count", "region")):
+        measure = te.pivot_measure(field, method, authority="Owner authorized the reduction", missing="exclude")
+        assert _reduce_groups(rows, keys, measure) == _reduce_groups(plain, keys, measure)
+
+
+def test_suppressed_and_non_numeric_measures_use_the_same_refusal():
+    document = _document(4001)
+    rows = document["sources"][0]["rows"]
+    rows[0]["values"]["amount"] = te.suppressed("withheld")
+    plain = rows.materialize()
+    keys, _reps = _scope_keys(rows, ["region"])
+    plain_keys, _plain_reps = _scope_keys(plain, ["region"])
+    measure = te.pivot_measure("amount", "sum", authority="Owner authorized a sum", missing="exclude")
+    with pytest.raises(te.TableError, match="PIVOT_SUPPRESSED_INPUT"):
+        _reduce_groups(rows, keys, measure)
+    with pytest.raises(te.TableError, match="PIVOT_SUPPRESSED_INPUT"):
+        _reduce_groups(plain, plain_keys, measure)
+    rows[0]["values"]["amount"] = {"type": "integer", "raw": "9007199254740993"}
+    plain = rows.materialize()
+    with pytest.raises(te.TableError, match="PIVOT_INTEGER_PRECISION"):
+        _reduce_groups(rows, _scope_keys(rows, ["region"])[0], measure)
+    with pytest.raises(te.TableError, match="PIVOT_INTEGER_PRECISION"):
+        _reduce_groups(plain, _scope_keys(plain, ["region"])[0], measure)
+    text = te.pivot_measure("note", "sum", authority="Owner authorized a sum", missing="exclude")
+    restored = _document(4001)["sources"][0]["rows"]
+    copied = restored.materialize()
+    with pytest.raises(te.TableError, match="PIVOT_BINARY64_INPUT_REQUIRED"):
+        _reduce_groups(restored, _scope_keys(restored, ["region"])[0], text)
+    with pytest.raises(te.TableError, match="PIVOT_BINARY64_INPUT_REQUIRED"):
+        _reduce_groups(copied, _scope_keys(copied, ["region"])[0], text)
+
+
+def test_filter_revision_window_and_reopen_keep_the_rows(tmp_path):
+    document = _document(4001)
+    before = _identity(document)[0]
+    assert before is not None
+    document["sources"][0]["rows"][1]["values"]["note"]["raw"] = "edited"
+    assert _identity(document) == (None, None)
+    te.validate(document)
+    assert _identity(document)[0] not in (None, before)
+    with pytest.raises(te.TableError, match="STALE_REVISION"):
+        te.command(document, expected_revision=9, operation_id="stale", mode="grouped", rows=["region"])
+    filtered = te.command(
+        document, expected_revision=0, operation_id="keep",
+        filters=[te.filter_spec("region", "North")],
+    )
+    assert te.preview(filtered)["matched"] == sum(i % 2 == 0 for i in range(4001))
+    grouped = te.command(document, expected_revision=0, operation_id="group", mode="grouped", rows=["region"])
+    assert grouped["layout"]["mode"] == "grouped"
+    assert "rows" in grouped["layout"]["supplied"]
+    assert "mode" in grouped["layout"]["supplied"]
+    restored = te.command(grouped, expected_revision=grouped["revision"], operation_id="back", action="undo")
+    assert restored["layout"]["mode"] == "records"
+    with pytest.raises(te.TableError, match="REMOTE_SOURCE_REQUIRED"):
+        te.window_fetch(document, resolvers={}, request_id="resident")
+    assert te.preview(document)["matched"] == 4001
+    digest = te.portable_digest(document)
+    path = tmp_path / "boundary.json"
+    te.save_document(document, path)
+    opened = te.load_document(path)
+    assert isinstance(opened["sources"][0]["rows"], ColumnRows)
+    assert te.portable_digest(opened) == digest
+    assert opened["sources"][0]["lineage"] == ["owner"]
+    assert opened["sources"][0]["rows"].columns["note"][1][0] == "caf\u00e9"
+    assert opened["sources"][0]["rows"].columns["rate"][1][3] == "-0"
+    assert opened["sources"][0]["rows"].columns["amount"][0].count("missing") == sum(i % 17 == 0 for i in range(4001))
+    assert _sums(opened) == _oracle(4001)
+
+
+def _tree(n):
+    ident = [f"r{i:04d}" for i in range(n)]
+    parent = [None if i == 0 else ident[0] for i in range(n)]
+    return pl.DataFrame({
+        "id": ident,
+        "parent": parent,
+        "amount": list(range(n)),
+    })
+
+
+def _hierarchy(n):
+    source = te.dataset(
+        _tree(n), id="observations", key="id", grain=["id"],
+        lineage=["owner"], qualifications=["supplied"],
+    )
+    return te.document([source], id="tree")
+
+
+@pytest.mark.parametrize("n", [12, 4001])
+def test_hierarchy_matches_materialized_rows_and_refuses_a_cycle(n):
+    document = _hierarchy(n)
+    source = document["sources"][0]
+    from tableengine.core import canonical
+    _rows, parents, levels = hierarchy_index(source, "parent")
+    plain_rows = source["rows"].materialize() if isinstance(source["rows"], ColumnRows) else list(source["rows"])
+    _plain_rows, plain_parents, plain_levels = hierarchy_index({"fields": source["fields"], "rows": plain_rows}, "parent")
+    assert parents == plain_parents
+    assert levels == plain_levels
+    root = canonical(source["rows"][0]["id"])
+    child = canonical(source["rows"][1]["id"])
+    assert levels[root] == 0
+    assert levels[child] == 1
+    assert parents[child] == root
+    shown = te.command(document, expected_revision=0, operation_id="tree", mode="hierarchy", parent_field="parent")
+    preview = te.preview(shown)
+    assert preview["hierarchy"][0]["level"] == 0
+    assert preview["hierarchy"][1]["level"] == 1
+    cycled = _hierarchy(n)
+    cycled["sources"][0]["rows"][1]["values"]["parent"] = te.cell(f"r{2:04d}")
+    cycled["sources"][0]["rows"][2]["values"]["parent"] = te.cell(f"r{1:04d}")
+    with pytest.raises(te.TableError, match="HIERARCHY_CYCLE"):
+        te.command(cycled, expected_revision=0, operation_id="cycle", mode="hierarchy", parent_field="parent")
+    orphan = _hierarchy(n)
+    orphan["sources"][0]["rows"][1]["values"]["parent"] = te.cell("missing-parent")
+    with pytest.raises(te.TableError, match="ORPHAN_PARENT"):
+        te.command(orphan, expected_revision=0, operation_id="orphan", mode="hierarchy", parent_field="parent")
+
+
+def test_large_columnar_pivot_matches_polars_without_materializing_rows():
+    n = 100_000
+    document = _document(n)
+    rows = document["sources"][0]["rows"]
+    assert isinstance(rows, ColumnRows)
+    assert rows.columns["amount"][0].count("missing") == sum(i % 17 == 0 for i in range(n))
+    assert _sums(document) == _oracle(n)
+    from tableengine.core import canonical
+    tree = _hierarchy(n)
+    source = tree["sources"][0]
+    _rows, parents, levels = hierarchy_index(source, "parent")
+    root = canonical(source["rows"][0]["id"])
+    child = canonical(source["rows"][1]["id"])
+    assert levels[root] == 0
+    assert parents[child] == root
+    assert len(levels) == n

@@ -9,7 +9,7 @@ test_that("table formals are explicit and do not mask base verbs", {
   }
   expect_false(any(c("save", "load", "capabilities", "filter") %in% exports))
   expect_identical(save, base::save)
-  expect_identical(engine_capabilities()$package_version, "1.2.0")
+  expect_identical(engine_capabilities()$package_version, "2.0.0")
   expect_identical(engine_capabilities()$table$default_theme, "nocturne")
   expect_true("Table" %in% unlist(engine_capabilities()$discoverability))
   expect_true(is.loaded("te_replace_file", "TableEngine"))
@@ -17,9 +17,30 @@ test_that("table formals are explicit and do not mask base verbs", {
 
 test_that("pinned nocturne tokens and all 32 themes stay readable", {
   pin <- jsonlite::fromJSON(system.file("designs", "PLOTENGINE-PIN.json", package="TableEngine"), simplifyVector=FALSE)
-  raw <- readBin(system.file("designs", "plotengine-curated-1.0.json", package="TableEngine"), "raw", file.info(system.file("designs", "plotengine-curated-1.0.json", package="TableEngine"))$size)
+  path <- system.file("designs", "plotengine-curated-1.0.json", package="TableEngine")
+  raw <- readBin(path, "raw", file.info(path)$size)
+  canonical <- TableEngine:::.te_canonical_newlines(raw)
   expect_identical(pin$commit, "a44d2988333ed5a86762453b75086a9eb6221be2")
-  expect_identical(digest::digest(raw, algo="sha256", serialize=FALSE), pin$sha256)
+  expect_identical(pin$canonical, "lf")
+  expect_identical(length(canonical), 517857L)
+  expect_identical(digest::digest(canonical, algo="sha256", serialize=FALSE), pin$sha256)
+  expect_identical(pin$sha256, "bc6244635defa88eea3d2211d92e3f1ed13251b6f1ffef61999c389b2d8a45a6")
+  is_lf <- canonical == as.raw(10L)
+  extra <- cumsum(is_lf)
+  before <- c(0L, extra[-length(extra)])
+  pos <- seq_along(canonical) + before + as.integer(is_lf)
+  crlf <- raw(length(canonical) + extra[[length(extra)]])
+  crlf[pos] <- canonical
+  crlf[pos[is_lf] - 1L] <- as.raw(13L)
+  expect_identical(digest::digest(crlf, algo="sha256", serialize=FALSE), "ad9a548ea4a24b66cc23744bd55e389e2c4220e6557d0915c7b648992063eabe")
+  expect_identical(TableEngine:::.te_catalog_from_raw(crlf)$entries$nocturne$native$backgroundColor, "#100C2A")
+  lone <- canonical
+  lone[which(lone == as.raw(10L))[[1]]] <- as.raw(13L)
+  expect_identical(TableEngine:::.te_canonical_newlines(lone), canonical)
+  flipped <- canonical
+  flipped[[80L]] <- as.raw(bitwXor(as.integer(flipped[[80L]]), 1L))
+  expect_error(TableEngine:::.te_catalog_from_raw(flipped), "DESIGN_PIN", fixed=TRUE)
+  expect_error(TableEngine:::.te_catalog_from_raw(raw(0)), "DESIGN_PIN", fixed=TRUE)
   tokens <- theme_tokens("nocturne")
   expect_identical(tokens$background, "#100C2A")
   expect_identical(tokens$foreground, "#DEEAFC")
@@ -27,6 +48,7 @@ test_that("pinned nocturne tokens and all 32 themes stay readable", {
   expect_identical(tokens$title_weight, 700L)
   expect_identical(unlist(tokens$palette), c("#4992FF", "#7CFFB2", "#FDDD60", "#FF6E76", "#58D9F9", "#DD79FF"))
   expect_true(tokens$dark)
+  expect_identical(table_defaults()$design_sha256, "bc6244635defa88eea3d2211d92e3f1ed13251b6f1ffef61999c389b2d8a45a6")
   expect_identical(length(theme_names()), 32L)
   hidden <- character()
   for (name in theme_names()) {
@@ -174,7 +196,9 @@ test_that("unstyled numbers follow the plain contract and the gallery ends in on
   expect_false(13L %in% as.integer(index))
   scientific <- readBin(file.path(output, "families", "scientific.html"), "raw", file.info(file.path(output, "families", "scientific.html"))$size)
   body <- rawToChar(scientific)
-  expect_true(grepl(">1</td>", body, fixed=TRUE))
+  expect_true(grepl(">1.20 (1.00, 1.40)<", body, fixed=TRUE))
+  expect_true(grepl(">1.00</td>", body, fixed=TRUE))
+  expect_true(grepl(">1.40</td>", body, fixed=TRUE))
   expect_false(grepl(">1.0<", body, fixed=TRUE))
   expect_false(grepl("\r", body, fixed=TRUE))
   nocturne <- rawToChar(readBin(file.path(output, "theme-nocturne.html"), "raw", file.info(file.path(output, "theme-nocturne.html"))$size))
@@ -230,6 +254,65 @@ test_that("table styles stay beside the governed presentation", {
   unlink(c(archive, doc_path))
 })
 
+test_that("headers, intervals, missing cells, and hierarchy stay visible", {
+  expect_error(ColumnStyle("amount", group=""), "HEADER_GROUP")
+  expect_error(ColumnStyle("amount", group=1L), "HEADER_GROUP")
+  shown <- Table(
+    data.table::data.table(region=c("North", "South"), estimate=c(1.2, NA_real_), lower=c(1.0, 0.4), upper=c(1.4, 0.9), amount=c(1250.5, NA_real_)),
+    title="Comparison", subtitle="The same supplied rows in every theme.", caption="Standard comparison",
+    UncertaintyStyle=UncertaintyStyle("estimate", "lower", "upper", digits=2L),
+    ColumnStyle=list(
+      ColumnStyle("region", group="Place", header="Region"),
+      ColumnStyle("estimate", group="Uncertainty", header="Estimate"),
+      ColumnStyle("lower", group="Uncertainty", header="Lower"),
+      ColumnStyle("upper", group="Uncertainty", header="Upper"),
+      ColumnStyle("amount", currency="USD", digits=2L, grouping=TRUE, header="Amount")
+    ),
+    HeaderStyle=HeaderStyle("amount", align="left")
+  )
+  html <- Render(shown)
+  expect_true(grepl('<th scope="colgroup" class="te-group" data-col="1" colspan="3">Uncertainty</th>', html, fixed=TRUE))
+  expect_true(grepl('<th scope="col" class="te-numeric" data-col="1">Estimate</th>', html, fixed=TRUE))
+  expect_true(grepl('<th scope="col" class="te-numeric" data-col="4" style="text-align:left">Amount</th>', html, fixed=TRUE))
+  expect_true(grepl(">1.20 (1.00, 1.40)<", html, fixed=TRUE))
+  expect_true(grepl(">1.00<", html, fixed=TRUE))
+  expect_true(grepl(">1.40<", html, fixed=TRUE))
+  expect_true(grepl('class="te-number te-missing"', html, fixed=TRUE))
+  expect_true(grepl('data-missing="true" aria-label="missing"></td>', html, fixed=TRUE))
+  expect_false(grepl(">missing<", html, fixed=TRUE))
+  expect_true(grepl("letter-spacing: -0.015em", html, fixed=TRUE))
+  expect_true(grepl("th.te-numeric", html, fixed=TRUE))
+  expect_true(grepl("border-bottom: 2px solid var(--te-foreground)", html, fixed=TRUE))
+  expect_true(grepl("white-space: nowrap", html, fixed=TRUE))
+  expect_true(grepl("border-bottom: 1px solid var(--te-label)", html, fixed=TRUE))
+  expect_true(grepl('td.te-missing::after { content: ""; display: inline-block; width: 1em;', html, fixed=TRUE))
+  tree <- Table(data.table::data.table(name=c("All", "North"), depth=c(0L, 1L), n=c(10L, 4L)), HierarchyStyle=HierarchyStyle("depth"))
+  nested <- Render(tree)
+  expect_true(grepl("padding-left:12px", nested, fixed=TRUE))
+  expect_true(grepl("padding-left:32px", nested, fixed=TRUE))
+  expect_true(grepl("box-shadow:inset 3px 0 0 var(--te-emphasis)", nested, fixed=TRUE))
+})
+
+test_that("columnar hierarchy keys match canonical cells", {
+  types <- c("string", "integer", "integer", "string", "string", "string", "string", "suppressed", "boolean", "missing")
+  raws <- c("a1", "-0", NA_character_, "say \"hi\"\nnext", "caf\u00e9", "a\\b", "\u0001", "ignored", "false", NA_character_)
+  reasons <- c(NA_character_, NA_character_, NA_character_, NA_character_, NA_character_, NA_character_, NA_character_, "say \"no\"", NA_character_, NA_character_)
+  got <- TableEngine:::.ti_column_cell_json(types, raws, reasons)
+  cells <- list(
+    list(raw="a1", type="string"),
+    list(raw="-0", type="integer"),
+    list(raw=NULL, type="integer"),
+    list(raw="say \"hi\"\nnext", type="string"),
+    list(raw="caf\u00e9", type="string"),
+    list(raw="a\\b", type="string"),
+    list(raw="\u0001", type="string"),
+    list(raw=NULL, reason="say \"no\"", type="suppressed"),
+    list(raw="false", type="boolean"),
+    list(raw=NULL, type="missing")
+  )
+  expect_identical(got, vapply(cells, function(cell) as.character(TableEngine:::ti_json(cell)), character(1)))
+})
+
 test_that("a foreign trust proof is recomputed and the fallback window is explicit", {
   one <- document(list(dataset(data.table::data.table(id="a"), id="s", key="id", grain="id", lineage="owner", qualifications="supplied")))
   two <- document(list(
@@ -237,16 +320,22 @@ test_that("a foreign trust proof is recomputed and the fallback window is explic
     dataset(data.table::data.table(id="b"), id="t", key="id", grain="id", lineage="owner", qualifications="supplied")
   ))
   trust <- TableEngine:::.ti_trust
-  trust$doc <- two
+  trust$addr <- data.table::address(two)
+  trust$watch <- attr(two, "te.watch", exact=TRUE)
+  trust$gen <- TableEngine:::.ti_watch_gen(trust$watch)
   trust$fps <- list("stale-only")
   expect_identical(preview(two)$matched, 1L)
-  trust$doc <- one
+  trust$addr <- data.table::address(one)
+  trust$watch <- attr(one, "te.watch", exact=TRUE)
+  trust$gen <- TableEngine:::.ti_watch_gen(trust$watch)
   trust$fps <- list("stale-a", "stale-b")
   expect_identical(preview(two)$matched, 1L)
   addr <- data.table::address(two)
   source_fps <- TableEngine:::.ti_source_fps
   source_fps[[addr]] <- list("stale")
-  rm(list=addr, envir=TableEngine:::.ti_live)
+  watch <- attr(two, "te.watch", exact=TRUE)
+  gens <- TableEngine:::.ti_gen
+  gens[[watch]] <- TableEngine:::.ti_watch_gen(watch) + 1L
   expect_null(TableEngine:::.ti_live_address(two))
   expect_identical(preview(two)$matched, 1L)
   dir <- tempfile("te-fallback-")

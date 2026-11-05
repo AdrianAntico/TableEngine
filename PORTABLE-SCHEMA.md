@@ -1,10 +1,10 @@
 # Portable schema
 
-Package version 1.1.0. These rules are what R and Python must agree on. Semantic equality and byte equality are separate checks.
+Package version 2.0.0. These rules are what R and Python must agree on. Semantic equality and byte equality are separate checks.
 
 ## Documents
 
-Document schema versions remain `0.1` and `0.2`. `save_document` writes one canonical JSON text and a single trailing newline, and replaces an existing file. `portable_digest` is the SHA-256 of that text without the trailing newline. R and Python return the same hex for the same document. Parsed documents are the portable identity. A supplied integer zero, a missing raw value, and a suppressed raw value stay distinct. Recommendation and proposal receipts are not documents. Presentation stores only the keys the caller supplied. `resolve_style` fills the rest from `table_style` and does not write those defaults back into the document.
+Document schema versions remain `0.1` and `0.2`. `save_document` writes one canonical JSON text and a single trailing newline, and replaces an existing file. `portable_digest` is the SHA-256 of that text without the trailing newline. R and Python return the same hex for the same document. Parsed documents are the portable identity. A supplied integer zero, a missing raw value, and a suppressed raw value stay distinct. Recommendation and proposal receipts are not documents. Presentation stores only the keys the caller supplied. `resolve_style` fills the rest from `table_style` and does not write those defaults back into the document. `layout.supplied` is a JSON array of layout keys the caller passed to `command`, sorted, unique, and drawn from the real layout keys. It is not itself a command argument. A new document stores `[]`. A document with no `layout.supplied` field is valid, and saving it does not add the field. One supplied key is an array, not a string. Document schema versions stay `0.1` and `0.2`.
 
 ## Proposals
 

@@ -24,6 +24,15 @@ from .scientific import validate_annotations
 
 _UNSET = object()
 _PIN_COMMIT = "a44d2988333ed5a86762453b75086a9eb6221be2"
+# Canonical identity is the LF byte image. CRLF and lone CR are transport only.
+_CANONICAL_SHA256 = "bc6244635defa88eea3d2211d92e3f1ed13251b6f1ffef61999c389b2d8a45a6"
+_CANONICAL_BYTES = 517857
+_THEME_ORDER = (
+    "studio", "nocturne", "editorial", "aurora", "copper", "ink", "laboratory", "fieldnotes",
+    "blueprint", "observatory", "clinical", "journal", "gazette", "folio", "atlas", "letterpress",
+    "contrast-light", "contrast-dark", "signal", "vellum", "swiss", "graphite", "silence", "porcelain",
+    "linen", "arctic", "slate", "velvet", "ember", "circuit", "bauhaus", "orchid",
+)
 _OPERATORS = ("gt", "gte", "lt", "lte", "eq", "neq", "between")
 _FORBIDDEN = {"significant", "significance", "favorable", "favourable", "good", "bad", "positive", "threshold"}
 _CURRENCY = {"USD": "$", "EUR": "€", "GBP": "£"}
@@ -41,18 +50,51 @@ def _pin():
     return _PIN
 
 
+def _canonical_newlines(raw):
+    """LF byte image. CRLF and lone CR normalize; any other change still fails the digest."""
+    if not isinstance(raw, (bytes, bytearray)) or b"\x00" in raw or raw.startswith(b"\xef\xbb\xbf"):
+        raise TableError("DESIGN_PIN")
+    if b"\r" not in raw:
+        return bytes(raw)
+    return bytes(raw).replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+
+
+def _catalog_from_bytes(raw):
+    canonical = _canonical_newlines(raw)
+    if len(canonical) != _CANONICAL_BYTES or hashlib.sha256(canonical).hexdigest() != _CANONICAL_SHA256:
+        raise TableError("DESIGN_PIN")
+    pin = _pin()
+    if pin.get("sha256") != _CANONICAL_SHA256 or pin.get("bytes") != _CANONICAL_BYTES or pin.get("canonical") != "lf":
+        raise TableError("DESIGN_PIN")
+    if pin.get("commit") != _PIN_COMMIT or pin.get("contract") != "plotengine.designs" or pin.get("themes") != 32:
+        raise TableError("DESIGN_PIN")
+    try:
+        catalog = json.loads(canonical.decode("utf-8"))
+    except (UnicodeError, json.JSONDecodeError):
+        raise TableError("DESIGN_PIN") from None
+    entries = catalog.get("entries")
+    if catalog.get("contract") != "plotengine.designs" or catalog.get("version") != "1.0":
+        raise TableError("DESIGN_PIN")
+    if not isinstance(entries, dict) or tuple(entries) != _THEME_ORDER:
+        raise TableError("DESIGN_PIN")
+    nocturne = entries.get("nocturne")
+    native = nocturne.get("native") if isinstance(nocturne, dict) else None
+    if not isinstance(native, dict) or native.get("backgroundColor") != "#100C2A":
+        raise TableError("DESIGN_PIN")
+    for name, entry in entries.items():
+        colors = entry.get("settings", {}).get("colors") if isinstance(entry, dict) else None
+        if not isinstance(entry, dict) or entry.get("name") != name or not isinstance(entry.get("native"), dict) or not isinstance(colors, list) or not colors:
+            raise TableError("DESIGN_PIN")
+    return catalog
+
+
 def _catalog():
     global _CATALOG
     if _CATALOG is None:
         path = Path(__file__).with_name("plotengine-curated-1.0.json")
-        pin = _pin()
-        raw = path.read_bytes()
-        if hashlib.sha256(raw).hexdigest() != pin["sha256"]:
+        if not path.is_file():
             raise TableError("DESIGN_PIN")
-        catalog = json.loads(raw.decode("utf-8"))
-        if catalog.get("contract") != "plotengine.designs" or len(catalog.get("entries", {})) != 32:
-            raise TableError("DESIGN_PIN")
-        _CATALOG = catalog
+        _CATALOG = _catalog_from_bytes(path.read_bytes())
     return _CATALOG
 
 
@@ -62,6 +104,7 @@ def theme_names():
 
 
 def table_defaults():
+    _catalog()
     pin = _pin()
     return {
         "theme": "nocturne",
@@ -72,7 +115,7 @@ def table_defaults():
         "suppressed_display": "suppressed",
         "currency_digits": 2,
         "design_commit": pin["commit"],
-        "design_sha256": pin["sha256"],
+        "design_sha256": _CANONICAL_SHA256,
         "chart_grid_translation": "A table always draws a 1px separator in the theme grid color. chart_grid records whether the chart itself showed that line.",
         "never_inferred": [
             "aggregation authority",
@@ -161,7 +204,7 @@ def TextStyle(fontFamily=_UNSET, fontSize=_UNSET, color=_UNSET):
     return _style("TextStyle", (("fontFamily", fontFamily), ("fontSize", fontSize), ("color", color)))
 
 
-def ColumnStyle(column, digits=_UNSET, percent=_UNSET, scientific=_UNSET, date=_UNSET, grouping=_UNSET, width=_UNSET, align=_UNSET, header=_UNSET, fontFamily=_UNSET, fontSize=_UNSET, color=_UNSET, currency=_UNSET):
+def ColumnStyle(column, digits=_UNSET, percent=_UNSET, scientific=_UNSET, date=_UNSET, grouping=_UNSET, width=_UNSET, align=_UNSET, header=_UNSET, fontFamily=_UNSET, fontSize=_UNSET, color=_UNSET, currency=_UNSET, group=_UNSET):
     if not isinstance(column, str) or not column:
         raise TableError("COLUMN_UNKNOWN")
     if digits is not _UNSET and digits is not None and (isinstance(digits, bool) or not isinstance(digits, int) or not 0 <= digits <= 12):
@@ -186,10 +229,13 @@ def ColumnStyle(column, digits=_UNSET, percent=_UNSET, scientific=_UNSET, date=_
         fontSize = _font_size(fontSize, 10, 32)
     if color is not _UNSET:
         color = _color(color, optional=True)
+    if group is not _UNSET and group is not None and (not isinstance(group, str) or not group):
+        raise TableError("HEADER_GROUP")
     return _style("ColumnStyle", (
         ("column", column), ("digits", digits), ("percent", percent), ("scientific", scientific),
         ("date", date), ("grouping", grouping), ("width", width), ("align", align), ("header", header),
         ("fontFamily", fontFamily), ("fontSize", fontSize), ("color", color), ("currency", currency),
+        ("group", group),
     ))
 
 
@@ -913,6 +959,8 @@ def _cell_text(table, column, row_index, value):
         if lower is None or upper is None:
             return _display_number(value, rule)
         return f"{_display_number(value, rule)} ({_display_number(lower, rule)}, {_display_number(upper, rule)})"
+    if uncertainty and column in (uncertainty["lower"], uncertainty["upper"]) and kind in ("integer", "number") and uncertainty.get("digits") is not None:
+        return _display_number(value, {"digits": uncertainty["digits"]})
     if kind == "logical":
         return "TRUE" if value else "FALSE"
     if kind in ("integer", "number"):
@@ -945,15 +993,20 @@ def _css(tokens, density):
 }}
 body {{ margin: 0; background: var(--te-background); color: var(--te-foreground); font-family: var(--te-font); font-size: var(--te-font-size); }}
 .te-wrap {{ padding: var(--te-pad-y) var(--te-pad-x) calc(var(--te-pad-y) * 1.4); }}
-.te-title {{ margin: 0; color: var(--te-title); font-size: var(--te-title-size); font-weight: var(--te-title-weight); line-height: 1.2; }}
-.te-subtitle, .te-annotation {{ color: var(--te-muted); margin: 6px 0 0; }}
+.te-title {{ margin: 0; color: var(--te-title); font-size: var(--te-title-size); font-weight: var(--te-title-weight); line-height: 1.15; letter-spacing: -0.015em; }}
+.te-subtitle, .te-annotation {{ color: var(--te-muted); margin: 6px 0 0; max-width: 70ch; }}
 .te-scroll {{ overflow-x: auto; margin-top: 14px; border: 1px solid var(--te-border); border-radius: var(--te-radius); background: var(--te-surface); scroll-behavior: smooth; }}
 table.te-table {{ border-collapse: collapse; width: max-content; min-width: 100%; }}
-.te-table caption {{ text-align: left; caption-side: bottom; padding: 8px var(--te-pad-x); color: var(--te-muted); }}
-.te-table th, .te-table td {{ border-bottom: 1px {tokens['grid_style']} var(--te-grid); padding: var(--te-pad-y) 12px; vertical-align: top; }}
+.te-table caption {{ text-align: left; caption-side: bottom; padding: 8px var(--te-pad-x); color: var(--te-muted); font-size: 0.88em; border-top: 1px solid var(--te-border); }}
+.te-table th, .te-table td {{ border-bottom: 1px {tokens['grid_style']} var(--te-grid); padding: var(--te-pad-y) 12px; vertical-align: baseline; }}
 .te-table th {{ color: var(--te-label); font-weight: 600; text-align: left; position: sticky; top: 0; background: var(--te-surface); z-index: 2; }}
-.te-table td.te-number {{ text-align: right; font-variant-numeric: tabular-nums; }}
+.te-table thead th {{ font-size: 0.92em; letter-spacing: 0.01em; vertical-align: bottom; }}
+.te-table thead tr:last-child th {{ border-bottom: 2px solid var(--te-foreground); }}
+.te-table th.te-numeric, .te-table td.te-number {{ text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }}
+.te-table th.te-group {{ text-align: center; font-size: 0.78em; letter-spacing: 0.06em; color: var(--te-muted); font-weight: 600; padding-top: calc(var(--te-pad-y) * 0.7); padding-bottom: calc(var(--te-pad-y) * 0.35); border-bottom: 1px solid var(--te-label); }}
 .te-table td.te-missing, .te-table td.te-suppressed {{ color: var(--te-muted); }}
+.te-table td.te-missing::after {{ content: ""; display: inline-block; width: 1em; border-bottom: 1px solid var(--te-muted); vertical-align: baseline; }}
+.te-table td.te-suppressed {{ font-style: italic; }}
 .te-note {{ display: block; color: var(--te-muted); font-size: 0.85em; }}
 .te-table tr:focus-visible, .te-table td:focus-visible, .te-table th:focus-visible {{ outline: 2px solid var(--te-focus); outline-offset: -2px; }}
 .te-footnotes {{ list-style: none; margin: 0; color: var(--te-muted); padding: 0 var(--te-pad-x) 8px; }}
@@ -1007,7 +1060,9 @@ def Render(table):
             if hierarchy and column == columns[0] and not hidden:
                 depth = table["columns"][hierarchy["column"]][row_index]
                 if isinstance(depth, int) and not isinstance(depth, bool) and depth >= 0:
-                    styles.append(f"padding-left:{12 + depth * 16}px")
+                    styles.append(f"padding-left:{12 + depth * 20}px")
+                    if depth:
+                        styles.append("box-shadow:inset 3px 0 0 var(--te-emphasis)")
             cell_style = presentation["CellStyle"].get(f"{row_index + 1}:{column}")
             note = None
             if cell_style:
@@ -1039,8 +1094,7 @@ def Render(table):
                 note_html = f'<span class="te-note">{html.escape(str(note))}</span>' if note else ""
                 cells.append(f"<td{class_attr}{style_attr}>{html.escape(text)}{note_html}</td>")
         body.append(f"<tr>{''.join(cells)}</tr>")
-    heads = []
-    for index, column in enumerate(columns):
+    def column_header(index, column):
         column_style = presentation["ColumnStyle"].get(column, {})
         label = column_style.get("header") or column
         specific = presentation["HeaderStyle"].get(column, {})
@@ -1059,9 +1113,29 @@ def Render(table):
             styles.append(f"text-align:{specific.get('align', header_all.get('align'))}")
         if column_style.get("width"):
             styles.append(f"width:{column_style['width']}px;min-width:{column_style['width']}px")
+        classes = ["te-numeric"] if table["types"][column] in ("integer", "number") else []
+        class_attr = f' class="{" ".join(classes)}"' if classes else ""
         style_attr = f' style="{";".join(styles)}"' if styles else ""
         tab = ' tabindex="0"' if index == 0 else ""
-        heads.append(f"<th scope=\"col\"{tab}{style_attr}>{html.escape(str(label))}</th>")
+        return f'<th scope="col"{class_attr}{tab} data-col="{index}"{style_attr}>{html.escape(str(label))}</th>'
+
+    groups = [presentation["ColumnStyle"].get(column, {}).get("group") for column in columns]
+    column_heads = "".join(column_header(index, column) for index, column in enumerate(columns))
+    if any(isinstance(group, str) and group for group in groups):
+        band = []
+        index = 0
+        while index < len(columns):
+            label = groups[index] if isinstance(groups[index], str) else ""
+            span = 1
+            if label:
+                while index + span < len(columns) and groups[index + span] == label:
+                    span += 1
+            span_attr = f' colspan="{span}"' if span > 1 else ""
+            band.append(f'<th scope="colgroup" class="te-group" data-col="{index}"{span_attr}>{html.escape(label)}</th>')
+            index += span
+        head_html = f"<thead><tr>{''.join(band)}</tr><tr>{column_heads}</tr></thead>"
+    else:
+        head_html = f"<thead><tr>{column_heads}</tr></thead>"
     notes = []
     for note in presentation["FootnoteStyle"]:
         notes.append(f"<li id=\"fn-{html.escape(str(note['marker']))}\"><sup>{html.escape(str(note['marker']))}</sup> {html.escape(note['text'])}</li>")
@@ -1090,7 +1164,7 @@ def Render(table):
 <div class="te-scroll" tabindex="0" role="region" aria-label="{html.escape(str(caption))}">
 <table class="te-table">
 <caption>{html.escape(str(caption))}</caption>
-<thead><tr>{''.join(heads)}</tr></thead>
+{head_html}
 <tbody>{''.join(body)}</tbody>
 </table>
 </div>
@@ -1121,13 +1195,26 @@ document.addEventListener('keydown', function (event) {{
     return landed && landed.children && landed.children.length ? landed : null;
   }}
   var row = cell.parentNode, cells = Array.prototype.slice.call(row.children), index = cells.indexOf(cell);
+  var colAttr = cell.getAttribute('data-col');
+  var col = colAttr === null ? index : Number(colAttr);
+  function cover(targetRow, column) {{
+    var nodes = targetRow.children;
+    for (var i = 0; i < nodes.length; i++) {{
+      var startAttr = nodes[i].getAttribute('data-col');
+      var start = startAttr === null ? i : Number(startAttr);
+      var spanAttr = nodes[i].getAttribute('colspan');
+      var span = spanAttr === null ? 1 : Number(spanAttr);
+      if (column >= start && column < start + span) return nodes[i];
+    }}
+    return null;
+  }}
   var target = null;
   if (event.key === 'ArrowLeft') target = cells[index - 1];
   if (event.key === 'ArrowRight') target = cells[index + 1];
   if (event.key === 'Home') target = cells[0];
   if (event.key === 'End') target = cells[cells.length - 1];
-  if (event.key === 'ArrowUp') {{ var up = rowAt(row, -1); if (up) target = up.children[index]; }}
-  if (event.key === 'ArrowDown') {{ var down = rowAt(row, 1); if (down) target = down.children[index]; }}
+  if (event.key === 'ArrowUp') {{ var up = rowAt(row, -1); if (up) target = cover(up, col); }}
+  if (event.key === 'ArrowDown') {{ var down = rowAt(row, 1); if (down) target = cover(down, col); }}
   if (target) {{
     target.tabIndex = 0; target.focus();
     var scroller = target.closest('.te-scroll');
