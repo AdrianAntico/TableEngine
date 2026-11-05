@@ -21,11 +21,12 @@ theme_card = te.Table(
     title="Clinic visits",
     subtitle="Supplied counts. A missing visit is not zero.",
     caption="Standard comparison",
-    ColumnStyle=[
-        te.ColumnStyle("region", header="Region"),
-        te.ColumnStyle("visits", header="Visits", grouping=True),
-        te.ColumnStyle("rate", header="Rate", digits=3),
-    ],
+    ColumnStyle=te.ColumnStyle(
+        column=["region", "visits", "rate"],
+        header=["Region", "Visits", "Rate"],
+        grouping={"visits": True},
+        digits={"rate": 3},
+    ),
 )
 theme_info = te.Inspect(theme_card)
 assert theme_info["theme"] == "journal"
@@ -49,7 +50,7 @@ theme_card <- Table(
   data.table::data.table(region=c("North","South","West"), visits=c(1280L, NA_integer_, 640L), rate=c(0.184, 0.121, NA_real_)),
   Theme="journal", title="Clinic visits", subtitle="Supplied counts. A missing visit is not zero.",
   caption="Standard comparison",
-  ColumnStyle=list(ColumnStyle("region", header="Region"), ColumnStyle("visits", header="Visits", grouping=TRUE), ColumnStyle("rate", header="Rate", digits=3L)))
+  ColumnStyle=ColumnStyle(column=c("region", "visits", "rate"), header=c("Region", "Visits", "Rate"), grouping=c(visits=TRUE), digits=c(rate=3L)))
 theme_info <- Inspect(theme_card)
 stopifnot(identical(theme_info$theme, "journal"))
 stopifnot(theme_info$contrast_body >= 4.5, theme_info$contrast_muted >= 4.5)
@@ -63,6 +64,85 @@ Save(theme_card, "theme-card.json")
 stopifnot(identical(Render(Open("theme-card.json")), Render(theme_card)))
 Export(theme_card, "theme-card.html")
 ```
+
+## Configure columns by name
+
+`ColumnStyle` takes every target column in one call. Copy the parameter name from `Table`, call `ColumnStyle`, and the same names are the constructor's arguments. A scalar applies to each selected column. An unnamed vector must supply one value per selected column, in that order. A named vector changes only the columns it names and leaves the others as they were. `Update` can repeat any of those forms. A second update changes the properties it mentions and keeps the earlier ones.
+
+```python
+import polars as pl
+import tableengine as te
+readme_column_frame = pl.DataFrame({"visits": [1280], "rate": [0.184], "revenue": [19.5]})
+readme_column_table = te.Table(
+    readme_column_frame,
+    ColumnStyle=te.ColumnStyle(column="visits", digits=0),
+)
+readme_column_table = te.Update(
+    readme_column_table,
+    ColumnStyle=te.ColumnStyle(column="rate", digits=3, percent=True),
+)
+readme_column_table = te.Update(
+    readme_column_table,
+    ColumnStyle=te.ColumnStyle(
+        column=["visits", "rate", "revenue"],
+        digits=[0, 3, 2],
+        percent={"rate": True},
+        currency={"revenue": "USD"},
+        fontSize=14,
+    ),
+)
+assert readme_column_table["presentation"]["ColumnStyle"]["visits"]["digits"] == 0
+assert readme_column_table["presentation"]["ColumnStyle"]["rate"]["percent"] is True
+assert readme_column_table["presentation"]["ColumnStyle"]["revenue"]["currency"] == "USD"
+assert readme_column_table["presentation"]["ColumnStyle"]["revenue"]["fontSize"] == 14
+readme_column_digest = te.values_digest(readme_column_table)
+readme_column_table = te.Update(
+    readme_column_table,
+    ColumnStyle=te.ColumnStyle(column=["visits", "rate", "revenue"], color={"rate": "#2563EB"}),
+)
+assert te.values_digest(readme_column_table) == readme_column_digest
+assert readme_column_table["presentation"]["ColumnStyle"]["rate"]["digits"] == 3
+assert readme_column_table["presentation"]["ColumnStyle"]["rate"]["color"] == "#2563EB"
+assert "color" not in readme_column_table["presentation"]["ColumnStyle"]["visits"]
+readme_column_html = te.Render(readme_column_table)
+assert "1280" in readme_column_html and "18.400%" in readme_column_html and "$19.50" in readme_column_html
+te.Save(readme_column_table, "readme-columns.json")
+assert te.Render(te.Open("readme-columns.json")) == readme_column_html
+te.Export(readme_column_table, "readme-columns.html")
+```
+
+```r
+library(TableEngine)
+readme_column_frame <- data.table::data.table(visits=1280L, rate=0.184, revenue=19.5)
+readme_column_table <- Table(readme_column_frame, ColumnStyle=ColumnStyle(column="visits", digits=0))
+readme_column_table <- Update(readme_column_table, ColumnStyle=ColumnStyle(column="rate", digits=3, percent=TRUE))
+readme_column_table <- Update(readme_column_table, ColumnStyle=ColumnStyle(
+  column=c("visits", "rate", "revenue"),
+  digits=c(0, 3, 2),
+  percent=c(rate=TRUE),
+  currency=c(revenue="USD"),
+  fontSize=14))
+stopifnot(identical(readme_column_table$presentation$ColumnStyle$visits$digits, 0L))
+stopifnot(isTRUE(readme_column_table$presentation$ColumnStyle$rate$percent))
+stopifnot(identical(readme_column_table$presentation$ColumnStyle$revenue$currency, "USD"))
+stopifnot(identical(readme_column_table$presentation$ColumnStyle$revenue$fontSize, 14L))
+readme_column_digest <- values_digest(readme_column_table)
+readme_column_table <- Update(readme_column_table, ColumnStyle=ColumnStyle(
+  column=c("visits", "rate", "revenue"), color=c(rate="#2563EB")))
+stopifnot(identical(values_digest(readme_column_table), readme_column_digest))
+stopifnot(identical(readme_column_table$presentation$ColumnStyle$rate$digits, 3L))
+stopifnot(identical(readme_column_table$presentation$ColumnStyle$rate$color, "#2563EB"))
+stopifnot(is.null(readme_column_table$presentation$ColumnStyle$visits$color))
+readme_column_html <- Render(readme_column_table)
+stopifnot(grepl("1280", readme_column_html, fixed=TRUE), grepl("18.400%", readme_column_html, fixed=TRUE), grepl("$19.50", readme_column_html, fixed=TRUE))
+Save(readme_column_table, "readme-columns.json")
+stopifnot(identical(Render(Open("readme-columns.json")), readme_column_html))
+Export(readme_column_table, "readme-columns.html")
+```
+
+A scalar such as `digits=2` or `fontSize=14` is broadcast. `digits=c(0, 3, 2)` is positional and must cover every selected column. `color=c(rate="#2563EB")` changes rate alone. An unnamed vector of the wrong length, an unknown name, a duplicate name, or a mixture of blank and non-blank names is refused. Nothing is recycled.
+
+`HeaderPath` is the separate constructor for a header hierarchy. A character vector in R, and a list of strings in Python, is one path shared by every selected column. It is not a different group for each column. `ColumnStyle(group=)` remains one single-level label per column. `HierarchyStyle` still names the single column that stores a row's depth.
 
 ## Thirty-two themes, one table
 

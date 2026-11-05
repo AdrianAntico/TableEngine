@@ -2,7 +2,7 @@ library(TableEngine)
 
 test_that("table formals are explicit and do not mask base verbs", {
   exports <- getNamespaceExports("TableEngine")
-  expected <- c("Table", "Update", "Inspect", "Render", "Theme", "Save", "Open", "Export", "TitleStyle", "TextStyle", "ColumnStyle", "HeaderStyle", "CellStyle", "ConditionalStyle", "FootnoteStyle", "AnnotationStyle", "UncertaintyStyle", "HierarchyStyle", "Authoring", "theme_names", "theme_tokens", "table_defaults", "values_digest")
+  expected <- c("Table", "Update", "Inspect", "Render", "Theme", "Save", "Open", "Export", "TitleStyle", "TextStyle", "ColumnStyle", "HeaderPath", "HeaderStyle", "CellStyle", "ConditionalStyle", "FootnoteStyle", "AnnotationStyle", "UncertaintyStyle", "HierarchyStyle", "Authoring", "theme_names", "theme_tokens", "table_defaults", "values_digest")
   expect_true(all(expected %in% exports))
   for (name in c("Table", "Update", "Theme", "TitleStyle", "ColumnStyle", "Save", "Open", "Export")) {
     expect_false("..." %in% names(formals(get(name))))
@@ -65,7 +65,7 @@ frame <- function() data.table::data.table(model=c("ridge", "forest"), n=c(240L,
 test_that("omission inherits, NULL clears, and a theme change keeps values", {
   table <- Table(frame(), TitleStyle=TitleStyle(text="Model Performance", fontSize=22L), ColumnStyle=ColumnStyle("n", digits=3L))
   expect_identical(table$presentation$TitleStyle$fontSize, 22L)
-  expect_false("flag" %in% names(ColumnStyle("n", digits=3L)$supplied))
+  expect_identical(ColumnStyle("n", digits=3L)$assignments, list(list(column="n", digits=3L)))
   same <- Update(table, ColumnStyle=ColumnStyle("n", digits=4L))
   expect_identical(same$presentation$ColumnStyle$n$digits, 4L)
   expect_identical(same$presentation$TitleStyle$text, "Model Performance")
@@ -154,7 +154,7 @@ test_that("a failed replace leaves the destination bytes and no backup file", {
 })
 
 test_that("currency, grouping, percent, and derived themes are explicit", {
-  table <- Table(data.table::data.table(amount=1250.5, share=0.125), ColumnStyle=list(ColumnStyle("amount", currency="USD", digits=2L, grouping=TRUE), ColumnStyle("share", percent=TRUE, digits=1L)))
+  table <- Table(data.table::data.table(amount=1250.5, share=0.125), ColumnStyle=ColumnStyle(column=c("amount", "share"), currency=c(amount="USD"), digits=c(amount=2L, share=1L), grouping=c(amount=TRUE), percent=c(share=TRUE)))
   html <- Render(table)
   expect_true(grepl("$1,250.50", html, fixed=TRUE))
   expect_true(grepl("12.5%", html, fixed=TRUE))
@@ -261,12 +261,11 @@ test_that("headers, intervals, missing cells, and hierarchy stay visible", {
     data.table::data.table(region=c("North", "South"), estimate=c(1.2, NA_real_), lower=c(1.0, 0.4), upper=c(1.4, 0.9), amount=c(1250.5, NA_real_)),
     title="Comparison", subtitle="The same supplied rows in every theme.", caption="Standard comparison",
     UncertaintyStyle=UncertaintyStyle("estimate", "lower", "upper", digits=2L),
-    ColumnStyle=list(
-      ColumnStyle("region", group="Place", header="Region"),
-      ColumnStyle("estimate", group="Uncertainty", header="Estimate"),
-      ColumnStyle("lower", group="Uncertainty", header="Lower"),
-      ColumnStyle("upper", group="Uncertainty", header="Upper"),
-      ColumnStyle("amount", currency="USD", digits=2L, grouping=TRUE, header="Amount")
+    ColumnStyle=ColumnStyle(
+      column=c("region", "estimate", "lower", "upper", "amount"),
+      header=c("Region", "Estimate", "Lower", "Upper", "Amount"),
+      group=c(region="Place", estimate="Uncertainty", lower="Uncertainty", upper="Uncertainty"),
+      currency=c(amount="USD"), digits=c(amount=2L), grouping=c(amount=TRUE)
     ),
     HeaderStyle=HeaderStyle("amount", align="left")
   )

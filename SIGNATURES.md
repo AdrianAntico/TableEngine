@@ -89,8 +89,8 @@ The table's `presentation` and the document's `layout.presentation` are both kep
 PlotEngine exports `Update`, `Theme`, `TitleStyle`, `TextStyle`, `Save`, `Open`, `Export`, and `Render` for charts. TableEngine exports the same names for tables, with table formals. They are separate functions. Use `TableEngine::` and `PlotEngine::`. An unqualified call uses whichever package was attached later. TableEngine does not modify PlotEngine's namespace and does not import PlotEngine.
 
 ```text
-Table(data, Theme='nocturne', title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, TitleStyle, TextStyle, ColumnStyle, HeaderStyle, CellStyle, ConditionalStyle, FootnoteStyle, AnnotationStyle, UncertaintyStyle, HierarchyStyle, Authoring=None)
-Update(table, data, Theme, title, subtitle, caption, density, TitleStyle, TextStyle, ColumnStyle, HeaderStyle, CellStyle, ConditionalStyle, FootnoteStyle, AnnotationStyle, UncertaintyStyle, HierarchyStyle)
+Table(data, Theme='nocturne', title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, TitleStyle, TextStyle, ColumnStyle, HeaderPath, HeaderStyle, CellStyle, ConditionalStyle, FootnoteStyle, AnnotationStyle, UncertaintyStyle, HierarchyStyle, Authoring=None)
+Update(table, data, Theme, title, subtitle, caption, density, TitleStyle, TextStyle, ColumnStyle, HeaderPath, HeaderStyle, CellStyle, ConditionalStyle, FootnoteStyle, AnnotationStyle, UncertaintyStyle, HierarchyStyle)
 Inspect(table)
 Render(table)
 Save(table_or_theme, path)
@@ -100,6 +100,7 @@ Theme(name='nocturne', extends, TitleStyle, TextStyle, ColumnStyle, HeaderStyle)
 TitleStyle(text, subtext, fontSize, fontFamily, fontWeight, color, backgroundColor)
 TextStyle(fontFamily, fontSize, color)
 ColumnStyle(column, digits, percent, scientific, date, grouping, width, align, header, fontFamily, fontSize, color, currency, group)
+HeaderPath(column, level)
 HeaderStyle(column, fill, color, fontSize, fontWeight, align)
 CellStyle(row, column, fill, color, note)
 ConditionalStyle(column, comparison, value, fill, color, clear=False)
@@ -119,3 +120,7 @@ presentation_gallery(output)
 ```
 
 `comparison` is `gt`, `gte`, `lt`, `lte`, `eq`, `neq`, or `between`. Words that would infer significance, a favorable outcome, or a threshold are rejected. `currency` is `USD`, `EUR`, or `GBP`. `density` is `comfortable` or `compact`. Built-in theme names are the 32 pinned PlotEngine themes. The standalone default is `nocturne`. `row` in `CellStyle` is 1-based in both languages. Archives use contract `tableengine.table` or `tableengine.theme`.
+
+`ColumnStyle`, `HeaderPath`, `HeaderStyle`, `CellStyle`, and `ConditionalStyle` configure every selected target in one call. A scalar, including R `NULL` and Python `None`, applies to each target. An unnamed vector or list must contain one value per target, in the order given to `column`; a different length is refused and is not recycled. A named vector or dictionary changes only the names it carries. Unknown names, duplicate names, and a mixture of named and unnamed items are refused. Omitted properties stay as they were. Positional values are bound to those column names when the constructor runs.
+
+`HeaderPath` does not use that rule for `level`. In R an unnamed character vector is one hierarchy path, outer group first, shared by every selected column even when its length equals the number of columns. A list is one path per column: one element broadcasts, an unnamed list of the same length is positional, and names select columns. In Python a string or a flat list of strings is the shared path, and a list of paths assigns one path per column. `ColumnStyle(group=)` remains one single-level label per column. `Update(..., HeaderPath=NULL)` in R, or `HeaderPath=None` in Python, clears groups and paths and leaves the other column properties. `between` is one length-2 interval broadcast to every selected column, not two positional thresholds. `HierarchyStyle` and `UncertaintyStyle` each name one column. `FootnoteStyle` and `AnnotationStyle` are still passed as a list when a table has several notes.

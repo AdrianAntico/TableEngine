@@ -22,7 +22,7 @@ def test_public_signatures_have_real_parameters():
     assert 'rules' not in style.parameters
     table = inspect.signature(te.Table)
     update = inspect.signature(te.Update)
-    assert {'Theme', 'Authoring'} <= set(table.parameters)
+    assert {'Theme', 'Authoring', 'ColumnStyle', 'HeaderPath'} <= set(table.parameters)
     assert 'theme' not in table.parameters and 'authoring' not in table.parameters
     assert 'Theme' in update.parameters and 'theme' not in update.parameters
     pivot = inspect.signature(te.propose_pivot)

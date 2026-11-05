@@ -57,7 +57,7 @@ def test_design_pin_matches_both_packaged_copies():
 
 def test_public_table_formals_are_explicit():
     import inspect
-    for name in ("Table", "Update", "Theme", "TitleStyle", "ColumnStyle", "HeaderStyle", "CellStyle", "ConditionalStyle", "Save", "Open", "Export"):
+    for name in ("Table", "Update", "Theme", "TitleStyle", "ColumnStyle", "HeaderPath", "HeaderStyle", "CellStyle", "ConditionalStyle", "Save", "Open", "Export"):
         assert name in te.__all__
         assert "..." not in str(inspect.signature(getattr(te, name)))
         assert "kwargs" not in inspect.signature(getattr(te, name)).parameters
@@ -98,7 +98,7 @@ def test_every_theme_keeps_readable_contrast_and_chart_grid_is_recorded():
 def test_omission_inherits_and_none_clears_without_touching_values():
     table = te.Table(frame(), TitleStyle=te.TitleStyle(text="Model Performance", fontSize=22), ColumnStyle=te.ColumnStyle("n", digits=3))
     assert table["presentation"]["TitleStyle"]["fontSize"] == 22
-    assert "flag" not in te.ColumnStyle("n", digits=3)["supplied"]
+    assert te.ColumnStyle("n", digits=3)["assignments"] == [{"column": "n", "digits": 3}]
     same = te.Update(table, ColumnStyle=te.ColumnStyle("n", digits=4))
     assert same["presentation"]["ColumnStyle"]["n"]["digits"] == 4
     assert same["presentation"]["TitleStyle"]["text"] == "Model Performance"
@@ -217,10 +217,13 @@ def test_derived_theme_does_not_mutate_the_builtin():
 def test_currency_grouping_and_percent_are_explicit():
     table = te.Table(
         pl.DataFrame({"amount": [1250.5], "share": [0.125]}),
-        ColumnStyle=[
-            te.ColumnStyle("amount", currency="USD", digits=2, grouping=True),
-            te.ColumnStyle("share", percent=True, digits=1),
-        ],
+        ColumnStyle=te.ColumnStyle(
+            column=["amount", "share"],
+            currency={"amount": "USD"},
+            digits={"amount": 2, "share": 1},
+            grouping={"amount": True},
+            percent={"share": True},
+        ),
     )
     html = te.Render(table)
     assert "$1,250.50" in html and "12.5%" in html
@@ -325,13 +328,14 @@ def test_headers_intervals_missing_and_hierarchy_are_visible():
         subtitle="The same supplied rows in every theme.",
         caption="Standard comparison",
         UncertaintyStyle=te.UncertaintyStyle("estimate", "lower", "upper", digits=2),
-        ColumnStyle=[
-            te.ColumnStyle("region", group="Place", header="Region"),
-            te.ColumnStyle("estimate", group="Uncertainty", header="Estimate"),
-            te.ColumnStyle("lower", group="Uncertainty", header="Lower"),
-            te.ColumnStyle("upper", group="Uncertainty", header="Upper"),
-            te.ColumnStyle("amount", currency="USD", digits=2, grouping=True, header="Amount"),
-        ],
+        ColumnStyle=te.ColumnStyle(
+            column=["region", "estimate", "lower", "upper", "amount"],
+            header=["Region", "Estimate", "Lower", "Upper", "Amount"],
+            group={"region": "Place", "estimate": "Uncertainty", "lower": "Uncertainty", "upper": "Uncertainty"},
+            currency={"amount": "USD"},
+            digits={"amount": 2},
+            grouping={"amount": True},
+        ),
         HeaderStyle=te.HeaderStyle("amount", align="left"),
         HierarchyStyle=te.HierarchyStyle("lower"),
     )

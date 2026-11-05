@@ -71,3 +71,45 @@ governed <- Update(governed, Theme="clinical")
 stopifnot(identical(portable_digest(authoring_document(governed)), governed_digest))
 stopifnot(identical(governed$columns$amount[[1]], 0L))
 ```
+
+## Several columns, one constructor
+
+A scalar reaches every selected column. An unnamed vector covers them in order. A named vector changes the columns it names. The next `Update` adds to that configuration.
+
+```python
+import polars as pl
+import tableengine as te
+guide_column_table = te.Table(
+    pl.DataFrame({"visits": [1280, None], "rate": [0.184, 0.091], "revenue": [19.5, None]}),
+    ColumnStyle=te.ColumnStyle(
+        column=["visits", "rate", "revenue"],
+        digits=[0, 3, 2],
+        percent={"rate": True},
+        currency={"revenue": "USD"},
+    ),
+)
+guide_column_table = te.Update(
+    guide_column_table,
+    ColumnStyle=te.ColumnStyle(column="visits", grouping=True),
+)
+assert guide_column_table["presentation"]["ColumnStyle"]["visits"]["digits"] == 0
+assert guide_column_table["presentation"]["ColumnStyle"]["rate"]["percent"] is True
+assert te.values_digest(te.Update(guide_column_table, Theme="journal")) == te.values_digest(guide_column_table)
+assert "1,280" in te.Render(guide_column_table) and "18.400%" in te.Render(guide_column_table)
+```
+
+```r
+library(TableEngine)
+guide_column_table <- Table(
+  data.table::data.table(visits=c(1280L, NA_integer_), rate=c(0.184, 0.091), revenue=c(19.5, NA_real_)),
+  ColumnStyle=ColumnStyle(
+    column=c("visits", "rate", "revenue"),
+    digits=c(0, 3, 2),
+    percent=c(rate=TRUE),
+    currency=c(revenue="USD")))
+guide_column_table <- Update(guide_column_table, ColumnStyle=ColumnStyle(column="visits", grouping=TRUE))
+stopifnot(identical(guide_column_table$presentation$ColumnStyle$visits$digits, 0L))
+stopifnot(isTRUE(guide_column_table$presentation$ColumnStyle$rate$percent))
+stopifnot(identical(values_digest(Update(guide_column_table, Theme="journal")), values_digest(guide_column_table)))
+stopifnot(grepl("1,280", Render(guide_column_table), fixed=TRUE), grepl("18.400%", Render(guide_column_table), fixed=TRUE))
+```

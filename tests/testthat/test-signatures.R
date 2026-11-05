@@ -2,7 +2,7 @@ library(TableEngine)
 testthat::test_that('public formals name table operations and exports have no ti_ prefix', {
   testthat::expect_true(all(c('rows', 'columns', 'parent_field', 'changes', 'filter_spec', 'branch', 'window_spec', 'table_style') %in% names(formals(command))))
   testthat::expect_false(any(c('filters', 'branches', 'window', 'presentation') %in% names(formals(command))))
-  testthat::expect_true(all(c('Theme', 'Authoring') %in% names(formals(Table))))
+  testthat::expect_true(all(c('Theme', 'Authoring', 'ColumnStyle', 'HeaderPath') %in% names(formals(Table))))
   testthat::expect_false(any(c('theme', 'authoring') %in% names(formals(Table))))
   testthat::expect_true('Theme' %in% names(formals(Update)))
   testthat::expect_false('theme' %in% names(formals(Update)))

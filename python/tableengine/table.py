@@ -204,91 +204,337 @@ def TextStyle(fontFamily=_UNSET, fontSize=_UNSET, color=_UNSET):
     return _style("TextStyle", (("fontFamily", fontFamily), ("fontSize", fontSize), ("color", color)))
 
 
-def ColumnStyle(column, digits=_UNSET, percent=_UNSET, scientific=_UNSET, date=_UNSET, grouping=_UNSET, width=_UNSET, align=_UNSET, header=_UNSET, fontFamily=_UNSET, fontSize=_UNSET, color=_UNSET, currency=_UNSET, group=_UNSET):
-    if not isinstance(column, str) or not column:
+def _target_names(column):
+    """Column identities. A name on this list would be a second addressing scheme."""
+    if isinstance(column, str):
+        names = [column]
+    elif isinstance(column, (list, tuple)):
+        names = list(column)
+    else:
         raise TableError("COLUMN_UNKNOWN")
-    if digits is not _UNSET and digits is not None and (isinstance(digits, bool) or not isinstance(digits, int) or not 0 <= digits <= 12):
+    if not names or any(not isinstance(item, str) or not item for item in names):
+        raise TableError("COLUMN_UNKNOWN")
+    if len(names) != len(set(names)):
+        raise TableError("TARGET_DUPLICATE")
+    return names
+
+
+def _map_property(targets, value):
+    """None clears every target. A scalar or one-element list broadcasts.
+
+    A longer list is positional and must cover every target. A dict touches
+    only its names. R named vectors follow the same rule.
+    """
+    if value is None:
+        return {target: None for target in targets}
+    if isinstance(value, dict):
+        if any(not isinstance(key, str) or not key for key in value):
+            raise TableError("TARGET_NAMES")
+        if any(key not in targets for key in value):
+            raise TableError("TARGET_UNKNOWN")
+        return dict(value)
+    if isinstance(value, (list, tuple)):
+        if len(value) == 1:
+            return {target: value[0] for target in targets}
+        if len(value) != len(targets):
+            raise TableError("TARGET_LENGTH")
+        return {target: item for target, item in zip(targets, value)}
+    if isinstance(value, (str, bool, int, float)):
+        return {target: value for target in targets}
+    raise TableError("TARGET_VALUE")
+
+
+def _checked_map(targets, value, validate):
+    return {name: validate(item) for name, item in _map_property(targets, value).items()}
+
+
+def _collect(targets, mapped):
+    touched = [column for column in targets if any(column in values for values in mapped.values())]
+    assignments = []
+    for column in touched:
+        slot = {"column": column}
+        for key, values in mapped.items():
+            if column in values:
+                slot[key] = values[column]
+        if "group" in mapped and column in mapped["group"]:
+            slot["header_path"] = None
+        assignments.append(slot)
+    return assignments
+
+
+def _digits(value):
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 12:
         raise TableError("DIGITS")
-    if align is not _UNSET and align is not None and align not in _ALIGNS:
-        raise TableError("ALIGN")
-    if width is not _UNSET and width is not None and (isinstance(width, bool) or not isinstance(width, int) or not 48 <= width <= 1200):
+    return value
+
+
+def _width(value):
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int) or not 48 <= value <= 1200:
         raise TableError("WIDTH")
-    if currency is not _UNSET and currency is not None and currency not in _CURRENCY:
+    return value
+
+
+def _align(value):
+    if value is None:
+        return None
+    if value not in _ALIGNS:
+        raise TableError("ALIGN")
+    return value
+
+
+def _currency_code(value):
+    if value is None:
+        return None
+    if value not in _CURRENCY:
         raise TableError("CURRENCY_UNKNOWN")
-    if fontFamily is not _UNSET:
-        fontFamily = _font_family(fontFamily)
-    if percent is not _UNSET:
-        percent = _flag(percent)
-    if scientific is not _UNSET:
-        scientific = _flag(scientific)
-    if date is not _UNSET:
-        date = _flag(date)
-    if grouping is not _UNSET:
-        grouping = _flag(grouping)
-    if fontSize is not _UNSET:
-        fontSize = _font_size(fontSize, 10, 32)
-    if color is not _UNSET:
-        color = _color(color, optional=True)
-    if group is not _UNSET and group is not None and (not isinstance(group, str) or not group):
+    return value
+
+
+def _header_text(value):
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise TableError("TARGET_VALUE")
+    return value
+
+
+def _group_label(value):
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value:
         raise TableError("HEADER_GROUP")
-    return _style("ColumnStyle", (
-        ("column", column), ("digits", digits), ("percent", percent), ("scientific", scientific),
-        ("date", date), ("grouping", grouping), ("width", width), ("align", align), ("header", header),
-        ("fontFamily", fontFamily), ("fontSize", fontSize), ("color", color), ("currency", currency),
-        ("group", group),
-    ))
+    return value
+
+
+def _one_path(value):
+    """One header path, outer group first. A list of strings is never per-column."""
+    if isinstance(value, str) and value:
+        return [value]
+    if isinstance(value, (list, tuple)) and value and all(isinstance(part, str) and part for part in value):
+        return list(value)
+    raise TableError("HEADER_GROUP")
+
+
+def _named_keys(value):
+    return set(value) if isinstance(value, dict) else set()
+
+
+def _threshold(comparison, value):
+    if comparison in ("eq", "neq") and isinstance(value, str):
+        return value
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TableError("CONDITIONAL_COMPARISON")
+    if isinstance(value, float) and (value != value or value in (float("inf"), float("-inf"))):
+        raise TableError("CONDITIONAL_COMPARISON")
+    return value
+
+
+def ColumnStyle(column, digits=_UNSET, percent=_UNSET, scientific=_UNSET, date=_UNSET, grouping=_UNSET, width=_UNSET, align=_UNSET, header=_UNSET, fontFamily=_UNSET, fontSize=_UNSET, color=_UNSET, currency=_UNSET, group=_UNSET):
+    targets = _target_names(column)
+    mapped = {}
+    if digits is not _UNSET:
+        mapped["digits"] = _checked_map(targets, digits, _digits)
+    if percent is not _UNSET:
+        mapped["percent"] = _checked_map(targets, percent, _flag)
+    if scientific is not _UNSET:
+        mapped["scientific"] = _checked_map(targets, scientific, _flag)
+    if date is not _UNSET:
+        mapped["date"] = _checked_map(targets, date, _flag)
+    if grouping is not _UNSET:
+        mapped["grouping"] = _checked_map(targets, grouping, _flag)
+    if width is not _UNSET:
+        mapped["width"] = _checked_map(targets, width, _width)
+    if align is not _UNSET:
+        mapped["align"] = _checked_map(targets, align, _align)
+    if header is not _UNSET:
+        mapped["header"] = _checked_map(targets, header, _header_text)
+    if fontFamily is not _UNSET:
+        mapped["fontFamily"] = _checked_map(targets, fontFamily, _font_family)
+    if fontSize is not _UNSET:
+        mapped["fontSize"] = _checked_map(targets, fontSize, lambda value: _font_size(value, 10, 32))
+    if color is not _UNSET:
+        mapped["color"] = _checked_map(targets, color, lambda value: _color(value, optional=True))
+    if currency is not _UNSET:
+        mapped["currency"] = _checked_map(targets, currency, _currency_code)
+    if group is not _UNSET:
+        mapped["group"] = _checked_map(targets, group, _group_label)
+    return {"constructor": "ColumnStyle", "assignments": _collect(targets, mapped)}
+
+
+def HeaderPath(column, level):
+    """`level` as a string or list of strings is one path for every targeted column.
+
+    A dict, or a list of paths, assigns a different path to each column.
+    `ColumnStyle(group=)` still assigns one single-level label per column.
+    """
+    targets = _target_names(column)
+    if isinstance(level, dict):
+        if any(key not in targets for key in level):
+            raise TableError("TARGET_UNKNOWN")
+        paths = {key: _one_path(level[key]) for key in level}
+    elif isinstance(level, str) or (
+        isinstance(level, (list, tuple)) and level and all(isinstance(part, str) for part in level)
+    ):
+        path = _one_path(level)
+        paths = {target: path for target in targets}
+    elif isinstance(level, (list, tuple)):
+        if len(level) == 1:
+            path = _one_path(level[0])
+            paths = {target: path for target in targets}
+        elif len(level) != len(targets):
+            raise TableError("TARGET_LENGTH")
+        else:
+            paths = {target: _one_path(item) for target, item in zip(targets, level)}
+    else:
+        raise TableError("HEADER_GROUP")
+    assignments = []
+    for target in targets:
+        if target not in paths:
+            continue
+        path = paths[target]
+        assignments.append({
+            "column": target,
+            "group": path[0],
+            "header_path": None if len(path) == 1 else path,
+        })
+    return {"constructor": "HeaderPath", "assignments": assignments}
 
 
 def HeaderStyle(column=_UNSET, fill=_UNSET, color=_UNSET, fontSize=_UNSET, fontWeight=_UNSET, align=_UNSET):
+    targets = ["*"] if column is _UNSET or column is None else _target_names(column)
+    mapped = {}
     if fill is not _UNSET:
-        fill = _color(fill, optional=True)
+        mapped["fill"] = _checked_map(targets, fill, lambda value: _color(value, optional=True))
     if color is not _UNSET:
-        color = _color(color, optional=True)
+        mapped["color"] = _checked_map(targets, color, lambda value: _color(value, optional=True))
     if fontSize is not _UNSET:
-        fontSize = _font_size(fontSize, 10, 32)
-    if align is not _UNSET and align is not None and align not in _ALIGNS:
-        raise TableError("ALIGN")
+        mapped["fontSize"] = _checked_map(targets, fontSize, lambda value: _font_size(value, 10, 32))
     if fontWeight is not _UNSET:
-        fontWeight = _weight(fontWeight)
-    return _style("HeaderStyle", (
-        ("column", column), ("fill", fill), ("color", color), ("fontSize", fontSize),
-        ("fontWeight", fontWeight), ("align", align),
-    ))
+        mapped["fontWeight"] = _checked_map(targets, fontWeight, _weight)
+    if align is not _UNSET:
+        mapped["align"] = _checked_map(targets, align, _align)
+    return {"constructor": "HeaderStyle", "assignments": _collect(targets, mapped)}
+
+
+def _note_text(value):
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise TableError("TARGET_VALUE")
+    return value
+
+
+def _row_index(row):
+    if isinstance(row, bool) or (isinstance(row, int) and row < 1):
+        raise TableError("CELL_ROW")
+    rows = [row] if isinstance(row, int) else list(row) if isinstance(row, (list, tuple)) else None
+    if not rows or any(isinstance(item, bool) or not isinstance(item, int) or item < 1 for item in rows):
+        raise TableError("CELL_ROW")
+    return rows
+
+
+def _pair_values(count, value, validate):
+    if value is None:
+        return [validate(None)] * count
+    if isinstance(value, dict):
+        raise TableError("TARGET_NAMES")
+    if isinstance(value, (list, tuple)):
+        if len(value) == 1:
+            return [validate(value[0])] * count
+        if len(value) != count:
+            raise TableError("TARGET_LENGTH")
+        return [validate(item) for item in value]
+    if isinstance(value, (str, bool, int, float)):
+        return [validate(value)] * count
+    raise TableError("TARGET_VALUE")
 
 
 def CellStyle(row, column, fill=_UNSET, color=_UNSET, note=_UNSET):
-    if isinstance(row, bool) or not isinstance(row, int) or row < 1:
-        raise TableError("CELL_ROW")
-    if not isinstance(column, str) or not column:
-        raise TableError("COLUMN_UNKNOWN")
-    if fill is not _UNSET:
-        fill = _color(fill, optional=True)
-    if color is not _UNSET:
-        color = _color(color, optional=True)
-    return _style("CellStyle", (("row", row), ("column", column), ("fill", fill), ("color", color), ("note", note)))
+    rows = _row_index(row)
+    cols = _target_names(column)
+    if len(rows) > 1 and len(cols) > 1 and len(rows) != len(cols):
+        raise TableError("TARGET_LENGTH")
+    count = len(rows) if len(rows) > 1 and len(cols) > 1 else max(len(rows), len(cols))
+    pair_row = rows * count if len(rows) == 1 else rows
+    pair_col = cols * count if len(cols) == 1 else cols
+    if len({(item_row, item_col) for item_row, item_col in zip(pair_row, pair_col)}) != count:
+        raise TableError("TARGET_DUPLICATE")
+    named = len(rows) == 1
+
+    def take(value, validate):
+        if value is _UNSET:
+            return None
+        if named:
+            return _checked_map(pair_col, value, validate)
+        return _pair_values(count, value, validate)
+
+    fills = take(fill, lambda value: _color(value, optional=True))
+    colors = take(color, lambda value: _color(value, optional=True))
+    notes = take(note, _note_text)
+    assignments = []
+    for index, (item_row, column_name) in enumerate(zip(pair_row, pair_col)):
+        slot = {"row": item_row, "column": column_name}
+
+        def put(key, values):
+            if values is None:
+                return
+            if named:
+                if column_name not in values:
+                    return
+                slot[key] = values[column_name]
+            else:
+                slot[key] = values[index]
+
+        put("fill", fills)
+        put("color", colors)
+        put("note", notes)
+        if len(slot) > 2:
+            assignments.append(slot)
+    return {"constructor": "CellStyle", "assignments": assignments}
 
 
 def ConditionalStyle(column, comparison, value, fill=_UNSET, color=_UNSET, clear=False):
-    if not isinstance(column, str) or not column:
-        raise TableError("COLUMN_UNKNOWN")
+    targets = _target_names(column)
     if not isinstance(comparison, str) or comparison.lower() in _FORBIDDEN:
         raise TableError("CONDITIONAL_AUTHORITY")
     if comparison not in _OPERATORS:
         raise TableError("CONDITIONAL_COMPARISON")
-    if comparison == "between":
-        if isinstance(value, tuple):
-            value = list(value)
-        if not isinstance(value, list) or len(value) != 2 or any(isinstance(item, bool) or not isinstance(item, (int, float)) for item in value):
-            raise TableError("CONDITIONAL_COMPARISON")
-    if fill is not _UNSET:
-        fill = _color(fill, optional=True)
-    if color is not _UNSET:
-        color = _color(color, optional=True)
     if not isinstance(clear, bool):
         raise TableError("FORMAT_FLAG")
-    return _style("ConditionalStyle", (
-        ("column", column), ("comparison", comparison), ("value", value), ("fill", fill), ("color", color), ("clear", clear),
-    ))
+    if value is None:
+        raise TableError("CONDITIONAL_COMPARISON")
+    if comparison == "between":
+        if isinstance(value, dict):
+            raise TableError("TARGET_NAMES")
+        pair = list(value) if isinstance(value, tuple) else value
+        if not isinstance(pair, list) or len(pair) != 2 or any(
+            isinstance(item, bool) or not isinstance(item, (int, float)) for item in pair
+        ):
+            raise TableError("CONDITIONAL_COMPARISON")
+        values = {target: list(pair) for target in targets}
+    else:
+        values = {key: _threshold(comparison, item) for key, item in _map_property(targets, value).items()}
+    if fill is not _UNSET and any(key not in values for key in _named_keys(fill)):
+        raise TableError("TARGET_LENGTH")
+    if color is not _UNSET and any(key not in values for key in _named_keys(color)):
+        raise TableError("TARGET_LENGTH")
+    fills = None if fill is _UNSET else _checked_map(targets, fill, lambda item: _color(item, optional=True))
+    colors = None if color is _UNSET else _checked_map(targets, color, lambda item: _color(item, optional=True))
+    assignments = []
+    for target in targets:
+        if target not in values:
+            continue
+        slot = {"column": target, "comparison": comparison, "value": values[target], "clear": clear}
+        if fills is not None and target in fills:
+            slot["fill"] = fills[target]
+        if colors is not None and target in colors:
+            slot["color"] = colors[target]
+        assignments.append(slot)
+    return {"constructor": "ConditionalStyle", "assignments": assignments}
 
 
 def FootnoteStyle(text, marker=_UNSET):
@@ -407,7 +653,7 @@ def theme_tokens(name="nocturne"):
     }
     if overlay:
         for style in overlay.get("styles") or []:
-            supplied = style["supplied"]
+            supplied = style.get("supplied") or {}
             if style["constructor"] == "TitleStyle":
                 if supplied.get("fontSize") is not None:
                     tokens["title_size"] = supplied["fontSize"]
@@ -524,7 +770,10 @@ def _styles_of(items):
         return None
     if isinstance(items, dict) and "constructor" in items:
         return [items]
-    if isinstance(items, (list, tuple)) and all(isinstance(item, dict) and "constructor" in item for item in items):
+    vectorized = {"ColumnStyle", "HeaderPath", "HeaderStyle", "CellStyle", "ConditionalStyle"}
+    if isinstance(items, (list, tuple)) and items and all(isinstance(item, dict) and "constructor" in item for item in items):
+        if any(item["constructor"] in vectorized for item in items):
+            raise TableError("STYLE_OBJECT")
         return list(items)
     raise TableError("STYLE_OBJECT")
 
@@ -549,28 +798,36 @@ def _blank_presentation(theme):
     }
 
 
-def _apply_styles(presentation, styles):
-    if not styles:
-        return
-    for style in styles:
+def _merge_column(presentation, supplied):
+    column = supplied.get("column")
+    if not isinstance(column, str) or not column:
+        raise TableError("COLUMN_UNKNOWN")
+    slot = presentation["ColumnStyle"].setdefault(column, {"column": column})
+    _merge_map(slot, supplied)
+    if set(slot) <= {"column"}:
+        presentation["ColumnStyle"].pop(column, None)
+
+
+def _clear_paths(presentation):
+    for column, slot in list(presentation["ColumnStyle"].items()):
+        slot.pop("group", None)
+        slot.pop("header_path", None)
+        if set(slot) <= {"column"}:
+            presentation["ColumnStyle"].pop(column, None)
+
+
+def _apply_assignments(presentation, style):
+    for supplied in style.get("assignments") or []:
         name = style["constructor"]
-        supplied = dict(style["supplied"])
-        if name == "TitleStyle":
-            _merge_map(presentation["TitleStyle"], supplied)
-        elif name == "TextStyle":
-            _merge_map(presentation["TextStyle"], supplied)
-        elif name == "ColumnStyle":
-            column = supplied.get("column")
-            if not column:
-                raise TableError("COLUMN_UNKNOWN")
-            slot = presentation["ColumnStyle"].setdefault(column, {"column": column})
-            _merge_map(slot, supplied)
-            if set(slot) <= {"column"}:
-                presentation["ColumnStyle"].pop(column, None)
+        if name in {"ColumnStyle", "HeaderPath"}:
+            _merge_column(presentation, supplied)
         elif name == "HeaderStyle":
             key = supplied.get("column") or "*"
+            payload = dict(supplied)
+            if key == "*":
+                payload.pop("column", None)
             slot = presentation["HeaderStyle"].setdefault(key, {})
-            _merge_map(slot, supplied)
+            _merge_map(slot, payload)
         elif name == "CellStyle":
             key = f"{supplied['row']}:{supplied['column']}"
             slot = presentation["CellStyle"].setdefault(key, {"row": supplied["row"], "column": supplied["column"]})
@@ -582,6 +839,22 @@ def _apply_styles(presentation, styles):
             else:
                 kept.append({k: v for k, v in supplied.items() if k != "clear" and v is not None})
                 presentation["ConditionalStyle"] = kept
+        else:
+            raise TableError("STYLE_OBJECT")
+
+
+def _apply_styles(presentation, styles):
+    if not styles:
+        return
+    for style in styles:
+        name = style["constructor"]
+        supplied = dict(style["supplied"]) if "supplied" in style else {}
+        if name == "TitleStyle":
+            _merge_map(presentation["TitleStyle"], supplied)
+        elif name == "TextStyle":
+            _merge_map(presentation["TextStyle"], supplied)
+        elif name in {"ColumnStyle", "HeaderPath", "HeaderStyle", "CellStyle", "ConditionalStyle"}:
+            _apply_assignments(presentation, style)
         elif name == "AnnotationStyle":
             presentation["AnnotationStyle"].append(supplied)
         elif name == "UncertaintyStyle":
@@ -679,7 +952,7 @@ def _prepare_notes(notes):
     return prepared
 
 
-def Table(data, Theme="nocturne", title=None, subtitle=None, caption=None, density="comfortable", footnotes=None, TitleStyle=_UNSET, TextStyle=_UNSET, ColumnStyle=_UNSET, HeaderStyle=_UNSET, CellStyle=_UNSET, ConditionalStyle=_UNSET, FootnoteStyle=_UNSET, AnnotationStyle=_UNSET, UncertaintyStyle=_UNSET, HierarchyStyle=_UNSET, Authoring=None):
+def Table(data, Theme="nocturne", title=None, subtitle=None, caption=None, density="comfortable", footnotes=None, TitleStyle=_UNSET, TextStyle=_UNSET, ColumnStyle=_UNSET, HeaderPath=_UNSET, HeaderStyle=_UNSET, CellStyle=_UNSET, ConditionalStyle=_UNSET, FootnoteStyle=_UNSET, AnnotationStyle=_UNSET, UncertaintyStyle=_UNSET, HierarchyStyle=_UNSET, Authoring=None):
     if density not in ("comfortable", "compact"):
         raise TableError("DENSITY")
     if footnotes is not None and FootnoteStyle is not _UNSET:
@@ -690,7 +963,7 @@ def Table(data, Theme="nocturne", title=None, subtitle=None, caption=None, densi
     presentation["subtitle"] = subtitle
     presentation["caption"] = caption
     presentation["density"] = density
-    for group in (TitleStyle, TextStyle, ColumnStyle, HeaderStyle, CellStyle, ConditionalStyle, AnnotationStyle, UncertaintyStyle, HierarchyStyle):
+    for group in (TitleStyle, TextStyle, ColumnStyle, HeaderPath, HeaderStyle, CellStyle, ConditionalStyle, AnnotationStyle, UncertaintyStyle, HierarchyStyle):
         parsed = _styles_of(group)
         if parsed:
             _apply_styles(presentation, parsed)
@@ -703,7 +976,7 @@ def Table(data, Theme="nocturne", title=None, subtitle=None, caption=None, densi
     return _finish(*_frame_payload(frame), {}, presentation, _authoring_document(frame, Authoring))
 
 
-def Update(table, data=_UNSET, Theme=_UNSET, title=_UNSET, subtitle=_UNSET, caption=_UNSET, density=_UNSET, TitleStyle=_UNSET, TextStyle=_UNSET, ColumnStyle=_UNSET, HeaderStyle=_UNSET, CellStyle=_UNSET, ConditionalStyle=_UNSET, FootnoteStyle=_UNSET, AnnotationStyle=_UNSET, UncertaintyStyle=_UNSET, HierarchyStyle=_UNSET):
+def Update(table, data=_UNSET, Theme=_UNSET, title=_UNSET, subtitle=_UNSET, caption=_UNSET, density=_UNSET, TitleStyle=_UNSET, TextStyle=_UNSET, ColumnStyle=_UNSET, HeaderPath=_UNSET, HeaderStyle=_UNSET, CellStyle=_UNSET, ConditionalStyle=_UNSET, FootnoteStyle=_UNSET, AnnotationStyle=_UNSET, UncertaintyStyle=_UNSET, HierarchyStyle=_UNSET):
     if not isinstance(table, dict) or table.get("constructor") != "Table":
         raise TableError("UPDATE_OBJECT")
     presentation = json.loads(json.dumps(table["presentation"]))
@@ -728,10 +1001,14 @@ def Update(table, data=_UNSET, Theme=_UNSET, title=_UNSET, subtitle=_UNSET, capt
         presentation["density"] = density
     for name, group in (
         ("TitleStyle", TitleStyle), ("TextStyle", TextStyle), ("ColumnStyle", ColumnStyle),
-        ("HeaderStyle", HeaderStyle), ("CellStyle", CellStyle), ("ConditionalStyle", ConditionalStyle),
-        ("AnnotationStyle", AnnotationStyle), ("UncertaintyStyle", UncertaintyStyle), ("HierarchyStyle", HierarchyStyle),
+        ("HeaderPath", HeaderPath), ("HeaderStyle", HeaderStyle), ("CellStyle", CellStyle),
+        ("ConditionalStyle", ConditionalStyle), ("AnnotationStyle", AnnotationStyle),
+        ("UncertaintyStyle", UncertaintyStyle), ("HierarchyStyle", HierarchyStyle),
     ):
         if group is _UNSET:
+            continue
+        if group is None and name == "HeaderPath":
+            _clear_paths(presentation)
             continue
         if group is None:
             presentation[name] = {
@@ -1126,23 +1403,58 @@ def Render(table):
         tab = ' tabindex="0"' if index == 0 else ""
         return f'<th scope="col"{class_attr}{tab} data-col="{index}"{style_attr}>{html.escape(str(label))}</th>'
 
-    groups = [presentation["ColumnStyle"].get(column, {}).get("group") for column in columns]
+    def column_path(column):
+        style = presentation["ColumnStyle"].get(column, {})
+        path = style.get("header_path")
+        if isinstance(path, list) and path and all(isinstance(part, str) for part in path):
+            return path
+        group = style.get("group")
+        if isinstance(group, str) and group:
+            return [group]
+        return []
+
+    paths = [column_path(column) for column in columns]
+    path_depth = max((len(path) for path in paths), default=0)
     column_heads = "".join(column_header(index, column) for index, column in enumerate(columns))
-    if any(isinstance(group, str) and group for group in groups):
-        band = []
-        index = 0
-        while index < len(columns):
-            label = groups[index] if isinstance(groups[index], str) else ""
-            span = 1
-            if label:
-                while index + span < len(columns) and groups[index + span] == label:
+    if path_depth > 1:
+        path_rows = []
+        for level in range(path_depth):
+            band = []
+            index = 0
+            while index < len(columns):
+                path = paths[index]
+                label = path[level] if len(path) > level else ""
+                prefix = path[: level + 1] if len(path) > level else []
+                span = 1
+                while index + span < len(columns):
+                    nxt = paths[index + span]
+                    nxt_label = nxt[level] if len(nxt) > level else ""
+                    nxt_prefix = nxt[: level + 1] if len(nxt) > level else []
+                    if nxt_label != label or nxt_prefix != prefix:
+                        break
                     span += 1
-            span_attr = f' colspan="{span}"' if span > 1 else ""
-            band.append(f'<th scope="colgroup" class="te-group" data-col="{index}"{span_attr}>{html.escape(label)}</th>')
-            index += span
-        head_html = f"<thead><tr>{''.join(band)}</tr><tr>{column_heads}</tr></thead>"
+                span_attr = f' colspan="{span}"' if span > 1 else ""
+                band.append(f'<th scope="colgroup" class="te-group" data-col="{index}"{span_attr}>{html.escape(label)}</th>')
+                index += span
+            path_rows.append(f"<tr>{''.join(band)}</tr>")
+        head_html = f"<thead>{''.join(path_rows)}<tr>{column_heads}</tr></thead>"
     else:
-        head_html = f"<thead><tr>{column_heads}</tr></thead>"
+        groups = [presentation["ColumnStyle"].get(column, {}).get("group") for column in columns]
+        if any(isinstance(group, str) and group for group in groups):
+            band = []
+            index = 0
+            while index < len(columns):
+                label = groups[index] if isinstance(groups[index], str) else ""
+                span = 1
+                if label:
+                    while index + span < len(columns) and groups[index + span] == label:
+                        span += 1
+                span_attr = f' colspan="{span}"' if span > 1 else ""
+                band.append(f'<th scope="colgroup" class="te-group" data-col="{index}"{span_attr}>{html.escape(label)}</th>')
+                index += span
+            head_html = f"<thead><tr>{''.join(band)}</tr><tr>{column_heads}</tr></thead>"
+        else:
+            head_html = f"<thead><tr>{column_heads}</tr></thead>"
     notes = []
     for note in presentation["FootnoteStyle"]:
         notes.append(f"<li id=\"fn-{html.escape(str(note['marker']))}\"><sup>{html.escape(str(note['marker']))}</sup> {html.escape(note['text'])}</li>")
@@ -1384,11 +1696,11 @@ def presentation_gallery(output):
             title="Model performance",
             subtitle="Supplied scores. Lower error is not a declared preference.",
             caption=f"{name} model performance",
-            ColumnStyle=[
-                ColumnStyle("rmse", digits=3, header="RMSE"),
-                ColumnStyle("mae", digits=3, header="MAE"),
-                ColumnStyle("n", header="Rows"),
-            ],
+            ColumnStyle=ColumnStyle(
+                column=["rmse", "mae", "n"],
+                header=["RMSE", "MAE", "Rows"],
+                digits={"rmse": 3, "mae": 3},
+            ),
             footnotes=["Scores were supplied by the model owner. TableEngine did not rank them."],
         )
         tokens = _resolved_tokens(table["presentation"])
