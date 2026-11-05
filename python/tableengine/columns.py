@@ -3,7 +3,7 @@
 Typed row objects are built when an operation addresses one row. Construction,
 validation, canonical text, and pivot aggregation read the columns.
 """
-import hashlib, json, math
+import hashlib, json, math, re
 
 
 def _fail(code):
@@ -339,14 +339,29 @@ class ColumnRows(list):
         return self._token
 
     def json_array(self):
+        n = self._n
+        if n == 0:
+            return '[]'
         fields = sorted(self.columns)
         id_json = _cells_json(self.id_type, self.id_raw, self.id_reason)
-        value_json = {field: _cells_json(*self.columns[field]) for field in fields}
-        parts = []
-        for index in range(self._n):
-            values = ','.join(json.dumps(field, ensure_ascii=False) + ':' + value_json[field][index] for field in fields)
-            parts.append('{"id":' + id_json[index] + ',"values":{' + values + '}}')
-        return '[' + ','.join(parts) + ']'
+        columns = [_cells_json(*self.columns[field]) for field in fields]
+        prefixes = [json.dumps(field, ensure_ascii=False) + ':' for field in fields]
+        nfield = len(fields)
+        bits = []
+        append = bits.append
+        for index in range(n):
+            if index:
+                append(',')
+            append('{"id":')
+            append(id_json[index])
+            append(',"values":{')
+            for pos in range(nfield):
+                if pos:
+                    append(',')
+                append(prefixes[pos])
+                append(columns[pos][index])
+            append('}}')
+        return '[' + ''.join(bits) + ']'
 
     def validate_cells(self, fields, key):
         from .core import TableError, _joined_fails, _INT_LINE, _NUM_LINE
@@ -590,15 +605,79 @@ def _collect(types, raws, reasons, integers, numbers):
             raise TableError('BOOLEAN_RAW')
 
 
+_ESCAPE_RE = re.compile(r'[\x00-\x1f"\\]')
+_TYPE_QUOTED = {
+    'missing': '"missing"',
+    'string': '"string"',
+    'integer': '"integer"',
+    'decimal': '"decimal"',
+    'number': '"number"',
+    'boolean': '"boolean"',
+    'suppressed': '"suppressed"',
+}
+
+
+def _quote_json(text):
+    if isinstance(text, str) and _ESCAPE_RE.search(text) is None:
+        return '"' + text + '"'
+    return json.dumps(text, ensure_ascii=False, allow_nan=False)
+
+
+def _raws_are_plain(raws):
+    """True when every raw can be wrapped in quotes without JSON escaping."""
+    parts = []
+    for raw in raws:
+        if raw is None or raw == '':
+            continue
+        if not isinstance(raw, str):
+            return False
+        parts.append(raw)
+    return _ESCAPE_RE.search(''.join(parts)) is None
+
+
 def _cells_json(types, raws, reasons):
-    out = []
-    for index, type_ in enumerate(types):
+    n = len(types)
+    out = [None] * n
+    quote = _quote_json
+    known = _TYPE_QUOTED.get
+    plain = _raws_are_plain(raws)
+    plain_reason = reasons is None or _raws_are_plain(reasons)
+    if reasons is None:
+        for index in range(n):
+            type_json = known(types[index])
+            if type_json is None:
+                type_json = quote(types[index])
+            raw = raws[index]
+            if raw is None:
+                out[index] = '{"raw":null,"type":' + type_json + '}'
+            elif isinstance(raw, str):
+                raw_json = '"' + raw + '"' if plain else quote(raw)
+                out[index] = '{"raw":' + raw_json + ',"type":' + type_json + '}'
+            else:
+                out[index] = json.dumps(
+                    {'raw': raw, 'type': types[index]},
+                    sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False,
+                )
+        return out
+    for index in range(n):
         raw = raws[index]
-        reason = None if reasons is None else reasons[index]
-        cell = {'raw': raw, 'type': type_}
-        if reason is not None:
-            cell['reason'] = reason
-        out.append(json.dumps(cell, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False))
+        reason = reasons[index]
+        type_name = types[index]
+        type_json = known(type_name)
+        if type_json is None:
+            type_json = quote(type_name)
+        if isinstance(type_name, str) and (raw is None or isinstance(raw, str)) and (reason is None or isinstance(reason, str)):
+            raw_json = 'null' if raw is None else ('"' + raw + '"' if plain else quote(raw))
+            if reason is None:
+                out[index] = '{"raw":' + raw_json + ',"type":' + type_json + '}'
+            else:
+                reason_json = '"' + reason + '"' if plain_reason else quote(reason)
+                out[index] = '{"raw":' + raw_json + ',"reason":' + reason_json + ',"type":' + type_json + '}'
+        else:
+            cell = {'raw': raw, 'type': type_name}
+            if reason is not None:
+                cell['reason'] = reason
+            out[index] = json.dumps(cell, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
     return out
 
 
