@@ -274,7 +274,7 @@ document <- function(sources,id="table",action_spec=NULL) {
   # Empty, not absent: a new document records that no layout key was passed.
   layout$supplied=list()
   d=list(version="0.2",id=id,revision=0L,sources=sources,layout=layout,history=list(),future=list(),operations=setNames(list(),character()))
-  if(!is.null(action_spec))d$actions=action_spec
+  if(!is.null(action_spec))d$actions=.te_as_actions(action_spec)
   validate(d)
   # Normalization returns a new list. Stamp that list from its own content.
   out=.ti_materialize(d)
@@ -565,7 +565,10 @@ preview <- function(d,limit=100L) {
 .ti_layout_name <- function(formal) switch(formal,filter_spec="filters",branch="branches",window_spec="window",table_style="presentation",formal)
 .ti_supplied <- function(keys) {
   parent=parent.frame();built=list()
-  for(k in keys) if(!eval(bquote(missing(.(as.name(k)))),parent)) built[.ti_layout_name(k)]=list(get(k,envir=parent))
+  for(k in keys) if(!eval(bquote(missing(.(as.name(k)))),parent)) {
+    name=.ti_layout_name(k)
+    built[name]=list(.te_normalize_layout(name, get(k,envir=parent)))
+  }
   built
 }
 command <- function(d,expected_revision,operation_id,changes=NULL,action="set",source,mode,rows,columns,values,filter_spec,detail,controls,branch,parent_field,headers,column_state,window_spec,pinned_rows,table_style,pivot_contract,pivot_view,views) {

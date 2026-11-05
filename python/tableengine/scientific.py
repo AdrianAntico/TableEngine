@@ -12,7 +12,9 @@ def annotate_source(source, *, suppressions=None, subtotal=None):
         matches=[r for r in s['rows'] if r['id']==item['row_id']]
         if len(matches)!=1 or item['field'] not in matches[0]['values']:raise TableError('SUPPRESSION_TARGET')
         matches[0]['values'][item['field']]=suppressed(item['reason'])
-    if subtotal is not None:s['subtotals']=copy.deepcopy(subtotal)
+    if subtotal is not None:
+        from .core import _record_list
+        s['subtotals']=_record_list(subtotal, lambda item: isinstance(item, dict) and 'id' in item and 'values' in item and 'constructor' not in item, 'SUBTOTAL_CONTRACT')
     validate_annotations(s);return s
 
 def validate_annotations(s):

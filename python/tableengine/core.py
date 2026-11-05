@@ -14,6 +14,38 @@ _MISSING = object()
 _LAYOUT_KEYS = ('source','mode','rows','columns','values','filters','detail','controls','branches','parent_field','headers','column_state','window','pinned_rows','presentation','pivot_contract','pivot_view','views')
 _FORMAL_LAYOUT = {'filter_spec':'filters','branch':'branches','window_spec':'window','table_style':'presentation'}
 
+def _record_list(value, predicate, code):
+    """One compiled record becomes a one-element list. A list of records stays a list."""
+    if predicate(value):
+        return [copy.deepcopy(value)]
+    if isinstance(value, (list, tuple)) and all(predicate(item) for item in value):
+        return [copy.deepcopy(item) for item in value]
+    raise TableError(code)
+
+
+def _filter_record(value):
+    return isinstance(value, dict) and 'field' in value and 'value' in value and 'constructor' not in value
+
+
+def _branch_record(value):
+    return isinstance(value, dict) and 'id' in value and 'source' in value and 'member' in value and 'constructor' not in value
+
+
+def _header_record(value):
+    return isinstance(value, dict) and 'id' in value and 'label' in value and ('fields' in value) != ('children' in value) and 'constructor' not in value
+
+
+def normalize_layout(key, value):
+    """Accept one constructor result where the stored layout value is a list of records."""
+    if key == 'filters':
+        return _record_list(value, _filter_record, 'FILTER_FIELD')
+    if key == 'branches':
+        return _record_list(value, _branch_record, 'BRANCH_ID')
+    if key == 'headers':
+        return _record_list(value, _header_record, 'HEADER_SHAPE')
+    return copy.deepcopy(value)
+
+
 def collect_layout(changes, **named):
     """Compile explicit layout arguments. ``changes`` remains the persisted operation record."""
     translated = {}
@@ -22,7 +54,7 @@ def collect_layout(changes, **named):
         if layout_key not in _LAYOUT_KEYS:
             raise TableError('LAYOUT_ONLY')
         translated[layout_key] = value
-    supplied = {k: copy.deepcopy(v) for k, v in translated.items() if v is not _MISSING}
+    supplied = {k: normalize_layout(k, v) for k, v in translated.items() if v is not _MISSING}
     if supplied and changes is not None:
         raise TableError('CHANGES_OR_FORMALS')
     return supplied if supplied else changes
@@ -109,7 +141,7 @@ def document(sources, *, id='table',action_spec=None):
     # Empty, not absent: a new document records that no layout key was passed.
     layout['supplied']=[]
     d=_Document(version='0.2',id=id,revision=0,sources=_clone(sources),layout=layout,history=[],future=[],operations={})
-    if action_spec is not None:d['actions']=copy.deepcopy(action_spec)
+    if action_spec is not None:d['actions']=_record_list(action_spec, lambda item: isinstance(item, dict) and 'id' in item and 'kind' in item and 'constructor' not in item, 'ACTION_KIND')
     validate(d);return d
 
 def layout_options():

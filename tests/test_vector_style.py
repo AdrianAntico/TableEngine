@@ -49,9 +49,11 @@ def test_jedi_completes_column_style_from_the_table_call():
             return {item.name.rstrip("=") for item in items if item.type == "param"}
 
         offered = parameters("import tableengine as te\nte.Table(data, ", "te.Table(data, ")
-        assert {"ColumnStyle", "HeaderPath", "Theme"} <= offered
+        assert {"ColumnStyle", "HeaderPath", "Theme", "FootnoteStyle", "AnnotationStyle", "ConditionalStyle"} <= offered
         nested = parameters("import tableengine as te\nte.ColumnStyle(", "te.ColumnStyle(")
         assert {"column", "digits", "percent", "currency", "group"} <= nested
+        notes = parameters("import tableengine as te\nte.FootnoteStyle(", "te.FootnoteStyle(")
+        assert {"text", "marker"} <= notes
     finally:
         if previous is None:
             os.environ.pop("PYTHONPATH", None)
@@ -78,7 +80,7 @@ def test_scalar_positional_and_named_values_map_independently():
     assert [item["digits"] for item in broadcast["assignments"]] == [2, 2, 2]
     positional = te.ColumnStyle(column=["visits", "rate"], header=["Visits", "Rate"])
     assert [item["header"] for item in positional["assignments"]] == ["Visits", "Rate"]
-    assert [item["digits"] for item in te.ColumnStyle(column=["visits", "rate"], digits=[2])["assignments"]] == [2, 2]
+    assert [item["digits"] for item in te.ColumnStyle(column="visits", digits=[2])["assignments"]] == [2]
     html = te.Render(table)
     assert "1,280" not in html and "1280" in html and "18.400%" in html and "$19.50" in html
 
@@ -87,6 +89,8 @@ def test_bad_vectors_are_refused_and_lists_of_constructors_are_refused():
     columns = ["visits", "rate", "revenue"]
     with pytest.raises(te.TableError, match="TARGET_LENGTH"):
         te.ColumnStyle(column=columns, digits=[0, 3])
+    with pytest.raises(te.TableError, match="TARGET_LENGTH"):
+        te.ColumnStyle(column=["visits", "rate"], digits=[2])
     with pytest.raises(te.TableError, match="TARGET_UNKNOWN"):
         te.ColumnStyle(column=columns, digits={"missing": 1})
     with pytest.raises(te.TableError, match="TARGET_DUPLICATE"):
@@ -175,6 +179,8 @@ def test_header_path_is_one_hierarchy_and_group_is_one_label_per_column(tmp_path
     assert 'colspan="2">Volume</th>' not in split_html
     with pytest.raises(te.TableError, match="HEADER_GROUP"):
         te.HeaderPath(column=["visits", "rate"], level=["Activity", ""])
+    with pytest.raises(te.TableError, match="TARGET_LENGTH"):
+        te.HeaderPath(column=["visits", "rate"], level=[["Activity"]])
     replaced = te.Update(shared, ColumnStyle=te.ColumnStyle(column="visits", group="Place"))
     assert style_of(replaced, "visits")["group"] == "Place"
     assert "header_path" not in style_of(replaced, "visits")
@@ -214,6 +220,8 @@ def test_header_cell_and_conditional_targets_follow_the_same_rules():
     ]
     with pytest.raises(te.TableError, match="TARGET_LENGTH"):
         te.CellStyle([1, 2], ["visits", "rate", "revenue"], fill="#111111")
+    with pytest.raises(te.TableError, match="TARGET_LENGTH"):
+        te.CellStyle([1, 2], "visits", fill=["#111111"])
     rules = te.Table(
         frame(),
         ConditionalStyle=te.ConditionalStyle(
@@ -226,6 +234,31 @@ def test_header_cell_and_conditional_targets_follow_the_same_rules():
     assert interval["assignments"][1]["value"] == [0, 1]
     with pytest.raises(te.TableError, match="TARGET_NAMES"):
         te.ConditionalStyle(["visits", "rate"], "between", {"rate": [0, 1]})
-    noted = te.Table(frame(), FootnoteStyle=[te.FootnoteStyle("Supplied."), te.FootnoteStyle("Second.", marker="a")])
+    noted = te.Table(frame(), FootnoteStyle=te.FootnoteStyle(["Supplied.", "Second."], marker=[None, "a"]))
     assert [note["text"] for note in noted["presentation"]["FootnoteStyle"]] == ["Supplied.", "Second."]
+    assert noted["presentation"]["FootnoteStyle"][0]["marker"] == "1"
+    assert noted["presentation"]["FootnoteStyle"][0]["marker_supplied"] is False
     assert noted["presentation"]["FootnoteStyle"][1]["marker"] == "a"
+    assert noted["presentation"]["FootnoteStyle"][1]["marker_supplied"] is True
+    with pytest.raises(te.TableError, match="TARGET_LENGTH"):
+        te.FootnoteStyle(["Supplied.", "Second."], marker=["a"])
+    with pytest.raises(te.TableError, match="TARGET_LENGTH"):
+        te.FootnoteStyle(["Supplied.", "Second."], marker="a")
+    with pytest.raises(te.TableError, match="TARGET_DUPLICATE"):
+        te.Table(frame(), FootnoteStyle=te.FootnoteStyle(["Supplied.", "Second."], marker=["a", "a"]))
+    with pytest.raises(te.TableError, match="STYLE_OBJECT"):
+        te.Table(frame(), FootnoteStyle=[te.FootnoteStyle("Supplied."), te.FootnoteStyle("Second.")])
+    annotated = te.Table(
+        frame(),
+        AnnotationStyle=te.AnnotationStyle(["Supplied interval.", "Caller threshold."], column=[None, "rate"]),
+    )
+    assert [note["text"] for note in annotated["presentation"]["AnnotationStyle"]] == ["Supplied interval.", "Caller threshold."]
+    assert "column" not in annotated["presentation"]["AnnotationStyle"][0]
+    assert annotated["presentation"]["AnnotationStyle"][1]["column"] == "rate"
+    added = te.Update(annotated, AnnotationStyle=te.AnnotationStyle("Kept."))
+    assert len(added["presentation"]["AnnotationStyle"]) == 3
+    assert added["presentation"]["AnnotationStyle"][0]["text"] == "Supplied interval."
+    with pytest.raises(te.TableError, match="STYLE_OBJECT"):
+        te.Table(frame(), AnnotationStyle=[te.AnnotationStyle("Supplied.")])
+    with pytest.raises(te.TableError, match="COLUMN_UNKNOWN"):
+        te.Table(frame(), AnnotationStyle=te.AnnotationStyle("Missing.", column="absent"))

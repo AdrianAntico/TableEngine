@@ -220,10 +220,10 @@ def _target_names(column):
 
 
 def _map_property(targets, value):
-    """None clears every target. A scalar or one-element list broadcasts.
+    """None clears every target. A scalar broadcasts.
 
-    A longer list is positional and must cover every target. A dict touches
-    only its names. R named vectors follow the same rule.
+    A list or tuple is positional and must contain one element per target,
+    including a one-element list. A dict touches only its names.
     """
     if value is None:
         return {target: None for target in targets}
@@ -234,8 +234,6 @@ def _map_property(targets, value):
             raise TableError("TARGET_UNKNOWN")
         return dict(value)
     if isinstance(value, (list, tuple)):
-        if len(value) == 1:
-            return {target: value[0] for target in targets}
         if len(value) != len(targets):
             raise TableError("TARGET_LENGTH")
         return {target: item for target, item in zip(targets, value)}
@@ -368,8 +366,9 @@ def ColumnStyle(column, digits=_UNSET, percent=_UNSET, scientific=_UNSET, date=_
 def HeaderPath(column, level):
     """`level` as a string or list of strings is one path for every targeted column.
 
-    A dict, or a list of paths, assigns a different path to each column.
-    `ColumnStyle(group=)` still assigns one single-level label per column.
+    A dict selects columns. A list of paths assigns one path per column and
+    must have one entry per column. `ColumnStyle(group=)` remains one label
+    per column.
     """
     targets = _target_names(column)
     if isinstance(level, dict):
@@ -382,13 +381,11 @@ def HeaderPath(column, level):
         path = _one_path(level)
         paths = {target: path for target in targets}
     elif isinstance(level, (list, tuple)):
-        if len(level) == 1:
-            path = _one_path(level[0])
-            paths = {target: path for target in targets}
-        elif len(level) != len(targets):
+        if not level:
+            raise TableError("HEADER_GROUP")
+        if len(level) != len(targets):
             raise TableError("TARGET_LENGTH")
-        else:
-            paths = {target: _one_path(item) for target, item in zip(targets, level)}
+        paths = {target: _one_path(item) for target, item in zip(targets, level)}
     else:
         raise TableError("HEADER_GROUP")
     assignments = []
@@ -443,8 +440,6 @@ def _pair_values(count, value, validate):
     if isinstance(value, dict):
         raise TableError("TARGET_NAMES")
     if isinstance(value, (list, tuple)):
-        if len(value) == 1:
-            return [validate(value[0])] * count
         if len(value) != count:
             raise TableError("TARGET_LENGTH")
         return [validate(item) for item in value]
@@ -537,16 +532,103 @@ def ConditionalStyle(column, comparison, value, fill=_UNSET, color=_UNSET, clear
     return {"constructor": "ConditionalStyle", "assignments": assignments}
 
 
-def FootnoteStyle(text, marker=_UNSET):
-    if not isinstance(text, str) or not text:
+def _note_texts(text, code):
+    """The text sequence is the note list. A string is one note."""
+    if isinstance(text, str):
+        texts = [text]
+    elif isinstance(text, (list, tuple)) and text and all(isinstance(item, str) for item in text):
+        texts = list(text)
+    else:
+        raise TableError(code)
+    if any(not item for item in texts):
+        raise TableError(code)
+    return texts
+
+
+def _explicit_marker(value):
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value:
         raise TableError("FOOTNOTE_TEXT")
-    return _style("FootnoteStyle", (("text", text), ("marker", marker)))
+    return value
+
+
+def _note_markers(count, marker):
+    """A marker identifies one note. One marker is not copied onto other notes."""
+    if marker is _UNSET or marker is None:
+        return [None] * count
+    if isinstance(marker, str):
+        if count != 1:
+            raise TableError("TARGET_LENGTH")
+        return [_explicit_marker(marker)]
+    if isinstance(marker, dict):
+        raise TableError("TARGET_NAMES")
+    if isinstance(marker, (list, tuple)):
+        if len(marker) != count:
+            raise TableError("TARGET_LENGTH")
+        return [_explicit_marker(item) for item in marker]
+    raise TableError("FOOTNOTE_TEXT")
+
+
+def _note_columns(count, column):
+    """A column name may be shared. An explicit list still needs one entry per note."""
+    if column is _UNSET or column is None:
+        return [None] * count
+    if isinstance(column, dict):
+        raise TableError("TARGET_NAMES")
+    if isinstance(column, str):
+        if not column:
+            raise TableError("COLUMN_UNKNOWN")
+        return [column] * count
+    if isinstance(column, (list, tuple)):
+        if len(column) != count:
+            raise TableError("TARGET_LENGTH")
+        columns = []
+        for item in column:
+            if item is None:
+                columns.append(None)
+            elif isinstance(item, str) and item:
+                columns.append(item)
+            else:
+                raise TableError("COLUMN_UNKNOWN")
+        return columns
+    raise TableError("COLUMN_UNKNOWN")
+
+
+def FootnoteStyle(text, marker=_UNSET):
+    """One or more footnotes. ``text`` is one string or one string per note.
+
+    An omitted marker is numbered. A marker is either omitted, one marker for
+    one note, or one marker per note. ``None`` inside that sequence numbers
+    that note. The same marker is not reused.
+    """
+    texts = _note_texts(text, "FOOTNOTE_TEXT")
+    markers = _note_markers(len(texts), marker)
+    notes = []
+    for item, mark in zip(texts, markers):
+        slot = {"text": item}
+        if mark is not None:
+            slot["marker"] = mark
+        notes.append(slot)
+    return {"constructor": "FootnoteStyle", "notes": notes}
 
 
 def AnnotationStyle(text, column=_UNSET):
-    if not isinstance(text, str) or not text:
-        raise TableError("ANNOTATION_TEXT")
-    return _style("AnnotationStyle", (("text", text), ("column", column)))
+    """One or more annotations. ``text`` is one string or one string per note.
+
+    An omitted column belongs to the table. A column name applies to every
+    note in the call. A list assigns one column per note, and ``None`` leaves
+    that note on the table.
+    """
+    texts = _note_texts(text, "ANNOTATION_TEXT")
+    columns = _note_columns(len(texts), column)
+    notes = []
+    for item, name in zip(texts, columns):
+        slot = {"text": item}
+        if name is not None:
+            slot["column"] = name
+        notes.append(slot)
+    return {"constructor": "AnnotationStyle", "notes": notes}
 
 
 def UncertaintyStyle(estimate, lower, upper, digits=_UNSET):
@@ -770,7 +852,7 @@ def _styles_of(items):
         return None
     if isinstance(items, dict) and "constructor" in items:
         return [items]
-    vectorized = {"ColumnStyle", "HeaderPath", "HeaderStyle", "CellStyle", "ConditionalStyle"}
+    vectorized = {"ColumnStyle", "HeaderPath", "HeaderStyle", "CellStyle", "ConditionalStyle", "FootnoteStyle", "AnnotationStyle"}
     if isinstance(items, (list, tuple)) and items and all(isinstance(item, dict) and "constructor" in item for item in items):
         if any(item["constructor"] in vectorized for item in items):
             raise TableError("STYLE_OBJECT")
@@ -856,7 +938,8 @@ def _apply_styles(presentation, styles):
         elif name in {"ColumnStyle", "HeaderPath", "HeaderStyle", "CellStyle", "ConditionalStyle"}:
             _apply_assignments(presentation, style)
         elif name == "AnnotationStyle":
-            presentation["AnnotationStyle"].append(supplied)
+            for note in style.get("notes") or []:
+                presentation["AnnotationStyle"].append(dict(note))
         elif name == "UncertaintyStyle":
             presentation["UncertaintyStyle"] = supplied
         elif name == "HierarchyStyle":
@@ -887,6 +970,9 @@ def _check_columns(presentation, names):
             raise TableError("COLUMN_UNKNOWN")
     for rule in presentation["ConditionalStyle"]:
         if rule["column"] not in known:
+            raise TableError("COLUMN_UNKNOWN")
+    for note in presentation["AnnotationStyle"]:
+        if note.get("column") not in (None, "") and note["column"] not in known:
             raise TableError("COLUMN_UNKNOWN")
     hierarchy = presentation["HierarchyStyle"]
     if hierarchy and hierarchy["column"] not in known:
@@ -943,13 +1029,28 @@ def _finish(columns, types, order, suppressed, presentation, authoring, values_d
 
 def _prepare_notes(notes):
     prepared = []
+    seen = set()
     for index, note in enumerate(notes):
-        supplied = dict(note["supplied"])
-        supplied["marker_supplied"] = "marker" in supplied and supplied.get("marker") is not None
-        if not supplied["marker_supplied"]:
+        supplied = {"text": note["text"]}
+        explicit = note.get("marker") is not None
+        if explicit:
+            supplied["marker"] = note["marker"]
+        supplied["marker_supplied"] = explicit
+        if not explicit:
             supplied["marker"] = str(index + 1)
+        if supplied["marker"] in seen:
+            raise TableError("TARGET_DUPLICATE")
+        seen.add(supplied["marker"])
         prepared.append(supplied)
     return prepared
+
+
+def _footnotes_from(style):
+    if style is _UNSET or style is None:
+        return []
+    if isinstance(style, dict) and style.get("constructor") == "FootnoteStyle":
+        return _prepare_notes(style.get("notes") or [])
+    raise TableError("STYLE_OBJECT")
 
 
 def Table(data, Theme="nocturne", title=None, subtitle=None, caption=None, density="comfortable", footnotes=None, TitleStyle=_UNSET, TextStyle=_UNSET, ColumnStyle=_UNSET, HeaderPath=_UNSET, HeaderStyle=_UNSET, CellStyle=_UNSET, ConditionalStyle=_UNSET, FootnoteStyle=_UNSET, AnnotationStyle=_UNSET, UncertaintyStyle=_UNSET, HierarchyStyle=_UNSET, Authoring=None):
@@ -972,7 +1073,7 @@ def Table(data, Theme="nocturne", title=None, subtitle=None, caption=None, densi
             raise TableError("FOOTNOTE_TEXT")
         presentation["FootnoteStyle"] = [{"text": item, "marker": str(index + 1), "marker_supplied": False} for index, item in enumerate(footnotes)]
     else:
-        presentation["FootnoteStyle"] = _prepare_notes(_styles_of(FootnoteStyle) or [])
+        presentation["FootnoteStyle"] = _footnotes_from(FootnoteStyle)
     return _finish(*_frame_payload(frame), {}, presentation, _authoring_document(frame, Authoring))
 
 
@@ -1019,7 +1120,7 @@ def Update(table, data=_UNSET, Theme=_UNSET, title=_UNSET, subtitle=_UNSET, capt
             continue
         _apply_styles(presentation, _styles_of(group))
     if FootnoteStyle is not _UNSET:
-        presentation["FootnoteStyle"] = [] if FootnoteStyle is None else _prepare_notes(_styles_of(FootnoteStyle))
+        presentation["FootnoteStyle"] = [] if FootnoteStyle is None else _footnotes_from(FootnoteStyle)
     kept = table["values_digest"] if data is _UNSET else None
     return _finish(columns, types, order, suppressed, presentation, authoring, kept)
 

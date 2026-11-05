@@ -14,9 +14,28 @@ ti_validate_pivot_view <- function(view,l) {
 }
 propose_pivot_view <- function(document,expected_revision,operation_id,collapsed=NULL,row_order=NULL,columns=NULL){view=document$layout$pivot_view;if(is.null(view))view=list();for(k in c('collapsed','row_order','columns'))if(!is.null(get(k)))view[k]=list(get(k));propose(document,expected_revision,operation_id,changes=list(pivot_view=view))}
 pivot_measure <- function(field,method,authority,missing,numerator=NULL,denominator=NULL,weight=NULL) {
- m=list(field=field,method=method,authority=authority,missing=missing)
- for(k in c('numerator','denominator','weight'))if(!is.null(get(k)))m[[k]]=get(k)
- m
+  if (!(is.character(field) && length(field) > 1L)) {
+    m=list(field=field,method=method,authority=authority,missing=missing)
+    for(k in c('numerator','denominator','weight'))if(!is.null(get(k)))m[[k]]=get(k)
+    return(m)
+  }
+  fields <- unname(field)
+  if (anyDuplicated(fields) || anyNA(fields) || any(!nzchar(fields))) stop("PIVOT_MEASURE_FIELD", call.=FALSE)
+  if (!is.null(names(field)) && any(nzchar(names(field)))) stop("TARGET_NAMES", call.=FALSE)
+  n <- length(fields)
+  methods <- .te_broadcast_exact(n, method, "PIVOT_MEASURE_CONTRACT", function(item) is.character(item) && length(item)==1L && !is.na(item))
+  authorities <- .te_broadcast_exact(n, authority, "PIVOT_AUTHORITY_REQUIRED", function(item) is.character(item) && length(item)==1L && nzchar(trimws(item)))
+  policies <- .te_broadcast_exact(n, missing, "PIVOT_MISSING_POLICY", function(item) is.character(item) && length(item)==1L && item %in% c("propagate","exclude"))
+  numerators <- .te_exact_optional(n, numerator, "PIVOT_MEASURE_FIELD", function(item) is.character(item) && length(item)==1L && !is.na(item))
+  denominators <- .te_exact_optional(n, denominator, "PIVOT_MEASURE_FIELD", function(item) is.character(item) && length(item)==1L && !is.na(item))
+  weights <- .te_exact_optional(n, weight, "PIVOT_MEASURE_FIELD", function(item) is.character(item) && length(item)==1L && !is.na(item))
+  lapply(seq_len(n), function(i) {
+    m <- list(field=fields[[i]], method=methods[[i]], authority=authorities[[i]], missing=policies[[i]])
+    if (!is.null(numerators[[i]])) m$numerator <- numerators[[i]]
+    if (!is.null(denominators[[i]])) m$denominator <- denominators[[i]]
+    if (!is.null(weights[[i]])) m$weight <- weights[[i]]
+    m
+  })
 }
 pivot_contract <- function(grain,pivot_measure,rows_are_disjoint,precision='binary64',totals=list(),measure_axis='columns')list(grain=as.list(grain),measures=pivot_measure,rows_are_disjoint=rows_are_disjoint,precision=precision,totals=totals,measure_axis=measure_axis)
 ti_validate_pivot <- function(s,l,source_key=NULL) {
@@ -60,8 +79,9 @@ pivot_discover <- function(d) {
 }
 propose_pivot <- function(d,rows,columns,pivot_measure,expected_revision,operation_id,rows_are_disjoint,filter_spec=NULL,totals=list(),measure_axis='columns') {
  s=Filter(function(s)s$id==d$layout$source,d$sources)[[1]]
- changes=list(mode='pivot',rows=as.list(rows),columns=as.list(columns),values=lapply(pivot_measure,function(m)m$field),pivot_contract=pivot_contract(s$grain,pivot_measure,rows_are_disjoint,totals=totals,measure_axis=measure_axis))
- if(!is.null(filter_spec))changes$filters=filter_spec
+ measures=.te_as_measures(pivot_measure)
+ changes=list(mode='pivot',rows=as.list(rows),columns=as.list(columns),values=lapply(measures,function(m)m$field),pivot_contract=pivot_contract(s$grain,measures,rows_are_disjoint,totals=totals,measure_axis=measure_axis))
+ if(!is.null(filter_spec))changes$filters=.te_normalize_layout("filters", filter_spec)
  if(length(d$layout$pivot_view)){view=d$layout$pivot_view;view$row_order=Filter(function(x)x$field%in%rows,view$row_order);changes$pivot_view=view}
  propose(d,expected_revision,operation_id,changes)
 }

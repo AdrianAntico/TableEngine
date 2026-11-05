@@ -19,13 +19,13 @@ run_workflows <- function(output) {
     table, 0L, 'design',
     column_state=column_state(order=c('region','period','amount','id','parent'), widths=list(amount=160L)),
     headers=list(header('where','Where',c('region','period')), header('measure','Amount','amount')),
-    branch=list(branch('notes','notes','id', cell('a1'), 'parent_id', c('text','extra')))
+    branch=branch('notes','notes','id', cell('a1'), 'parent_id', c('text','extra'))
   ))
   narrowed <- commit_proposal(designed, propose_branch(designed, 'notes', expected_revision=designed$revision, operation_id='narrow-notes', fields=list('text')))
   stopifnot(identical(narrowed$layout$headers, designed$layout$headers))
   measure <- pivot_measure('amount', 'sum', authority='Clinic owner authorized an additive visit sum', missing='exclude')
   pivoted <- commit_proposal(narrowed, propose_pivot(
-    narrowed, rows=list('region'), columns=list('period'), pivot_measure=list(measure),
+    narrowed, rows=list('region'), columns=list('period'), pivot_measure=measure,
     expected_revision=narrowed$revision, operation_id='pivot', rows_are_disjoint=TRUE,
     totals=list(list(rows_depth=0L, columns_depth=0L))
   ))

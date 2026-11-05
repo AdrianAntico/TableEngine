@@ -7,7 +7,7 @@ annotate_source <- function(source,suppressions=list(),subtotal=NULL) {
     if(length(indices)!=1L||!item$field%in%names(s$rows[[indices]]$values))stop('SUPPRESSION_TARGET')
     s$rows[[indices]]$values[[item$field]]=suppressed(item$reason)
   }
-  if(!is.null(subtotal))s$subtotals=ti_clone(subtotal)
+  if(!is.null(subtotal))s$subtotals=.te_as_subtotals(ti_clone(subtotal))
   ti_validate_annotations(s);s
 }
 ti_validate_annotations <- function(s){

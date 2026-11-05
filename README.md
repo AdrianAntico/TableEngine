@@ -140,9 +140,30 @@ stopifnot(identical(Render(Open("readme-columns.json")), readme_column_html))
 Export(readme_column_table, "readme-columns.html")
 ```
 
-A scalar such as `digits=2` or `fontSize=14` is broadcast. `digits=c(0, 3, 2)` is positional and must cover every selected column. `color=c(rate="#2563EB")` changes rate alone. An unnamed vector of the wrong length, an unknown name, a duplicate name, or a mixture of blank and non-blank names is refused. Nothing is recycled.
+A scalar such as `digits=2` or `fontSize=14` is broadcast. In R, `c(2)` is that same length-one value. `digits=c(0, 3, 2)` and Python `digits=[0, 3, 2]` are positional and must cover every selected column. Python `digits=[2]`, and R `digits=list(2)`, name one explicit value: with two columns that length is refused. `color=c(rate="#2563EB")` changes rate alone. An unnamed vector of the wrong length, an unknown name, a duplicate name, or a mixture of blank and non-blank names is refused. Nothing is recycled.
 
-`HeaderPath` is the separate constructor for a header hierarchy. A character vector in R, and a list of strings in Python, is one path shared by every selected column. It is not a different group for each column. `ColumnStyle(group=)` remains one single-level label per column. `HierarchyStyle` still names the single column that stores a row's depth.
+`HeaderPath` is the separate constructor for a header hierarchy. A character vector in R, and a list of strings in Python, is one path shared by every selected column. It is not a different group for each column. A list of paths has one path per column. `ColumnStyle(group=)` remains one single-level label per column. `HierarchyStyle` still names the single column that stores a row's depth.
+
+Several footnotes are one `FootnoteStyle`. The text vector is the note list. A marker is omitted, or given once per note. One marker is not copied onto every note.
+
+```python
+readme_notes = te.Table(
+    readme_column_frame,
+    FootnoteStyle=te.FootnoteStyle(["Supplied counts.", "Rate is a proportion."], marker=[None, "a"]),
+    AnnotationStyle=te.AnnotationStyle("The rate was supplied."),
+)
+assert [note["marker"] for note in readme_notes["presentation"]["FootnoteStyle"]] == ["1", "a"]
+assert readme_notes["presentation"]["AnnotationStyle"][0]["text"] == "The rate was supplied."
+```
+
+```r
+readme_notes <- Table(
+  readme_column_frame,
+  FootnoteStyle=FootnoteStyle(c("Supplied counts.", "Rate is a proportion."), marker=c(NA, "a")),
+  AnnotationStyle=AnnotationStyle("The rate was supplied."))
+stopifnot(identical(vapply(readme_notes$presentation$FootnoteStyle, function(note) note$marker, character(1)), c("1", "a")))
+stopifnot(identical(readme_notes$presentation$AnnotationStyle[[1]]$text, "The rate was supplied."))
+```
 
 ## Thirty-two themes, one table
 
@@ -493,10 +514,10 @@ te.recommend(table, "compare", rows=["region"], columns=["period"], measures=["a
 designed = te.commit_proposal(table, te.propose(
     table, expected_revision=0, operation_id="design",
     column_state=te.column_state(order=["region", "period", "amount", "id", "parent"], widths={"amount": 160}),
-    headers=[te.header("where", "Where", ["region", "period"])]))
+    headers=te.header("where", "Where", ["region", "period"])))
 measure = te.pivot_measure("amount", "sum", authority="Clinic owner authorized an additive visit sum", missing="exclude")
 pivoted = te.commit_proposal(designed, te.propose_pivot(
-    designed, rows=["region"], columns=["period"], pivot_measure=[measure],
+    designed, rows=["region"], columns=["period"], pivot_measure=measure,
     expected_revision=designed["revision"], operation_id="pivot", rows_are_disjoint=True,
     totals=[{"rows_depth": 0, "columns_depth": 0}]))
 styled = te.style_table(pivoted, expected_revision=pivoted["revision"], operation_id="style",
@@ -521,10 +542,10 @@ recommend(table, "compare", rows="region", columns="period", measures="amount")
 designed <- commit_proposal(table, propose(
   table, 0L, "design",
   column_state=column_state(order=c("region","period","amount","id","parent"), widths=list(amount=160L)),
-  headers=list(header("where","Where",c("region","period")))))
+  headers=header("where","Where",c("region","period"))))
 measure <- pivot_measure("amount", "sum", authority="Clinic owner authorized an additive visit sum", missing="exclude")
 pivoted <- commit_proposal(designed, propose_pivot(
-  designed, rows=list("region"), columns=list("period"), pivot_measure=list(measure),
+  designed, rows=list("region"), columns=list("period"), pivot_measure=measure,
   expected_revision=designed$revision, operation_id="pivot", rows_are_disjoint=TRUE,
   totals=list(list(rows_depth=0L, columns_depth=0L))))
 styled <- style_table(pivoted, pivoted$revision, "style", theme="dark", density="compact", units="header", title="Clinic visits")

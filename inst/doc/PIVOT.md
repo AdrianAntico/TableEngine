@@ -26,7 +26,7 @@ proposal = ti.propose_pivot(
     document,
     rows=['region'],
     columns=['period'],
-    pivot_measure=[measure],
+    pivot_measure=measure,
     rows_are_disjoint=True,
     expected_revision=document['revision'],
     operation_id='arrange-revenue',

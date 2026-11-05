@@ -29,11 +29,46 @@ def propose_pivot_view(document, *, expected_revision, operation_id, collapsed=N
         if v is not None:view[k]=copy.deepcopy(v)
     return propose(document,expected_revision=expected_revision,operation_id=operation_id,changes={'pivot_view':view})
 
+def _measure_fields(field):
+    if isinstance(field, str):
+        return [field]
+    if isinstance(field, (list, tuple)) and field and all(isinstance(item, str) and item for item in field):
+        if len(set(field)) != len(field):
+            raise TableError('PIVOT_MEASURE_FIELD')
+        return list(field)
+    raise TableError('PIVOT_MEASURE_FIELD')
+
+
 def pivot_measure(field, method, *, authority, missing, numerator=None, denominator=None, weight=None):
-    m=dict(field=field,method=method,authority=authority,missing=missing)
-    for k,v in [('numerator',numerator),('denominator',denominator),('weight',weight)]:
-        if v is not None:m[k]=v
-    return m
+    """One field is one measure. Several fields take one method and missing policy each.
+
+    Authority may be shared. Numerator, denominator, and weight are omitted or named once per measure.
+    """
+    from .constructors import _broadcast_exact, _exact_optional
+    names = _measure_fields(field)
+    count = len(names)
+    methods = _broadcast_exact(count, method, 'PIVOT_MEASURE_CONTRACT', lambda item: isinstance(item, str))
+    authorities = _broadcast_exact(count, authority, 'PIVOT_AUTHORITY_REQUIRED', lambda item: isinstance(item, str) and item.strip())
+    policies = _broadcast_exact(count, missing, 'PIVOT_MISSING_POLICY', lambda item: item in ('propagate', 'exclude'))
+    numerators = _exact_optional(count, numerator, 'PIVOT_MEASURE_FIELD', lambda item: isinstance(item, str))
+    denominators = _exact_optional(count, denominator, 'PIVOT_MEASURE_FIELD', lambda item: isinstance(item, str))
+    weights = _exact_optional(count, weight, 'PIVOT_MEASURE_FIELD', lambda item: isinstance(item, str))
+    records = []
+    for index, name in enumerate(names):
+        record = {'field': name, 'method': methods[index], 'authority': authorities[index], 'missing': policies[index]}
+        for key, values in (('numerator', numerators), ('denominator', denominators), ('weight', weights)):
+            if values[index] is not None:
+                record[key] = values[index]
+        records.append(record)
+    return records[0] if count == 1 else records
+
+
+def _as_measures(value):
+    if isinstance(value, dict) and 'field' in value and 'method' in value:
+        return [copy.deepcopy(value)]
+    if isinstance(value, (list, tuple)) and all(isinstance(item, dict) and 'field' in item and 'method' in item for item in value):
+        return [copy.deepcopy(item) for item in value]
+    raise TableError('PIVOT_MEASURES_REQUIRED')
 
 def pivot_contract(*, grain, pivot_measure, rows_are_disjoint, precision='binary64', totals=None, measure_axis='columns'):
     return copy.deepcopy(dict(grain=list(grain),measures=pivot_measure,rows_are_disjoint=rows_are_disjoint,precision=precision,totals=totals or [],measure_axis=measure_axis))
@@ -85,9 +120,11 @@ def pivot_discover(document):
 
 def propose_pivot(document, *, rows, columns, pivot_measure, expected_revision, operation_id, rows_are_disjoint, filter_spec=None, totals=None, measure_axis='columns'):
     from .authoring import propose
+    from .core import normalize_layout
     s=next(s for s in document['sources'] if s['id']==document['layout']['source'])
-    changes=dict(mode='pivot',rows=list(rows),columns=list(columns),values=[m['field'] for m in pivot_measure],pivot_contract=pivot_contract(grain=s['grain'],pivot_measure=pivot_measure,rows_are_disjoint=rows_are_disjoint,totals=totals,measure_axis=measure_axis))
-    if filter_spec is not None:changes['filters']=filter_spec
+    measures=_as_measures(pivot_measure)
+    changes=dict(mode='pivot',rows=list(rows),columns=list(columns),values=[m['field'] for m in measures],pivot_contract=pivot_contract(grain=s['grain'],pivot_measure=measures,rows_are_disjoint=rows_are_disjoint,totals=totals,measure_axis=measure_axis))
+    if filter_spec is not None:changes['filters']=normalize_layout('filters', filter_spec)
     if document['layout'].get('pivot_view'):
         view=copy.deepcopy(document['layout']['pivot_view']);view['row_order']=[x for x in view.get('row_order',[]) if x['field'] in rows];changes['pivot_view']=view
     return propose(document,expected_revision=expected_revision,operation_id=operation_id,changes=changes)

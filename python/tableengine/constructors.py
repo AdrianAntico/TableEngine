@@ -71,13 +71,60 @@ def field(*, unit=None, uncertainty=None, qualifications=None, format=None, defi
     return result
 
 
+def _text_ids(value, code):
+    """One string or one string per record. Names are not a second address."""
+    if isinstance(value, str):
+        return [_ident(value, code)]
+    if isinstance(value, (list, tuple)) and value and all(isinstance(item, str) for item in value):
+        names = [_ident(item, code) for item in value]
+        if len(set(names)) != len(names):
+            raise TableError(code)
+        return names
+    raise TableError(code)
+
+
+def _broadcast_exact(count, value, code, predicate):
+    """A scalar broadcasts. A list must contain one accepted value per record."""
+    if predicate(value):
+        return [value] * count
+    if isinstance(value, (list, tuple)) and not isinstance(value, str) and len(value) == count and all(predicate(item) for item in value):
+        return list(value)
+    raise TableError(code)
+
+
+def _exact_optional(count, value, code, predicate):
+    """None omits every record. One scalar is legal for one record. A list matches the record count and may contain None."""
+    if value is None:
+        return [None] * count
+    if count == 1 and predicate(value):
+        return [value]
+    if isinstance(value, (list, tuple)) and not isinstance(value, str) and len(value) == count and all(item is None or predicate(item) for item in value):
+        return list(value)
+    raise TableError(code)
+
+
+def _optional_broadcast(count, value, code, predicate):
+    """None omits every record. A scalar is copied. A sequence matches the record count, and None omits that record."""
+    if value is None:
+        return [None] * count
+    if predicate(value):
+        return [value] * count
+    if isinstance(value, (list, tuple)) and not isinstance(value, str) and len(value) == count and all(item is None or predicate(item) for item in value):
+        return list(value)
+    raise TableError(code)
+
+
 def filter_spec(field, value):
-    """One equality filter. ``value`` is a scalar or an existing typed cell."""
-    return {'field': _ident(field, 'FILTER_FIELD'), 'value': _cell_value(value)}
+    """Equality filters. One field takes one value. Several fields take one value each, in order."""
+    if isinstance(field, str):
+        return {'field': _ident(field, 'FILTER_FIELD'), 'value': _cell_value(value)}
+    names = _text_ids(field, 'FILTER_FIELD')
+    if not isinstance(value, (list, tuple)) or isinstance(value, str) or len(value) != len(names):
+        raise TableError('TARGET_LENGTH')
+    return [{'field': name, 'value': _cell_value(item)} for name, item in zip(names, value)]
 
 
-def branch(id, source, parent_field, member, child_field, fields, column_state=None):
-    """One typed member relation. ``column_state`` is a ``column_state()`` object or omitted."""
+def _one_branch(id, source, parent_field, member, child_field, fields, column_state):
     result = {
         'id': _ident(id, 'BRANCH_ID'),
         'source': _ident(source, 'BRANCH_SOURCE'),
@@ -91,6 +138,35 @@ def branch(id, source, parent_field, member, child_field, fields, column_state=N
             raise TableError('BRANCH_WIDTH_FIELD')
         result['column_state'] = copy.deepcopy(column_state)
     return result
+
+
+def branch(id, source, parent_field, member, child_field, fields, column_state=None):
+    """Typed member relations. One id is one branch. Several ids take one member, child field list, and optional column state each.
+
+    A source, parent field, or child field may be one name shared by every branch.
+    ``column_state`` is one ``column_state()`` for one branch, or one per branch when several are named. It is not copied onto every branch.
+    """
+    if isinstance(id, str):
+        return _one_branch(id, source, parent_field, member, child_field, fields, column_state)
+    ids = _text_ids(id, 'BRANCH_ID')
+    count = len(ids)
+    sources = _broadcast_exact(count, source, 'BRANCH_SOURCE', lambda item: isinstance(item, str))
+    parents = _broadcast_exact(count, parent_field, 'BRANCH_SOURCE', lambda item: isinstance(item, str))
+    children = _broadcast_exact(count, child_field, 'CHILD_SCHEMA', lambda item: isinstance(item, str))
+    if not isinstance(member, (list, tuple)) or isinstance(member, str) or len(member) != count:
+        raise TableError('TARGET_LENGTH')
+    if not isinstance(fields, (list, tuple)) or len(fields) != count or any(isinstance(item, str) or not isinstance(item, (list, tuple)) for item in fields):
+        raise TableError('CHILD_SCHEMA')
+    if column_state is None:
+        states = [None] * count
+    elif isinstance(column_state, (list, tuple)) and len(column_state) == count:
+        states = list(column_state)
+    else:
+        raise TableError('TARGET_LENGTH')
+    return [
+        _one_branch(ids[i], sources[i], parents[i], member[i], children[i], fields[i], states[i])
+        for i in range(count)
+    ]
 
 
 def header(id, label, fields):
@@ -150,15 +226,42 @@ def column_state(order=None, pinned=None, widths=None, formats=None):
     return result
 
 
-def sort_key(field, descending=False):
-    """One window sort key. ``descending`` defaults to false."""
+def _one_sort_key(field, descending):
     if type(descending) is not bool:
         raise TableError('ORDER')
     return {'field': _ident(field, 'ORDER'), 'descending': descending}
 
 
+def sort_key(field, descending=False):
+    """Window sort keys. One field is one key. Several fields take one descending flag each.
+
+    ``descending=False`` applies to every key. ``descending=[False]`` is one flag and must match a single field.
+    """
+    names = _text_ids(field, 'ORDER')
+    flags = _broadcast_exact(len(names), descending, 'ORDER', lambda item: type(item) is bool)
+    return _one_sort_key(names[0], flags[0]) if len(names) == 1 else [_one_sort_key(name, flag) for name, flag in zip(names, flags)]
+
+
+def _sort_keys(sort_key):
+    """One compiled key, or the keys already produced by ``sort_key``."""
+    if isinstance(sort_key, dict) and set(sort_key) == {'field', 'descending'} and type(sort_key['descending']) is bool:
+        keys = [sort_key]
+    elif isinstance(sort_key, (list, tuple)) and not isinstance(sort_key, dict):
+        keys = list(sort_key)
+    else:
+        raise TableError('ORDER')
+    compiled = []
+    for item in keys:
+        if not isinstance(item, dict) or set(item) != {'field', 'descending'} or type(item['descending']) is not bool:
+            raise TableError('ORDER')
+        compiled.append({'field': _ident(item['field'], 'ORDER'), 'descending': item['descending']})
+    if len({item['field'] for item in compiled}) != len(compiled):
+        raise TableError('ORDER')
+    return compiled
+
+
 def window_spec(limit=None, columns=None, sort_key=None):
-    """Bounded window. ``limit`` is 1 to 10000. ``sort_key`` contains ``sort_key`` objects. The stored record key remains ``order``."""
+    """Bounded window. ``limit`` is 1 to 10000. ``sort_key`` is one ``sort_key()`` result. The stored record key remains ``order``."""
     result = {}
     if limit is not None:
         if type(limit) is not int or isinstance(limit, bool) or not 1 <= limit <= 10000:
@@ -167,21 +270,11 @@ def window_spec(limit=None, columns=None, sort_key=None):
     if columns is not None:
         result['columns'] = _names(columns, 'PROJECTION')
     if sort_key is not None:
-        if isinstance(sort_key, dict) or not isinstance(sort_key, (list, tuple)):
-            raise TableError('ORDER')
-        compiled = []
-        for item in sort_key:
-            if not isinstance(item, dict) or set(item) != {'field', 'descending'} or type(item['descending']) is not bool:
-                raise TableError('ORDER')
-            compiled.append({'field': _ident(item['field'], 'ORDER'), 'descending': item['descending']})
-        if len({item['field'] for item in compiled}) != len(compiled):
-            raise TableError('ORDER')
-        result['order'] = compiled
+        result['order'] = _sort_keys(sort_key)
     return result
 
 
-def action_spec(id, kind, field=None, value_type=None, nullable=None, choices=None, minimum=None, maximum=None):
-    """One read or edit action. Edit constraints are optional and explicit."""
+def _one_action(id, kind, field, value_type, nullable, choices, minimum, maximum):
     result = {'id': _ident(id, 'ACTION_ID'), 'kind': kind}
     if kind not in _ACTIONS:
         raise TableError('ACTION_KIND')
@@ -196,7 +289,7 @@ def action_spec(id, kind, field=None, value_type=None, nullable=None, choices=No
             raise TableError('ACTION_VALUE')
         result['nullable'] = nullable
     if choices is not None:
-        if isinstance(choices, str) or not isinstance(choices, (list, tuple)) or not all(isinstance(c, str) for c in choices):
+        if isinstance(choices, str) or not isinstance(choices, (list, tuple)) or not all(isinstance(item, str) for item in choices):
             raise TableError('ACTION_VALUE')
         result['choices'] = list(choices)
     if minimum is not None:
@@ -216,17 +309,49 @@ def action_spec(id, kind, field=None, value_type=None, nullable=None, choices=No
     return result
 
 
-def subtotal(label, values, *, id, authority, scope, qualifications):
-    """A supplied aggregate that is not an observation and is not recomputed.
+def _action_choices(count, choices):
+    if choices is None:
+        return [None] * count
+    if count == 1:
+        return [choices]
+    if not isinstance(choices, (list, tuple)) or isinstance(choices, str) or len(choices) != count:
+        raise TableError('ACTION_VALUE')
+    aligned = []
+    for item in choices:
+        if item is not None and (isinstance(item, str) or not isinstance(item, (list, tuple)) or not all(isinstance(part, str) for part in item)):
+            raise TableError('ACTION_VALUE')
+        aligned.append(None if item is None else list(item))
+    return aligned
 
-    ``values`` maps field ids to scalars or typed cells. ``id``, ``authority``,
-    ``scope``, and ``qualifications`` are required by the source contract.
+
+def action_spec(id, kind, field=None, value_type=None, nullable=None, choices=None, minimum=None, maximum=None):
+    """Read or edit actions. One id is one action. Several ids take one kind, binding, and constraint each.
+
+    A kind, value type, nullable flag, or numeric bound may be shared. ``None`` in that sequence omits the property on that action. A field binding is specific to each action. ``choices`` for several actions is one choice list, or ``None``, per action.
     """
+    if isinstance(id, str):
+        return _one_action(id, kind, field, value_type, nullable, choices, minimum, maximum)
+    ids = _text_ids(id, 'ACTION_ID')
+    count = len(ids)
+    kinds = _broadcast_exact(count, kind, 'ACTION_KIND', lambda item: isinstance(item, str))
+    fields = _exact_optional(count, field, 'EDIT_BINDING', lambda item: isinstance(item, str))
+    types = _optional_broadcast(count, value_type, 'ACTION_VALUE', lambda item: isinstance(item, str))
+    flags = _optional_broadcast(count, nullable, 'ACTION_VALUE', lambda item: type(item) is bool)
+    mins = _optional_broadcast(count, minimum, 'ACTION_VALUE', lambda item: not isinstance(item, bool) and isinstance(item, (int, float)))
+    maxes = _optional_broadcast(count, maximum, 'ACTION_VALUE', lambda item: not isinstance(item, bool) and isinstance(item, (int, float)))
+    choice_rows = _action_choices(count, choices)
+    return [
+        _one_action(ids[i], kinds[i], fields[i], types[i], flags[i], choice_rows[i], mins[i], maxes[i])
+        for i in range(count)
+    ]
+
+
+def _one_subtotal(label, values, id, authority, scope, qualifications):
     if not isinstance(label, str) or not label:
         raise TableError('SUBTOTAL_CONTRACT')
     if not isinstance(authority, str) or not authority or not isinstance(scope, str) or not scope:
         raise TableError('SUBTOTAL_CONTRACT')
-    if isinstance(qualifications, str) or not isinstance(qualifications, (list, tuple)) or not all(isinstance(q, str) for q in qualifications):
+    if isinstance(qualifications, str) or not isinstance(qualifications, (list, tuple)) or not all(isinstance(item, str) for item in qualifications):
         raise TableError('SUBTOTAL_CONTRACT')
     if not isinstance(values, dict) or not values:
         raise TableError('SUBTOTAL_CONTRACT')
@@ -239,3 +364,40 @@ def subtotal(label, values, *, id, authority, scope, qualifications):
         'qualifications': list(qualifications),
         'values': encoded,
     }
+
+
+def _qualification_rows(count, qualifications):
+    """A list of strings is one shared qualification set. A list of those lists is one set per subtotal."""
+    if isinstance(qualifications, str) or not isinstance(qualifications, (list, tuple)) or not qualifications:
+        raise TableError('SUBTOTAL_CONTRACT')
+    if all(isinstance(item, str) for item in qualifications):
+        shared = list(qualifications)
+        return [shared for _ in range(count)]
+    if len(qualifications) == count and all(isinstance(item, (list, tuple)) and not isinstance(item, str) and item and all(isinstance(part, str) for part in item) for item in qualifications):
+        return [list(item) for item in qualifications]
+    raise TableError('SUBTOTAL_CONTRACT')
+
+
+def subtotal(label, values, *, id, authority, scope, qualifications):
+    """Supplied aggregates that are not observations and are not recomputed.
+
+    One label is one subtotal: ``values`` maps field ids to scalars or typed cells.
+    Several labels take one values map, id, and qualification set each. Authority
+    and scope may be shared. ``id``, ``authority``, ``scope``, and ``qualifications``
+    are required by the source contract.
+    """
+    if isinstance(label, str):
+        return _one_subtotal(label, values, id, authority, scope, qualifications)
+    if not isinstance(label, (list, tuple)) or not label or any(not isinstance(item, str) or not item for item in label):
+        raise TableError('SUBTOTAL_CONTRACT')
+    labels = list(label)
+    count = len(labels)
+    ids = _exact_optional(count, id, 'SUBTOTAL_CONTRACT', lambda item: isinstance(item, str))
+    if any(item is None for item in ids) or len(set(ids)) != count:
+        raise TableError('SUBTOTAL_CONTRACT')
+    authorities = _broadcast_exact(count, authority, 'SUBTOTAL_CONTRACT', lambda item: isinstance(item, str) and item)
+    scopes = _broadcast_exact(count, scope, 'SUBTOTAL_CONTRACT', lambda item: isinstance(item, str) and item)
+    if not isinstance(values, (list, tuple)) or isinstance(values, dict) or len(values) != count:
+        raise TableError('SUBTOTAL_CONTRACT')
+    rows = _qualification_rows(count, qualifications)
+    return [_one_subtotal(labels[i], values[i], ids[i], authorities[i], scopes[i], rows[i]) for i in range(count)]

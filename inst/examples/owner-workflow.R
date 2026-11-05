@@ -10,7 +10,7 @@ normalize=function(x){if(is.list(x)){if(!is.null(names(x)))x=x[order(names(x),me
 equal=function(a,b)isTRUE(all.equal(normalize(a),normalize(b),check.attributes=FALSE))
 source=dataset(data.table::data.table(id=c('001','1'),reading=c('0.125000000000000001','0')),id='measurements',key='id',grain='id',lineage='example-owner-v1',qualifications='Supplied observations; no inferred calculation',revision='v1',field=list(reading=field(cell_kind='editor',cell_action='edit_reading')))
 for(i in seq_along(source$rows))source$rows[[i]]$values$reading=list(type='decimal',raw=source$rows[[i]]$values$reading$raw)
-document=document(list(source),action_spec=list(action_spec('edit_reading','edit',field='reading',value_type='decimal',nullable=TRUE)))
+document=document(list(source),action_spec=action_spec('edit_reading','edit',field='reading',value_type='decimal',nullable=TRUE))
 document=command(document,0L,'human-order',column_state=column_state(order=c('reading','id')))
 owner=clone(source);ledger=list();calls=character()
 owner_handler=function(intent){

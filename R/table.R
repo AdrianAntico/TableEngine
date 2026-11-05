@@ -150,8 +150,9 @@ table_defaults <- function() {
   if (anyDuplicated(labels)) stop("TARGET_DUPLICATE", call.=FALSE)
   "named"
 }
-# NULL clears every target. An unnamed length-1 value broadcasts. A longer
-# unnamed value must cover every target. A named value touches only its names.
+# NULL clears every target. An unnamed length-1 atomic value broadcasts.
+# An explicit list is positional, so a length-one list is not a scalar.
+# A longer unnamed value must cover every target. A named value touches only its names.
 .te_map_property <- function(targets, value) {
   if (is.null(value)) return(setNames(rep(list(NULL), length(targets)), targets))
   mode <- .te_property_mode(value)
@@ -163,9 +164,12 @@ table_defaults <- function() {
   }
   value <- unname(value)
   n <- length(targets)
+  if (is.list(value)) {
+    if (length(value) != n) stop("TARGET_LENGTH", call.=FALSE)
+    return(setNames(value, targets))
+  }
   if (length(value) == 1L) return(setNames(rep(list(value[[1L]]), n), targets))
   if (length(value) != n) stop("TARGET_LENGTH", call.=FALSE)
-  if (is.list(value)) return(setNames(value, targets))
   setNames(lapply(seq_len(n), function(i) value[[i]]), targets)
 }
 .te_checked_map <- function(targets, value, validate) {
@@ -304,9 +308,6 @@ HeaderPath <- function(column, level) {
       if (length(setdiff(names(level), targets))) stop("TARGET_UNKNOWN", call.=FALSE)
       paths <- list()
       for (label in names(level)) paths <- .te_put(paths, label, .te_one_path(level[[label]]))
-    } else if (length(level) == 1L) {
-      path <- .te_one_path(level[[1L]])
-      paths <- setNames(rep(list(path), length(targets)), targets)
     } else if (length(level) != length(targets)) stop("TARGET_LENGTH", call.=FALSE)
     else {
       paths <- list()
@@ -345,9 +346,12 @@ HeaderStyle <- function(column=.te_unset, fill=.te_unset, color=.te_unset, fontS
   labels <- names(value)
   if (!is.null(labels) && any(nzchar(labels))) stop("TARGET_NAMES", call.=FALSE)
   value <- unname(value)
+  if (is.list(value)) {
+    if (length(value) != n) stop("TARGET_LENGTH", call.=FALSE)
+    return(lapply(value, validate))
+  }
   if (length(value) == 1L) return(rep(list(validate(value[[1L]])), n))
   if (length(value) != n) stop("TARGET_LENGTH", call.=FALSE)
-  if (is.list(value)) return(lapply(value, validate))
   lapply(seq_len(n), function(i) validate(value[[i]]))
 }
 CellStyle <- function(row, column, fill=.te_unset, color=.te_unset, note=.te_unset) {
@@ -416,13 +420,80 @@ ConditionalStyle <- function(column, comparison, value, fill=.te_unset, color=.t
   }
   list(constructor="ConditionalStyle", assignments=assignments)
 }
+.te_note_texts <- function(text, code) {
+  if (is.character(text)) {
+    if (!is.null(names(text)) && any(nzchar(names(text)))) stop("TARGET_NAMES", call.=FALSE)
+    if (!length(text) || anyNA(text) || any(!nzchar(text))) stop(code, call.=FALSE)
+    return(as.list(unname(text)))
+  }
+  if (is.list(text) && length(text)) {
+    if (!is.null(names(text)) && any(nzchar(names(text)))) stop("TARGET_NAMES", call.=FALSE)
+    return(lapply(unname(text), function(item) {
+      if (!is.character(item) || length(item) != 1L || is.na(item) || !nzchar(item)) stop(code, call.=FALSE)
+      item
+    }))
+  }
+  stop(code, call.=FALSE)
+}
+.te_one_marker <- function(value) {
+  if (is.null(value) || (length(value) == 1L && is.na(value))) return(NULL)
+  if (!is.character(value) || length(value) != 1L || !nzchar(value)) stop("FOOTNOTE_TEXT", call.=FALSE)
+  unname(value)
+}
+.te_note_markers <- function(n, marker) {
+  if (identical(marker, .te_unset) || is.null(marker)) return(rep(list(NULL), n))
+  if (!is.null(names(marker)) && any(nzchar(names(marker)))) stop("TARGET_NAMES", call.=FALSE)
+  if (is.list(marker)) {
+    if (length(marker) != n) stop("TARGET_LENGTH", call.=FALSE)
+    return(lapply(unname(marker), .te_one_marker))
+  }
+  if (is.character(marker)) {
+    if (length(marker) == 1L && n != 1L) stop("TARGET_LENGTH", call.=FALSE)
+    if (length(marker) != n) stop("TARGET_LENGTH", call.=FALSE)
+    return(lapply(as.list(unname(marker)), .te_one_marker))
+  }
+  stop("FOOTNOTE_TEXT", call.=FALSE)
+}
+.te_one_note_column <- function(value) {
+  if (is.null(value) || (length(value) == 1L && is.na(value))) return(NULL)
+  if (!is.character(value) || length(value) != 1L || !nzchar(value)) stop("COLUMN_UNKNOWN", call.=FALSE)
+  unname(value)
+}
+.te_note_columns <- function(n, column) {
+  if (identical(column, .te_unset) || is.null(column)) return(rep(list(NULL), n))
+  if (!is.null(names(column)) && any(nzchar(names(column)))) stop("TARGET_NAMES", call.=FALSE)
+  if (is.list(column)) {
+    if (length(column) != n) stop("TARGET_LENGTH", call.=FALSE)
+    return(lapply(unname(column), .te_one_note_column))
+  }
+  if (is.character(column)) {
+    if (length(column) == 1L) return(rep(list(.te_one_note_column(column)), n))
+    if (length(column) != n) stop("TARGET_LENGTH", call.=FALSE)
+    return(lapply(as.list(unname(column)), .te_one_note_column))
+  }
+  stop("COLUMN_UNKNOWN", call.=FALSE)
+}
 FootnoteStyle <- function(text, marker=.te_unset) {
-  if (!is.character(text) || length(text) != 1L || !nzchar(text)) stop("FOOTNOTE_TEXT", call.=FALSE)
-  .te_supplied("FootnoteStyle", list(text=text, marker=marker))
+  texts <- .te_note_texts(text, "FOOTNOTE_TEXT")
+  markers <- .te_note_markers(length(texts), marker)
+  notes <- list()
+  for (i in seq_along(texts)) {
+    slot <- list(text=texts[[i]])
+    if (!is.null(markers[[i]])) slot$marker <- markers[[i]]
+    notes[[i]] <- slot
+  }
+  list(constructor="FootnoteStyle", notes=notes)
 }
 AnnotationStyle <- function(text, column=.te_unset) {
-  if (!is.character(text) || length(text) != 1L || !nzchar(text)) stop("ANNOTATION_TEXT", call.=FALSE)
-  .te_supplied("AnnotationStyle", list(text=text, column=column))
+  texts <- .te_note_texts(text, "ANNOTATION_TEXT")
+  columns <- .te_note_columns(length(texts), column)
+  notes <- list()
+  for (i in seq_along(texts)) {
+    slot <- list(text=texts[[i]])
+    if (!is.null(columns[[i]])) slot$column <- columns[[i]]
+    notes[[i]] <- slot
+  }
+  list(constructor="AnnotationStyle", notes=notes)
 }
 UncertaintyStyle <- function(estimate, lower, upper, digits=.te_unset) {
   for (name in list(estimate, lower, upper)) if (!is.character(name) || length(name) != 1L || !nzchar(name)) stop("UNCERTAINTY_COLUMN", call.=FALSE)
@@ -596,7 +667,7 @@ Theme <- function(name="nocturne", extends=.te_unset, TitleStyle=.te_unset, Text
   if (is.list(items) && !is.null(items$constructor)) return(list(items))
   if (is.list(items) && length(items) && all(vapply(items, function(item) is.list(item) && !is.null(item$constructor), logical(1)))) {
     kinds <- vapply(items, function(item) item$constructor, character(1))
-    if (any(kinds %in% c("ColumnStyle", "HeaderPath", "HeaderStyle", "CellStyle", "ConditionalStyle"))) stop("STYLE_OBJECT", call.=FALSE)
+    if (any(kinds %in% c("ColumnStyle", "HeaderPath", "HeaderStyle", "CellStyle", "ConditionalStyle", "FootnoteStyle", "AnnotationStyle"))) stop("STYLE_OBJECT", call.=FALSE)
     return(unname(items))
   }
   stop("STYLE_OBJECT", call.=FALSE)
@@ -672,7 +743,11 @@ Theme <- function(name="nocturne", extends=.te_unset, TitleStyle=.te_unset, Text
     if (identical(style$constructor, "TitleStyle")) presentation$TitleStyle <- .te_merge(presentation$TitleStyle, supplied)
     else if (identical(style$constructor, "TextStyle")) presentation$TextStyle <- .te_merge(presentation$TextStyle, supplied)
     else if (style$constructor %in% c("ColumnStyle", "HeaderPath", "HeaderStyle", "CellStyle", "ConditionalStyle")) presentation <- .te_apply_assignment(presentation, style)
-    else if (identical(style$constructor, "AnnotationStyle")) presentation$AnnotationStyle <- c(presentation$AnnotationStyle, list(supplied))
+    else if (identical(style$constructor, "AnnotationStyle")) {
+      notes <- style$notes
+      if (is.null(notes)) notes <- list()
+      for (note in notes) presentation$AnnotationStyle <- c(presentation$AnnotationStyle, list(note))
+    }
     else if (identical(style$constructor, "UncertaintyStyle")) presentation$UncertaintyStyle <- supplied
     else if (identical(style$constructor, "HierarchyStyle")) presentation$HierarchyStyle <- supplied
     else stop("STYLE_OBJECT", call.=FALSE)
@@ -684,6 +759,7 @@ Theme <- function(name="nocturne", extends=.te_unset, TitleStyle=.te_unset, Text
   for (column in names(presentation$ColumnStyle)) if (!(column %in% known)) stop("COLUMN_UNKNOWN", call.=FALSE)
   for (cell in presentation$CellStyle) if (!(cell$column %in% known)) stop("COLUMN_UNKNOWN", call.=FALSE)
   for (rule in presentation$ConditionalStyle) if (!(rule$column %in% known)) stop("COLUMN_UNKNOWN", call.=FALSE)
+  for (note in presentation$AnnotationStyle) if (!is.null(note$column) && !(note$column %in% known)) stop("COLUMN_UNKNOWN", call.=FALSE)
   if (!is.null(presentation$HierarchyStyle) && !(presentation$HierarchyStyle$column %in% known)) stop("HIERARCHY_COLUMN", call.=FALSE)
   if (!is.null(presentation$UncertaintyStyle)) for (key in c("estimate", "lower", "upper")) if (!(presentation$UncertaintyStyle[[key]] %in% known)) stop("UNCERTAINTY_COLUMN", call.=FALSE)
 }
@@ -724,13 +800,22 @@ Theme <- function(name="nocturne", extends=.te_unset, TitleStyle=.te_unset, Text
   if (is.null(values_digest)) values_digest <- .te_digest(columns, order, suppressed, types)
   list(constructor="Table", contract="tableengine.table", version="1", columns=columns, order=order, types=types, suppressed=suppressed, presentation=presentation, authoring=authoring, values_digest=values_digest)
 }
-.te_notes <- function(notes) {
+.te_notes <- function(style) {
+  if (identical(style, .te_unset) || is.null(style)) return(list())
+  if (!is.list(style) || !identical(style$constructor, "FootnoteStyle")) stop("STYLE_OBJECT", call.=FALSE)
+  notes <- style$notes
+  if (is.null(notes)) notes <- list()
   prepared <- list()
+  seen <- character()
   for (index in seq_along(notes)) {
-    supplied <- notes[[index]]$supplied
-    supplied$marker_supplied <- "marker" %in% names(supplied) && !is.null(supplied$marker)
-    if (!isTRUE(supplied$marker_supplied)) supplied$marker <- as.character(index)
-    prepared[[index]] <- supplied
+    slot <- list(text=notes[[index]]$text)
+    explicit <- !is.null(notes[[index]]$marker)
+    if (explicit) slot$marker <- notes[[index]]$marker
+    slot$marker_supplied <- explicit
+    if (!explicit) slot$marker <- as.character(index)
+    if (slot$marker %in% seen) stop("TARGET_DUPLICATE", call.=FALSE)
+    seen <- c(seen, slot$marker)
+    prepared[[index]] <- slot
   }
   prepared
 }
@@ -759,7 +844,7 @@ Table <- function(data, Theme="nocturne", title=NULL, subtitle=NULL, caption=NUL
   if (!is.null(footnotes)) {
     if (!is.character(footnotes) || !length(footnotes) || any(!nzchar(footnotes))) stop("FOOTNOTE_TEXT", call.=FALSE)
     presentation$FootnoteStyle <- lapply(seq_along(footnotes), function(index) list(text=footnotes[[index]], marker=as.character(index), marker_supplied=FALSE))
-  } else presentation$FootnoteStyle <- .te_notes(.te_styles_of(FootnoteStyle))
+  } else presentation$FootnoteStyle <- .te_notes(FootnoteStyle)
   payload <- .te_payload(frame)
   .te_finish(payload$columns, payload$types, payload$order, .te_empty(), presentation, .te_authoring_document(frame, Authoring))
 }
@@ -805,7 +890,7 @@ Update <- function(table, data=.te_unset, Theme=.te_unset, title=.te_unset, subt
     if (is.null(group)) presentation <- .te_put(presentation, name, .te_clear(name))
     else presentation <- .te_apply(presentation, .te_styles_of(group))
   }
-  if (!identical(FootnoteStyle, .te_unset)) presentation$FootnoteStyle <- if (is.null(FootnoteStyle)) list() else .te_notes(.te_styles_of(FootnoteStyle))
+  if (!identical(FootnoteStyle, .te_unset)) presentation$FootnoteStyle <- if (is.null(FootnoteStyle)) list() else .te_notes(FootnoteStyle)
   kept <- if (identical(data, .te_unset)) table$values_digest else NULL
   .te_finish(columns, types, order, suppressed, presentation, authoring, kept)
 }
@@ -1021,7 +1106,7 @@ Render <- function(table) {
   nrow <- length(table$columns[[columns[[1]]]])
   header_all <- presentation$HeaderStyle[["*"]]
   if (is.null(header_all)) header_all <- .te_empty()
-  body <- character()
+  body <- character(nrow)
   for (row_index in seq_len(nrow)) {
     cells <- character()
     for (column in columns) {
@@ -1077,7 +1162,7 @@ Render <- function(table) {
         cells <- c(cells, paste0("<td", class_attr, style_attr, ">", shown, note_html, "</td>"))
       }
     }
-    body <- c(body, paste0("<tr>", paste(cells, collapse=""), "</tr>"))
+    body[[row_index]] <- paste0("<tr>", paste(cells, collapse=""), "</tr>")
   }
   heads <- character()
   for (index in seq_along(columns)) {
