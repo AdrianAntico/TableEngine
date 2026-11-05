@@ -100,7 +100,10 @@ def _clone(value):
     return pickle.loads(pickle.dumps(value, protocol=pickle.HIGHEST_PROTOCOL))
 
 def document(sources, *, id='table',actions=None):
-    d=_Document(version='0.2',id=id,revision=0,sources=_clone(sources),layout=defaults(sources[0]['id']),history=[],future=[],operations={})
+    layout=defaults(sources[0]['id'])
+    # Empty, not absent: a new document records that no layout key was passed.
+    layout['supplied']=[]
+    d=_Document(version='0.2',id=id,revision=0,sources=_clone(sources),layout=layout,history=[],future=[],operations={})
     if actions is not None:d['actions']=copy.deepcopy(actions)
     validate(d);return d
 
@@ -138,7 +141,7 @@ def construction_defaults():
             'aggregation authority', 'missing-data treatment', 'rate or ratio method',
             'grain', 'source owner', 'units', 'qualifications', 'suppression',
         ],
-        'note': 'Administrative defaults apply when the argument is omitted. Keys stored in layout.presentation were supplied. Absent presentation keys stay at the administrative defaults, and resolve_style fills them. A stored layout value outside presentation does not record whether the caller supplied it. Scientific authority is never inferred.',
+        'note': 'Administrative defaults apply when the argument is omitted. Keys stored in layout.presentation were supplied. Absent presentation keys stay at the administrative defaults, and resolve_style fills them. layout.supplied records every layout key passed to command, including a value equal to its administrative default. An empty array means the caller passed none. A document with no layout.supplied field does not record omission. Undo and redo restore the field with the layout. Scientific authority is never inferred.',
     }
 
 def layout_default_status(document):
@@ -147,10 +150,14 @@ def layout_default_status(document):
     fresh = defaults(document['layout']['source'])
     differs = sorted(key for key in fresh if document['layout'].get(key) != fresh[key])
     presentation = document['layout'].get('presentation') or {}
+    recorded = 'supplied' in document['layout']
+    supplied = list(document['layout'].get('supplied') or [])
     return {
         'differs_from_fresh_document': differs,
         'equal_to_fresh_document': sorted(key for key in fresh if key not in differs),
         'explicit_presentation': sorted(presentation),
+        'explicit_layout': sorted(supplied),
+        'layout_provenance': 'recorded' if recorded else 'absent',
         'note': construction_defaults()['note'],
     }
 
@@ -749,6 +756,15 @@ def preview(d, *, limit=100):
     if _identity(d)[0]==plan_key.split(':',1)[0]:reuse.put('preview',plan_key,result)
     return copy.deepcopy(result)
 
+def _record_supplied(layout, action, keys):
+    have = set(layout.get('supplied') or [])
+    if action == 'set':
+        have.update(keys)
+    else:
+        have.difference_update(keys)
+    layout['supplied'] = sorted(have)
+    return layout
+
 def command(d, *, expected_revision, operation_id, changes=None, action='set', source=_MISSING, mode=_MISSING, rows=_MISSING, columns=_MISSING, values=_MISSING, filters=_MISSING, detail=_MISSING, controls=_MISSING, branches=_MISSING, parent_field=_MISSING, headers=_MISSING, column_state=_MISSING, window=_MISSING, pinned_rows=_MISSING, presentation=_MISSING, pivot_contract=_MISSING, pivot_view=_MISSING, views=_MISSING):
     """Apply one guarded layout command.
 
@@ -785,6 +801,7 @@ def command(d, *, expected_revision, operation_id, changes=None, action='set', s
                 if value is not None or key=='source': raise TableError('UNSET_REQUIRES_NULL')
                 out['layout'][key]=defaults(out['layout']['source'])[key]
             else:out['layout'][key]=copy.deepcopy(value)
+        _record_supplied(out['layout'], action, list(changes))
         out['history'].append(before);out['future']=[]
     else:raise TableError('UNKNOWN_COMMAND')
     out['revision']+=1

@@ -249,7 +249,10 @@ dataset <- function(data,id,key,grain,lineage,qualifications=list(),coverage="co
 }
 ti_defaults <- function(source) list(source=source,mode="records",rows=list(),columns=list(),values=list(),filters=list(),detail=list(),controls=list(),branches=list(),parent_field=NULL,headers=list(),column_state=list(),window=list(),pinned_rows=list(),presentation=list(),pivot_contract=list(),pivot_view=list(),views=list())
 document <- function(sources,id="table",actions=NULL) {
-  d=list(version="0.2",id=id,revision=0L,sources=sources,layout=ti_defaults(sources[[1]]$id),history=list(),future=list(),operations=setNames(list(),character()))
+  layout=ti_defaults(sources[[1]]$id)
+  # Empty, not absent: a new document records that no layout key was passed.
+  layout$supplied=list()
+  d=list(version="0.2",id=id,revision=0L,sources=sources,layout=layout,history=list(),future=list(),operations=setNames(list(),character()))
   if(!is.null(actions))d$actions=actions
   validate(d)
   # Normalization returns a new list. Stamp that list from its own content.
@@ -540,6 +543,13 @@ preview <- function(d,limit=100L) {
     out$branches[[length(out$branches)+1L]]=list(id=b$id,column_state=if(is.null(b$column_state))list() else b$column_state,source=child$id,grain=child$grain,lineage=child$lineage,qualifications=child$qualifications,coverage=child$coverage,matched=length(matches),truncated=length(matches)>limit,rows=lapply(head(matches,limit),function(r)list(id=r$id,values=r$values[unlist(b$fields)])))
   };out$subtotals=if(is.null(s$subtotals))list() else s$subtotals;out$pinned_rows=if(is.null(l$pinned_rows))list() else l$pinned_rows;if(length(l$presentation))out$presentation=resolve_style(d);result=ti_enrich_plan(d,s,l,out,selected,limit);if(identical(.ti_live_address(d),bound_addr)&&identical(if(is.null(bound_addr)) NULL else .ti_bound[[bound_addr]],bound)).ti_reuse_put('preview',plan_key,result);result
 }
+.ti_record_supplied <- function(layout, action, keys) {
+  have=layout[["supplied"]]
+  have=if(is.null(have)) character() else as.character(unlist(have, use.names=FALSE))
+  have=if(identical(action,"set")) union(have, keys) else setdiff(have, keys)
+  layout$supplied=as.list(sort(unique(have), method="radix"))
+  layout
+}
 .ti_supplied <- function(keys) {
   parent=parent.frame();built=list()
   for(k in keys) if(!eval(bquote(missing(.(as.name(k)))),parent)) built[k]=list(get(k,envir=parent))
@@ -575,6 +585,7 @@ command <- function(d,expected_revision,operation_id,changes=NULL,action="set",s
         out$layout[k]=ti_defaults(out$layout$source)[k]
       } else out$layout[k]=changes[k]
     }
+    out$layout=.ti_record_supplied(out$layout, action, names(changes))
     out$history=append(out$history,list(before));out$future=list()
   } else stop("UNKNOWN_COMMAND")
   out$revision=out$revision+1L;out$operations[[operation_id]]=list(request=request,revision=out$revision)
@@ -684,7 +695,7 @@ construction_defaults <- function() list(
   dataset=list(coverage="complete", revision=NULL, scope=NULL),
   style=list(theme="light", variant="auto", density="comfortable", font="system", font_size=14L, accent="teal", grid="horizontal", numeric_alignment="right", units="header", uncertainty="emphasized", context="expanded", title="", subtitle="", rules=list()),
   never_inferred=list("aggregation authority", "missing-data treatment", "rate or ratio method", "grain", "source owner", "units", "qualifications", "suppression"),
-  note="Administrative defaults apply when the argument is omitted. Keys stored in layout.presentation were supplied. Absent presentation keys stay at the administrative defaults, and resolve_style fills them. A stored layout value outside presentation does not record whether the caller supplied it. Scientific authority is never inferred."
+  note="Administrative defaults apply when the argument is omitted. Keys stored in layout.presentation were supplied. Absent presentation keys stay at the administrative defaults, and resolve_style fills them. layout.supplied records every layout key passed to command, including a value equal to its administrative default. An empty array means the caller passed none. A document with no layout.supplied field does not record omission. Undo and redo restore the field with the layout. Scientific authority is never inferred."
 )
 layout_default_status <- function(document) {
   validate(document)
@@ -692,6 +703,9 @@ layout_default_status <- function(document) {
   differs=Filter(function(key) !ti_equal(document$layout[[key]], fresh[[key]]), names(fresh))
   explicit=names(document$layout$presentation)
   if(is.null(explicit)) explicit=character()
-  list(differs_from_fresh_document=as.list(differs), equal_to_fresh_document=as.list(setdiff(names(fresh), differs)), explicit_presentation=as.list(sort(explicit)), note=construction_defaults()$note)
+  recorded=!is.null(document$layout[["supplied"]])
+  supplied=if(recorded) as.character(unlist(document$layout$supplied, use.names=FALSE)) else character()
+  if(is.null(supplied)) supplied=character()
+  list(differs_from_fresh_document=as.list(differs), equal_to_fresh_document=as.list(setdiff(names(fresh), differs)), explicit_presentation=as.list(sort(explicit)), explicit_layout=as.list(sort(supplied, method="radix")), layout_provenance=if(recorded) "recorded" else "absent", note=construction_defaults()$note)
 }
 engine_capabilities <- function()list(exploration=list(discover='exploration_discover',views='exploration_views',plan='view_plan',propose='propose_view',guide='EXPLORATION.md'),runtime_reuse=list(info='runtime_cache_info',clear='clear_runtime_cache',identity='actual schema/source/semantic content; no revision-only trust',guide='REUSE.md'),pivot_computation=list(discover='pivot_discover',measure='pivot_measure',propose='propose_pivot',precision='explicit binary64; supplied exact aggregates'),presentation=list(contract='1',discover='style_options',construct='table_style',propose='propose_style',commit='style_table',rendering='Standalone HTML from Table(); document layout.presentation remains the governed style record'),table=list(construct='Table',update='Update',inspect='Inspect',render='Render',save='Save',open='Open',export='Export',themes='theme_names',tokens='theme_tokens',defaults='table_defaults',design='plotengine.designs 1.0',default_theme='nocturne'),examples=list(python='python -m tableengine.flagship_examples --output NEW_DIRECTORY',r='system.file("examples/flagships.R", package="TableEngine")',guide='FLAGSHIPS.md'),authoring=as.list(c('recommend','propose','propose_branch','commit_proposal')),version="0.2",package_version="2.0.0",discoverability=list("layout_options","source_field_options","style_options","pivot_discover","exploration_discover","construction_defaults","layout_default_status","portable_digest","field","filter_spec","branch","header","header_group","column_state","sort_key","window_spec","action_spec","subtotal","Table","Update","Inspect","Render","Theme","Save","Open","Export","TitleStyle","TextStyle","ColumnStyle","HeaderStyle","CellStyle","ConditionalStyle","FootnoteStyle","AnnotationStyle","UncertaintyStyle","HierarchyStyle","Authoring","theme_names","theme_tokens","table_defaults","authoring_document","replace_authoring","project_authoring","values_digest"),structures=c("records","grouped","pivot","hierarchy","property","comparison","sectioned"),navigation=c("member_breakdown","related_detail"),cells=c("typed_scalar","status","link","symbolic_action","validated_editor_contract"),commands=c("set","unset","undo","redo"),delivery=c("bounded_record_windows","latest_response_gate"),execution_status="Executed shared-corpus slice; broader parity not established",ownership=list(core="TableEngine",interactive_ui="ShinyCapabilities",placement_export="ReportIntelligence",calculation="TableEngine explicit pivot reductions; upstream scientific estimates",report_publishing="Deferred. ReportIntelligence is not a TableEngine dependency."),studio=studio_capabilities())

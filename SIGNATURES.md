@@ -47,6 +47,8 @@ pivot_discover(document)
 
 R uses the same names. Shelf and role arguments are character vectors or lists of field ids. `missing()` distinguishes an omitted layout argument from an explicit null.
 
+`layout.supplied` is not a command argument. `document()` stores an empty array. `command` with `set` adds the keys that were passed, including a value equal to the administrative default. `unset` removes those keys and restores the default. `undo` and `redo` restore the stored array with the layout. A proposal diff includes `supplied` when that array changes. `layout_default_status()$explicit_layout` is that array. `layout_provenance` is `recorded` when the field is present and `absent` when a loaded document has no field. Saving such a document does not invent the field. `layout_options()$keys` stays the command arguments and does not include `supplied`.
+
 `layout_options()` returns modes `records`, `grouped`, `pivot`, `hierarchy`, `property`, `comparison`, `sectioned`, command actions `set`, `unset`, `undo`, `redo`, and the layout property schemas. `source_field_options()` returns `unit`, `uncertainty`, `qualifications`, `format` (`raw`, `number`, `percent`), `definition`, and `cell.kind` (`scalar`, `status`, `link`, `action`, `editor`). `style_options()` returns the presentation schema. `pivot_discover()` returns methods `sum`, `ratio`, `weighted_mean`, `count`, `distinct_count`, `supplied`.
 
 `dataset` takes `field_metadata` as a named collection of `field()` objects. The column name is the field id and the initial label. Callers cannot override `id` or `label`.

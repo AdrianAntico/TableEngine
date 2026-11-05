@@ -937,6 +937,33 @@
           "items": {
             "type": "object"
           }
+        },
+        "supplied": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "source",
+              "mode",
+              "rows",
+              "columns",
+              "values",
+              "filters",
+              "detail",
+              "controls",
+              "branches",
+              "parent_field",
+              "headers",
+              "column_state",
+              "window",
+              "pinned_rows",
+              "presentation",
+              "pivot_contract",
+              "pivot_view",
+              "views"
+            ]
+          },
+          "uniqueItems": true
         }
       },
       "required": [
@@ -1529,6 +1556,33 @@
             "items": {
               "type": "object"
             }
+          },
+          "supplied": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "source",
+                "mode",
+                "rows",
+                "columns",
+                "values",
+                "filters",
+                "detail",
+                "controls",
+                "branches",
+                "parent_field",
+                "headers",
+                "column_state",
+                "window",
+                "pinned_rows",
+                "presentation",
+                "pivot_contract",
+                "pivot_view",
+                "views"
+              ]
+            },
+            "uniqueItems": true
           }
         },
         "required": [
@@ -2122,6 +2176,33 @@
             "items": {
               "type": "object"
             }
+          },
+          "supplied": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "source",
+                "mode",
+                "rows",
+                "columns",
+                "values",
+                "filters",
+                "detail",
+                "controls",
+                "branches",
+                "parent_field",
+                "headers",
+                "column_state",
+                "window",
+                "pinned_rows",
+                "presentation",
+                "pivot_contract",
+                "pivot_view",
+                "views"
+              ]
+            },
+            "uniqueItems": true
           }
         },
         "required": [

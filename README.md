@@ -8,7 +8,7 @@ Ordinary display starts at `Table`. Pass a data.table or a Polars frame, then `U
 
 ## Default, then inspect, then customize one thing
 
-`dataset` and `document` require the scientific contract you can actually state: identity, grain, lineage, and qualifications. Coverage defaults to `complete`, the document id defaults to `table`, and the layout mode defaults to `records`. Aggregation authority, missing-data treatment, rates, units, and suppression are never inferred. `construction_defaults()` returns that list. `layout_default_status(document)` shows which layout keys still match a fresh document. Keys stored in `layout.presentation` were supplied; `resolve_style` fills the ones that were left out. A stored layout value outside presentation does not record whether you passed it. `save_document` replaces an existing file. `portable_digest` is the SHA-256 of that canonical text.
+`dataset` and `document` require the scientific contract you can actually state: identity, grain, lineage, and qualifications. Coverage defaults to `complete`, the document id defaults to `table`, and the layout mode defaults to `records`. Aggregation authority, missing-data treatment, rates, units, and suppression are never inferred. `construction_defaults()` returns that list. `layout_default_status(document)` shows which layout keys still match a fresh document. Keys stored in `layout.presentation` were supplied; `resolve_style` fills the ones that were left out. `layout.supplied` lists every layout key passed to `command`, including a value equal to the administrative default. An empty array means none were passed. A document saved before that field existed has no `layout.supplied` until the next layout command. `explicit_layout` is that list, and `layout_provenance` is `recorded` or `absent`. `save_document` replaces an existing file. `portable_digest` is the SHA-256 of that canonical text.
 
 ```python
 import hashlib
@@ -25,6 +25,11 @@ observations = te.dataset(
 table = te.document([observations], id="clinic")
 assert te.layout_default_status(table)["differs_from_fresh_document"] == []
 assert te.layout_default_status(table)["explicit_presentation"] == []
+assert te.layout_default_status(table)["explicit_layout"] == []
+assert te.layout_default_status(table)["layout_provenance"] == "recorded"
+kept = te.command(table, expected_revision=0, operation_id="keep-mode", mode="records")
+assert te.layout_default_status(kept)["differs_from_fresh_document"] == []
+assert te.layout_default_status(kept)["explicit_layout"] == ["mode"]
 styled = te.style_table(table, expected_revision=0, operation_id="density", density="compact")
 assert te.layout_default_status(styled)["differs_from_fresh_document"] == ["presentation"]
 assert te.layout_default_status(styled)["explicit_presentation"] == ["density"]
@@ -48,6 +53,11 @@ observations <- dataset(data.table::data.table(id="a1", region="North", amount=0
 table <- document(list(observations), id="clinic")
 stopifnot(length(layout_default_status(table)$differs_from_fresh_document) == 0L)
 stopifnot(length(layout_default_status(table)$explicit_presentation) == 0L)
+stopifnot(length(layout_default_status(table)$explicit_layout) == 0L)
+stopifnot(identical(layout_default_status(table)$layout_provenance, "recorded"))
+kept <- command(table, 0L, "keep-mode", mode="records")
+stopifnot(length(layout_default_status(kept)$differs_from_fresh_document) == 0L)
+stopifnot(identical(unlist(layout_default_status(kept)$explicit_layout), "mode"))
 styled <- style_table(table, 0L, "density", density="compact")
 stopifnot(unlist(layout_default_status(styled)$differs_from_fresh_document) == "presentation")
 stopifnot(unlist(layout_default_status(styled)$explicit_presentation) == "density")
