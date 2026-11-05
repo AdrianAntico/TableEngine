@@ -21,6 +21,16 @@ A descendant whose only added paths are this file and an appended `QUALIFICATION
 
 Issue 3 stays open. Do not modify PlotEngine, TextEngine, SupervisedLearningIntelligence, ForecastIntelligence, ReportIntelligence, or Studio while you qualify TableEngine. Do not merge this branch as part of the qualification.
 
+## Candidate after 7ba3342
+
+The candidate section above is the 2.0.0 product measured by `7ba3342`. The engineering after that record changes `src/`, `python/tableengine/`, and `tests/`, so it is a different candidate. Install `6be6862370f47feba506dd8c4264dfbbe386cf20`, tree `75802d31f853a6c03a6d171264be4554c3f76bdb`, or a descendant whose only added paths are this file and an appended `QUALIFICATION.md` section. Record the commit you installed.
+
+The gates in this document are unchanged. Five fresh processes of `checks/test-installed.R` and five fresh processes of `checks/test-installed.py` are still required, on an LF checkout and on a CRLF checkout. One process per line ending does not meet that repetition. Score ordinary presentation and sophisticated authoring separately, from the acceptor's own installed runs. The implementer does not award an 8, a 9, or a 10.
+
+Use the same theme identity: catalog 517,857 bytes, SHA-256 `bc6244635defa88eea3d2211d92e3f1ed13251b6f1ffef61999c389b2d8a45a6`, no CR, and pin 557 bytes, SHA-256 `398cb2ab18e4d23b1b032a3c2758170f4ceeb67f6d4ac4b15b16a41df97104f9`. The integer archive digest remains `afc86eb084903fecfca25b02b7c8783e43f0341d17641ada160658df769bc72a`. `te_native_balance` must report 0 blocks and 0 bytes after the native-balance tests. The columnar boundary tests are part of the installed suite. Closure still reports edit, proposal, commit, preview, save, and reopen separately. Python save is part of that measurement. A screen-reader result has to come from a supported screen reader. WSL with Python older than 3.11 is not a second operating system. If that system is unavailable, say so and leave the portability capability at most 9. Leave Issue 3 open. Do not merge this branch as part of the qualification.
+
+Measurements for this candidate are in the Foundational Excellence 3.0 appendix of `QUALIFICATION.md`.
+
 ## Defined domain
 
 A 10 is reference quality inside this domain:
@@ -224,3 +234,5 @@ Return the commit and tree you installed, the R and Python versions, both checko
 ## Implementer record
 
 Measurements for commit `7ef3f554afbfd09f35990dc022460f507a6ea0ef` are in the Foundational 2.0.0 appendix of `QUALIFICATION.md`. That appendix does not assign a score. An acceptor remeasures against the gates above and scores ordinary presentation and sophisticated authoring separately. A later commit that only adds this handoff and that appendix installs the same product.
+
+Measurements for the engineering after `7ba3342` are in the Foundational Excellence 3.0 appendix of `QUALIFICATION.md`. The installed commit is `6be6862370f47feba506dd8c4264dfbbe386cf20`, tree `75802d31f853a6c03a6d171264be4554c3f76bdb`. That appendix does not assign a score. The gates above are unchanged.
