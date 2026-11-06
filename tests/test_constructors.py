@@ -25,6 +25,10 @@ def test_constructors_are_typed_and_round_trip(tmp_path):
     assert grouped['layout']['headers'][0]['fields']==['region']
     assert grouped['layout']['window']['order']==[{'field':'region','descending':False}]
     group = te.header_group('all','All',[te.header('where','Where',['region','amount'])])
+    by_constructor = te.command(document, expected_revision=0, operation_id='shape-header', header=te.header('where','Where',['region']))
+    assert by_constructor['layout']['headers'] == grouped['layout']['headers']
+    with pytest.raises(te.TableError, match='HEADER_ARGUMENT'):
+        te.command(document, expected_revision=0, operation_id='both-headers', headers=te.header('where','Where',['region']), header=te.header('where','Where',['region']))
     revised = te.command(grouped, expected_revision=grouped['revision'], operation_id='group', headers=group)
     ordered = te.window_spec(sort_key=te.sort_key(['region', 'amount'], descending=[False, True]))
     assert ordered['order'] == [{'field': 'region', 'descending': False}, {'field': 'amount', 'descending': True}]

@@ -46,6 +46,13 @@ def normalize_layout(key, value):
     return copy.deepcopy(value)
 
 
+def _resolve_header(header, headers):
+    """``header`` is the constructor name. ``headers`` remains the stored layout key."""
+    if header is not _MISSING and headers is not _MISSING:
+        raise TableError("HEADER_ARGUMENT")
+    return headers if header is _MISSING else header
+
+
 def collect_layout(changes, **named):
     """Compile explicit layout arguments. ``changes`` remains the persisted operation record."""
     translated = {}
@@ -802,7 +809,7 @@ def _record_supplied(layout, action, keys):
     layout['supplied'] = sorted(have)
     return layout
 
-def command(d, *, expected_revision, operation_id, changes=None, action='set', source=_MISSING, mode=_MISSING, rows=_MISSING, columns=_MISSING, values=_MISSING, filter_spec=_MISSING, detail=_MISSING, controls=_MISSING, branch=_MISSING, parent_field=_MISSING, headers=_MISSING, column_state=_MISSING, window_spec=_MISSING, pinned_rows=_MISSING, table_style=_MISSING, pivot_contract=_MISSING, pivot_view=_MISSING, views=_MISSING):
+def command(d, *, expected_revision, operation_id, changes=None, action='set', source=_MISSING, mode=_MISSING, rows=_MISSING, columns=_MISSING, values=_MISSING, filter_spec=_MISSING, detail=_MISSING, controls=_MISSING, branch=_MISSING, parent_field=_MISSING, headers=_MISSING, column_state=_MISSING, window_spec=_MISSING, pinned_rows=_MISSING, table_style=_MISSING, pivot_contract=_MISSING, pivot_view=_MISSING, views=_MISSING, header=_MISSING):
     """Apply one guarded layout command.
 
     A typed argument uses its constructor name. ``action`` is set, unset, undo, or
@@ -813,6 +820,7 @@ def command(d, *, expected_revision, operation_id, changes=None, action='set', s
     """
     trusted=_take_trust(d)
     if trusted is None: validate(d); trusted=_identity(d)[1]
+    headers=_resolve_header(header, headers)
     changes=collect_layout(changes, source=source, mode=mode, rows=rows, columns=columns, values=values, filter_spec=filter_spec, detail=detail, controls=controls, branch=branch, parent_field=parent_field, headers=headers, column_state=column_state, window_spec=window_spec, pinned_rows=pinned_rows, table_style=table_style, pivot_contract=pivot_contract, pivot_view=pivot_view, views=views)
     if not isinstance(operation_id,str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',operation_id): raise TableError('OPERATION_ID')
     if type(expected_revision)!=int: raise TableError('REVISION_TYPE')

@@ -1,6 +1,6 @@
 """Portable reviewable proposals over the existing guarded command engine."""
 import copy, hashlib
-from .core import validate, command, preview, canonical, TableError, collect_layout, _MISSING, _trust_next
+from .core import validate, command, preview, canonical, TableError, collect_layout, _MISSING, _resolve_header, _trust_next
 
 def _digest(value):
     if isinstance(value, dict) and isinstance(value.get('sources'), list) and 'layout' in value:
@@ -10,7 +10,7 @@ def _digest(value):
         return document_fingerprint(value)
     return hashlib.sha256(canonical(value).encode()).hexdigest()
 
-def propose(document, *, expected_revision, operation_id, changes=None, action='set', source=_MISSING, mode=_MISSING, rows=_MISSING, columns=_MISSING, values=_MISSING, filter_spec=_MISSING, detail=_MISSING, controls=_MISSING, branch=_MISSING, parent_field=_MISSING, headers=_MISSING, column_state=_MISSING, window_spec=_MISSING, pinned_rows=_MISSING, table_style=_MISSING, pivot_contract=_MISSING, pivot_view=_MISSING, views=_MISSING):
+def propose(document, *, expected_revision, operation_id, changes=None, action='set', source=_MISSING, mode=_MISSING, rows=_MISSING, columns=_MISSING, values=_MISSING, filter_spec=_MISSING, detail=_MISSING, controls=_MISSING, branch=_MISSING, parent_field=_MISSING, headers=_MISSING, column_state=_MISSING, window_spec=_MISSING, pinned_rows=_MISSING, table_style=_MISSING, pivot_contract=_MISSING, pivot_view=_MISSING, views=_MISSING, header=_MISSING):
     """Review one layout command before commit. Typed arguments use constructor names.
 
     The stored proposal keeps ``changes`` as the operation record so commit can
@@ -18,6 +18,7 @@ def propose(document, *, expected_revision, operation_id, changes=None, action='
     """
     validate(document)
     if expected_revision != document['revision']:raise TableError('STALE_REVISION')
+    headers=_resolve_header(header, headers)
     changes=collect_layout(changes, source=source, mode=mode, rows=rows, columns=columns, values=values, filter_spec=filter_spec, detail=detail, controls=controls, branch=branch, parent_field=parent_field, headers=headers, column_state=column_state, window_spec=window_spec, pinned_rows=pinned_rows, table_style=table_style, pivot_contract=pivot_contract, pivot_view=pivot_view, views=views)
     request=dict(expected_revision=expected_revision,operation_id=operation_id,changes=copy.deepcopy(changes),action=action)
     _trust_next(document)

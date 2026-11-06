@@ -11,8 +11,10 @@ import hashlib
 import html
 import io
 import json
+import math
 import os
 import re
+import struct
 import tempfile
 from datetime import date, datetime
 from pathlib import Path
@@ -104,6 +106,7 @@ def theme_names():
 
 
 def table_defaults():
+    """Administrative defaults. Scientific decisions are listed and never inferred."""
     _catalog()
     pin = _pin()
     return {
@@ -178,6 +181,7 @@ def _weight(value):
 
 
 def TitleStyle(text=_UNSET, subtext=_UNSET, fontSize=_UNSET, fontFamily=_UNSET, fontWeight=_UNSET, color=_UNSET, backgroundColor=_UNSET):
+    """Title and subtitle text, type, and color."""
     if fontSize is not _UNSET:
         fontSize = _font_size(fontSize, 12, 48)
     if color is not _UNSET:
@@ -195,6 +199,7 @@ def TitleStyle(text=_UNSET, subtext=_UNSET, fontSize=_UNSET, fontFamily=_UNSET, 
 
 
 def TextStyle(fontFamily=_UNSET, fontSize=_UNSET, color=_UNSET):
+    """Body text family, size, and color."""
     if fontSize is not _UNSET:
         fontSize = _font_size(fontSize, 10, 32)
     if color is not _UNSET:
@@ -332,6 +337,7 @@ def _threshold(comparison, value):
 
 
 def ColumnStyle(column, digits=_UNSET, percent=_UNSET, scientific=_UNSET, date=_UNSET, grouping=_UNSET, width=_UNSET, align=_UNSET, header=_UNSET, fontFamily=_UNSET, fontSize=_UNSET, color=_UNSET, currency=_UNSET, group=_UNSET):
+    """Column header, alignment, width, and explicit numeric format."""
     targets = _target_names(column)
     mapped = {}
     if digits is not _UNSET:
@@ -402,6 +408,7 @@ def HeaderPath(column, level):
 
 
 def HeaderStyle(column=_UNSET, fill=_UNSET, color=_UNSET, fontSize=_UNSET, fontWeight=_UNSET, align=_UNSET):
+    """Header fill, type, and alignment. An omitted column styles every header."""
     targets = ["*"] if column is _UNSET or column is None else _target_names(column)
     mapped = {}
     if fill is not _UNSET:
@@ -449,6 +456,7 @@ def _pair_values(count, value, validate):
 
 
 def CellStyle(row, column, fill=_UNSET, color=_UNSET, note=_UNSET):
+    """One cell's fill, color, or note. ``row`` is 1-based."""
     rows = _row_index(row)
     cols = _target_names(column)
     if len(rows) > 1 and len(cols) > 1 and len(rows) != len(cols):
@@ -493,6 +501,7 @@ def CellStyle(row, column, fill=_UNSET, color=_UNSET, note=_UNSET):
 
 
 def ConditionalStyle(column, comparison, value, fill=_UNSET, color=_UNSET, clear=False):
+    """Mark cells by an explicit comparison. The comparison does not infer a threshold."""
     targets = _target_names(column)
     if not isinstance(comparison, str) or comparison.lower() in _FORBIDDEN:
         raise TableError("CONDITIONAL_AUTHORITY")
@@ -632,6 +641,7 @@ def AnnotationStyle(text, column=_UNSET):
 
 
 def UncertaintyStyle(estimate, lower, upper, digits=_UNSET):
+    """Show one supplied interval beside its estimate. Bounds are not inferred."""
     for name in (estimate, lower, upper):
         if not isinstance(name, str) or not name:
             raise TableError("UNCERTAINTY_COLUMN")
@@ -641,12 +651,14 @@ def UncertaintyStyle(estimate, lower, upper, digits=_UNSET):
 
 
 def HierarchyStyle(column):
+    """Indent rows by a supplied depth column."""
     if not isinstance(column, str) or not column:
         raise TableError("HIERARCHY_COLUMN")
     return _style("HierarchyStyle", (("column", column),))
 
 
 def Authoring(id, key, grain, lineage, qualifications, coverage="complete", field=None, document_id="table"):
+    """Governed document stored beside the table. It does not choose aggregates."""
     if not all(isinstance(item, str) and item for item in (id, key, document_id)):
         raise TableError("AUTHORING_REQUIRED")
     return {
@@ -756,6 +768,7 @@ def theme_tokens(name="nocturne"):
 
 
 def Theme(name="nocturne", extends=_UNSET, TitleStyle=_UNSET, TextStyle=_UNSET, ColumnStyle=_UNSET, HeaderStyle=_UNSET):
+    """One pinned theme, or a derived theme that copies its parent's tokens."""
     if isinstance(name, dict) and name.get("constructor") == "Theme":
         if any(item is not _UNSET for item in (extends, TitleStyle, TextStyle, ColumnStyle, HeaderStyle)):
             raise TableError("THEME_PARENT")
@@ -821,6 +834,11 @@ def _python_value(value, kind):
     if kind == "logical":
         return bool(value)
     if kind == "integer":
+        if isinstance(value, bool):
+            raise TableError("INTEGER_RANGE")
+        if isinstance(value, float):
+            if not math.isfinite(value) or not value.is_integer():
+                raise TableError("INTEGER_RANGE")
         return int(value)
     if kind == "number":
         if isinstance(value, float) and value != value or value in (float("inf"), float("-inf")):
@@ -830,7 +848,7 @@ def _python_value(value, kind):
         return value.isoformat() if hasattr(value, "isoformat") else str(value)
     if kind == "datetime":
         if isinstance(value, datetime):
-            return value.astimezone().isoformat()
+            return value.isoformat()
         return str(value)
     return str(value)
 
@@ -1043,9 +1061,107 @@ def _authoring_document(frame, authoring):
     return document([source], id=supplied["document_id"])
 
 
+def _same_double(text, value):
+    try:
+        parsed = float(text)
+    except ValueError:
+        return False
+    return struct.pack("<d", parsed) == struct.pack("<d", value)
+
+
+def _number_token(value):
+    if value != value or value in (float("inf"), float("-inf")):
+        raise TableError("NONFINITE")
+    if value == 0.0 and math.copysign(1.0, value) < 0:
+        return "-0.0"
+    short = format(value, ".15g")
+    if _same_double(short, value):
+        return short
+    exact = format(value, ".17g")
+    if not _same_double(exact, value):
+        raise TableError("NONFINITE")
+    return exact
+
+
+def _integer_token(value):
+    if abs(value) <= 2**53 and int(float(value)) == value:
+        return str(value)
+    return json.dumps(str(value), ensure_ascii=False)
+
+
+def _canonical_dumps(value):
+    """Canonical JSON. Finite floats use the R token. Integers above 2**53 are quoted decimals."""
+    if value is None:
+        return "null"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, int):
+        return _integer_token(value)
+    if isinstance(value, float):
+        return _number_token(value)
+    if isinstance(value, str):
+        return json.dumps(value, ensure_ascii=False)
+    if isinstance(value, (list, tuple)):
+        return "[" + ",".join(_canonical_dumps(item) for item in value) + "]"
+    if isinstance(value, dict):
+        return "{" + ",".join(
+            json.dumps(key, ensure_ascii=False) + ":" + _canonical_dumps(value[key]) for key in sorted(value)
+        ) + "}"
+    raise TableError("TABLE_JSON")
+
+
+_INTEGER_TEXT = re.compile(r"^-?(?:0|[1-9][0-9]*)$")
+
+
+def _restore_number(value):
+    if value is None:
+        return None
+    if isinstance(value, bool) or isinstance(value, str):
+        raise TableError("NONFINITE")
+    if isinstance(value, int):
+        # A whole-number token is still binary64 when the integer is exact.
+        if int(float(value)) != value:
+            raise TableError("NONFINITE")
+        return float(value)
+    if isinstance(value, float):
+        if not math.isfinite(value):
+            raise TableError("NONFINITE")
+        return value
+    raise TableError("NONFINITE")
+
+
+def _restore_integer(value):
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        raise TableError("INTEGER_RANGE")
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        if not math.isfinite(value) or not value.is_integer() or abs(value) > 2**53:
+            raise TableError("INTEGER_RANGE")
+        return int(value)
+    if isinstance(value, str) and _INTEGER_TEXT.fullmatch(value):
+        return int(value)
+    raise TableError("INTEGER_RANGE")
+
+
+def _restore_columns(columns, types):
+    restored = {}
+    for name, values in columns.items():
+        kind = types.get(name)
+        if kind == "number":
+            restored[name] = [_restore_number(value) for value in values]
+        elif kind == "integer":
+            restored[name] = [_restore_integer(value) for value in values]
+        else:
+            restored[name] = values
+    return restored
+
+
 def _digest(columns, order, suppressed, types):
     payload = {"columns": columns, "order": order, "suppressed": suppressed, "types": types}
-    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    encoded = _canonical_dumps(payload)
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
@@ -1097,6 +1213,7 @@ def _footnotes_from(style):
 
 
 def Table(data, Theme="nocturne", title=None, subtitle=None, caption=None, density="comfortable", footnotes=None, TitleStyle=_UNSET, TextStyle=_UNSET, ColumnStyle=_UNSET, HeaderPath=_UNSET, HeaderStyle=_UNSET, CellStyle=_UNSET, ConditionalStyle=_UNSET, FootnoteStyle=_UNSET, AnnotationStyle=_UNSET, UncertaintyStyle=_UNSET, HierarchyStyle=_UNSET, Authoring=None):
+    """Admit a Polars frame or column dict. Omitted style arguments inherit; None clears."""
     if density not in ("comfortable", "compact"):
         raise TableError("DENSITY")
     if footnotes is not None and FootnoteStyle is not _UNSET:
@@ -1122,6 +1239,7 @@ def Table(data, Theme="nocturne", title=None, subtitle=None, caption=None, densi
 
 
 def Update(table, data=_UNSET, Theme=_UNSET, title=_UNSET, subtitle=_UNSET, caption=_UNSET, density=_UNSET, TitleStyle=_UNSET, TextStyle=_UNSET, ColumnStyle=_UNSET, HeaderPath=_UNSET, HeaderStyle=_UNSET, CellStyle=_UNSET, ConditionalStyle=_UNSET, FootnoteStyle=_UNSET, AnnotationStyle=_UNSET, UncertaintyStyle=_UNSET, HierarchyStyle=_UNSET):
+    """Change presentation or replace the admitted frame. A style-only change keeps the values digest."""
     if not isinstance(table, dict) or table.get("constructor") != "Table":
         raise TableError("UPDATE_OBJECT")
     presentation = json.loads(json.dumps(table["presentation"]))
@@ -1173,12 +1291,14 @@ def Update(table, data=_UNSET, Theme=_UNSET, title=_UNSET, subtitle=_UNSET, capt
 
 
 def authoring_document(table):
+    """Return the governed document stored on the table."""
     if not isinstance(table, dict) or table.get("authoring") is None:
         raise TableError("AUTHORING_REQUIRED")
     return table["authoring"]
 
 
 def replace_authoring(table, authored):
+    """Replace the governed document after validation. The document id must stay the same."""
     if not isinstance(table, dict) or table.get("constructor") != "Table":
         raise TableError("UPDATE_OBJECT")
     validate(authored)
@@ -1259,6 +1379,7 @@ def _resolved_tokens(presentation):
 
 
 def Inspect(table):
+    """Row count, column names, theme, and whether a title and footnotes are present."""
     if not isinstance(table, dict) or table.get("constructor") != "Table":
         raise TableError("UPDATE_OBJECT")
     tokens = _resolved_tokens(table["presentation"])
@@ -1314,6 +1435,23 @@ def _group_digits(text):
 
 
 def _display_number(value, style):
+    if isinstance(value, int) and not isinstance(value, bool) and abs(value) > 2**53:
+        if style.get("percent") is True or style.get("scientific") is True:
+            raise TableError("INTEGER_RANGE")
+        digits = style.get("digits")
+        if style.get("currency") and digits is None:
+            digits = table_defaults()["currency_digits"]
+        text = str(value)
+        if digits:
+            text = f"{text}.{'0' * int(digits)}"
+        if style.get("grouping") is True and style.get("scientific") is not True:
+            text = _group_digits(text)
+        currency = style.get("currency")
+        if currency:
+            sign = "-" if text.startswith("-") else ""
+            body = text[1:] if sign else text
+            text = f"{sign}{_CURRENCY[currency]}{body}"
+        return text
     digits = style.get("digits")
     if style.get("currency") and digits is None:
         digits = table_defaults()["currency_digits"]
@@ -2025,7 +2163,7 @@ def _canonical(table):
         "types": table["types"],
         "version": "1",
     }
-    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    return _canonical_dumps(payload)
 
 
 def _atomic_write(path, payload):
@@ -2051,8 +2189,9 @@ def _atomic_write(path, payload):
 
 
 def Save(table, path):
+    """Write canonical JSON for a table or a theme. Finite numbers and large integers stay exact."""
     if isinstance(table, dict) and table.get("constructor") == "Theme":
-        payload = json.dumps({"contract": "tableengine.theme", "extends": table["extends"], "name": table["name"], "styles": table["styles"], "version": "1"}, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        payload = _canonical_dumps({"contract": "tableengine.theme", "extends": table["extends"], "name": table["name"], "styles": table["styles"], "version": "1"})
         return _atomic_write(path, payload)
     if not isinstance(table, dict) or table.get("constructor") != "Table":
         raise TableError("UPDATE_OBJECT")
@@ -2060,6 +2199,7 @@ def Save(table, path):
 
 
 def Open(path):
+    """Read a table or theme written by Save. Binary64 values and exact integers are restored."""
     file = Path(path)
     try:
         parsed = json.loads(file.read_text(encoding="utf-8"))
@@ -2076,7 +2216,7 @@ def Open(path):
         "constructor": "Table",
         "contract": "tableengine.table",
         "version": "1",
-        "columns": {name: parsed["columns"][name] for name in order},
+        "columns": _restore_columns({name: parsed["columns"][name] for name in order}, parsed["types"]),
         "order": order,
         "types": parsed["types"],
         "suppressed": parsed.get("suppressed") or {},
@@ -2091,6 +2231,7 @@ def Open(path):
 
 
 def Export(table, path, format="html"):
+    """Write the rendered HTML or a CSV of the admitted cells."""
     if format == "html":
         return _atomic_write(path, Render(table))
     if format != "csv":
@@ -2118,6 +2259,7 @@ def Export(table, path, format="html"):
 
 
 def values_digest(table):
+    """SHA-256 of the admitted values. Presentation changes do not change it."""
     return table["values_digest"]
 
 

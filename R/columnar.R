@@ -91,9 +91,47 @@
   paste0(sign, acc, frac)
 }
 
+.te_time_text <- function(column) {
+  zone <- attr(column, "tzone")
+  if (is.null(zone) || !length(zone) || !any(nzchar(zone))) zone <- "UTC" else zone <- zone[[1L]]
+  format(column, "%Y-%m-%dT%H:%M:%OS6%z", tz=zone)
+}
+
+.te_exact_decimals <- function(value, style) {
+  n <- length(value)
+  if (!n) return(character())
+  missing <- is.na(value)
+  ok <- !missing
+  unsafe <- rep(FALSE, n)
+  if (any(ok)) {
+    text <- value[ok]
+    if (!all(grepl("^-?(0|[1-9][0-9]*)$", text))) stop("INTEGER_RANGE", call.=FALSE)
+    num <- suppressWarnings(as.numeric(text))
+    exact <- !is.na(num) & abs(num) <= 2^53 & sprintf("%.0f", num) == text
+    unsafe[ok] <- !exact
+  }
+  if ((isTRUE(style$percent) || isTRUE(style$scientific)) && any(unsafe)) stop("INTEGER_RANGE", call.=FALSE)
+  if ((isTRUE(style$percent) || isTRUE(style$scientific)) && !any(unsafe)) return(.te_numbers(suppressWarnings(as.numeric(value)), style))
+  digits <- style$digits
+  if (!is.null(style$currency) && is.null(digits)) digits <- 2L
+  text <- value
+  if (!is.null(digits) && as.integer(digits) > 0L && any(ok)) text[ok] <- paste0(value[ok], ".", strrep("0", as.integer(digits)))
+  text[missing] <- NA_character_
+  if (isTRUE(style$grouping) && !isTRUE(style$scientific) && any(ok)) text[ok] <- .te_group_vec(text[ok])
+  if (!is.null(style$currency) && any(ok)) {
+    symbol <- .te_currency[[style$currency]]
+    piece <- text[ok]
+    sign <- startsWith(piece, "-")
+    body <- ifelse(sign, substring(piece, 2L), piece)
+    text[ok] <- paste0(ifelse(sign, "-", ""), symbol, body)
+  }
+  text
+}
+
 .te_numbers <- function(value, style) {
   n <- length(value)
   if (!n) return(character())
+  if (is.character(value)) return(.te_exact_decimals(value, style))
   digits <- style$digits
   if (!is.null(style$currency) && is.null(digits)) digits <- 2L
   missing <- is.na(value)
@@ -163,7 +201,7 @@
 .te_native_atom <- function(column) {
   if (inherits(column, "integer64")) return(as.character(column))
   if (inherits(column, "Date")) return(format(column, "%Y-%m-%d"))
-  if (inherits(column, "POSIXct")) return(format(column, "%Y-%m-%dT%H:%M:%S", tz="UTC"))
+  if (inherits(column, "POSIXct")) return(.te_time_text(column))
   if (is.logical(column) || is.integer(column) || is.numeric(column) || is.character(column)) return(column)
   as.character(column)
 }
@@ -178,8 +216,20 @@
   }
   missing <- vapply(values, is.null, logical(1))
   if (identical(type, "integer")) {
-    out <- rep(NA_integer_, n)
-    if (any(!missing)) out[!missing] <- as.integer(unlist(values[!missing], use.names=FALSE))
+    present <- values[!missing]
+    if (!length(present) || all(vapply(present, is.integer, logical(1)))) {
+      out <- rep(NA_integer_, n)
+      if (length(present)) out[!missing] <- unlist(present, use.names=FALSE)
+    } else {
+      out <- rep(NA_character_, n)
+      for (i in which(!missing)) {
+        value <- values[[i]]
+        if (is.integer(value)) out[[i]] <- as.character(value)
+        else if (is.character(value)) out[[i]] <- value
+        else if (is.numeric(value) && is.finite(value) && value == round(value) && abs(value) <= 2^53) out[[i]] <- sprintf("%.0f", value)
+        else stop("INTEGER_RANGE", call.=FALSE)
+      }
+    }
   } else if (identical(type, "number")) {
     out <- rep(NA_real_, n)
     if (any(!missing)) out[!missing] <- as.numeric(unlist(values[!missing], use.names=FALSE))

@@ -458,6 +458,67 @@ def test_admitted_table_ignores_caller_mutation(tmp_path):
     assert te.Render(te.Open(tmp_path / "typed.json")) == typed_html
 
 
+def test_binary64_identity_and_integer_range(tmp_path):
+    import struct
+
+    amount = pl.Series("amount", [0, 1.2, 1e-7, 1e-4, 1e12, -1000000.25, None], dtype=pl.Float64)
+    locked = te.Table(pl.DataFrame({"amount": amount}))
+    assert te.values_digest(locked) == "08054bbea0875bbc86c1c36e7dd2ded455d6d048074d01fb342254a82a65650b"
+    neighbor = 1 + 2**-52
+    near = 0.1 + 0.2
+    wide = float(2**53)
+    wider = float(2**53 + 2)
+    assert te.values_digest(te.Table(pl.DataFrame({"amount": pl.Series([1.0], dtype=pl.Float64)}))) != te.values_digest(
+        te.Table(pl.DataFrame({"amount": pl.Series([neighbor], dtype=pl.Float64)}))
+    )
+    assert te.values_digest(te.Table(pl.DataFrame({"amount": pl.Series([near], dtype=pl.Float64)}))) != te.values_digest(
+        te.Table(pl.DataFrame({"amount": pl.Series([0.3], dtype=pl.Float64)}))
+    )
+    assert te.values_digest(te.Table(pl.DataFrame({"amount": pl.Series([wide], dtype=pl.Float64)}))) != te.values_digest(
+        te.Table(pl.DataFrame({"amount": pl.Series([wider], dtype=pl.Float64)}))
+    )
+    frame = pl.DataFrame({
+        "amount": pl.Series([1.0, neighbor, near, 0.3, wide, wider, -0.0], dtype=pl.Float64),
+    })
+    table = te.Table(frame)
+    path = tmp_path / "doubles.json"
+    te.Save(table, path)
+    raw = path.read_text(encoding="utf-8")
+    assert "1.0000000000000002" in raw and "-0.0" in raw
+    opened = te.Open(path)
+    pairs = list(zip(table["columns"]["amount"], opened["columns"]["amount"]))
+    assert all(struct.pack("<d", left) == struct.pack("<d", right) for left, right in pairs)
+    assert te.values_digest(opened) == te.values_digest(table)
+    huge = te.Table(pl.DataFrame({"n": [1, 2**53 + 1, -(2**63)]}))
+    assert huge["columns"]["n"][1] == 2**53 + 1
+    te.Save(huge, tmp_path / "ints.json")
+    text = (tmp_path / "ints.json").read_text(encoding="utf-8")
+    assert '"9007199254740993"' in text and '"-9223372036854775808"' in text
+    restored = te.Open(tmp_path / "ints.json")
+    assert restored["columns"]["n"] == [1, 2**53 + 1, -(2**63)]
+    assert "9007199254740993" in te.Render(huge)
+    with pytest.raises(te.TableError, match="INTEGER_RANGE"):
+        te.Render(te.Update(huge, ColumnStyle=te.ColumnStyle("n", percent=True)))
+
+
+def test_timestamps_keep_fractions_and_offsets(tmp_path):
+    import datetime as dt
+
+    early = dt.datetime(2020, 1, 1, 0, 0, 0, 1000, tzinfo=dt.timezone.utc)
+    later = dt.datetime(2020, 1, 1, 0, 0, 0, 2000, tzinfo=dt.timezone.utc)
+    table = te.Table(pl.DataFrame({"when": [early, later]}))
+    assert table["columns"]["when"][0] != table["columns"]["when"][1]
+    assert "T00:00:00.001000+00:00" in table["columns"]["when"][0]
+    assert "-07:00" not in table["columns"]["when"][0]
+    naive = te.Table(pl.DataFrame({"when": [dt.datetime(2024, 1, 2, 3, 4, 5)]}))
+    assert naive["columns"]["when"][0] == "2024-01-02T03:04:05"
+    te.Save(table, tmp_path / "when.json")
+    opened = te.Open(tmp_path / "when.json")
+    assert opened["columns"]["when"] == table["columns"]["when"]
+    assert table["columns"]["when"][0] in te.Render(table)
+    assert te.values_digest(te.Table(pl.DataFrame({"when": [early]}))) != te.values_digest(te.Table(pl.DataFrame({"when": [later]})))
+
+
 def test_native_snapshot_and_portable_body_render_the_same_text(tmp_path):
     import numpy as np
 

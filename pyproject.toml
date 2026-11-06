@@ -6,7 +6,7 @@ name = "tableengine"
 version = "2.0.0"
 description = "Portable table semantics and guarded authoring"
 requires-python = ">=3.11"
-dependencies = ["polars>=1", "jsonschema>=4"]
+dependencies = ["polars>=1", "jsonschema>=4", "pyarrow>=14"]
 [tool.setuptools.packages.find]
 where = ["python"]
 [tool.setuptools.package-data]

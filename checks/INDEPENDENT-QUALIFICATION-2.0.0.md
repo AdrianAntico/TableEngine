@@ -42,7 +42,7 @@ R CMD INSTALL --no-multiarch --library=<fresh-R-library> <checkout>
 Rscript <checkout>/checks/test-installed.R <checkout> <fresh-R-library>
 ```
 
-The Python target must already satisfy Polars and jsonschema. `Table()` and `WindowSource` export the frame through Arrow, so PyArrow has to import in that environment. That requirement belongs to the Arrow export, not to a new public argument.
+The Python target must satisfy the declared dependencies: Polars, jsonschema, and PyArrow >=14. `Table()` and `WindowSource` import PyArrow when they copy the admitted frame. PyArrow is not a new public argument. A fresh install that includes the declared dependencies must be able to construct `Table()`.
 
 `checks/test-installed.R` prepends the library, checks that the loaded package lives there, sets `TI_CORPUS` to `<checkout>/fixtures`, and runs testthat with `stop_on_failure` and `stop_on_warning`.
 
@@ -103,6 +103,14 @@ Recompute these digests in both languages from the install:
 | Doubles `0, 1.2, 1e-7, 1e-4, 1e12, -1000000.25, NA` | `08054bbea0875bbc86c1c36e7dd2ded455d6d048074d01fb342254a82a65650b` |
 
 A style-only `Update` keeps `values_digest`. `Update(data=)` recomputes it. A theme change keeps it and keeps the authoring document's `portable_digest`.
+
+Supported binary64 values survive `Save` / `Open` in both languages, including negative zero as the JSON token `-0.0`. Values that differ, including `1` and `1 + 2^-52`, keep different digests. The locked double digest above stays on the historical short tokens when those tokens already round-trip. An integer that fits in binary64 and is at most `2^53` in absolute value is a JSON number. A larger integer, including `2^53 + 1` and signed 64-bit extremes, is an exact decimal string. Opening that string restores an R character decimal or a Python `int`. It is not converted to a double. Percent and scientific formats on an integer that is not an exact binary64 at most `2^53` raise `INTEGER_RANGE`.
+
+Datetimes keep fractional seconds. An R POSIXct value keeps the column timezone. A Python datetime is formatted with `isoformat()` and is not converted to the local zone. Two values a millisecond apart stay distinct through admission, `values_digest`, `Save` / `Open`, and render.
+
+`header=` is the constructor name on `command` and `propose`. `headers=` remains accepted and is still the stored layout key. Passing both raises `HEADER_ARGUMENT`.
+
+On Windows, replacing a destination that another handle has open raises `SAVE_REPLACE`, leaves the original bytes, and creates no `.te-backup-` file. On other systems, `rename` replaces the directory entry while an open descriptor still reads the old inode: the replacement succeeds, the path has the new bytes, and there is still no backup. The native Windows call remains `MoveFileExW` with `MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH`.
 
 Known cross-language HTML differences, which the suites already allow: R does not escape an apostrophe, and Python's HTML escape does. An R equality comparison uses `identical`, so `1L` and `1.0` are not equal. Do not "fix" either by making the languages look the same.
 

@@ -83,7 +83,158 @@ table_defaults <- function() {
   }
   x
 }
-.te_json <- function(x) as.character(jsonlite::toJSON(.te_sort(x), auto_unbox=TRUE, null="null", na="null", digits=NA))
+# Historical jsonlite digits=NA stays when it round-trips. Otherwise the token
+# is the shortest round-trip form. Negative zero is -0.0 so Open keeps the sign.
+.te_number_tokens <- function(values) {
+  if (any(is.nan(values)) || any(!is.na(values) & !is.finite(values))) stop("NONFINITE", call.=FALSE)
+  short <- sprintf("%.15g", values)
+  negzero <- !is.na(values) & values == 0 & (1 / values) < 0
+  if (any(negzero)) short[negzero] <- "-0.0"
+  parsed <- suppressWarnings(as.numeric(short))
+  sign_bad <- !is.na(values) & values == 0 & !is.na(parsed) & sign(1 / parsed) != sign(1 / values)
+  value_bad <- !is.na(values) & (is.na(parsed) | parsed != values)
+  bad <- sign_bad | value_bad
+  bad[is.na(bad)] <- FALSE
+  if (any(bad)) short[bad] <- sprintf("%.17g", values[bad])
+  short[is.na(values)] <- "null"
+  short
+}
+.te_json_array <- function(tokens) structure(paste0("[", paste(tokens, collapse=","), "]"), class="json")
+.te_number_json <- function(values) {
+  n <- length(values)
+  if (!n) return(.te_json_array(character()))
+  missing <- vapply(values, is.null, logical(1))
+  nums <- rep(NA_real_, n)
+  if (any(!missing)) {
+    present <- values[!missing]
+    if (any(vapply(present, function(value) is.logical(value) || !is.numeric(value), logical(1)))) stop("NONFINITE", call.=FALSE)
+    got <- as.numeric(unlist(present, use.names=FALSE))
+    if (any(!is.finite(got))) stop("NONFINITE", call.=FALSE)
+    nums[!missing] <- got
+  }
+  .te_json_array(.te_number_tokens(nums))
+}
+.te_integer_tokens <- function(text) {
+  if (!length(text)) return(character())
+  if (!all(grepl("^-?(0|[1-9][0-9]*)$", text))) stop("INTEGER_RANGE", call.=FALSE)
+  num <- suppressWarnings(as.numeric(text))
+  unquoted <- !is.na(num) & is.finite(num) & abs(num) <= 2^53 & sprintf("%.0f", num) == text
+  out <- text
+  if (any(!unquoted)) out[!unquoted] <- paste0("\"", text[!unquoted], "\"")
+  out
+}
+.te_integer_needs_tokens <- function(values) {
+  any(vapply(values, function(value) {
+    if (is.null(value) || is.integer(value)) return(FALSE)
+    TRUE
+  }, logical(1)))
+}
+.te_integer_json <- function(values) {
+  n <- length(values)
+  tokens <- rep("null", n)
+  present <- which(!vapply(values, is.null, logical(1)))
+  if (length(present)) {
+    text <- character(length(present))
+    for (j in seq_along(present)) {
+      value <- values[[present[[j]]]]
+      if (is.integer(value)) text[[j]] <- as.character(value)
+      else if (is.numeric(value)) {
+        if (!is.finite(value) || value != round(value) || abs(value) > 2^53) stop("INTEGER_RANGE", call.=FALSE)
+        text[[j]] <- sprintf("%.0f", value)
+      } else if (is.character(value)) text[[j]] <- value
+      else stop("INTEGER_RANGE", call.=FALSE)
+    }
+    tokens[present] <- .te_integer_tokens(text)
+  }
+  .te_json_array(tokens)
+}
+.te_integer64_cells <- function(column) {
+  text <- as.character(column)
+  missing <- is.na(column)
+  n <- length(column)
+  if (!any(!missing)) return(rep(list(NULL), n))
+  present <- text[!missing]
+  num <- suppressWarnings(as.numeric(present))
+  fits <- !is.na(num) & abs(num) <= .Machine$integer.max & sprintf("%.0f", num) == present
+  if (all(fits)) {
+    out <- rep(NA_integer_, n)
+    out[!missing] <- as.integer(present)
+    return(.te_nulls(as.list(out), missing))
+  }
+  out <- vector("list", n)
+  at <- which(!missing)
+  for (j in seq_along(at)) {
+    if (fits[[j]]) out[[at[[j]]]] <- as.integer(present[[j]]) else out[[at[[j]]]] <- present[[j]]
+  }
+  out
+}
+.te_encoded_column <- function(values, type) {
+  if (identical(type, "number")) return(.te_number_json(values))
+  if (identical(type, "integer") && .te_integer_needs_tokens(values)) return(.te_integer_json(values))
+  NULL
+}
+.te_portable_columns <- function(columns, types) {
+  out <- columns
+  for (name in names(columns)) {
+    encoded <- .te_encoded_column(columns[[name]], types[[name]])
+    if (!is.null(encoded)) out[[name]] <- encoded
+  }
+  out
+}
+.te_restore_numbers <- function(values) {
+  n <- length(values)
+  if (!n) return(list())
+  missing <- vapply(values, is.null, logical(1))
+  nums <- rep(NA_real_, n)
+  if (any(!missing)) {
+    present <- values[!missing]
+    if (any(vapply(present, function(value) is.logical(value) || is.character(value) || !is.numeric(value), logical(1)))) stop("NONFINITE", call.=FALSE)
+    got <- as.numeric(unlist(present, use.names=FALSE))
+    if (any(!is.finite(got))) stop("NONFINITE", call.=FALSE)
+    wide <- vapply(present, function(value) is.integer(value) && abs(value) > 2^53, logical(1))
+    if (any(wide)) stop("NONFINITE", call.=FALSE)
+    nums[!missing] <- got
+  }
+  .te_nulls(as.list(nums), missing)
+}
+.te_restore_integers <- function(values) {
+  n <- length(values)
+  if (!n) return(list())
+  missing <- vapply(values, is.null, logical(1))
+  if (all(missing)) return(rep(list(NULL), n))
+  present <- values[!missing]
+  if (all(vapply(present, is.integer, logical(1)))) {
+    out <- rep(NA_integer_, n)
+    out[!missing] <- unlist(present, use.names=FALSE)
+    return(.te_nulls(as.list(out), missing))
+  }
+  out <- vector("list", n)
+  for (i in seq_len(n)) {
+    value <- values[[i]]
+    if (is.null(value)) next
+    if (is.logical(value)) stop("INTEGER_RANGE", call.=FALSE)
+    if (is.integer(value)) {
+      out[[i]] <- value
+    } else if (is.character(value)) {
+      if (!grepl("^-?(0|[1-9][0-9]*)$", value)) stop("INTEGER_RANGE", call.=FALSE)
+      num <- suppressWarnings(as.numeric(value))
+      if (!is.na(num) && abs(num) <= .Machine$integer.max && sprintf("%.0f", num) == value) out[[i]] <- as.integer(value) else out[[i]] <- value
+    } else if (is.numeric(value)) {
+      if (!is.finite(value) || value != round(value) || abs(value) > 2^53) stop("INTEGER_RANGE", call.=FALSE)
+      if (abs(value) <= .Machine$integer.max) out[[i]] <- as.integer(value) else out[[i]] <- sprintf("%.0f", value)
+    } else stop("INTEGER_RANGE", call.=FALSE)
+  }
+  out
+}
+.te_restore_columns <- function(columns, types) {
+  for (name in names(columns)) {
+    type <- types[[name]]
+    if (identical(type, "number")) columns[[name]] <- .te_restore_numbers(columns[[name]])
+    else if (identical(type, "integer")) columns[[name]] <- .te_restore_integers(columns[[name]])
+  }
+  columns
+}
+.te_json <- function(x) as.character(jsonlite::toJSON(.te_sort(x), auto_unbox=TRUE, null="null", na="null", digits=NA, json_verbatim=TRUE))
 .te_empty <- function() setNames(list(), character())
 .te_put <- function(object, key, value) {
   object[key] <- list(value)
@@ -630,7 +781,7 @@ Theme <- function(name="nocturne", extends=.te_unset, TitleStyle=.te_unset, Text
   frame
 }
 .te_kind <- function(column) {
-  if (inherits(column, "integer64")) return("character")
+  if (inherits(column, "integer64")) return("integer")
   if (inherits(column, "Date")) return("date")
   if (inherits(column, "POSIXct")) return("datetime")
   if (is.logical(column)) return("logical")
@@ -643,9 +794,9 @@ Theme <- function(name="nocturne", extends=.te_unset, TitleStyle=.te_unset, Text
   out
 }
 .te_values <- function(column) {
-  if (inherits(column, "integer64")) return(.te_nulls(as.list(as.character(column)), is.na(column)))
+  if (inherits(column, "integer64")) return(.te_integer64_cells(column))
   if (inherits(column, "Date")) return(.te_nulls(as.list(format(column, "%Y-%m-%d")), is.na(column)))
-  if (inherits(column, "POSIXct")) return(.te_nulls(as.list(format(column, "%Y-%m-%dT%H:%M:%S", tz="UTC")), is.na(column)))
+  if (inherits(column, "POSIXct")) return(.te_nulls(as.list(.te_time_text(column)), is.na(column)))
   if (is.logical(column)) return(.te_nulls(as.list(column), is.na(column)))
   if (is.integer(column)) return(.te_nulls(as.list(column), is.na(column)))
   if (is.numeric(column)) {
@@ -794,7 +945,10 @@ Theme <- function(name="nocturne", extends=.te_unset, TitleStyle=.te_unset, Text
   I(out)
 }
 .te_digest <- function(columns, order, suppressed, types) {
-  encoded <- setNames(lapply(names(columns), function(name) .te_digest_column(columns[[name]], types[[name]])), names(columns))
+  encoded <- setNames(lapply(names(columns), function(name) {
+    special <- .te_encoded_column(columns[[name]], types[[name]])
+    if (!is.null(special)) special else .te_digest_column(columns[[name]], types[[name]])
+  }), names(columns))
   payload <- list(columns=encoded, order=as.list(order), suppressed=if (length(suppressed)) suppressed else .te_empty(), types=types)
   digest::digest(charToRaw(enc2utf8(.te_json(payload))), algo="sha256", serialize=FALSE)
 }
@@ -1209,7 +1363,7 @@ Render <- function(table) {
   paste0("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>", .te_escape(caption), "</title>\n<style>", .te_css(tokens, presentation$density), "</style>\n</head>\n<body>\n<main class=\"te-wrap\" data-theme=\"", .te_escape(tokens$name), "\" data-design-commit=\"", tokens$design_commit, "\">\n", title_html, subtitle_html, annotations, "\n<div class=\"te-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"", .te_escape(caption), "\">\n<table class=\"te-table\">\n<caption>", .te_escape(caption), "</caption>\n", head_html, "\n<tbody>", body_html, "</tbody>\n</table>\n</div>\n", footnote_html, "\n</main>\n<script>\ndocument.addEventListener('keydown', function (event) {\n  var keys = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'];\n  if (keys.indexOf(event.key) < 0) return;\n  var cell = document.activeElement;\n  var grid = document.querySelector('.te-table');\n  if (!grid) return;\n  if (!cell || (cell.tagName !== 'TD' && cell.tagName !== 'TH')) {\n    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {\n      var enter = grid.querySelector('th,td');\n      if (enter) { enter.tabIndex = 0; enter.focus(); event.preventDefault(); }\n    }\n    return;\n  }\n  function rowAt(row, direction) {\n    var sibling = direction < 0 ? row.previousElementSibling : row.nextElementSibling;\n    if (sibling && sibling.children && sibling.children.length) return sibling;\n    var section = row.parentNode;\n    var next = direction < 0 ? section.previousElementSibling : section.nextElementSibling;\n    while (next && next.tagName !== 'THEAD' && next.tagName !== 'TBODY') next = direction < 0 ? next.previousElementSibling : next.nextElementSibling;\n    if (!next) return null;\n    var landed = direction < 0 ? next.lastElementChild : next.firstElementChild;\n    return landed && landed.children && landed.children.length ? landed : null;\n  }\n  var row = cell.parentNode, cells = Array.prototype.slice.call(row.children), index = cells.indexOf(cell);\n  var colAttr = cell.getAttribute('data-col');\n  var col = colAttr === null ? index : Number(colAttr);\n  function cover(targetRow, column) {\n    var nodes = targetRow.children;\n    for (var i = 0; i < nodes.length; i++) {\n      var startAttr = nodes[i].getAttribute('data-col');\n      var start = startAttr === null ? i : Number(startAttr);\n      var spanAttr = nodes[i].getAttribute('colspan');\n      var span = spanAttr === null ? 1 : Number(spanAttr);\n      if (column >= start && column < start + span) return nodes[i];\n    }\n    return null;\n  }\n  var target = null;\n  if (event.key === 'ArrowLeft') target = cells[index - 1];\n  if (event.key === 'ArrowRight') target = cells[index + 1];\n  if (event.key === 'Home') target = cells[0];\n  if (event.key === 'End') target = cells[cells.length - 1];\n  if (event.key === 'ArrowUp') { var up = rowAt(row, -1); if (up) target = cover(up, col); }\n  if (event.key === 'ArrowDown') { var down = rowAt(row, 1); if (down) target = cover(down, col); }\n  if (target) {\n    target.tabIndex = 0; target.focus();\n    var scroller = target.closest('.te-scroll');\n    if (scroller) {\n      var cellBox = target.getBoundingClientRect();\n      var box = scroller.getBoundingClientRect();\n      if (cellBox.right > box.right) scroller.scrollLeft += cellBox.right - box.right + 8;\n      if (cellBox.left < box.left) scroller.scrollLeft -= box.left - cellBox.left + 8;\n    }\n    event.preventDefault();\n  }\n});\n</script>\n</body>\n</html>\n")
 }
 .te_canonical <- function(table) {
-  payload <- list(authoring=table$authoring, columns=table$columns, contract="tableengine.table", order=as.list(table$order), presentation=table$presentation, suppressed=if (length(table$suppressed)) table$suppressed else .te_empty(), types=table$types, version="1")
+  payload <- list(authoring=table$authoring, columns=.te_portable_columns(table$columns, table$types), contract="tableengine.table", order=as.list(table$order), presentation=table$presentation, suppressed=if (length(table$suppressed)) table$suppressed else .te_empty(), types=table$types, version="1")
   .te_json(payload)
 }
 Save <- function(table, path) {
@@ -1231,7 +1385,7 @@ Open <- function(path) {
   }
   if (!identical(parsed$contract, "tableengine.table") || is.null(parsed$order)) stop("TABLE_CONTRACT", call.=FALSE)
   order <- as.list(unlist(parsed$order, use.names=FALSE))
-  columns <- setNames(lapply(order, function(name) parsed$columns[[name]]), unlist(order, use.names=FALSE))
+  columns <- .te_restore_columns(setNames(lapply(order, function(name) parsed$columns[[name]]), unlist(order, use.names=FALSE)), parsed$types)
   suppressed <- parsed$suppressed
   if (is.null(suppressed) || !length(suppressed)) suppressed <- .te_empty()
   table <- list(constructor="Table", contract="tableengine.table", version="1", columns=columns, order=order, types=parsed$types, suppressed=suppressed, presentation=parsed$presentation, authoring=parsed$authoring)

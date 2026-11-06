@@ -1,6 +1,6 @@
 """Fresh-process identity retention.
 
-Traced Python allocations are the object-retention measurement. The Windows
+Traced Python allocations are the object-retention measurement. The process
 working set is reported beside them and is not required to fall after collection.
 """
 import ctypes
@@ -31,15 +31,28 @@ class PROCESS_MEMORY_COUNTERS(ctypes.Structure):
 
 
 def working_set():
-    psapi = ctypes.WinDLL("psapi")
-    kernel = ctypes.WinDLL("kernel32")
-    psapi.GetProcessMemoryInfo.argtypes = [ctypes.c_void_p, ctypes.POINTER(PROCESS_MEMORY_COUNTERS), ctypes.c_ulong]
-    psapi.GetProcessMemoryInfo.restype = ctypes.c_int
-    counters = PROCESS_MEMORY_COUNTERS()
-    counters.cb = ctypes.sizeof(counters)
-    if not psapi.GetProcessMemoryInfo(kernel.GetCurrentProcess(), ctypes.byref(counters), counters.cb):
+    """Resident bytes. Windows uses the process working set; Linux uses VmRSS."""
+    if sys.platform == "win32":
+        try:
+            psapi = ctypes.WinDLL("psapi")
+            kernel = ctypes.WinDLL("kernel32")
+            psapi.GetProcessMemoryInfo.argtypes = [ctypes.c_void_p, ctypes.POINTER(PROCESS_MEMORY_COUNTERS), ctypes.c_ulong]
+            psapi.GetProcessMemoryInfo.restype = ctypes.c_int
+            counters = PROCESS_MEMORY_COUNTERS()
+            counters.cb = ctypes.sizeof(counters)
+            if not psapi.GetProcessMemoryInfo(kernel.GetCurrentProcess(), ctypes.byref(counters), counters.cb):
+                return None
+            return int(counters.WorkingSetSize)
+        except OSError:
+            return None
+    try:
+        with open("/proc/self/status", encoding="utf-8") as handle:
+            for line in handle:
+                if line.startswith("VmRSS:"):
+                    return int(line.split()[1]) * 1024
+    except OSError:
         return None
-    return int(counters.WorkingSetSize)
+    return None
 
 
 def main():

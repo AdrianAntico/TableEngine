@@ -562,19 +562,20 @@ preview <- function(d,limit=100L) {
   layout$supplied=as.list(sort(unique(have), method="radix"))
   layout
 }
-.ti_layout_name <- function(formal) switch(formal,filter_spec="filters",branch="branches",window_spec="window",table_style="presentation",formal)
+.ti_layout_name <- function(formal) switch(formal,filter_spec="filters",branch="branches",window_spec="window",table_style="presentation",header="headers",formal)
 .ti_supplied <- function(keys) {
   parent=parent.frame();built=list()
+  if ("headers" %in% keys && !eval(bquote(missing(header)), parent) && !eval(bquote(missing(headers)), parent)) stop("HEADER_ARGUMENT", call.=FALSE)
   for(k in keys) if(!eval(bquote(missing(.(as.name(k)))),parent)) {
     name=.ti_layout_name(k)
     built[name]=list(.te_normalize_layout(name, get(k,envir=parent)))
   }
   built
 }
-command <- function(d,expected_revision,operation_id,changes=NULL,action="set",source,mode,rows,columns,values,filter_spec,detail,controls,branch,parent_field,headers,column_state,window_spec,pinned_rows,table_style,pivot_contract,pivot_view,views) {
+command <- function(d,expected_revision,operation_id,changes=NULL,action="set",source,mode,rows,columns,values,filter_spec,detail,controls,branch,parent_field,headers,column_state,window_spec,pinned_rows,table_style,pivot_contract,pivot_view,views,header) {
   validate(d)
   if(!grepl("^[A-Za-z0-9_-]{1,100}$",operation_id))stop("OPERATION_ID")
-  built=.ti_supplied(c("source","mode","rows","columns","values","filter_spec","detail","controls","branch","parent_field","headers","column_state","window_spec","pinned_rows","table_style","pivot_contract","pivot_view","views"))
+  built=.ti_supplied(c("source","mode","rows","columns","values","filter_spec","detail","controls","branch","parent_field","headers","column_state","window_spec","pinned_rows","table_style","pivot_contract","pivot_view","views","header"))
   if(length(built)&&!missing(changes))stop("CHANGES_OR_FORMALS")
   if(length(built))changes=built
   request=list(expected_revision=expected_revision,action=action,changes=changes)

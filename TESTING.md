@@ -1,6 +1,6 @@
 # Core installation and tests
 
-Use a fresh output directory outside the source checkout. Existing Python dependencies: setuptools >=68, Polars >=1, jsonschema >=4, pytest. Existing R dependencies: data.table, jsonlite, digest, testthat. Dependency installation is separate from these no-network reproduction commands.
+Use a fresh output directory outside the source checkout. Existing Python dependencies: setuptools >=68, Polars >=1, jsonschema >=4, PyArrow >=14, pytest. Existing R dependencies: data.table, jsonlite, digest, testthat. Dependency installation is separate from these no-network reproduction commands. `Table()` imports PyArrow when it copies the admitted frame.
 
 ```text
 python -m pip install --no-cache-dir --no-deps --no-build-isolation --target <fresh-python-target> <core-checkout>
