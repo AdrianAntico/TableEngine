@@ -4,10 +4,10 @@
 \alias{TitleStyleParams}
 \title{Title and subtitle text, type, and color.}
 \usage{
-TitleStyleParams(text, subtext, fontSize, fontFamily, fontWeight, color, backgroundColor)
+TitleStyleParams(text, subtext, fontSize, fontFamily, fontWeight, color, backgroundColor, show)
 }
 \arguments{
-\item{text, subtext}{Character string, or \code{NULL} to clear.}
+\item{text, subtext}{Character string, or \code{NULL} to reset.}
 
 \item{fontSize}{Integer from 12 to 48, or \code{NULL}.}
 
@@ -16,6 +16,8 @@ TitleStyleParams(text, subtext, fontSize, fontFamily, fontWeight, color, backgro
 \item{fontWeight}{400, 500, 600, or 700, or \code{NULL}.}
 
 \item{color, backgroundColor}{Hex color, or \code{NULL}.}
+
+\item{show}{\code{TRUE} or \code{FALSE}. \code{FALSE} hides the title element.}
 }
 \value{
 A title-style object.
@@ -23,7 +25,8 @@ A title-style object.
 \description{
 Pass the result to \verb{TitleStyleParams=} on \code{\link[=Table]{Table()}}, \code{\link[=Update]{Update()}}, or
 \code{\link[=ThemeParams]{ThemeParams()}}. Omit an argument to leave that property unset. \code{NULL}
-clears it. \code{\link[=Update]{Update()}} merges onto the current title style.
+resets it to the theme or built-in default. \code{show = FALSE} hides the title.
+\code{\link[=Update]{Update()}} merges onto the current title style.
 }
 \details{
 \code{fontSize} is an integer from 12 to 48. \code{fontWeight} is 400, 500, 600, or

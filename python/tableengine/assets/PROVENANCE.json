@@ -1,0 +1,13 @@
+{
+  "product": "ag-grid-community",
+  "version": "36.3.0",
+  "license": "MIT",
+  "copyright": "Copyright 2015-2026 AG GRID LTD",
+  "enterprise": false,
+  "file": "ag-grid-community.min.js",
+  "bytes": 1883583,
+  "sha256": "5fc8736cc0726dcd2e2901681180462fe4d1a519b31a2b4ab7268a97a52a3532",
+  "distribution": "npm package ag-grid-community dist/ag-grid-community.min.js UMD",
+  "source": "https://www.npmjs.com/package/ag-grid-community",
+  "note": "Community only. TableEngine does not import ag-grid-enterprise. The browser global is agGrid."
+}

@@ -1,4 +1,4 @@
-# Ordinary tables. Omission inherits. NULL clears. Themes are the pinned PlotEngine catalog.
+# Ordinary tables. Omission inherits. NULL resets to the theme. Themes are the pinned PlotEngine catalog.
 .te_unset <- new.env(parent=emptyenv())
 .te_state <- new.env(parent=emptyenv())
 .te_operators <- c("gt", "gte", "lt", "lte", "eq", "neq", "between")
@@ -432,7 +432,8 @@ table_defaults <- function() {
 #'
 #' Pass the result to `TitleStyleParams=` on [Table()], [Update()], or
 #' [ThemeParams()]. Omit an argument to leave that property unset. `NULL`
-#' clears it. [Update()] merges onto the current title style.
+#' resets it to the theme or built-in default. `show = FALSE` hides the title.
+#' [Update()] merges onto the current title style.
 #'
 #' `fontSize` is an integer from 12 to 48. `fontWeight` is 400, 500, 600, or
 #' 700. `color` and `backgroundColor` are hex colors such as `"#112233"`.
@@ -441,24 +442,26 @@ table_defaults <- function() {
 #' `text` and [Table()]'s `title` must be the same string when both are
 #' supplied and `title` is not `NULL`. A mismatch raises `TITLE_CONFLICT`.
 #'
-#' @param text,subtext Character string, or `NULL` to clear.
+#' @param text,subtext Character string, or `NULL` to reset.
 #' @param fontSize Integer from 12 to 48, or `NULL`.
 #' @param fontFamily Font family, or `NULL`.
 #' @param fontWeight 400, 500, 600, or 700, or `NULL`.
 #' @param color,backgroundColor Hex color, or `NULL`.
+#' @param show `TRUE` or `FALSE`. `FALSE` hides the title element.
 #' @return A title-style object.
-#' @usage TitleStyleParams(text, subtext, fontSize, fontFamily, fontWeight, color, backgroundColor)
+#' @usage TitleStyleParams(text, subtext, fontSize, fontFamily, fontWeight, color, backgroundColor, show)
 #' @seealso [TextStyleParams()], [Table()]
 #' @examples
 #' TitleStyleParams(fontSize = 24, fontWeight = 700, color = "#112233")
-TitleStyleParams <- function(text=.te_unset, subtext=.te_unset, fontSize=.te_unset, fontFamily=.te_unset, fontWeight=.te_unset, color=.te_unset, backgroundColor=.te_unset) {
+TitleStyleParams <- function(text=.te_unset, subtext=.te_unset, fontSize=.te_unset, fontFamily=.te_unset, fontWeight=.te_unset, color=.te_unset, backgroundColor=.te_unset, show=.te_unset) {
   .te_supplied("TitleStyleParams", list(
     text=text, subtext=subtext,
     fontSize=.te_optional(fontSize, function(v) .te_font_size(v, 12, 48)),
     fontFamily=.te_optional(fontFamily, .te_family),
     fontWeight=.te_optional(fontWeight, .te_weight),
     color=.te_optional(color, function(v) .te_color(v, TRUE)),
-    backgroundColor=.te_optional(backgroundColor, function(v) .te_color(v, TRUE))
+    backgroundColor=.te_optional(backgroundColor, function(v) .te_color(v, TRUE)),
+    show=.te_optional(show, .te_flag)
   ))
 }
 #' Body family, size, and color.
@@ -850,18 +853,67 @@ UncertaintyStyleParams <- function(estimate, lower, upper, digits=.te_unset) {
     })
   ))
 }
-#' Indent rows by a supplied depth column.
+#' Indent rows by a supplied depth column, or by a supplied parent and id.
 #'
-#' `column` is a supplied integer depth. Parents are not rolled up and totals
-#' are not calculated. [Update()] replaces the depth column.
+#' `column` is a depth column unless `parent` and `id` are both set. Supply
+#' both of those columns, or neither. Parents are not rolled up and totals
+#' are not calculated. [Update()] replaces the specification.
 #'
-#' @param column Depth column name.
+#' @param column Depth column name, kept even when `parent` and `id` are set.
+#' @param parent,id Column names. Both are required together.
 #' @return A hierarchy object.
+#' @usage HierarchyStyleParams(column, parent, id)
 #' @examples
 #' HierarchyStyleParams("depth")
-HierarchyStyleParams <- function(column) {
+HierarchyStyleParams <- function(column, parent=.te_unset, id=.te_unset) {
   if (!is.character(column) || length(column) != 1L || !nzchar(column)) stop("HIERARCHY_COLUMN", call.=FALSE)
-  .te_supplied("HierarchyStyleParams", list(column=column))
+  parent_set <- !identical(parent, .te_unset)
+  id_set <- !identical(id, .te_unset)
+  if (parent_set != id_set) stop("HIERARCHY_COLUMN", call.=FALSE)
+  supplied <- list(column=column)
+  if (parent_set) {
+    if (!is.character(parent) || length(parent) != 1L || !nzchar(parent) || !is.character(id) || length(id) != 1L || !nzchar(id)) stop("HIERARCHY_COLUMN", call.=FALSE)
+    supplied$parent <- parent
+    supplied$id <- id
+  }
+  .te_supplied("HierarchyStyleParams", supplied)
+}
+.te_page_size <- function(value) {
+  if (is.null(value)) return(NULL)
+  if (is.logical(value) || !is.numeric(value) || length(value) != 1L || is.na(value) || value != as.integer(value) || value < 5L || value > 500L) stop("PAGE_SIZE", call.=FALSE)
+  as.integer(value)
+}
+.te_selection <- function(value) {
+  if (is.null(value)) return(NULL)
+  if (isTRUE(value)) return("single")
+  if (identical(value, FALSE)) return("none")
+  if (is.character(value) && length(value) == 1L && value %in% c("single", "multiple", "none")) return(value)
+  stop("SELECTION", call.=FALSE)
+}
+#' Override one interaction default. Omitted arguments keep the default.
+#'
+#' Defaults already sort, filter, search, select one row, resize, reorder,
+#' pin, and show or hide columns. `pagination` is off. `editable` is off and
+#' never writes admitted values back. `selection` is `FALSE`, `TRUE`,
+#' `"single"`, `"multiple"`, or `"none"`. `pageSize` is an integer from 5 to
+#' 500. `NULL` resets that one switch to the default.
+#'
+#' @param sorting,filtering,search,resizing,reordering,pinning,columnVisibility,pagination,keyboard,wrapping,copy,editable `TRUE`, `FALSE`, or `NULL`.
+#' @param selection `TRUE`, `FALSE`, `"single"`, `"multiple"`, `"none"`, or `NULL`.
+#' @param pageSize Integer from 5 to 500, or `NULL`.
+#' @return An interaction object.
+#' @usage InteractionParams(sorting, filtering, search, selection, resizing, reordering, pinning, columnVisibility, pagination, pageSize, keyboard, wrapping, copy, editable)
+#' @seealso [Table()]
+#' @examples
+#' InteractionParams(filtering = FALSE, selection = "multiple")
+InteractionParams <- function(sorting=.te_unset, filtering=.te_unset, search=.te_unset, selection=.te_unset, resizing=.te_unset, reordering=.te_unset, pinning=.te_unset, columnVisibility=.te_unset, pagination=.te_unset, pageSize=.te_unset, keyboard=.te_unset, wrapping=.te_unset, copy=.te_unset, editable=.te_unset) {
+  .te_supplied("InteractionParams", list(
+    sorting=.te_optional(sorting, .te_flag), filtering=.te_optional(filtering, .te_flag), search=.te_optional(search, .te_flag),
+    selection=.te_optional(selection, .te_selection), resizing=.te_optional(resizing, .te_flag), reordering=.te_optional(reordering, .te_flag),
+    pinning=.te_optional(pinning, .te_flag), columnVisibility=.te_optional(columnVisibility, .te_flag), pagination=.te_optional(pagination, .te_flag),
+    pageSize=.te_optional(pageSize, .te_page_size), keyboard=.te_optional(keyboard, .te_flag), wrapping=.te_optional(wrapping, .te_flag),
+    copy=.te_optional(copy, .te_flag), editable=.te_optional(editable, .te_flag)
+  ))
 }
 #' A governed document stored beside a table.
 #'
@@ -1034,10 +1086,11 @@ ThemeParams <- function(name="nocturne", extends=.te_unset, ChromeParams=.te_uns
 #' omitted. Two or more colors also draw the palette bar. `foreground` must
 #' match [TextStyleParams()] `color` when both are set.
 #'
-#' `NULL` on a table clears that property so a later theme does not restore
-#' it. `NULL` inside a [ThemeParams()] leaves the catalog value for that key.
+#' `NULL` resets that property to the current theme or catalog color. It does
+#' not paint transparent, and it does not block a later theme. `NULL` inside a
+#' [ThemeParams()] leaves the catalog value for that key.
 #'
-#' @param background,surface,foreground,muted,label,border,grid,emphasis,focus Hex colors, or `NULL` to clear.
+#' @param background,surface,foreground,muted,label,border,grid,emphasis,focus Hex colors, or `NULL` to reset.
 #' @param gridStyle `"solid"`, `"dashed"`, `"dotted"`, or `"none"`.
 #' @param radius Integer from 0 to 48, or `NULL`.
 #' @param padding,paddingX,paddingY Integers from 0 to 64, or `NULL`.
@@ -1207,8 +1260,8 @@ ChromeParams <- function(background=.te_unset, surface=.te_unset, foreground=.te
   if (is.null(base)) base <- .te_empty()
   if (is.null(override)) return(base)
   for (key in names(override)) {
-    if (identical(key, "column")) next
-    if (is.null(override[[key]])) base[[key]] <- NULL else base <- .te_put(base, key, override[[key]])
+    if (identical(key, "column") || is.null(override[[key]])) next
+    base <- .te_put(base, key, override[[key]])
   }
   if (is.null(base) || !length(base)) .te_empty() else base
 }
@@ -1252,7 +1305,9 @@ ChromeParams <- function(background=.te_unset, surface=.te_unset, foreground=.te
 }
 .te_visible_text <- function(presentation, field, key, layers) {
   style <- presentation$TitleStyleParams
-  if (key %in% names(style)) return(style[[key]])
+  if (is.null(style)) style <- .te_empty()
+  if (identical(key, "text") && isFALSE(style$show)) return(NULL)
+  if (key %in% names(style) && !is.null(style[[key]])) return(style[[key]])
   if (!is.null(presentation[[field]])) return(presentation[[field]])
   layers$title[[key]]
 }
@@ -1278,8 +1333,9 @@ ChromeParams <- function(background=.te_unset, surface=.te_unset, foreground=.te
     key <- keys[[i]]
     if (!(key %in% names(style))) next
     value <- style[[key]]
+    if (is.null(value)) next
     target <- targets[[i]]
-    tokens[[target]] <- if (is.null(value)) catalog[[target]] else if (target %in% c("title_size", "title_weight", "font_size")) as.integer(value) else value
+    tokens[[target]] <- if (target %in% c("title_size", "title_weight", "font_size")) as.integer(value) else value
   }
   tokens
 }
@@ -1352,6 +1408,14 @@ ChromeParams <- function(background=.te_unset, surface=.te_unset, foreground=.te
     }
     else if (identical(style$constructor, "UncertaintyStyleParams")) presentation$UncertaintyStyleParams <- supplied
     else if (identical(style$constructor, "HierarchyStyleParams")) presentation$HierarchyStyleParams <- supplied
+    else if (identical(style$constructor, "InteractionParams")) {
+      slot <- presentation$InteractionParams
+      if (is.null(slot)) slot <- .te_empty()
+      for (key in names(supplied)) {
+        if (is.null(supplied[[key]])) slot[[key]] <- NULL else slot <- .te_put(slot, key, supplied[[key]])
+      }
+      if (!length(slot)) presentation$InteractionParams <- NULL else presentation$InteractionParams <- slot
+    }
     else stop("STYLE_OBJECT", call.=FALSE)
   }
   presentation
@@ -1366,8 +1430,22 @@ ChromeParams <- function(background=.te_unset, surface=.te_unset, foreground=.te
   for (cell in presentation$CellStyleParams) if (!(cell$column %in% known)) stop("COLUMN_UNKNOWN", call.=FALSE)
   for (rule in presentation$ConditionalStyleParams) if (!(rule$column %in% known)) stop("COLUMN_UNKNOWN", call.=FALSE)
   for (note in presentation$AnnotationStyleParams) if (!is.null(note$column) && !(note$column %in% known)) stop("COLUMN_UNKNOWN", call.=FALSE)
-  if (!is.null(presentation$HierarchyStyleParams) && !(presentation$HierarchyStyleParams$column %in% known)) stop("HIERARCHY_COLUMN", call.=FALSE)
+  hierarchy <- presentation$HierarchyStyleParams
+  if (!is.null(hierarchy)) {
+    if (is.null(hierarchy$column) || !(hierarchy$column %in% known)) stop("HIERARCHY_COLUMN", call.=FALSE)
+    has_parent <- "parent" %in% names(hierarchy)
+    has_id <- "id" %in% names(hierarchy)
+    if (has_parent != has_id) stop("HIERARCHY_COLUMN", call.=FALSE)
+    if (has_parent && !is.null(hierarchy$parent) && nzchar(hierarchy$parent) && !(hierarchy$parent %in% known)) stop("HIERARCHY_COLUMN", call.=FALSE)
+    if (has_id && !is.null(hierarchy$id) && nzchar(hierarchy$id) && !(hierarchy$id %in% known)) stop("HIERARCHY_COLUMN", call.=FALSE)
+  }
   if (!is.null(presentation$UncertaintyStyleParams)) for (key in c("estimate", "lower", "upper")) if (!(presentation$UncertaintyStyleParams[[key]] %in% known)) stop("UNCERTAINTY_COLUMN", call.=FALSE)
+}
+.te_refuse_formats <- function(presentation, order) {
+  for (column in order) {
+    style <- .te_effective_column(presentation, column)
+    if (isTRUE(style$percent) && !is.null(style$currency)) stop("FORMAT_CONFLICT", call.=FALSE)
+  }
 }
 # A list of 100,000 scalars makes jsonlite walk every cell. An AsIs atomic
 # column is the same JSON, including a one-row array, because auto_unbox
@@ -1407,6 +1485,7 @@ ChromeParams <- function(background=.te_unset, surface=.te_unset, foreground=.te
   if (!length(suppressed)) suppressed <- .te_empty()
   presentation <- .te_expand_column_star(presentation, unlist(order, use.names=FALSE))
   .te_check_columns(presentation, unlist(order, use.names=FALSE))
+  .te_refuse_formats(presentation, unlist(order, use.names=FALSE))
   if (is.null(values_digest)) values_digest <- .te_digest(columns, order, suppressed, types)
   out <- list(constructor="Table", contract="tableengine.table", version="1", columns=columns, order=order, types=types, suppressed=suppressed, presentation=presentation, authoring=authoring, values_digest=values_digest)
   if (!is.null(native)) out$native <- native
@@ -1477,15 +1556,15 @@ ChromeParams <- function(background=.te_unset, surface=.te_unset, foreground=.te
 #' @param title,subtitle,caption Character strings. `title = NULL` is the ordinary omission and does not conflict with a title style.
 #' @param density `"comfortable"` or `"compact"`.
 #' @param footnotes Character vector of notes, or `NULL`. Mutually exclusive with `FootnoteStyleParams`.
-#' @param ChromeParams,TitleStyleParams,TextStyleParams,ColumnStyleParams,HeaderPathParams,HeaderStyleParams,CellStyleParams,ConditionalStyleParams,FootnoteStyleParams,AnnotationStyleParams,UncertaintyStyleParams,HierarchyStyleParams Objects from the constructors of the same names.
+#' @param ChromeParams,TitleStyleParams,TextStyleParams,ColumnStyleParams,HeaderPathParams,HeaderStyleParams,CellStyleParams,ConditionalStyleParams,FootnoteStyleParams,AnnotationStyleParams,UncertaintyStyleParams,HierarchyStyleParams,InteractionParams Objects from the constructors of the same names.
 #' @param Authoring An [Authoring()] object. It stores a governed document and does not choose an aggregate.
 #' @return A table object for [Render()], [Update()], and [Save()].
-#' @usage Table(data, theme = NULL, ThemeParams, title = NULL, subtitle = NULL, caption = NULL, density = "comfortable", footnotes = NULL, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, Authoring = NULL)
+#' @usage Table(data, theme = NULL, ThemeParams, title = NULL, subtitle = NULL, caption = NULL, density = "comfortable", footnotes = NULL, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams, Authoring = NULL)
 #' @seealso [Update()], [Render()], [ChromeParams()], [ColumnStyleParams()]
 #' @examples
 #' frame <- data.table::data.table(region = "North", visits = 18420L)
 #' Table(frame, title = "Visits", theme = "journal", ColumnStyleParams = ColumnStyleParams("visits", digits = 0L, grouping = TRUE))
-Table <- function(data, theme=NULL, ThemeParams=.te_unset, title=NULL, subtitle=NULL, caption=NULL, density="comfortable", footnotes=NULL, ChromeParams=.te_unset, TitleStyleParams=.te_unset, TextStyleParams=.te_unset, ColumnStyleParams=.te_unset, HeaderPathParams=.te_unset, HeaderStyleParams=.te_unset, CellStyleParams=.te_unset, ConditionalStyleParams=.te_unset, FootnoteStyleParams=.te_unset, AnnotationStyleParams=.te_unset, UncertaintyStyleParams=.te_unset, HierarchyStyleParams=.te_unset, Authoring=NULL) {
+Table <- function(data, theme=NULL, ThemeParams=.te_unset, title=NULL, subtitle=NULL, caption=NULL, density="comfortable", footnotes=NULL, ChromeParams=.te_unset, TitleStyleParams=.te_unset, TextStyleParams=.te_unset, ColumnStyleParams=.te_unset, HeaderPathParams=.te_unset, HeaderStyleParams=.te_unset, CellStyleParams=.te_unset, ConditionalStyleParams=.te_unset, FootnoteStyleParams=.te_unset, AnnotationStyleParams=.te_unset, UncertaintyStyleParams=.te_unset, HierarchyStyleParams=.te_unset, InteractionParams=.te_unset, Authoring=NULL) {
   .te_refuse_title(title, subtitle, TitleStyleParams)
   .te_refuse_chrome(TextStyleParams, ChromeParams)
   if (!(density %in% c("comfortable", "compact"))) stop("DENSITY", call.=FALSE)
@@ -1496,7 +1575,7 @@ Table <- function(data, theme=NULL, ThemeParams=.te_unset, title=NULL, subtitle=
   presentation <- .te_put(presentation, "subtitle", subtitle)
   presentation <- .te_put(presentation, "caption", caption)
   presentation$density <- density
-  for (group in list(ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams)) {
+  for (group in list(ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams)) {
     parsed <- .te_styles_of(group)
     if (length(parsed)) presentation <- .te_apply(presentation, parsed)
   }
@@ -1517,11 +1596,13 @@ Table <- function(data, theme=NULL, ThemeParams=.te_unset, title=NULL, subtitle=
 #' Change presentation, or replace the admitted frame.
 #'
 #' A style-only change keeps [values_digest()]. Column, header, cell, and
-#' chrome styles merge by target. `NULL` clears that property, including a
-#' theme default, and a later theme does not restore it. Conditional rules
-#' replace the same column, comparison, and value. Footnotes, the uncertainty
-#' specification, and the hierarchy column are replaced. Annotations are
-#' appended.
+#' chrome styles merge by target. `NULL` resets that property to the theme or
+#' built-in default. `title = NULL` drops the table title and the theme title
+#' returns. `TitleStyleParams(show = FALSE)` hides the title.
+#' `InteractionParams = NULL` restores every interaction default. Conditional
+#' rules replace the same column, comparison, and value. Footnotes, the
+#' uncertainty specification, and the hierarchy column are replaced.
+#' Annotations are appended.
 #'
 #' `ThemeParams = NULL`, with `theme` omitted, drops derived theme styles and
 #' keeps the catalog parent. `theme = NULL` with no theme object raises
@@ -1531,13 +1612,13 @@ Table <- function(data, theme=NULL, ThemeParams=.te_unset, title=NULL, subtitle=
 #' @param data A replacement frame. Refused when the table has an authoring document.
 #' @param theme A catalog theme name.
 #' @param ThemeParams A [ThemeParams()] object, or `NULL` to drop derived styles.
-#' @param title,subtitle,caption Character strings, or `NULL` to clear.
+#' @param title,subtitle,caption Character strings, or `NULL` to reset.
 #' @param density `"comfortable"` or `"compact"`.
-#' @param ChromeParams,TitleStyleParams,TextStyleParams,ColumnStyleParams,HeaderPathParams,HeaderStyleParams,CellStyleParams,ConditionalStyleParams,FootnoteStyleParams,AnnotationStyleParams,UncertaintyStyleParams,HierarchyStyleParams Objects from the constructors of the same names. `NULL` clears that slot where the constructor allows it.
+#' @param ChromeParams,TitleStyleParams,TextStyleParams,ColumnStyleParams,HeaderPathParams,HeaderStyleParams,CellStyleParams,ConditionalStyleParams,FootnoteStyleParams,AnnotationStyleParams,UncertaintyStyleParams,HierarchyStyleParams,InteractionParams Objects from the constructors of the same names. `NULL` resets that slot where the constructor allows it.
 #' @return The updated table.
-#' @usage Update(table, data, theme, ThemeParams, title, subtitle, caption, density, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams)
+#' @usage Update(table, data, theme, ThemeParams, title, subtitle, caption, density, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams)
 #' @seealso [Table()], [Render()]
-Update <- function(table, data=.te_unset, theme=.te_unset, ThemeParams=.te_unset, title=.te_unset, subtitle=.te_unset, caption=.te_unset, density=.te_unset, ChromeParams=.te_unset, TitleStyleParams=.te_unset, TextStyleParams=.te_unset, ColumnStyleParams=.te_unset, HeaderPathParams=.te_unset, HeaderStyleParams=.te_unset, CellStyleParams=.te_unset, ConditionalStyleParams=.te_unset, FootnoteStyleParams=.te_unset, AnnotationStyleParams=.te_unset, UncertaintyStyleParams=.te_unset, HierarchyStyleParams=.te_unset) {
+Update <- function(table, data=.te_unset, theme=.te_unset, ThemeParams=.te_unset, title=.te_unset, subtitle=.te_unset, caption=.te_unset, density=.te_unset, ChromeParams=.te_unset, TitleStyleParams=.te_unset, TextStyleParams=.te_unset, ColumnStyleParams=.te_unset, HeaderPathParams=.te_unset, HeaderStyleParams=.te_unset, CellStyleParams=.te_unset, ConditionalStyleParams=.te_unset, FootnoteStyleParams=.te_unset, AnnotationStyleParams=.te_unset, UncertaintyStyleParams=.te_unset, HierarchyStyleParams=.te_unset, InteractionParams=.te_unset) {
   .te_refuse_title(title, subtitle, TitleStyleParams)
   stored_text <- if (is.list(table) && is.list(table$presentation)) table$presentation$TextStyleParams else NULL
   .te_refuse_chrome(TextStyleParams, ChromeParams, stored_text)
@@ -1578,10 +1659,14 @@ Update <- function(table, data=.te_unset, theme=.te_unset, ThemeParams=.te_unset
     if (!(density %in% c("comfortable", "compact"))) stop("DENSITY", call.=FALSE)
     presentation$density <- density
   }
-  groups <- list(ChromeParams=ChromeParams, TitleStyleParams=TitleStyleParams, TextStyleParams=TextStyleParams, ColumnStyleParams=ColumnStyleParams, HeaderPathParams=HeaderPathParams, HeaderStyleParams=HeaderStyleParams, CellStyleParams=CellStyleParams, ConditionalStyleParams=ConditionalStyleParams, AnnotationStyleParams=AnnotationStyleParams, UncertaintyStyleParams=UncertaintyStyleParams, HierarchyStyleParams=HierarchyStyleParams)
+  groups <- list(ChromeParams=ChromeParams, TitleStyleParams=TitleStyleParams, TextStyleParams=TextStyleParams, ColumnStyleParams=ColumnStyleParams, HeaderPathParams=HeaderPathParams, HeaderStyleParams=HeaderStyleParams, CellStyleParams=CellStyleParams, ConditionalStyleParams=ConditionalStyleParams, AnnotationStyleParams=AnnotationStyleParams, UncertaintyStyleParams=UncertaintyStyleParams, HierarchyStyleParams=HierarchyStyleParams, InteractionParams=InteractionParams)
   for (name in names(groups)) {
     group <- groups[[name]]
     if (identical(group, .te_unset)) next
+    if (is.null(group) && identical(name, "InteractionParams")) {
+      presentation$InteractionParams <- NULL
+      next
+    }
     if (is.null(group) && identical(name, "HeaderPathParams")) {
       presentation <- .te_clear_paths(presentation)
       next
@@ -1698,53 +1783,40 @@ project_authoring <- function(table) {
   tokens
 }
 .te_paint_chrome <- function(tokens, chrome, block) {
+  # A table NULL leaves the theme color. It does not paint transparent.
+  block <- NULL
   if (is.null(chrome) || !length(chrome)) return(tokens)
   keys <- c("background", "surface", "foreground", "muted", "label", "border", "grid", "gridStyle", "radius", "emphasis", "focus")
   targets <- c("background", "surface", "foreground", "muted", "label", "border", "grid", "grid_style", "radius", "emphasis", "focus")
-  cleared <- list(background="transparent", surface="transparent", foreground="transparent", muted="transparent", label="transparent", border="transparent", grid="transparent", grid_style="none", radius=0L, emphasis="transparent", focus="transparent")
   for (i in seq_along(keys)) {
     key <- keys[[i]]
     if (!(key %in% names(chrome))) next
     value <- chrome[[key]]
-    target <- targets[[i]]
-    if (is.null(value)) {
-      if (isTRUE(block)) tokens[[target]] <- cleared[[target]]
-    } else tokens[[target]] <- value
+    if (is.null(value)) next
+    tokens[[targets[[i]]]] <- value
   }
   touched <- FALSE
-  if ("padding" %in% names(chrome)) {
+  if ("padding" %in% names(chrome) && !is.null(chrome$padding)) {
     touched <- TRUE
-    value <- chrome$padding
-    if (is.null(value)) {
-      if (isTRUE(block)) { tokens$padding_x <- 0L; tokens$padding_y <- 0L }
-    } else { tokens$padding_x <- value; tokens$padding_y <- value }
+    tokens$padding_x <- chrome$padding
+    tokens$padding_y <- chrome$padding
   }
-  if ("paddingX" %in% names(chrome)) {
+  if ("paddingX" %in% names(chrome) && !is.null(chrome$paddingX)) {
     touched <- TRUE
-    value <- chrome$paddingX
-    if (is.null(value)) { if (isTRUE(block)) tokens$padding_x <- 0L } else tokens$padding_x <- value
+    tokens$padding_x <- chrome$paddingX
   }
-  if ("paddingY" %in% names(chrome)) {
+  if ("paddingY" %in% names(chrome) && !is.null(chrome$paddingY)) {
     touched <- TRUE
-    value <- chrome$paddingY
-    if (is.null(value)) { if (isTRUE(block)) tokens$padding_y <- 0L } else tokens$padding_y <- value
+    tokens$padding_y <- chrome$paddingY
   }
   if (touched) tokens$padding_supplied <- TRUE
-  if ("palette" %in% names(chrome)) {
-    value <- chrome$palette
-    if (is.null(value)) {
-      if (isTRUE(block)) {
-        tokens$palette_supplied <- TRUE
-        tokens$palette <- character()
-        if (!("emphasis" %in% names(chrome))) tokens$emphasis <- "transparent"
-        if (!("focus" %in% names(chrome))) tokens$focus <- "transparent"
-      }
-    } else if (length(value)) {
-      tokens$palette <- as.character(value)
-      tokens$palette_supplied <- TRUE
-      if (!("emphasis" %in% names(chrome))) tokens$emphasis <- value[[1]]
-      if (!("focus" %in% names(chrome)) && length(value) > 1L) tokens$focus <- value[[2]]
-    }
+  if (!("palette" %in% names(chrome)) || is.null(chrome$palette)) return(tokens)
+  value <- chrome$palette
+  if (length(value)) {
+    tokens$palette <- as.character(value)
+    tokens$palette_supplied <- TRUE
+    if (!("emphasis" %in% names(chrome))) tokens$emphasis <- value[[1]]
+    if (!("focus" %in% names(chrome)) && length(value) > 1L) tokens$focus <- value[[2]]
   }
   tokens
 }
@@ -1786,7 +1858,7 @@ Inspect <- function(table) {
 .te_plain_number <- function(number) {
   number <- as.numeric(number)
   if (!is.finite(number)) stop("NONFINITE", call.=FALSE)
-  if (number == 0) return("0")
+  if (number == 0) return(if ((1 / number) < 0) "-0" else "0")
   sign <- if (number < 0) "-" else ""
   sci <- sprintf("%.11e", abs(number))
   parts <- strsplit(sci, "e", fixed=TRUE)[[1]]
@@ -1880,121 +1952,21 @@ Inspect <- function(table) {
   track <- if (isTRUE(as.integer(tokens$title_weight) == 500L)) "0" else "-0.015em"
   paste0(":root {\n  --te-background: ", tokens$background, ";\n  --te-foreground: ", tokens$foreground, ";\n  --te-muted: ", tokens$muted, ";\n  --te-label: ", tokens$label, ";\n  --te-title: ", tokens$title_color, ";\n  --te-title-size: ", tokens$title_size, "px;\n  --te-title-weight: ", tokens$title_weight, ";\n  --te-font: ", tokens$font_family, ";\n  --te-font-size: ", tokens$font_size, "px;\n  --te-grid: ", tokens$grid, ";\n  --te-surface: ", tokens$surface, ";\n  --te-border: ", tokens$border, ";\n  --te-emphasis: ", tokens$emphasis, ";\n  --te-focus: ", tokens$focus, ";\n  --te-pad-x: ", pad_x, "px;\n  --te-pad-y: ", pad_y, "px;\n  --te-radius: ", tokens$radius, "px;\n}\nbody { margin: 0; background: var(--te-background); color: var(--te-foreground); font-family: var(--te-font); font-size: var(--te-font-size); }\n.te-wrap { padding: var(--te-pad-y) var(--te-pad-x) calc(var(--te-pad-y) * 1.4); }\n.te-title { margin: 0; color: var(--te-title); font-size: var(--te-title-size); font-weight: var(--te-title-weight); line-height: 1.15; letter-spacing: ", track, "; }\n.te-subtitle, .te-annotation { color: var(--te-muted); margin: 6px 0 0; max-width: 70ch; }\n.te-scroll { overflow-x: auto; margin-top: 14px; border: 1px solid var(--te-border); border-top: 3px solid var(--te-emphasis); border-radius: var(--te-radius); background: var(--te-surface); scroll-behavior: smooth; }\ntable.te-table { border-collapse: collapse; width: max-content; min-width: 100%; }\n.te-table caption { text-align: left; caption-side: bottom; padding: 8px var(--te-pad-x); color: var(--te-muted); font-size: 0.88em; border-top: 1px solid var(--te-border); }\n.te-table th, .te-table td { border-bottom: 1px ", tokens$grid_style, " var(--te-grid); padding: var(--te-pad-y) 12px; vertical-align: baseline; }\n.te-table th { color: var(--te-label); font-weight: 600; text-align: left; position: sticky; top: 0; background: var(--te-surface); z-index: 2; overflow-wrap: anywhere; }\n.te-table thead th { font-size: 0.92em; letter-spacing: 0.01em; vertical-align: bottom; }\n.te-table thead tr:last-child th { border-bottom: 2px solid var(--te-foreground); }\n.te-table th.te-numeric, .te-table td.te-number { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }\n.te-table th.te-group { text-align: center; font-size: 0.78em; letter-spacing: 0.06em; color: var(--te-muted); font-weight: 600; padding-top: calc(var(--te-pad-y) * 0.7); padding-bottom: calc(var(--te-pad-y) * 0.35); border-bottom: 1px solid var(--te-emphasis); }\n.te-table td.te-missing, .te-table td.te-suppressed { color: var(--te-muted); }\n.te-table td.te-missing::after { content: \"\"; display: inline-block; width: 1em; border-bottom: 1px solid var(--te-muted); vertical-align: baseline; }\n.te-table td.te-suppressed { font-style: italic; }\n.te-mark { display: inline-block; max-width: 100%; padding: 0 0.45em; border-radius: 0.35em; line-height: 1.45; }\n.te-note { display: block; color: var(--te-muted); font-size: 0.85em; }\n.te-table tr:focus-visible, .te-table td:focus-visible, .te-table th:focus-visible { outline: 2px solid var(--te-focus); outline-offset: -2px; }\n.te-footnotes { list-style: none; margin: 8px 0 0; color: var(--te-muted); font-size: 0.88em; padding: 0 var(--te-pad-x) 8px; }\n.te-footnotes sup { color: var(--te-emphasis); font-weight: 600; }\n@media (prefers-reduced-motion: reduce) {\n  .te-scroll { scroll-behavior: auto; }\n}\n@media (max-width: 640px) {\n  .te-wrap { padding: 12px; }\n  .te-title { font-size: max(20px, calc(var(--te-title-size) * 0.72)); }\n  .te-table th:first-child, .te-table td:first-child { position: sticky; left: 0; background: var(--te-surface); }\n  .te-table th:first-child { z-index: 3; }\n  .te-table td:first-child { z-index: 1; }\n}")
 }
-#' Standalone HTML for a table.
+#' Standalone HTML for a table, or an embeddable fragment.
 #'
-#' The page uses the resolved theme, chrome, column formats, and cell
-#' overrides. A palette of two or more colors adds a bar. Catalog themes do
-#' not add that bar. This function does not draw a Studio session.
+#' AG Grid Community draws the table. Ordinary calls already sort, filter,
+#' search, and select. `embed = TRUE` returns a fragment and does not inline
+#' the library. `id` names the grid element. The default is `te-grid`.
+#' Configuration alone is not the rendered table.
 #'
 #' @param table A table from [Table()].
+#' @param embed `TRUE` returns a fragment for a host page. The default is a full document.
+#' @param id Element id. Letters, digits, underscore, and hyphen, up to 64 characters.
 #' @return A single HTML string.
-#' @seealso [Export()], [Inspect()]
-Render <- function(table) {
-  if (!is.list(table) || !identical(table$constructor, "Table")) stop("UPDATE_OBJECT", call.=FALSE)
-  presentation <- table$presentation
-  tokens <- .te_resolved(presentation)
-  layers <- .te_theme_layers(presentation$theme)
-  title_style <- presentation$TitleStyleParams
-  title <- .te_visible_text(presentation, "title", "text", layers)
-  subtitle <- .te_visible_text(presentation, "subtitle", "subtext", layers)
-  columns <- unlist(table$order, use.names=FALSE)
-  body_html <- .te_body(table)
-  noted <- .te_annotation_html(presentation$AnnotationStyleParams)
-  annotations <- noted$html
-  heads <- character()
-  for (index in seq_along(columns)) {
-    column <- columns[[index]]
-    column_style <- .te_effective_column(presentation, column)
-    label <- if (!is.null(column_style$header)) column_style$header else column
-    header_style <- .te_effective_header(presentation, column)
-    styles <- character()
-    fill <- header_style$fill
-    color <- header_style$color
-    if (!is.null(fill)) styles <- c(styles, paste0("background:", fill))
-    if (!is.null(color)) styles <- c(styles, paste0("color:", color))
-    size <- header_style$fontSize
-    weight <- header_style$fontWeight
-    align <- header_style$align
-    if (!is.null(size)) styles <- c(styles, paste0("font-size:", size, "px"))
-    if (!is.null(weight)) styles <- c(styles, paste0("font-weight:", weight))
-    if (!is.null(align)) styles <- c(styles, paste0("text-align:", align))
-    if (!is.null(column_style$width)) styles <- c(styles, paste0("width:", column_style$width, "px;min-width:", column_style$width, "px"))
-    classes <- if (table$types[[column]] %in% c("integer", "number")) "te-numeric" else character()
-    class_attr <- if (length(classes)) paste0(" class=\"", paste(classes, collapse=" "), "\"") else ""
-    style_attr <- if (length(styles)) paste0(' style="', paste(styles, collapse=";"), '"') else ""
-    tab <- if (index == 1L) " tabindex=\"0\"" else ""
-    marks <- noted$marks[[column]]
-    suffix <- if (length(marks)) paste0("<sup>", paste(vapply(marks, .te_escape, character(1)), collapse="</sup><sup>"), "</sup>") else ""
-    heads <- c(heads, paste0("<th scope=\"col\"", class_attr, tab, " data-col=\"", index - 1L, "\"", style_attr, ">", .te_escape(label), suffix, "</th>"))
-  }
-  column_paths <- lapply(columns, function(column) .te_column_path(.te_effective_column(presentation, column)))
-  path_depth <- if (length(column_paths)) max(vapply(column_paths, length, integer(1))) else 0L
-  if (path_depth > 1L) {
-    path_rows <- character()
-    ncolumn <- length(columns)
-    for (level in seq_len(path_depth)) {
-      band <- character()
-      at <- 1L
-      while (at <= ncolumn) {
-        path <- column_paths[[at]]
-        label <- if (length(path) >= level) path[[level]] else ""
-        prefix <- if (length(path) >= level) path[seq_len(level)] else character()
-        span <- 1L
-        while (at + span <= ncolumn) {
-          nxt <- column_paths[[at + span]]
-          nxt_label <- if (length(nxt) >= level) nxt[[level]] else ""
-          nxt_prefix <- if (length(nxt) >= level) nxt[seq_len(level)] else character()
-          if (!identical(nxt_label, label) || !identical(nxt_prefix, prefix)) break
-          span <- span + 1L
-        }
-        span_attr <- if (span > 1L) paste0(" colspan=\"", span, "\"") else ""
-        band <- c(band, paste0("<th scope=\"colgroup\" class=\"te-group\" data-col=\"", at - 1L, "\"", span_attr, ">", .te_escape(label), "</th>"))
-        at <- at + span
-      }
-      path_rows <- c(path_rows, paste0("<tr>", paste(band, collapse=""), "</tr>"))
-    }
-    head_html <- paste0("<thead>", paste(path_rows, collapse=""), "<tr>", paste(heads, collapse=""), "</tr></thead>")
-  } else {
-  group_labels <- vapply(columns, function(column) {
-    group <- .te_effective_column(presentation, column)$group
-    if (is.character(group) && length(group) == 1L && !is.na(group)) group else ""
-  }, character(1))
-  if (any(nzchar(group_labels))) {
-    band <- character()
-    at <- 1L
-    ncolumn <- length(columns)
-    while (at <= ncolumn) {
-      label <- group_labels[[at]]
-      span <- 1L
-      if (nzchar(label)) {
-        while (at + span <= ncolumn && identical(group_labels[[at + span]], label)) span <- span + 1L
-      }
-      span_attr <- if (span > 1L) paste0(" colspan=\"", span, "\"") else ""
-      band <- c(band, paste0("<th scope=\"colgroup\" class=\"te-group\" data-col=\"", at - 1L, "\"", span_attr, ">", .te_escape(label), "</th>"))
-      at <- at + span
-    }
-    head_html <- paste0("<thead><tr>", paste(band, collapse=""), "</tr><tr>", paste(heads, collapse=""), "</tr></thead>")
-  } else {
-    head_html <- paste0("<thead><tr>", paste(heads, collapse=""), "</tr></thead>")
-  }
-  }
-  notes <- character()
-  if (length(presentation$FootnoteStyleParams)) {
-    for (note in presentation$FootnoteStyleParams) notes <- c(notes, paste0("<li id=\"fn-", .te_escape(note$marker), "\"><sup>", .te_escape(note$marker), "</sup> ", .te_escape(note$text), "</li>"))
-  }
-  caption <- if (!is.null(presentation$caption)) presentation$caption else if (!is.null(title)) title else "Table"
-  title_css <- character()
-  background <- if ("backgroundColor" %in% names(title_style)) title_style$backgroundColor else layers$title$backgroundColor
-  family <- if ("fontFamily" %in% names(title_style)) title_style$fontFamily else layers$title$fontFamily
-  if (!is.null(background)) title_css <- c(title_css, paste0("background:", background))
-  if (!is.null(family)) title_css <- c(title_css, paste0("font-family:", family))
-  title_attr <- if (length(title_css)) paste0(" style=\"", paste(title_css, collapse=";"), "\"") else ""
-  title_html <- if (!is.null(title)) paste0("<h1 class=\"te-title\"", title_attr, ">", .te_escape(title), "</h1>") else ""
-  subtitle_html <- if (!is.null(subtitle)) paste0("<p class=\"te-subtitle\">", .te_escape(subtitle), "</p>") else ""
-  palette_html <- ""
-  if (isTRUE(tokens$palette_supplied) && length(tokens$palette) > 1L) palette_html <- paste0("<div class=\"te-palette\" style=\"height:4px;margin-top:8px;border-radius:999px;background:linear-gradient(90deg,", paste(tokens$palette, collapse=","), ")\"></div>")
-  footnote_html <- if (length(notes)) paste0("<ol class=\"te-footnotes\">", paste(notes, collapse=""), "</ol>") else ""
-  paste0("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>", .te_escape(caption), "</title>\n<style>", .te_css(tokens, presentation$density), "</style>\n</head>\n<body>\n<main class=\"te-wrap\" data-theme=\"", .te_escape(tokens$name), "\" data-design-commit=\"", tokens$design_commit, "\">\n", title_html, subtitle_html, palette_html, annotations, "\n<div class=\"te-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"", .te_escape(caption), "\">\n<table class=\"te-table\">\n<caption>", .te_escape(caption), "</caption>\n", head_html, "\n<tbody>", body_html, "</tbody>\n</table>\n</div>\n", footnote_html, "\n</main>\n<script>\ndocument.addEventListener('keydown', function (event) {\n  var keys = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'];\n  if (keys.indexOf(event.key) < 0) return;\n  var cell = document.activeElement;\n  var grid = document.querySelector('.te-table');\n  if (!grid) return;\n  if (!cell || (cell.tagName !== 'TD' && cell.tagName !== 'TH')) {\n    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {\n      var enter = grid.querySelector('th,td');\n      if (enter) { enter.tabIndex = 0; enter.focus(); event.preventDefault(); }\n    }\n    return;\n  }\n  function rowAt(row, direction) {\n    var sibling = direction < 0 ? row.previousElementSibling : row.nextElementSibling;\n    if (sibling && sibling.children && sibling.children.length) return sibling;\n    var section = row.parentNode;\n    var next = direction < 0 ? section.previousElementSibling : section.nextElementSibling;\n    while (next && next.tagName !== 'THEAD' && next.tagName !== 'TBODY') next = direction < 0 ? next.previousElementSibling : next.nextElementSibling;\n    if (!next) return null;\n    var landed = direction < 0 ? next.lastElementChild : next.firstElementChild;\n    return landed && landed.children && landed.children.length ? landed : null;\n  }\n  var row = cell.parentNode, cells = Array.prototype.slice.call(row.children), index = cells.indexOf(cell);\n  var colAttr = cell.getAttribute('data-col');\n  var col = colAttr === null ? index : Number(colAttr);\n  function cover(targetRow, column) {\n    var nodes = targetRow.children;\n    for (var i = 0; i < nodes.length; i++) {\n      var startAttr = nodes[i].getAttribute('data-col');\n      var start = startAttr === null ? i : Number(startAttr);\n      var spanAttr = nodes[i].getAttribute('colspan');\n      var span = spanAttr === null ? 1 : Number(spanAttr);\n      if (column >= start && column < start + span) return nodes[i];\n    }\n    return null;\n  }\n  var target = null;\n  if (event.key === 'ArrowLeft') target = cells[index - 1];\n  if (event.key === 'ArrowRight') target = cells[index + 1];\n  if (event.key === 'Home') target = cells[0];\n  if (event.key === 'End') target = cells[cells.length - 1];\n  if (event.key === 'ArrowUp') { var up = rowAt(row, -1); if (up) target = cover(up, col); }\n  if (event.key === 'ArrowDown') { var down = rowAt(row, 1); if (down) target = cover(down, col); }\n  if (target) {\n    target.tabIndex = 0; target.focus();\n    var scroller = target.closest('.te-scroll');\n    if (scroller) {\n      var cellBox = target.getBoundingClientRect();\n      var box = scroller.getBoundingClientRect();\n      if (cellBox.right > box.right) scroller.scrollLeft += cellBox.right - box.right + 8;\n      if (cellBox.left < box.left) scroller.scrollLeft -= box.left - cellBox.left + 8;\n    }\n    event.preventDefault();\n  }\n});\n</script>\n</body>\n</html>\n")
+#' @usage Render(table, embed = FALSE, id = "te-grid")
+#' @seealso [Export()], [Inspect()], [grid_assets()]
+Render <- function(table, embed=FALSE, id="te-grid") {
+  .te_render_grid(table, embed=embed, id=id)
 }
 .te_canonical <- function(table) {
   payload <- list(authoring=table$authoring, columns=.te_portable_columns(table$columns, table$types), contract="tableengine.table", order=as.list(table$order), presentation=table$presentation, suppressed=if (length(table$suppressed)) table$suppressed else .te_empty(), types=table$types, version="1")

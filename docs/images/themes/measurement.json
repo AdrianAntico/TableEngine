@@ -1,34 +1,34 @@
 {
   "financial_390": {
-    "right": 377,
+    "right": 379,
     "innerWidth": 390,
     "text": "$1,250.50",
     "fee": "",
     "feeLabel": "missing"
   },
   "wide_keys": [
-    "Region",
-    "Visits",
-    "Qualification"
+    "South",
+    "640",
+    "Southern qualification supplied with the row."
   ],
   "wide_390": {
-    "text": "Qualification",
-    "scrollLeft": 514,
-    "scrollWidth": 878,
-    "clientWidth": 364,
-    "right": 376.5,
+    "text": "Southern qualification supplied with the row.",
+    "scrollLeft": 216,
+    "scrollWidth": 936,
+    "clientWidth": 366,
+    "right": 733,
     "innerWidth": 390
   },
   "nocturne_keys": [
-    "Region",
-    "Visits",
-    "1,280",
-    "Visits",
-    "1,280",
-    "0.184"
+    "South",
+    "",
+    "640",
+    "",
+    "640",
+    ""
   ],
   "nocturne_name": {
     "label": "Standard comparison",
-    "caption": "Standard comparison"
+    "caption": "Clinic visits"
   }
 }

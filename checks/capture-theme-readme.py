@@ -446,7 +446,8 @@ def shoot(py_dir, names):
         def grab(html_path, image_path):
             image_path.parent.mkdir(parents=True, exist_ok=True)
             page.goto(html_path.resolve().as_uri())
-            page.wait_for_selector("main.te-wrap")
+            page.wait_for_selector("[data-te-ready='1']")
+            page.wait_for_selector(".ag-cell")
             page.evaluate("() => document.fonts.ready")
             page.locator("main.te-wrap").screenshot(path=str(image_path))
             if errors:
@@ -467,17 +468,17 @@ def shoot(py_dir, names):
 
         page.set_viewport_size({"width": 390, "height": 844})
         page.goto((py_dir / "financial" / "editorial.html").resolve().as_uri())
-        page.wait_for_selector("td")
+        page.wait_for_selector(".ag-cell")
         financial = page.evaluate("""() => {
-          const cell = [...document.querySelectorAll('td')].find(td => td.textContent.includes('$1,250.50'));
+          const cell = [...document.querySelectorAll('.ag-cell')].find(node => node.textContent.includes('$1,250.50'));
           const box = cell.getBoundingClientRect();
-          const fees = [...document.querySelectorAll('td')].find(td => td.getAttribute('data-missing') === 'true');
+          const fees = document.querySelector('[data-missing="true"]');
           return {right: box.right, innerWidth: window.innerWidth, text: cell.textContent, fee: fees ? fees.textContent : null, feeLabel: fees ? fees.getAttribute('aria-label') : null};
         }""")
         page.locator("main.te-wrap").screenshot(path=str(OUT / "financial-editorial-390.png"))
         page.goto((py_dir / "wide.html").resolve().as_uri())
-        page.wait_for_selector(".te-scroll")
-        page.locator(".te-scroll").focus()
+        page.wait_for_selector("[data-te-ready='1']")
+        page.locator(".ag-cell").first.click()
         typed = []
         for key in ("ArrowDown", "ArrowRight"):
             page.keyboard.press(key)
@@ -489,21 +490,23 @@ def shoot(py_dir, names):
         typed.append(page.evaluate("() => document.activeElement ? document.activeElement.textContent : ''"))
         wide = page.evaluate("""() => {
           const cell = document.activeElement;
-          const scroller = document.querySelector('.te-scroll');
+          const scroller = document.querySelector('.ag-body-horizontal-scroll-viewport') || document.querySelector('.ag-body-viewport');
           const box = cell.getBoundingClientRect();
-          return {text: cell.textContent, scrollLeft: scroller.scrollLeft, scrollWidth: scroller.scrollWidth, clientWidth: scroller.clientWidth, right: box.right, innerWidth: window.innerWidth};
+          return {text: cell.textContent, scrollLeft: scroller ? scroller.scrollLeft : null, scrollWidth: scroller ? scroller.scrollWidth : null, clientWidth: scroller ? scroller.clientWidth : null, right: box.right, innerWidth: window.innerWidth};
         }""")
         page.set_viewport_size({"width": 1280, "height": 800})
         page.goto((py_dir / "standard" / "nocturne.html").resolve().as_uri())
-        page.locator(".te-scroll").focus()
+        page.wait_for_selector("[data-te-ready='1']")
+        page.locator(".ag-cell").first.click()
         keyboard = []
         for key in ("ArrowDown", "ArrowRight", "ArrowDown", "ArrowUp", "ArrowDown", "End"):
             page.keyboard.press(key)
             page.wait_for_timeout(30)
             keyboard.append(page.evaluate("() => document.activeElement ? document.activeElement.textContent : ''"))
         name = page.evaluate("""() => {
-          const region = document.querySelector('.te-scroll');
-          return {label: region.getAttribute('aria-label'), caption: document.querySelector('caption').textContent};
+          const region = document.querySelector('.te-grid');
+          const title = document.querySelector('h1');
+          return {label: region ? region.getAttribute('aria-label') : null, caption: title ? title.textContent : null};
         }""")
         browser.close()
     return {"financial_390": financial, "wide_keys": typed, "wide_390": wide, "nocturne_keys": keyboard, "nocturne_name": name}

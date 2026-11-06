@@ -2,19 +2,22 @@
 % Please edit documentation in R/table.R
 \name{HierarchyStyleParams}
 \alias{HierarchyStyleParams}
-\title{Indent rows by a supplied depth column.}
+\title{Indent rows by a supplied depth column, or by a supplied parent and id.}
 \usage{
-HierarchyStyleParams(column)
+HierarchyStyleParams(column, parent, id)
 }
 \arguments{
-\item{column}{Depth column name.}
+\item{column}{Depth column name, kept even when \code{parent} and \code{id} are set.}
+
+\item{parent, id}{Column names. Both are required together.}
 }
 \value{
 A hierarchy object.
 }
 \description{
-\code{column} is a supplied integer depth. Parents are not rolled up and totals
-are not calculated. \code{\link[=Update]{Update()}} replaces the depth column.
+\code{column} is a depth column unless \code{parent} and \code{id} are both set. Supply
+both of those columns, or neither. Parents are not rolled up and totals
+are not calculated. \code{\link[=Update]{Update()}} replaces the specification.
 }
 \examples{
 HierarchyStyleParams("depth")

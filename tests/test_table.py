@@ -18,6 +18,12 @@ def frame():
     return pl.DataFrame({"model": ["ridge", "forest"], "n": [240, None], "ok": [True, False]})
 
 
+def grid_payload(html):
+    marker = 'id="te-grid-payload">'
+    start = html.index(marker) + len(marker)
+    return html[start:html.index("</script>", start)]
+
+
 def test_design_pin_matches_both_packaged_copies():
     from tableengine import table as table_mod
     packaged = files("tableengine").joinpath("plotengine-curated-1.0.json").read_bytes()
@@ -120,14 +126,16 @@ def test_conditional_rules_reject_inferred_authority_and_missing_is_not_zero():
         ColumnStyleParams=te.ColumnStyleParams("n", digits=0),
     )
     html = te.Render(table)
-    assert 'data-missing="true"' in html and "aria-label=\"missing\"" in html
-    assert ">0<" not in html.split("data-missing")[0][-20:]
+    payload = grid_payload(html)
+    assert '"n":["240",null]' in payload
+    assert 'setAttribute("data-missing", "true")' in html and 'setAttribute("aria-label", "missing")' in html
+    assert ">0<" not in payload
     assert "#100C2A" in html and "240" in html and "640px" in html and "prefers-reduced-motion" in html
-    assert "function rowAt" in html and "width: max-content" in html
+    assert 'data-renderer="ag-grid-community"' in html and "width: max-content" in html
     assert "te-swatch" not in html and "te-palette" not in html
     ruled = te.Table(pl.DataFrame({"n": [10, 20]}), ConditionalStyleParams=te.ConditionalStyleParams("n", "gt", 15, fill="#FF6E76"))
     body = te.Render(ruled)
-    assert body.count('<td class="te-number"><span class="te-mark" style="background:#FF6E76">20</span></td>') == 1
+    assert grid_payload(body).count('{"color":null,"column":"n","fill":"#FF6E76","row":2}') == 1
     assert 'style="background:#FF6E76">20</td>' not in body
 
 
@@ -198,8 +206,10 @@ def test_suppressed_cells_stay_distinct_from_missing(tmp_path):
     assert projected["suppressed"] == {"amount": [2]}
     assert te.values_digest(projected) != te.values_digest(table)
     html = te.Render(projected)
-    assert 'data-suppressed="true"' in html and ">suppressed<" in html
-    assert 'data-missing="true"' not in html
+    payload = grid_payload(html)
+    assert '"amount":["5","suppressed"]' in payload and '"suppressed":{"amount":[2]}' in payload
+    assert 'setAttribute("data-suppressed", "true")' in html
+    assert '"text":{"amount":["5","suppressed"]' in payload or '"amount":["5","suppressed"]' in payload.split('"sort"')[0]
     csv_path = tmp_path / "suppressed.csv"
     te.Export(projected, csv_path, format="csv")
     assert csv_path.read_text(encoding="utf-8").splitlines()[2] == "a2,"
@@ -247,9 +257,9 @@ def test_integer_archive_digest_is_stable_and_style_updates_reuse_it():
 def test_unstyled_numbers_follow_the_plain_contract():
     table = te.Table(pl.DataFrame({"v": [1.0, 1.2, 1e-7, 1e-4, 1e12, 1234.0, -1000000.25, 0.0]}))
     html = te.Render(table)
-    for text in ("1", "1.2", "1e-07", "0.0001", "1e+12", "1234", "-1000000.25", "0"):
-        assert f">{text}</td>" in html
-    assert ">1.0<" not in html
+    payload = grid_payload(html)
+    assert '"v":["1","1.2","1e-07","0.0001","1e+12","1234","-1000000.25","0"]' in payload
+    assert '"1.0"' not in payload
 
 
 def test_gallery_index_and_scientific_page_share_one_line_ending(tmp_path):
@@ -258,8 +268,10 @@ def test_gallery_index_and_scientific_page_share_one_line_ending(tmp_path):
     index = (output / "index.html").read_bytes()
     assert index.endswith(b"</html>\n") and b"\r" not in index
     scientific = (output / "families" / "scientific.html").read_text(encoding="utf-8")
-    assert ">1.20 (1.00, 1.40)<" in scientific and ">1.00</td>" in scientific and ">1.40</td>" in scientific
-    assert ">1.0<" not in scientific
+    scientific_payload = grid_payload(scientific)
+    assert '"estimate":["1.20 (1.00, 1.40)",null]' in scientific_payload
+    assert '"lower":["1.00","0.40"]' in scientific_payload and '"upper":["1.40","0.90"]' in scientific_payload
+    assert '"1.0"' not in scientific_payload
     assert scientific.endswith("</html>\n") and "\r" not in scientific
     nocturne = (output / "theme-nocturne.html").read_text(encoding="utf-8")
     assert "list-style: none" in nocturne and "<sup>1</sup>" in nocturne
@@ -340,13 +352,14 @@ def test_headers_intervals_missing_and_hierarchy_are_visible():
         HierarchyStyleParams=te.HierarchyStyleParams("lower"),
     )
     html = te.Render(shown)
-    assert '<th scope="colgroup" class="te-group" data-col="1" colspan="3">Uncertainty</th>' in html
-    assert '<th scope="col" class="te-numeric" data-col="1">Estimate</th>' in html
-    assert '<th scope="col" class="te-numeric" data-col="4" style="text-align:left">Amount</th>' in html
-    assert ">1.20 (1.00, 1.40)<" in html
-    assert ">1.00<" in html and ">1.40<" in html
-    assert 'class="te-number te-missing"' in html
-    assert 'data-missing="true" aria-label="missing"></td>' in html
+    shown_payload = grid_payload(html)
+    assert '{"label":"Uncertainty","level":0,"span":3,"start":1}' in shown_payload
+    assert '"header":"Estimate"' in shown_payload and '"header":"Amount"' in shown_payload
+    assert '"headerAlign":"left"' in shown_payload and ".te-head-4{text-align:left}" in html
+    assert '"1.20 (1.00, 1.40)"' in shown_payload
+    assert '"lower":["1.00","0.40"]' in shown_payload and '"upper":["1.40","0.90"]' in shown_payload
+    assert '"estimate":["1.20 (1.00, 1.40)",null]' in shown_payload
+    assert 'setAttribute("data-missing", "true")' in html and 'setAttribute("aria-label", "missing")' in html
     assert ">missing<" not in html
     assert "letter-spacing: -0.015em" in html and "th.te-numeric" in html
     assert "border-bottom: 2px solid var(--te-foreground)" in html
@@ -364,7 +377,7 @@ def test_headers_intervals_missing_and_hierarchy_are_visible():
     assert "padding-left:12px" in nested
     assert "padding-left:32px" in nested and "box-shadow:inset 3px 0 0 var(--te-emphasis)" in nested
     ruled = te.Table(pl.DataFrame({"n": [10, 20]}), ConditionalStyleParams=te.ConditionalStyleParams("n", "gt", 15, fill="#FF6E76"))
-    assert te.Render(ruled).count('<td class="te-number"><span class="te-mark" style="background:#FF6E76">20</span></td>') == 1
+    assert grid_payload(te.Render(ruled)).count('{"color":null,"column":"n","fill":"#FF6E76","row":2}') == 1
     journal = te.Render(te.Table(pl.DataFrame({"n": [1]}), theme="journal", title="Journal"))
     assert "letter-spacing: 0;" in journal
     assert "letter-spacing: -0.015em" not in journal
@@ -394,15 +407,15 @@ def test_admitted_table_ignores_caller_mutation(tmp_path):
     assert table["order"] == ["id", "amount", "score"]
     assert te.Render(table) == html
     assert te.values_digest(table) == digest
-    assert ">50<" not in html and ">99<" not in html
+    assert ">50<" not in grid_payload(html) and ">99<" not in grid_payload(html)
     styled = te.Update(table, title="Styled")
     assert te.values_digest(styled) == digest
     assert styled["columns"] == table["columns"]
     assert styled.get("native") is table.get("native")
     styled_html = te.Render(styled)
-    assert ">Styled<" in styled_html and ">a<" in styled_html and ">50<" not in styled_html
+    assert ">Styled<" in styled_html and '"id":["a","b"]' in grid_payload(styled_html) and ">50<" not in grid_payload(styled_html)
     replaced = te.Update(table, data=pl.DataFrame({"id": ["q"], "amount": [8], "score": [3.0]}))
-    assert ">q<" in te.Render(replaced)
+    assert '"id":["q"]' in grid_payload(te.Render(replaced))
     assert te.Render(table) == html
     assert te.values_digest(replaced) != digest
     path = tmp_path / "owned.json"
@@ -420,7 +433,8 @@ def test_admitted_table_ignores_caller_mutation(tmp_path):
     raw[0] = 70
     arrow_frame = arrow_frame.select(["s", "n"])
     assert from_arrow["columns"]["n"] == [4, 5]
-    assert ">70<" not in te.Render(from_arrow) and ">4<" in te.Render(from_arrow)
+    arrow_html = te.Render(from_arrow)
+    assert ">70<" not in arrow_html and '"n":["4","5"]' in grid_payload(arrow_html)
     shared = np.array([1, 2], dtype=np.int64)
     source = pl.DataFrame({"id": ["a", "b"], "n": shared})
     one = te.Table(source)
@@ -428,7 +442,8 @@ def test_admitted_table_ignores_caller_mutation(tmp_path):
     shared[0] = 9
     source.replace_column(0, pl.Series("id", ["z", "y"]))
     assert te.Render(one) == te.Render(two)
-    assert one["columns"]["n"] == [1, 2] and ">9<" not in te.Render(one) and ">a<" in te.Render(one)
+    one_payload = grid_payload(te.Render(one))
+    assert one["columns"]["n"] == [1, 2] and ">9<" not in one_payload and '"id":["a","b"]' in one_payload
     te.Save(one, tmp_path / "fast.json")
     assert te.Render(te.Open(tmp_path / "fast.json")) == te.Render(one)
     del source, shared, frame, amount, score
@@ -443,7 +458,7 @@ def test_admitted_table_ignores_caller_mutation(tmp_path):
     ruled_html = te.Render(ruled)
     ruled_raw[1] = 0.0
     assert te.Render(ruled) == ruled_html
-    assert ruled_html.count('<td class="te-number"><span class="te-mark" style="background:#FF6E76">20</span></td>') == 1
+    assert grid_payload(ruled_html).count('{"color":null,"column":"n","fill":"#FF6E76","row":2}') == 1
     typed = te.Table(pl.DataFrame({
         "d": [datetime.date(2020, 1, 2), None],
         "t": [datetime.datetime(2024, 1, 2, 3, 4, 5), None],
@@ -451,9 +466,10 @@ def test_admitted_table_ignores_caller_mutation(tmp_path):
         "f": pl.Series([1.25, None], dtype=pl.Float32),
     }))
     typed_html = te.Render(typed)
-    assert ">2020-01-02<" in typed_html
-    assert "2024-01-02T03:04:05" in typed_html
-    assert ">aa<" in typed_html and ">1.25<" in typed_html
+    typed_payload = grid_payload(typed_html)
+    assert '"2020-01-02"' in typed_payload
+    assert "2024-01-02T03:04:05" in typed_payload
+    assert '"aa"' in typed_payload and '"1.25"' in typed_payload
     te.Save(typed, tmp_path / "typed.json")
     assert te.Render(te.Open(tmp_path / "typed.json")) == typed_html
 
@@ -539,13 +555,15 @@ def test_native_snapshot_and_portable_body_render_the_same_text(tmp_path):
     bare = dict(fast)
     bare.pop("native")
     assert te.Render(bare) == direct
-    body = direct.split("<tbody>", 1)[1].split("</tbody>", 1)[0]
+    body = grid_payload(direct)
     assert "<script>" not in body
-    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in body
-    assert "&amp;" in body and "&quot;" in body
+    assert "\\u003cscript>alert(1)\\u003c/script>" in body
+    assert "&" in body and '\\"quote\\"' in body
     assert "caf\u00e9 \u2603" in body
-    assert 'class="te-missing"' in body
+    assert ',"ok",null]' in body
+    assert 'setAttribute("data-missing", "true")' in direct
     assert "&lt;title&gt;" in direct
+    assert "See &lt;script&gt;" in direct
     complex_table = te.Table(
         pl.DataFrame({
             "label": [hostile, "ok"],
@@ -563,10 +581,11 @@ def test_native_snapshot_and_portable_body_render_the_same_text(tmp_path):
     without_native = dict(complex_table)
     without_native.pop("native")
     assert te.Render(without_native) == complex_html
-    complex_body = complex_html.split("<tbody>", 1)[1].split("</tbody>", 1)[0]
+    complex_body = grid_payload(complex_html)
     assert "<script>" not in complex_body
-    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in complex_body
-    assert "note &lt;b&gt;" in complex_body
-    assert "Group &lt;g&gt;" in complex_html
-    assert 'class="te-mark"' in complex_body
-    assert 'class="te-number te-missing"' in complex_body
+    assert "\\u003cscript>alert(1)\\u003c/script>" in complex_body
+    assert "note \\u003cb>" in complex_body
+    assert "Group \\u003cg>" in complex_body
+    assert '{"color":null,"column":"n","fill":"#FF6E76","row":1}' in complex_body
+    assert '"x":["1.25",null]' in complex_body
+    assert "Foot &lt;note&gt;" in complex_html

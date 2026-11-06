@@ -2,7 +2,7 @@
 
 **Prepared rows. Typed presentation. One table you can theme, update, save, and hand to Studio.**
 
-TableEngine draws a standalone table in R and Python, and it keeps a governed document when the table has to remember grain, units, qualifications, and revisions. R uses data.table. Python uses Polars. The 32 themes are the pinned PlotEngine designs. ShinyCapabilities draws the interactive Studio session. ReportIntelligence places a table in a report. TableEngine does not invent an aggregation, an interval, or a missing value.
+TableEngine draws a standalone table in R and Python, and it keeps a governed document when the table has to remember grain, units, qualifications, and revisions. R uses data.table. Python uses Polars. The 32 themes are the pinned PlotEngine designs. `Render` uses AG Grid Community 36.3.0, packaged with the table, for sorting, filtering, search, selection, resizing, reordering, and column controls. A short table fits its rows. A long table virtualizes. ShinyCapabilities draws the interactive Studio session. ReportIntelligence places a table in a report. TableEngine does not invent an aggregation, an interval, or a missing value.
 
 The counts below are synthetic, prepared for this guide.
 
@@ -404,7 +404,7 @@ cleared <- Update(themed, title="Cleared digits", ColumnStyleParams=ColumnStyleP
 cleared <- Update(cleared, theme="ember")
 ```
 
-The first table shows the theme's two decimal places and header fill. The column update keeps that fill and changes only the amount. The cell update replaces the column color on that one cell. Clearing `digits` and then selecting ember leaves the amount unformatted. The theme's two decimal places do not return.
+The first table shows the theme's two decimal places and header fill. The column update keeps that fill and changes only the amount. The cell update replaces the column color on that one cell. `digits = NULL` removes the column override and the current theme's digits return. Ember does not set digits, so the amount stays the plain value after that theme change. `TitleStyleParams(show = FALSE)` hides a title.
 
 ![Theme default digits and header fill](docs/images/showcase/theme-defaults.png)
 

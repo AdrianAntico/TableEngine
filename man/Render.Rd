@@ -2,21 +2,26 @@
 % Please edit documentation in R/table.R
 \name{Render}
 \alias{Render}
-\title{Standalone HTML for a table.}
+\title{Standalone HTML for a table, or an embeddable fragment.}
 \usage{
-Render(table)
+Render(table, embed = FALSE, id = "te-grid")
 }
 \arguments{
 \item{table}{A table from \code{\link[=Table]{Table()}}.}
+
+\item{embed}{\code{TRUE} returns a fragment for a host page. The default is a full document.}
+
+\item{id}{Element id. Letters, digits, underscore, and hyphen, up to 64 characters.}
 }
 \value{
 A single HTML string.
 }
 \description{
-The page uses the resolved theme, chrome, column formats, and cell
-overrides. A palette of two or more colors adds a bar. Catalog themes do
-not add that bar. This function does not draw a Studio session.
+AG Grid Community draws the table. Ordinary calls already sort, filter,
+search, and select. \code{embed = TRUE} returns a fragment and does not inline
+the library. \code{id} names the grid element. The default is \code{te-grid}.
+Configuration alone is not the rendered table.
 }
 \seealso{
-\code{\link[=Export]{Export()}}, \code{\link[=Inspect]{Inspect()}}
+\code{\link[=Export]{Export()}}, \code{\link[=Inspect]{Inspect()}}, \code{\link[=grid_assets]{grid_assets()}}
 }

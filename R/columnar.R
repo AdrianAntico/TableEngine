@@ -12,7 +12,9 @@
   out <- rep(NA_character_, n)
   known <- !is.na(number)
   zero <- known & number == 0
-  if (any(zero)) out[zero] <- "0"
+  negzero <- zero & (1 / number) < 0
+  if (any(negzero)) out[negzero] <- "-0"
+  if (any(zero & !negzero)) out[zero & !negzero] <- "0"
   active <- known & !zero
   if (!any(active)) return(out)
   value <- number[active]

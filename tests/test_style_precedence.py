@@ -5,6 +5,12 @@ import pytest
 import tableengine as te
 
 
+def grid_payload(html):
+    marker = 'id="te-grid-payload">'
+    start = html.index(marker) + len(marker)
+    return html[start:html.index("</script>", start)]
+
+
 def frame():
     return pl.DataFrame({"account": ["Cash", "Fees"], "amount": [19.5, None]})
 
@@ -24,7 +30,7 @@ def test_theme_defaults_apply_and_table_properties_replace_them():
     html = te.Render(table)
     assert "From the theme" in html
     assert "--te-title-size: 30px" in html
-    assert ">19.50</td>" in html
+    assert '"amount":["19.50",null]' in grid_payload(html)
     assert "background:#F7F1E5" in html
     assert "color:#111111" in html
     assert "font-family:Georgia, serif" in html
@@ -33,21 +39,24 @@ def test_theme_defaults_apply_and_table_properties_replace_them():
     named = te.Update(table, title="From the table", ColumnStyleParams=te.ColumnStyleParams("amount", digits=0))
     named_html = te.Render(named)
     assert "From the table" in named_html and "From the theme" not in named_html
-    assert ">20</td>" in named_html and "19.50" not in named_html
+    named_payload = grid_payload(named_html)
+    assert '"amount":["20",null]' in named_payload and "19.50" not in named_payload
     assert te.values_digest(named) == te.values_digest(table)
 
 
-def test_none_clears_a_theme_default_and_a_cell_overrides_column_color():
+def test_none_resets_a_theme_default_and_a_cell_overrides_column_color():
     table = te.Table(frame(), ThemeParams=ledger(), title="Ledger")
     cleared = te.Update(table, ColumnStyleParams=te.ColumnStyleParams("amount", digits=None), title=None)
     html = te.Render(cleared)
-    assert ">19.5</td>" in html and "19.50" not in html
-    assert "From the theme" not in html
+    assert '"amount":["19.50",null]' in grid_payload(html)
+    assert "From the theme" in html
     assert cleared["presentation"]["ColumnStyleParams"]["amount"]["digits"] is None
     painted = te.Update(table, CellStyleParams=te.CellStyleParams(1, "amount", color="#9A3412"))
     body = te.Render(painted)
     assert body.index("color:#9A3412") > body.index("color:#111111")
-    assert 'data-missing="true"' in body and ">0<" not in body
+    assert '"amount":["19.50",null]' in grid_payload(body)
+    assert 'setAttribute("data-missing", "true")' in body
+    assert ">0<" not in grid_payload(body)
 
 
 def test_star_targets_every_column_and_unknown_theme_columns_are_refused():
@@ -71,7 +80,7 @@ def test_column_annotation_is_drawn_and_save_keeps_the_theme(tmp_path):
     html = te.Render(table)
     assert '<p class="te-annotation">Table note.</p>' in html
     assert 'id="an-1"><sup>1</sup> Amount note.</p>' in html
-    assert ">amount<sup>1</sup></th>" in html
+    assert '"id":"amount","marks":["1"]' in grid_payload(html)
     path = tmp_path / "ledger.json"
     te.Save(table, path)
     opened = te.Open(path)

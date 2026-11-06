@@ -4,7 +4,7 @@
 \alias{Update}
 \title{Change presentation, or replace the admitted frame.}
 \usage{
-Update(table, data, theme, ThemeParams, title, subtitle, caption, density, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams)
+Update(table, data, theme, ThemeParams, title, subtitle, caption, density, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams)
 }
 \arguments{
 \item{table}{An object returned by \code{\link[=Table]{Table()}}.}
@@ -15,22 +15,24 @@ Update(table, data, theme, ThemeParams, title, subtitle, caption, density, Chrom
 
 \item{ThemeParams}{A \code{\link[=ThemeParams]{ThemeParams()}} object, or \code{NULL} to drop derived styles.}
 
-\item{title, subtitle, caption}{Character strings, or \code{NULL} to clear.}
+\item{title, subtitle, caption}{Character strings, or \code{NULL} to reset.}
 
 \item{density}{\code{"comfortable"} or \code{"compact"}.}
 
-\item{ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams}{Objects from the constructors of the same names. \code{NULL} clears that slot where the constructor allows it.}
+\item{ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams}{Objects from the constructors of the same names. \code{NULL} resets that slot where the constructor allows it.}
 }
 \value{
 The updated table.
 }
 \description{
 A style-only change keeps \code{\link[=values_digest]{values_digest()}}. Column, header, cell, and
-chrome styles merge by target. \code{NULL} clears that property, including a
-theme default, and a later theme does not restore it. Conditional rules
-replace the same column, comparison, and value. Footnotes, the uncertainty
-specification, and the hierarchy column are replaced. Annotations are
-appended.
+chrome styles merge by target. \code{NULL} resets that property to the theme or
+built-in default. \code{title = NULL} drops the table title and the theme title
+returns. \code{TitleStyleParams(show = FALSE)} hides the title.
+\code{InteractionParams = NULL} restores every interaction default. Conditional
+rules replace the same column, comparison, and value. Footnotes, the
+uncertainty specification, and the hierarchy column are replaced.
+Annotations are appended.
 }
 \details{
 \code{ThemeParams = NULL}, with \code{theme} omitted, drops derived theme styles and

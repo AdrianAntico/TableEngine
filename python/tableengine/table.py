@@ -1,7 +1,8 @@
 """Ordinary tables and the shared PlotEngine presentation contract.
 
 Construct, configure with typed styles, Update, Save, Open, and Export.
-Omitted arguments inherit. None clears. Built-in themes are the pinned
+Omitted arguments inherit. None resets a property to the theme or built-in default.
+Built-in themes are the pinned
 PlotEngine catalog and are not rewritten by a derived theme.
 """
 from __future__ import annotations
@@ -180,12 +181,13 @@ def _weight(value):
     return value
 
 
-def TitleStyleParams(text=_UNSET, subtext=_UNSET, fontSize=_UNSET, fontFamily=_UNSET, fontWeight=_UNSET, color=_UNSET, backgroundColor=_UNSET):
+def TitleStyleParams(text=_UNSET, subtext=_UNSET, fontSize=_UNSET, fontFamily=_UNSET, fontWeight=_UNSET, color=_UNSET, backgroundColor=_UNSET, show=_UNSET):
     """Title and subtitle text, type, and color.
 
     ``fontSize`` is an integer from 12 to 48. ``fontWeight`` is 400, 500, 600, or 700.
-    ``color`` and ``backgroundColor`` are hex colors. ``None`` clears one
-    property. ``Update`` merges onto the current title style.
+    ``color`` and ``backgroundColor`` are hex colors. ``None`` resets one
+    property to the theme or built-in default. ``show=False`` hides the title.
+    ``Update`` merges onto the current title style.
     """
     if fontSize is not _UNSET:
         fontSize = _font_size(fontSize, 12, 48)
@@ -197,9 +199,11 @@ def TitleStyleParams(text=_UNSET, subtext=_UNSET, fontSize=_UNSET, fontFamily=_U
         fontFamily = _font_family(fontFamily)
     if fontWeight is not _UNSET:
         fontWeight = _weight(fontWeight)
+    if show is not _UNSET:
+        show = _flag(show)
     return _style("TitleStyleParams", (
         ("text", text), ("subtext", subtext), ("fontSize", fontSize), ("fontFamily", fontFamily),
-        ("fontWeight", fontWeight), ("color", color), ("backgroundColor", backgroundColor),
+        ("fontWeight", fontWeight), ("color", color), ("backgroundColor", backgroundColor), ("show", show),
     ))
 
 
@@ -701,14 +705,66 @@ def UncertaintyStyleParams(estimate, lower, upper, digits=_UNSET):
     return _style("UncertaintyStyleParams", (("estimate", estimate), ("lower", lower), ("upper", upper), ("digits", digits)))
 
 
-def HierarchyStyleParams(column):
-    """Indent rows by a supplied integer depth column.
+def HierarchyStyleParams(column, parent=_UNSET, id=_UNSET):
+    """Indent supplied hierarchy. ``column`` is a depth column unless ``parent`` and ``id`` are both set.
 
-    Parents are not rolled up. ``Update`` replaces the depth column.
+    Parents are not rolled up and no totals are calculated. ``Update`` replaces the specification.
     """
     if not isinstance(column, str) or not column:
         raise TableError("HIERARCHY_COLUMN")
-    return _style("HierarchyStyleParams", (("column", column),))
+    if (parent is _UNSET) != (id is _UNSET):
+        raise TableError("HIERARCHY_COLUMN")
+    pairs = [("column", column)]
+    if parent is not _UNSET:
+        if not isinstance(parent, str) or not parent or not isinstance(id, str) or not id:
+            raise TableError("HIERARCHY_COLUMN")
+        pairs.extend((("parent", parent), ("id", id)))
+    return _style("HierarchyStyleParams", pairs)
+
+
+def _page_size(value):
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int) or not 5 <= value <= 500:
+        raise TableError("PAGE_SIZE")
+    return value
+
+
+def _selection(value):
+    if value is None:
+        return None
+    if value is True:
+        return "single"
+    if value is False:
+        return "none"
+    if value in ("single", "multiple", "none"):
+        return value
+    raise TableError("SELECTION")
+
+
+def InteractionParams(sorting=_UNSET, filtering=_UNSET, search=_UNSET, selection=_UNSET, resizing=_UNSET, reordering=_UNSET, pinning=_UNSET, columnVisibility=_UNSET, pagination=_UNSET, pageSize=_UNSET, keyboard=_UNSET, wrapping=_UNSET, copy=_UNSET, editable=_UNSET):
+    """Override one interaction default. Omitted arguments keep the default.
+
+    Defaults already sort, filter, search, select one row, resize, reorder,
+    pin, and show or hide columns. ``pagination`` is off. ``editable`` is off
+    and never writes admitted values back. ``selection`` is ``False``,
+    ``True``, ``"single"``, ``"multiple"``, or ``"none"``. ``pageSize`` is an
+    integer from 5 to 500. ``None`` resets that one switch to the default.
+    """
+    flags = {}
+    for key, value in (
+        ("sorting", sorting), ("filtering", filtering), ("search", search), ("resizing", resizing),
+        ("reordering", reordering), ("pinning", pinning), ("columnVisibility", columnVisibility),
+        ("pagination", pagination), ("keyboard", keyboard), ("wrapping", wrapping), ("copy", copy),
+        ("editable", editable),
+    ):
+        if value is not _UNSET:
+            flags[key] = _flag(value)
+    if selection is not _UNSET:
+        flags["selection"] = _selection(selection)
+    if pageSize is not _UNSET:
+        flags["pageSize"] = _page_size(pageSize)
+    return _style("InteractionParams", tuple(flags.items()))
 
 
 def Authoring(id, key, grain, lineage, qualifications, coverage="complete", field=None, document_id="table"):
@@ -899,8 +955,8 @@ def ChromeParams(
     set one axis and must agree with ``padding`` when both are supplied.
     ``palette`` is one to eight hex colors. The first is the accent unless
     ``emphasis`` repeats it. The second is the focus ring when ``focus`` is
-    omitted. Two or more colors also draw the palette bar. ``None`` clears
-    that property so a later theme does not restore it.
+    omitted. Two or more colors also draw the palette bar. ``None`` resets
+    that property to the theme or catalog color. It does not paint transparent.
     """
     colors = {}
     for key, value in (
@@ -1180,12 +1236,21 @@ def _apply_styles(presentation, styles):
             presentation["UncertaintyStyleParams"] = supplied
         elif name == "HierarchyStyleParams":
             presentation["HierarchyStyleParams"] = supplied
+        elif name == "InteractionParams":
+            slot = presentation.setdefault("InteractionParams", {})
+            for key, value in supplied.items():
+                if value is None:
+                    slot.pop(key, None)
+                else:
+                    slot[key] = value
+            if not slot:
+                presentation.pop("InteractionParams", None)
         else:
             raise TableError("STYLE_OBJECT")
 
 
 def _merge_map(slot, supplied):
-    """None stays on the table. It blocks a theme default instead of deleting the key."""
+    """None is stored as a reset. Effective style skips it and the theme shows through."""
     for key, value in supplied.items():
         slot[key] = value
 
@@ -1228,12 +1293,9 @@ def _theme_layers(theme):
 def _overlay(base, override):
     out = dict(base)
     for key, value in override.items():
-        if key == "column":
+        if key == "column" or value is None:
             continue
-        if value is None:
-            out.pop(key, None)
-        else:
-            out[key] = value
+        out[key] = value
     return out
 
 
@@ -1290,7 +1352,9 @@ def _refuse_title_conflict(title, subtitle, title_style):
 
 def _visible_text(presentation, field, key, layers):
     style = presentation.get("TitleStyleParams") or {}
-    if key in style:
+    if key == "text" and style.get("show") is False:
+        return None
+    if key in style and style[key] is not None:
         return style[key]
     if presentation.get(field) is not None:
         return presentation[field]
@@ -1338,8 +1402,15 @@ def _check_columns(presentation, names):
         if note.get("column") not in (None, "") and note["column"] not in known:
             raise TableError("COLUMN_UNKNOWN")
     hierarchy = presentation["HierarchyStyleParams"]
-    if hierarchy and hierarchy["column"] not in known:
-        raise TableError("HIERARCHY_COLUMN")
+    if hierarchy:
+        if hierarchy.get("column") not in known:
+            raise TableError("HIERARCHY_COLUMN")
+        if ("parent" in hierarchy) != ("id" in hierarchy):
+            raise TableError("HIERARCHY_COLUMN")
+        if hierarchy.get("parent") not in (None, "") and hierarchy.get("parent") not in known:
+            raise TableError("HIERARCHY_COLUMN")
+        if hierarchy.get("id") not in (None, "") and hierarchy.get("id") not in known:
+            raise TableError("HIERARCHY_COLUMN")
     uncertainty = presentation["UncertaintyStyleParams"]
     if uncertainty:
         for key in ("estimate", "lower", "upper"):
@@ -1470,9 +1541,17 @@ def _digest(columns, order, suppressed, types):
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
+def _refuse_formats(presentation, order):
+    for column in order:
+        style = _effective_column(presentation, column)
+        if style.get("percent") is True and style.get("currency"):
+            raise TableError("FORMAT_CONFLICT")
+
+
 def _finish(columns, types, order, suppressed, presentation, authoring, values_digest=None, native=None):
     _expand_column_star(presentation, order)
     _check_columns(presentation, order)
+    _refuse_formats(presentation, order)
     if values_digest is None:
         values_digest = _digest(columns, order, suppressed, types)
     finished = {
@@ -1547,7 +1626,7 @@ def _refuse_chrome_conflict(text_style, chrome, stored_text=None):
             raise TableError("CHROME_CONFLICT")
 
 
-def Table(data, theme: str | None = None, ThemeParams: dict | None = None, title: str | None = None, subtitle: str | None = None, caption: str | None = None, density: str = "comfortable", footnotes=None, ChromeParams=_UNSET, TitleStyleParams=_UNSET, TextStyleParams=_UNSET, ColumnStyleParams=_UNSET, HeaderPathParams=_UNSET, HeaderStyleParams=_UNSET, CellStyleParams=_UNSET, ConditionalStyleParams=_UNSET, FootnoteStyleParams=_UNSET, AnnotationStyleParams=_UNSET, UncertaintyStyleParams=_UNSET, HierarchyStyleParams=_UNSET, Authoring=None):
+def Table(data, theme: str | None = None, ThemeParams: dict | None = None, title: str | None = None, subtitle: str | None = None, caption: str | None = None, density: str = "comfortable", footnotes=None, ChromeParams=_UNSET, TitleStyleParams=_UNSET, TextStyleParams=_UNSET, ColumnStyleParams=_UNSET, HeaderPathParams=_UNSET, HeaderStyleParams=_UNSET, CellStyleParams=_UNSET, ConditionalStyleParams=_UNSET, FootnoteStyleParams=_UNSET, AnnotationStyleParams=_UNSET, UncertaintyStyleParams=_UNSET, HierarchyStyleParams=_UNSET, InteractionParams=_UNSET, Authoring=None):
     """Admit a Polars frame or column dict.
 
     ``theme`` is a name from ``theme_names()``. The default is nocturne.
@@ -1555,7 +1634,8 @@ def Table(data, theme: str | None = None, ThemeParams: dict | None = None, title
     when ``theme`` is that object's name or its ``extends`` parent.
     Structured arguments use the same name as their constructor:
     ``ColumnStyleParams=ColumnStyleParams(...)``. Omitted arguments inherit.
-    ``None`` clears that property. ``ChromeParams`` paints the background,
+    ``None`` resets that property to the theme or built-in default.
+    ``ChromeParams`` paints the background,
     surface, palette, grid, radius, and padding. ``density`` is
     ``comfortable`` or ``compact``. ``footnotes`` is a list of strings and
     is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
@@ -1574,7 +1654,7 @@ def Table(data, theme: str | None = None, ThemeParams: dict | None = None, title
     presentation["subtitle"] = subtitle
     presentation["caption"] = caption
     presentation["density"] = density
-    for group in (ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams):
+    for group in (ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams):
         parsed = _styles_of(group)
         if parsed:
             _apply_styles(presentation, parsed)
@@ -1588,17 +1668,19 @@ def Table(data, theme: str | None = None, ThemeParams: dict | None = None, title
     return _finish(columns, types, order, {}, presentation, _authoring_document(frame, Authoring), native=_own_frame(frame))
 
 
-def Update(table, data=_UNSET, theme=_UNSET, ThemeParams=_UNSET, title=_UNSET, subtitle=_UNSET, caption=_UNSET, density=_UNSET, ChromeParams=_UNSET, TitleStyleParams=_UNSET, TextStyleParams=_UNSET, ColumnStyleParams=_UNSET, HeaderPathParams=_UNSET, HeaderStyleParams=_UNSET, CellStyleParams=_UNSET, ConditionalStyleParams=_UNSET, FootnoteStyleParams=_UNSET, AnnotationStyleParams=_UNSET, UncertaintyStyleParams=_UNSET, HierarchyStyleParams=_UNSET):
+def Update(table, data=_UNSET, theme=_UNSET, ThemeParams=_UNSET, title=_UNSET, subtitle=_UNSET, caption=_UNSET, density=_UNSET, ChromeParams=_UNSET, TitleStyleParams=_UNSET, TextStyleParams=_UNSET, ColumnStyleParams=_UNSET, HeaderPathParams=_UNSET, HeaderStyleParams=_UNSET, CellStyleParams=_UNSET, ConditionalStyleParams=_UNSET, FootnoteStyleParams=_UNSET, AnnotationStyleParams=_UNSET, UncertaintyStyleParams=_UNSET, HierarchyStyleParams=_UNSET, InteractionParams=_UNSET):
     """Change presentation or replace the admitted frame.
 
     A style-only change keeps ``values_digest``. ``theme`` selects a catalog
     design. ``ThemeParams`` supplies a theme object. ``ThemeParams=None``
     drops derived theme styles and keeps the parent catalog design.
-    Column, header, cell, and chrome styles merge by target. ``None`` clears
-    that property, including a theme default, and a later theme does not
-    restore it. Conditional rules replace the same column, comparison, and
-    value. Footnotes, the uncertainty specification, and the hierarchy column
-    are replaced. Annotations are appended. ``title=None`` clears a theme title.
+    Column, header, cell, and chrome styles merge by target. ``None`` resets
+    that property to the theme or built-in default. Conditional rules replace
+    the same column, comparison, and value. Footnotes, the uncertainty
+    specification, and the hierarchy column are replaced. Annotations are
+    appended. ``title=None`` drops the table title and the theme title returns.
+    ``TitleStyleParams(show=False)`` hides the title. ``InteractionParams=None``
+    restores every interaction default.
     A table created with ``Authoring`` refuses ``data=``.
     """
     _refuse_title_conflict(title, subtitle, TitleStyleParams)
@@ -1645,8 +1727,12 @@ def Update(table, data=_UNSET, theme=_UNSET, ThemeParams=_UNSET, title=_UNSET, s
         ("HeaderPathParams", HeaderPathParams), ("HeaderStyleParams", HeaderStyleParams), ("CellStyleParams", CellStyleParams),
         ("ConditionalStyleParams", ConditionalStyleParams), ("AnnotationStyleParams", AnnotationStyleParams),
         ("UncertaintyStyleParams", UncertaintyStyleParams), ("HierarchyStyleParams", HierarchyStyleParams),
+        ("InteractionParams", InteractionParams),
     ):
         if group is _UNSET:
+            continue
+        if group is None and name == "InteractionParams":
+            presentation.pop("InteractionParams", None)
             continue
         if group is None and name == "HeaderPathParams":
             _clear_paths(presentation)
@@ -1739,7 +1825,9 @@ def _paint_tokens(tokens, catalog, style, mapping):
         if key not in style:
             continue
         value = style[key]
-        tokens[token] = catalog[token] if value is None else value
+        if value is None:
+            continue
+        tokens[token] = value
 
 
 _CHROME_FIELDS = (
@@ -1756,7 +1844,8 @@ _CHROME_CLEARED = {
 
 
 def _paint_chrome(tokens, chrome, *, block):
-    """Theme chrome replaces catalog colors. A table ``None`` blocks the theme."""
+    """Theme chrome replaces catalog colors. A table ``None`` leaves the theme color."""
+    del block
     if not chrome:
         return
     for key, token in _CHROME_FIELDS:
@@ -1764,51 +1853,24 @@ def _paint_chrome(tokens, chrome, *, block):
             continue
         value = chrome[key]
         if value is None:
-            if block:
-                tokens[token] = _CHROME_CLEARED[token]
-        else:
-            tokens[token] = value
+            continue
+        tokens[token] = value
     touched = False
-    if "padding" in chrome:
+    if "padding" in chrome and chrome["padding"] is not None:
         touched = True
-        value = chrome["padding"]
-        if value is None:
-            if block:
-                tokens["padding_x"] = 0
-                tokens["padding_y"] = 0
-        else:
-            tokens["padding_x"] = value
-            tokens["padding_y"] = value
-    if "paddingX" in chrome:
+        tokens["padding_x"] = chrome["padding"]
+        tokens["padding_y"] = chrome["padding"]
+    if "paddingX" in chrome and chrome["paddingX"] is not None:
         touched = True
-        value = chrome["paddingX"]
-        if value is None:
-            if block:
-                tokens["padding_x"] = 0
-        else:
-            tokens["padding_x"] = value
-    if "paddingY" in chrome:
+        tokens["padding_x"] = chrome["paddingX"]
+    if "paddingY" in chrome and chrome["paddingY"] is not None:
         touched = True
-        value = chrome["paddingY"]
-        if value is None:
-            if block:
-                tokens["padding_y"] = 0
-        else:
-            tokens["padding_y"] = value
+        tokens["padding_y"] = chrome["paddingY"]
     if touched:
         tokens["padding_supplied"] = True
-    if "palette" not in chrome:
+    if "palette" not in chrome or chrome["palette"] is None:
         return
     value = chrome["palette"]
-    if value is None:
-        if block:
-            tokens["palette_supplied"] = True
-            tokens["palette"] = []
-            if "emphasis" not in chrome:
-                tokens["emphasis"] = "transparent"
-            if "focus" not in chrome:
-                tokens["focus"] = "transparent"
-        return
     tokens["palette"] = list(value)
     tokens["palette_supplied"] = True
     if "emphasis" not in chrome:
@@ -1818,7 +1880,7 @@ def _paint_chrome(tokens, chrome, *, block):
 
 
 def _resolved_tokens(presentation):
-    """Catalog, then theme, then table. A cleared table chrome value does not return."""
+    """Catalog, then theme, then table. A reset chrome value lets the theme return."""
     theme = presentation.get("theme")
     if isinstance(theme, dict) and theme.get("constructor") == "ThemeParams":
         parent = theme.get("extends") or theme.get("name")
@@ -1927,8 +1989,8 @@ def _display_number(value, style):
         text = f"{number:.{digits}f}"
     elif isinstance(value, int) and not isinstance(value, bool):
         text = str(value)
-    elif number == 0:
-        text = "0"
+    elif number == 0.0:
+        text = "-0" if math.copysign(1.0, number) < 0 else "0"
     else:
         text = format(number, ".12g")
     if style.get("grouping") is True and style.get("scientific") is not True:
@@ -2256,7 +2318,12 @@ def _format_plain(values, kind):
                 out.append(None)
             else:
                 number = float(value)
-                out.append("0" if number == 0.0 else format(number, ".12g"))
+                if number == 0.0 and math.copysign(1.0, number) < 0:
+                    out.append("-0")
+                elif number == 0.0:
+                    out.append("0")
+                else:
+                    out.append(format(number, ".12g"))
         return out
     if kind == "logical":
         return [None if value is None else ("TRUE" if value else "FALSE") for value in values]
@@ -2432,198 +2499,15 @@ def _columnar_body(table):
     return _join_rows(cells)
 
 
-def Render(table):
-    """Standalone HTML. Configuration alone is not the rendered table."""
-    if not isinstance(table, dict) or table.get("constructor") != "Table":
-        raise TableError("UPDATE_OBJECT")
-    presentation = table["presentation"]
-    tokens = _resolved_tokens(presentation)
-    layers = _theme_layers(presentation.get("theme"))
-    title_style = presentation["TitleStyleParams"]
-    title = _visible_text(presentation, "title", "text", layers)
-    subtitle = _visible_text(presentation, "subtitle", "subtext", layers)
-    columns = list(table["order"])
-    body_html = _columnar_body(table)
-    annotations, annotation_marks = _annotation_html(presentation["AnnotationStyleParams"])
-    def column_header(index, column):
-        column_style = _effective_column(presentation, column)
-        label = column_style.get("header") or column
-        header_style = _effective_header(presentation, column)
-        styles = []
-        fill = header_style.get("fill")
-        color = header_style.get("color")
-        if fill:
-            styles.append(f"background:{fill}")
-        if color:
-            styles.append(f"color:{color}")
-        if header_style.get("fontSize"):
-            styles.append(f"font-size:{header_style['fontSize']}px")
-        if header_style.get("fontWeight"):
-            styles.append(f"font-weight:{header_style['fontWeight']}")
-        if header_style.get("align"):
-            styles.append(f"text-align:{header_style['align']}")
-        if column_style.get("width"):
-            styles.append(f"width:{column_style['width']}px;min-width:{column_style['width']}px")
-        classes = ["te-numeric"] if table["types"][column] in ("integer", "number") else []
-        class_attr = f' class="{" ".join(classes)}"' if classes else ""
-        style_attr = f' style="{";".join(styles)}"' if styles else ""
-        tab = ' tabindex="0"' if index == 0 else ""
-        marks = "".join(f"<sup>{html.escape(marker)}</sup>" for marker in annotation_marks.get(column, ()))
-        return f'<th scope="col"{class_attr}{tab} data-col="{index}"{style_attr}>{html.escape(str(label))}{marks}</th>'
+def Render(table, embed: bool = False, id: str = "te-grid"):
+    """Standalone HTML, or an embeddable fragment when ``embed`` is true.
 
-    def column_path(column):
-        style = _effective_column(presentation, column)
-        path = style.get("header_path")
-        if isinstance(path, list) and path and all(isinstance(part, str) for part in path):
-            return path
-        group = style.get("group")
-        if isinstance(group, str) and group:
-            return [group]
-        return []
-
-    paths = [column_path(column) for column in columns]
-    path_depth = max((len(path) for path in paths), default=0)
-    column_heads = "".join(column_header(index, column) for index, column in enumerate(columns))
-    if path_depth > 1:
-        path_rows = []
-        for level in range(path_depth):
-            band = []
-            index = 0
-            while index < len(columns):
-                path = paths[index]
-                label = path[level] if len(path) > level else ""
-                prefix = path[: level + 1] if len(path) > level else []
-                span = 1
-                while index + span < len(columns):
-                    nxt = paths[index + span]
-                    nxt_label = nxt[level] if len(nxt) > level else ""
-                    nxt_prefix = nxt[: level + 1] if len(nxt) > level else []
-                    if nxt_label != label or nxt_prefix != prefix:
-                        break
-                    span += 1
-                span_attr = f' colspan="{span}"' if span > 1 else ""
-                band.append(f'<th scope="colgroup" class="te-group" data-col="{index}"{span_attr}>{html.escape(label)}</th>')
-                index += span
-            path_rows.append(f"<tr>{''.join(band)}</tr>")
-        head_html = f"<thead>{''.join(path_rows)}<tr>{column_heads}</tr></thead>"
-    else:
-        groups = [_effective_column(presentation, column).get("group") for column in columns]
-        if any(isinstance(group, str) and group for group in groups):
-            band = []
-            index = 0
-            while index < len(columns):
-                label = groups[index] if isinstance(groups[index], str) else ""
-                span = 1
-                if label:
-                    while index + span < len(columns) and groups[index + span] == label:
-                        span += 1
-                span_attr = f' colspan="{span}"' if span > 1 else ""
-                band.append(f'<th scope="colgroup" class="te-group" data-col="{index}"{span_attr}>{html.escape(label)}</th>')
-                index += span
-            head_html = f"<thead><tr>{''.join(band)}</tr><tr>{column_heads}</tr></thead>"
-        else:
-            head_html = f"<thead><tr>{column_heads}</tr></thead>"
-    notes = []
-    for note in presentation["FootnoteStyleParams"]:
-        notes.append(f"<li id=\"fn-{html.escape(str(note['marker']))}\"><sup>{html.escape(str(note['marker']))}</sup> {html.escape(note['text'])}</li>")
-    caption = presentation["caption"] or title or "Table"
-    title_css = []
-    background = title_style["backgroundColor"] if "backgroundColor" in title_style else layers["title"].get("backgroundColor")
-    family = title_style["fontFamily"] if "fontFamily" in title_style else layers["title"].get("fontFamily")
-    if background:
-        title_css.append(f"background:{background}")
-    if family:
-        title_css.append(f"font-family:{family}")
-    title_attr = f' style="{";".join(title_css)}"' if title_css else ""
-    title_html = f"<h1 class=\"te-title\"{title_attr}>{html.escape(str(title))}</h1>" if title else ""
-    subtitle_html = f"<p class=\"te-subtitle\">{html.escape(str(subtitle))}</p>" if subtitle else ""
-    palette = tokens.get("palette") if tokens.get("palette_supplied") else None
-    palette_html = ""
-    if isinstance(palette, list) and len(palette) > 1:
-        gradient = ",".join(palette)
-        palette_html = f'<div class="te-palette" style="height:4px;margin-top:8px;border-radius:999px;background:linear-gradient(90deg,{gradient})"></div>'
-    footnote_html = f"<ol class=\"te-footnotes\">{''.join(notes)}</ol>" if notes else ""
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(str(caption))}</title>
-<style>{_css(tokens, presentation['density'])}</style>
-</head>
-<body>
-<main class="te-wrap" data-theme="{html.escape(tokens['name'])}" data-design-commit="{tokens['design_commit']}">
-{title_html}{subtitle_html}{palette_html}{annotations}
-<div class="te-scroll" tabindex="0" role="region" aria-label="{html.escape(str(caption))}">
-<table class="te-table">
-<caption>{html.escape(str(caption))}</caption>
-{head_html}
-<tbody>{body_html}</tbody>
-</table>
-</div>
-{footnote_html}
-</main>
-<script>
-document.addEventListener('keydown', function (event) {{
-  var keys = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'];
-  if (keys.indexOf(event.key) < 0) return;
-  var cell = document.activeElement;
-  var grid = document.querySelector('.te-table');
-  if (!grid) return;
-  if (!cell || (cell.tagName !== 'TD' && cell.tagName !== 'TH')) {{
-    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {{
-      var enter = grid.querySelector('th,td');
-      if (enter) {{ enter.tabIndex = 0; enter.focus(); event.preventDefault(); }}
-    }}
-    return;
-  }}
-  function rowAt(row, direction) {{
-    var sibling = direction < 0 ? row.previousElementSibling : row.nextElementSibling;
-    if (sibling && sibling.children && sibling.children.length) return sibling;
-    var section = row.parentNode;
-    var next = direction < 0 ? section.previousElementSibling : section.nextElementSibling;
-    while (next && next.tagName !== 'THEAD' && next.tagName !== 'TBODY') next = direction < 0 ? next.previousElementSibling : next.nextElementSibling;
-    if (!next) return null;
-    var landed = direction < 0 ? next.lastElementChild : next.firstElementChild;
-    return landed && landed.children && landed.children.length ? landed : null;
-  }}
-  var row = cell.parentNode, cells = Array.prototype.slice.call(row.children), index = cells.indexOf(cell);
-  var colAttr = cell.getAttribute('data-col');
-  var col = colAttr === null ? index : Number(colAttr);
-  function cover(targetRow, column) {{
-    var nodes = targetRow.children;
-    for (var i = 0; i < nodes.length; i++) {{
-      var startAttr = nodes[i].getAttribute('data-col');
-      var start = startAttr === null ? i : Number(startAttr);
-      var spanAttr = nodes[i].getAttribute('colspan');
-      var span = spanAttr === null ? 1 : Number(spanAttr);
-      if (column >= start && column < start + span) return nodes[i];
-    }}
-    return null;
-  }}
-  var target = null;
-  if (event.key === 'ArrowLeft') target = cells[index - 1];
-  if (event.key === 'ArrowRight') target = cells[index + 1];
-  if (event.key === 'Home') target = cells[0];
-  if (event.key === 'End') target = cells[cells.length - 1];
-  if (event.key === 'ArrowUp') {{ var up = rowAt(row, -1); if (up) target = cover(up, col); }}
-  if (event.key === 'ArrowDown') {{ var down = rowAt(row, 1); if (down) target = cover(down, col); }}
-  if (target) {{
-    target.tabIndex = 0; target.focus();
-    var scroller = target.closest('.te-scroll');
-    if (scroller) {{
-      var cellBox = target.getBoundingClientRect();
-      var box = scroller.getBoundingClientRect();
-      if (cellBox.right > box.right) scroller.scrollLeft += cellBox.right - box.right + 8;
-      if (cellBox.left < box.left) scroller.scrollLeft -= box.left - cellBox.left + 8;
-    }}
-    event.preventDefault();
-  }}
-}});
-</script>
-</body>
-</html>
-"""
+    AG Grid Community draws the table. ``id`` names the grid element. The
+    default is ``te-grid``. Ordinary calls already sort, filter, search, and
+    select. Configuration alone is not the rendered table.
+    """
+    from tableengine.grid import render_page
+    return render_page(table, embed=embed, id=id)
 
 
 def _canonical(table):

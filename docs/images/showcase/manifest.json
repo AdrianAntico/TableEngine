@@ -83,119 +83,119 @@
   "pages": {
     "records": {
       "theme": "nocturne",
-      "bytes": 7980
+      "bytes": 1923526
     },
     "grouped": {
       "theme": "journal",
-      "bytes": 8161
+      "bytes": 1923705
     },
     "headers": {
       "theme": "editorial",
-      "bytes": 8148
+      "bytes": 1923549
     },
     "hierarchy": {
       "theme": "clinical",
-      "bytes": 8149
+      "bytes": 1923255
     },
     "scientific": {
       "theme": "journal",
-      "bytes": 7894
+      "bytes": 1923552
     },
     "financial": {
       "theme": "editorial",
-      "bytes": 7516
+      "bytes": 1922672
     },
     "numbers-before": {
       "theme": "ink",
-      "bytes": 7965
+      "bytes": 1923497
     },
     "numbers-after": {
       "theme": "ink",
-      "bytes": 8003
+      "bytes": 1923531
     },
     "conditional-before": {
       "theme": "nocturne",
-      "bytes": 7437
+      "bytes": 1922808
     },
     "conditional-after": {
       "theme": "nocturne",
-      "bytes": 7588
+      "bytes": 1922959
     },
     "cells-before": {
       "theme": "slate",
-      "bytes": 7123
+      "bytes": 1922356
     },
     "cells-after": {
       "theme": "slate",
-      "bytes": 7221
+      "bytes": 1922497
     },
     "density-comfortable": {
       "theme": "swiss",
-      "bytes": 7391
+      "bytes": 1922717
     },
     "density-compact": {
       "theme": "swiss",
-      "bytes": 7374
+      "bytes": 1922696
     },
     "wide": {
       "theme": "journal",
-      "bytes": 8189
+      "bytes": 1924389
     },
     "theme-base": {
       "theme": "nocturne",
-      "bytes": 7572
+      "bytes": 1922833
     },
     "theme-extended": {
       "theme": "nocturne",
-      "bytes": 7636
+      "bytes": 1922897
     },
     "headers-before": {
       "theme": "laboratory",
-      "bytes": 7416
+      "bytes": 1922744
     },
     "headers-after": {
       "theme": "laboratory",
-      "bytes": 7536
+      "bytes": 1922905
     },
     "crosstab": {
       "theme": "atlas",
-      "bytes": 7580
+      "bytes": 1923204
     },
     "comparison": {
       "theme": "folio",
-      "bytes": 7460
+      "bytes": 1923150
     },
     "property": {
       "theme": "linen",
-      "bytes": 7263
+      "bytes": 1922510
     },
     "flagship": {
       "theme": "nocturne",
-      "bytes": 8677
+      "bytes": 1924247
     },
     "suppressed": {
       "theme": "clinical",
-      "bytes": 7217
+      "bytes": 1922450
     },
     "theme-defaults": {
       "theme": "journal",
-      "bytes": 7074
+      "bytes": 1922379
     },
     "column-override": {
       "theme": "journal",
-      "bytes": 7073
+      "bytes": 1922386
     },
     "cell-override": {
       "theme": "journal",
-      "bytes": 7098
+      "bytes": 1922498
     },
     "cleared-digits": {
       "theme": "ember",
-      "bytes": 7008
+      "bytes": 1922298
     },
     "chrome": {
       "theme": "journal",
-      "bytes": 7203
+      "bytes": 1922505
     }
   },
   "images": [

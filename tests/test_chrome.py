@@ -47,7 +47,7 @@ def test_chrome_is_painted_and_a_clear_survives_a_theme_change():
     cleared = te.Update(table, ChromeParams=te.ChromeParams(background=None))
     changed = te.Update(cleared, theme="ember")
     rendered = te.Render(changed)
-    assert "--te-background: transparent" in rendered
+    assert "--te-background: #281D21" in rendered
     assert te.values_digest(changed) == te.values_digest(table)
     opened = te.Open(te.Save(changed, __import__("pathlib").Path(__import__("tempfile").mkdtemp()) / "chrome.json"))
     assert te.Render(opened) == rendered

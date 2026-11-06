@@ -10,6 +10,12 @@ import pytest
 import tableengine as te
 
 
+def grid_payload(html):
+    marker = 'id="te-grid-payload">'
+    start = html.index(marker) + len(marker)
+    return html[start:html.index("</script>", start)]
+
+
 def frame():
     return pl.DataFrame({"visits": [1280, None], "rate": [0.184, 0.091], "revenue": [19.5, None]})
 
@@ -157,14 +163,17 @@ def test_successive_updates_match_one_vector_and_keep_the_value_digest(tmp_path)
 def test_header_path_is_one_hierarchy_and_group_is_one_label_per_column(tmp_path):
     shared = te.Table(frame(), HeaderPathParams=te.HeaderPathParams(column=["visits", "rate"], level=["Activity", "Volume"]))
     html = te.Render(shared)
-    assert html.count('colspan="2">Activity</th>') == 1
-    assert html.count('colspan="2">Volume</th>') == 1
+    shared_payload = grid_payload(html)
+    assert shared_payload.count('{"label":"Activity","level":0,"span":2,"start":0}') == 1
+    assert shared_payload.count('{"label":"Volume","level":1,"span":2,"start":0}') == 1
     assert style_of(shared, "visits")["header_path"] == ["Activity", "Volume"]
     assert "revenue" not in shared["presentation"]["ColumnStyleParams"]
     labels = te.Table(frame(), ColumnStyleParams=te.ColumnStyleParams(column=["visits", "rate"], group=["Activity", "Volume"]))
     labeled = te.Render(labels)
-    assert 'data-col="0">Activity</th>' in labeled and 'data-col="1">Volume</th>' in labeled
-    assert 'colspan="2">Activity</th>' not in labeled
+    labeled_payload = grid_payload(labeled)
+    assert '{"label":"Activity","level":0,"span":1,"start":0}' in labeled_payload
+    assert '{"label":"Volume","level":0,"span":1,"start":1}' in labeled_payload
+    assert '{"label":"Activity","level":0,"span":2,"start":0}' not in labeled_payload
     assert style_of(labels, "visits").get("header_path") is None
     split = te.Table(
         frame(),
@@ -174,9 +183,11 @@ def test_header_path_is_one_hierarchy_and_group_is_one_label_per_column(tmp_path
         ),
     )
     split_html = te.Render(split)
-    assert 'colspan="2">Activity</th>' in split_html
-    assert ">Volume</th>" in split_html and ">Value</th>" in split_html
-    assert 'colspan="2">Volume</th>' not in split_html
+    split_payload = grid_payload(split_html)
+    assert '{"label":"Activity","level":0,"span":2,"start":0}' in split_payload
+    assert '{"label":"Volume","level":1,"span":1,"start":0}' in split_payload
+    assert '{"label":"Value","level":1,"span":1,"start":1}' in split_payload
+    assert '{"label":"Volume","level":1,"span":2,"start":0}' not in split_payload
     with pytest.raises(te.TableError, match="HEADER_GROUP"):
         te.HeaderPathParams(column=["visits", "rate"], level=["Activity", ""])
     with pytest.raises(te.TableError, match="TARGET_LENGTH"):

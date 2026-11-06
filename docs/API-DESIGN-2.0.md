@@ -56,7 +56,7 @@ Both omitted selects nocturne. A table always has a theme. `theme = NULL` or `th
 
 When both are supplied, `theme` must be the object's `name` or its `extends` parent. Any other name raises `THEME_CONFLICT`. Omitting the name and passing the object uses the object.
 
-`Update(ThemeParams = NULL)` drops derived theme styles and keeps the catalog parent. `Update(theme = "ember")` replaces the theme object and keeps table-level clears.
+`Update(ThemeParams = NULL)` drops derived theme styles and keeps the catalog parent. `Update(theme = "ember")` replaces the theme object. A property that is still set stays. A reset property takes the new theme's value.
 
 `style_table(theme=)` is a different vocabulary: `light` or `dark`. It does not select nocturne or journal.
 
@@ -76,7 +76,8 @@ When both are supplied, `theme` must be the object's `name` or its `extends` par
 | `FootnoteStyleParams()` | `FootnoteStyleParams=` | Footnotes. Mutually exclusive with `footnotes=` |
 | `AnnotationStyleParams()` | `AnnotationStyleParams=` | A table note, or a numbered note on a column header |
 | `UncertaintyStyleParams()` | `UncertaintyStyleParams=` | A supplied estimate and its supplied bounds |
-| `HierarchyStyleParams()` | `HierarchyStyleParams=` | A supplied depth column |
+| `HierarchyStyleParams()` | `HierarchyStyleParams=` | A supplied depth column, or a supplied parent and id |
+| `InteractionParams()` | `InteractionParams=` | Sort, filter, search, selection, resize, reorder, pin, visibility, pagination, keyboard, wrapping, copy, and edit |
 
 `ThemeParams` accepts `ChromeParams`, `TitleStyleParams`, `TextStyleParams`, `ColumnStyleParams`, and `HeaderStyleParams`. The same name is used at every level.
 
@@ -90,7 +91,9 @@ When both are supplied, `theme` must be the object's `name` or its `extends` par
 4. Column configuration.
 5. Cell-specific overrides.
 
-A property set on `Table` or `Update` replaces that property from the layer below. `NULL` in R and `None` in Python are stored. They are not the same as omitting the argument. A cleared property does not come back when the theme changes.
+A property set on `Table` or `Update` replaces that property from the layer below. `NULL` in R and `None` in Python remove that override. The current theme or built-in default returns. Omitting the argument on `Update` keeps the current value. `NULL` is not a permanent clear, and it does not paint a transparent placeholder.
+
+`TitleStyleParams(show = FALSE)` hides the title element. `Update(title = NULL)` drops the table title so the theme title returns. `Update(InteractionParams = NULL)` restores the interaction defaults.
 
 `column = "*"` means every applicable column. On a table it is stored on the columns present when the table is finished. On a theme it stays symbolic and follows the table's columns. An unknown column is `COLUMN_UNKNOWN`.
 

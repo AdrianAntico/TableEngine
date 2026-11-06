@@ -466,10 +466,18 @@ def write_html(directory, built):
             "theme": te.Inspect(table)["theme"],
             "bytes": path.stat().st_size,
         }
+    def payload_of(html):
+        marker = 'id="te-grid-payload">'
+        start = html.index(marker) + len(marker)
+        return html[start:html.index("</script>", start)]
+
     text = (directory / "flagship.html").read_text(encoding="utf-8")
-    for needle in ("18.4%", "$240,150.00", "18,420", "data-missing=\"true\"", "te-mark"):
-        if needle not in text:
+    flagship_payload = payload_of(text)
+    for needle in ("18.4%", "$240,150.00", "18,420", '"fill":"#FF6E76"'):
+        if needle not in flagship_payload:
             raise SystemExit(f"flagship missing {needle}")
+    if "null" not in flagship_payload or 'setAttribute("data-missing", "true")' not in text or "te-mark" not in text:
+        raise SystemExit("flagship missing missing-cell or highlight contract")
     scientific = (directory / "scientific.html").read_text(encoding="utf-8")
     if "0.184 (0.161, 0.209)" not in scientific:
         raise SystemExit("scientific interval text missing")
@@ -479,17 +487,18 @@ def write_html(directory, built):
     if "--te-title-size: 34px" not in extended or "#E7C27A" not in extended:
         raise SystemExit("extended theme did not reach the CSS")
     defaults = (directory / "theme-defaults.html").read_text(encoding="utf-8")
-    if ">19.50<" not in defaults or "#F7F1E5" not in defaults:
+    if '"19.50"' not in payload_of(defaults) or "#F7F1E5" not in defaults:
         raise SystemExit("theme defaults did not reach the HTML")
     column = (directory / "column-override.html").read_text(encoding="utf-8")
-    if ">20<" not in column or "#9A3412" not in column:
+    if '"amount":["20"]' not in payload_of(column) or "#9A3412" not in column:
         raise SystemExit("column override did not reach the HTML")
     cell = (directory / "cell-override.html").read_text(encoding="utf-8")
     if "#1D4ED8" not in cell or "#FEF3C7" not in cell:
         raise SystemExit("cell override did not reach the HTML")
     cleared = (directory / "cleared-digits.html").read_text(encoding="utf-8")
-    if ">19.5<" not in cleared or ">19.50<" in cleared:
-        raise SystemExit("cleared digits came back after the theme change")
+    cleared_payload = payload_of(cleared)
+    if '"19.5"' not in cleared_payload or '"19.50"' in cleared_payload:
+        raise SystemExit("reset digits did not follow the ember theme")
     chrome = (directory / "chrome.html").read_text(encoding="utf-8")
     for needle in ("--te-background: #102030;", "--te-radius: 16px;", "--te-pad-x: 22px;", "1px dashed", "te-palette", "#E7C27A,#7EB6FF,#7DCEA0"):
         if needle not in chrome:
@@ -524,13 +533,13 @@ def r_markers(directory):
             "ledger <- ThemeParams('ledger', extends='journal', ColumnStyleParams=ColumnStyleParams(column='*', digits=2L), HeaderStyleParams=HeaderStyleParams(fill='#F7F1E5'))",
             "defaults <- Table(data.table::data.table(account='Cash', amount=19.5), ThemeParams=ledger, title='Theme default digits')",
             "defaults_html <- Render(defaults)",
-            "stopifnot(grepl('>19.50<', defaults_html, fixed=TRUE))",
+            "stopifnot(grepl('\"19.50\"', defaults_html, fixed=TRUE))",
             "stopifnot(grepl('#F7F1E5', defaults_html, fixed=TRUE))",
             "cleared <- Update(defaults, ColumnStyleParams=ColumnStyleParams('amount', digits=NULL))",
             "cleared <- Update(cleared, theme='ember')",
             "cleared_html <- Render(cleared)",
-            "stopifnot(grepl('>19.5<', cleared_html, fixed=TRUE))",
-            "stopifnot(!grepl('>19.50<', cleared_html, fixed=TRUE))",
+            "stopifnot(grepl('\"19.5\"', cleared_html, fixed=TRUE))",
+            "stopifnot(!grepl('\"19.50\"', cleared_html, fixed=TRUE))",
             "painted <- Table(data.table::data.table(account='Cash', amount=19.5), theme='journal', title='Painted chrome',",
             "  TextStyleParams=TextStyleParams(color='#F4EFE4'),",
             "  ChromeParams=ChromeParams(background='#102030', foreground='#F4EFE4', gridStyle='dashed', radius=16L, padding=22L, palette=c('#E7C27A','#7EB6FF')))",
@@ -556,7 +565,8 @@ def shoot(html_dir):
 
         def grab(name):
             page.goto((html_dir / f"{name}.html").resolve().as_uri())
-            page.wait_for_selector("main.te-wrap")
+            page.wait_for_selector("[data-te-ready='1']")
+            page.wait_for_selector(".ag-root")
             page.evaluate("() => document.fonts.ready")
             page.locator("main.te-wrap").screenshot(path=str(OUT / f"{name}.png"))
 
@@ -564,9 +574,9 @@ def shoot(html_dir):
             grab(name)
         page.set_viewport_size({"width": 390, "height": 780})
         page.goto((html_dir / "wide.html").resolve().as_uri())
-        page.wait_for_selector(".te-scroll")
+        page.wait_for_selector("[data-te-ready='1']")
         page.screenshot(path=str(OUT / "wide-narrow.png"))
-        page.locator(".te-scroll").focus()
+        page.locator(".ag-header-cell").first.click()
         page.keyboard.press("ArrowDown")
         page.keyboard.press("ArrowRight")
         page.screenshot(path=str(OUT / "wide-focus.png"))

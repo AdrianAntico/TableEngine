@@ -29,7 +29,7 @@ testthat::test_that("chrome is painted and a clear survives a theme change", {
   cleared <- Update(table, ChromeParams=ChromeParams(background=NULL))
   changed <- Update(cleared, theme="ember")
   rendered <- Render(changed)
-  testthat::expect_true(grepl("--te-background: transparent", rendered, fixed=TRUE))
+  testthat::expect_true(grepl("--te-background: #281D21", rendered, fixed=TRUE))
   testthat::expect_identical(values_digest(changed), values_digest(table))
   path <- file.path(tempdir(), "te-chrome-r.json")
   Save(changed, path)

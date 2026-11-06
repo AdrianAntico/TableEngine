@@ -2,6 +2,14 @@ library(TableEngine)
 
 frame <- function() data.table::data.table(visits=c(1280L, NA_integer_), rate=c(0.184, 0.091), revenue=c(19.5, NA_real_))
 
+grid_payload <- function(html) {
+  marker <- 'id="te-grid-payload">'
+  start <- regexpr(marker, html, fixed=TRUE)
+  rest <- substring(html, start + nchar(marker), nchar(html))
+  end <- regexpr("</script>", rest, fixed=TRUE)
+  substring(rest, 1L, end - 1L)
+}
+
 test_that("exported formals name the constructor a parameter accepts", {
   expect_true(all(c("ColumnStyleParams", "HeaderPathParams") %in% names(formals(Table))))
   expect_true(all(c("ColumnStyleParams", "HeaderPathParams") %in% names(formals(Update))))
@@ -103,24 +111,27 @@ test_that("one vector and a sequence of updates store the same configuration", {
 test_that("a header path is one hierarchy and a group vector is one label per column", {
   shared <- Table(frame(), HeaderPathParams=HeaderPathParams(column=c("visits", "rate"), level=c("Activity", "Volume")))
   html <- Render(shared)
-  expect_identical(lengths(regmatches(html, gregexpr('colspan="2">Activity</th>', html, fixed=TRUE))), 1L)
-  expect_true(grepl('colspan="2">Volume</th>', html, fixed=TRUE))
+  shared_payload <- grid_payload(html)
+  expect_identical(lengths(regmatches(shared_payload, gregexpr('{"label":"Activity","level":0,"span":2,"start":0}', shared_payload, fixed=TRUE))), 1L)
+  expect_true(grepl('{"label":"Volume","level":1,"span":2,"start":0}', shared_payload, fixed=TRUE))
   expect_identical(shared$presentation$ColumnStyleParams$visits$header_path, list("Activity", "Volume"))
   expect_false("revenue" %in% names(shared$presentation$ColumnStyleParams))
   labels <- Table(frame(), ColumnStyleParams=ColumnStyleParams(column=c("visits", "rate"), group=c("Activity", "Volume")))
   labeled <- Render(labels)
-  expect_true(grepl('data-col="0">Activity</th>', labeled, fixed=TRUE))
-  expect_true(grepl('data-col="1">Volume</th>', labeled, fixed=TRUE))
-  expect_false(grepl('colspan="2">Activity</th>', labeled, fixed=TRUE))
+  labeled_payload <- grid_payload(labeled)
+  expect_true(grepl('{"label":"Activity","level":0,"span":1,"start":0}', labeled_payload, fixed=TRUE))
+  expect_true(grepl('{"label":"Volume","level":0,"span":1,"start":1}', labeled_payload, fixed=TRUE))
+  expect_false(grepl('{"label":"Activity","level":0,"span":2,"start":0}', labeled_payload, fixed=TRUE))
   expect_null(labels$presentation$ColumnStyleParams$visits$header_path)
   split <- Table(frame(), HeaderPathParams=HeaderPathParams(
     column=c("visits", "rate"),
     level=list(c("Activity", "Volume"), c("Activity", "Value"))))
   split_html <- Render(split)
-  expect_true(grepl('colspan="2">Activity</th>', split_html, fixed=TRUE))
-  expect_true(grepl(">Volume</th>", split_html, fixed=TRUE))
-  expect_true(grepl(">Value</th>", split_html, fixed=TRUE))
-  expect_false(grepl('colspan="2">Volume</th>', split_html, fixed=TRUE))
+  split_payload <- grid_payload(split_html)
+  expect_true(grepl('{"label":"Activity","level":0,"span":2,"start":0}', split_payload, fixed=TRUE))
+  expect_true(grepl('{"label":"Volume","level":1,"span":1,"start":0}', split_payload, fixed=TRUE))
+  expect_true(grepl('{"label":"Value","level":1,"span":1,"start":1}', split_payload, fixed=TRUE))
+  expect_false(grepl('{"label":"Volume","level":1,"span":2,"start":0}', split_payload, fixed=TRUE))
   expect_error(HeaderPathParams(column="visits", level=c(outer="Activity", inner="Volume")), "TARGET_NAMES")
   expect_error(HeaderPathParams(column=c("visits", "rate"), level=list("Activity")), "TARGET_LENGTH")
   replaced <- Update(shared, ColumnStyleParams=ColumnStyleParams(column="visits", group="Place"))
