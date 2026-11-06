@@ -39,8 +39,24 @@ A reader can see that `title=` expects `title`. They cannot see, from the docstr
 
 `animationDelay` on `Lines` is typed `float | JS | None`. The scalar and the JavaScript callback share one parameter. They are not separately named mutually exclusive arguments. `JS` exists. A `JS` suffix on the parameter name does not.
 
-R was not installed from this commit for this review. The R generators follow the same names, and the contract warns that some native constructors collide with base R (`matrix`, and similar). That collision is real API surface. It was not executed here.
+R was loaded with `pkgload::load_all` and was not installed into a library. The name collisions that load produces are in Confirmed gaps.
+
+## Confirmed gaps
+
+These calls were repeated against the same worktree after the first pass. Python reports `__version__` `0.1.0`. `pkgload::load_all` of the same tree reports R package version `0.3.0`. R was not installed into a library.
+
+| Call | Result |
+| --- | --- |
+| `title(..., subtitle=...)` | Refused. The parameter is `subtext`. Python accepts `subtext="Supplied"` and drops the generated source sentence. |
+| The same title in R, `title(text="From R", subtext="kept")` | Refused: `source context: cannot hide the retained source/currentness or analytical qualification.` R keeps `Source: unspecified; currentness: unknown` unless that sentence stays in `subtext`. |
+| `dataZoom(type="wheel", start=0, end=10)` on `Lines` | Accepted. The option stores `type: "wheel"`. |
+| `Lines(..., grid3D=grid3D(viewControl=viewControl(alpha=32, beta=35, distance=260)))` | Accepted. A 2D line option contains `grid3D.viewControl.alpha` 32. |
+| `Theme(name="review-ink", lineStyle=lineStyle(width=4, color="#336699"), title=title(text="Themed"))` passed as `theme=` | The series line width is 4. The chart title stays `Revenue by Month`. The root option also contains `chord`, `graphGL`, `line3D`, `lines3D`, and `linesGL`. |
+
+`Lines` exposes `grid3D`, `geo3D`, `globe`, `xAxis3D`, `yAxis3D`, and `zAxis3D` beside `title` and `lineStyle`. `animationDelay` is `float | JS | None` on one parameter. There is no `animationDelayJS`. After `pkgload::load_all`, `find()` lists `matrix`, `title`, `legend`, and `axis` in PlotEngine ahead of base and graphics. `filter` stays in stats.
+
+`title`, `series`, and `Update` are large unions. `series` is on the order of 270 parameters. A signature that lists `grid3D` on `Lines` does not say that the field will be stored on a 2D chart, and a signature that lists `title=` on `Theme` does not say that the chart title will stay unchanged.
 
 ## What this does not support
 
-The callable count is not a 10. The hands-on path for a titled, themed, marked line with a slider, a toolbox, a targeted series update, and Save/Open works in Python. The same surface is hard to learn because the signatures are unions of every applicable native field, the constructors have no docstrings, and a second axis is a two-argument recipe rather than a single obvious parameter. GL families, screen-reader behavior, and the published R suite were not re-executed in this review.
+The callable count is not a 10. The hands-on path for a titled, themed, marked line with a slider, a toolbox, a targeted series update, and Save/Open works in Python. The same surface admits a 3D grid and a `wheel` zoom on a line chart, writes series-type buckets onto the root option from a theme, and treats a subtitle differently in R and Python. GL families, a screen reader, and the published R test suite were not re-executed.
