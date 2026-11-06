@@ -181,7 +181,12 @@ def _weight(value):
 
 
 def TitleStyle(text=_UNSET, subtext=_UNSET, fontSize=_UNSET, fontFamily=_UNSET, fontWeight=_UNSET, color=_UNSET, backgroundColor=_UNSET):
-    """Title and subtitle text, type, and color."""
+    """Title and subtitle text, type, and color.
+
+    ``fontSize`` is an integer from 12 to 48. ``fontWeight`` is 100 to 900.
+    ``color`` and ``backgroundColor`` are hex colors. ``None`` clears one
+    property. ``Update`` merges onto the current title style.
+    """
     if fontSize is not _UNSET:
         fontSize = _font_size(fontSize, 12, 48)
     if color is not _UNSET:
@@ -199,7 +204,11 @@ def TitleStyle(text=_UNSET, subtext=_UNSET, fontSize=_UNSET, fontFamily=_UNSET, 
 
 
 def TextStyle(fontFamily=_UNSET, fontSize=_UNSET, color=_UNSET):
-    """Body text family, size, and color."""
+    """Body text family, size, and color.
+
+    ``fontSize`` is an integer from 10 to 32. ``color`` is a hex color.
+    ``None`` clears one property. ``Update`` merges onto the current body style.
+    """
     if fontSize is not _UNSET:
         fontSize = _font_size(fontSize, 10, 32)
     if color is not _UNSET:
@@ -337,7 +346,18 @@ def _threshold(comparison, value):
 
 
 def ColumnStyle(column, digits=_UNSET, percent=_UNSET, scientific=_UNSET, date=_UNSET, grouping=_UNSET, width=_UNSET, align=_UNSET, header=_UNSET, fontFamily=_UNSET, fontSize=_UNSET, color=_UNSET, currency=_UNSET, group=_UNSET):
-    """Column header, alignment, width, and explicit numeric format."""
+    """Column header, alignment, width, and explicit numeric format.
+
+    One call addresses every named column. A scalar applies to each targeted
+    column. A dict changes only the columns it names. A list must contain one
+    value per targeted column, in order, including a one-element list.
+    ``digits`` is an integer from 0 to 12. ``percent``, ``scientific``,
+    ``date``, and ``grouping`` are booleans. ``width`` is an integer from 48
+    to 1200. ``align`` is ``left``, ``right``, or ``center``. ``currency`` is
+    ``USD``, ``EUR``, or ``GBP``. ``group`` is one header-band label. A list
+    of ``ColumnStyle`` objects is refused. ``Update`` merges by column and
+    does not restyle columns the new call omits.
+    """
     targets = _target_names(column)
     mapped = {}
     if digits is not _UNSET:
@@ -408,7 +428,13 @@ def HeaderPath(column, level):
 
 
 def HeaderStyle(column=_UNSET, fill=_UNSET, color=_UNSET, fontSize=_UNSET, fontWeight=_UNSET, align=_UNSET):
-    """Header fill, type, and alignment. An omitted column styles every header."""
+    """Header fill, type, and alignment. An omitted column styles every header.
+
+    Targeted columns use the same scalar, dict, and list rules as
+    ``ColumnStyle``. ``fill`` and ``color`` are hex colors. ``fontSize`` is
+    an integer from 10 to 32. ``align`` is ``left``, ``right``, or ``center``.
+    A list of ``HeaderStyle`` objects is refused. ``Update`` merges by header.
+    """
     targets = ["*"] if column is _UNSET or column is None else _target_names(column)
     mapped = {}
     if fill is not _UNSET:
@@ -456,7 +482,13 @@ def _pair_values(count, value, validate):
 
 
 def CellStyle(row, column, fill=_UNSET, color=_UNSET, note=_UNSET):
-    """One cell's fill, color, or note. ``row`` is 1-based."""
+    """Cell fill, color, or note. ``row`` is 1-based.
+
+    One row with several columns, or several rows with one column, pairs
+    them. Two equal-length sequences pair by position. A cell the call does
+    not name is left alone. A list of ``CellStyle`` objects is refused.
+    ``Update`` merges by row and column.
+    """
     rows = _row_index(row)
     cols = _target_names(column)
     if len(rows) > 1 and len(cols) > 1 and len(rows) != len(cols):
@@ -501,7 +533,14 @@ def CellStyle(row, column, fill=_UNSET, color=_UNSET, note=_UNSET):
 
 
 def ConditionalStyle(column, comparison, value, fill=_UNSET, color=_UNSET, clear=False):
-    """Mark cells by an explicit comparison. The comparison does not infer a threshold."""
+    """Mark cells by an explicit comparison. The comparison does not infer a threshold.
+
+    ``comparison`` is ``gt``, ``gte``, ``lt``, ``lte``, ``eq``, ``neq``, or
+    ``between``. ``between`` takes two finite numbers. Words such as
+    ``significant`` or ``threshold`` are refused. ``clear=True`` removes the
+    matching rule. ``Update`` replaces a rule with the same column,
+    comparison, and value.
+    """
     targets = _target_names(column)
     if not isinstance(comparison, str) or comparison.lower() in _FORBIDDEN:
         raise TableError("CONDITIONAL_AUTHORITY")
@@ -609,7 +648,9 @@ def FootnoteStyle(text, marker=_UNSET):
 
     An omitted marker is numbered. A marker is either omitted, one marker for
     one note, or one marker per note. ``None`` inside that sequence numbers
-    that note. The same marker is not reused.
+    that note. The same marker is not reused. ``footnotes=`` is the plain
+    string list and is mutually exclusive with this object. ``Update``
+    replaces the whole footnote list.
     """
     texts = _note_texts(text, "FOOTNOTE_TEXT")
     markers = _note_markers(len(texts), marker)
@@ -627,7 +668,9 @@ def AnnotationStyle(text, column=_UNSET):
 
     An omitted column belongs to the table. A column name applies to every
     note in the call. A list assigns one column per note, and ``None`` leaves
-    that note on the table.
+    that note on the table. A list of ``AnnotationStyle`` objects is refused.
+    ``Update`` appends. The page shows the text. The column is stored and is
+    not drawn as a badge.
     """
     texts = _note_texts(text, "ANNOTATION_TEXT")
     columns = _note_columns(len(texts), column)
@@ -641,7 +684,13 @@ def AnnotationStyle(text, column=_UNSET):
 
 
 def UncertaintyStyle(estimate, lower, upper, digits=_UNSET):
-    """Show one supplied interval beside its estimate. Bounds are not inferred."""
+    """Show one supplied interval beside its estimate. Bounds are not inferred.
+
+    ``estimate``, ``lower``, and ``upper`` are column names. ``digits`` is an
+    integer from 0 to 12. The estimate cell is drawn as
+    ``estimate (lower, upper)``. The bound columns stay visible. A missing
+    estimate stays missing. ``Update`` replaces the interval specification.
+    """
     for name in (estimate, lower, upper):
         if not isinstance(name, str) or not name:
             raise TableError("UNCERTAINTY_COLUMN")
@@ -651,7 +700,10 @@ def UncertaintyStyle(estimate, lower, upper, digits=_UNSET):
 
 
 def HierarchyStyle(column):
-    """Indent rows by a supplied depth column."""
+    """Indent rows by a supplied integer depth column.
+
+    Parents are not rolled up. ``Update`` replaces the depth column.
+    """
     if not isinstance(column, str) or not column:
         raise TableError("HIERARCHY_COLUMN")
     return _style("HierarchyStyle", (("column", column),))
@@ -768,7 +820,15 @@ def theme_tokens(name="nocturne"):
 
 
 def Theme(name="nocturne", extends=_UNSET, TitleStyle=_UNSET, TextStyle=_UNSET, ColumnStyle=_UNSET, HeaderStyle=_UNSET):
-    """One pinned theme, or a derived theme that copies its parent's tokens."""
+    """One pinned theme, or a derived theme that copies its parent's tokens.
+
+    ``name`` is one of ``theme_names()``. ``extends`` is a parent name or
+    ``Theme`` object. ``TitleStyle`` and ``TextStyle`` change the title and
+    body tokens that ``Render`` uses. The parent keeps its background,
+    palette, grid, radius, and padding. ``ColumnStyle`` and ``HeaderStyle``
+    are stored on the theme object. ``Render`` does not apply them from the
+    theme. Put those on ``Table`` or ``Update``.
+    """
     if isinstance(name, dict) and name.get("constructor") == "Theme":
         if any(item is not _UNSET for item in (extends, TitleStyle, TextStyle, ColumnStyle, HeaderStyle)):
             raise TableError("THEME_PARENT")
@@ -1213,7 +1273,16 @@ def _footnotes_from(style):
 
 
 def Table(data, Theme="nocturne", title=None, subtitle=None, caption=None, density="comfortable", footnotes=None, TitleStyle=_UNSET, TextStyle=_UNSET, ColumnStyle=_UNSET, HeaderPath=_UNSET, HeaderStyle=_UNSET, CellStyle=_UNSET, ConditionalStyle=_UNSET, FootnoteStyle=_UNSET, AnnotationStyle=_UNSET, UncertaintyStyle=_UNSET, HierarchyStyle=_UNSET, Authoring=None):
-    """Admit a Polars frame or column dict. Omitted style arguments inherit; None clears."""
+    """Admit a Polars frame or column dict.
+
+    Each structured argument expects the constructor of the same name:
+    ``ColumnStyle=ColumnStyle(...)``. Omitted style arguments inherit.
+    ``None`` clears that slot where the constructor allows it. ``Theme`` is a
+    built-in name from ``theme_names()`` or a ``Theme`` object. ``density``
+    is ``comfortable`` or ``compact``. ``footnotes`` is a list of strings and
+    is mutually exclusive with ``FootnoteStyle``. ``Authoring`` stores a
+    governed document. It does not choose an aggregate.
+    """
     if density not in ("comfortable", "compact"):
         raise TableError("DENSITY")
     if footnotes is not None and FootnoteStyle is not _UNSET:
@@ -1239,7 +1308,14 @@ def Table(data, Theme="nocturne", title=None, subtitle=None, caption=None, densi
 
 
 def Update(table, data=_UNSET, Theme=_UNSET, title=_UNSET, subtitle=_UNSET, caption=_UNSET, density=_UNSET, TitleStyle=_UNSET, TextStyle=_UNSET, ColumnStyle=_UNSET, HeaderPath=_UNSET, HeaderStyle=_UNSET, CellStyle=_UNSET, ConditionalStyle=_UNSET, FootnoteStyle=_UNSET, AnnotationStyle=_UNSET, UncertaintyStyle=_UNSET, HierarchyStyle=_UNSET):
-    """Change presentation or replace the admitted frame. A style-only change keeps the values digest."""
+    """Change presentation or replace the admitted frame.
+
+    A style-only change keeps ``values_digest``. Column, header, and cell
+    styles merge by target. Conditional rules replace the same column,
+    comparison, and value. Footnotes, the uncertainty specification, and the
+    hierarchy column are replaced. Annotations are appended. A table created
+    with ``Authoring`` refuses ``data=``.
+    """
     if not isinstance(table, dict) or table.get("constructor") != "Table":
         raise TableError("UPDATE_OBJECT")
     presentation = json.loads(json.dumps(table["presentation"]))

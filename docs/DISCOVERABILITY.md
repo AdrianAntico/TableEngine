@@ -2,6 +2,8 @@
 
 These are limits of the public surface as it stands. They are not a request to change the qualified renderer.
 
+The naming decision is in [API Design 2.0](API-DESIGN-2.0.md). Presentation arguments already share a name with their constructor. A `Params` suffix was not added. `?Table` and the Python docstrings list the accepted values and the `Update` rules.
+
 The IDE path for a standalone table is `Table`, `Update`, and the style constructors. `?Table` in R and the Python docstrings name those arguments. `theme_names()` and `theme_tokens()` name the designs and the translated colors. `layout_options()`, `source_field_options()`, and `style_options()` return schemas. They are complete and dense. A newcomer still needs the README pictures to see what a mode looks like.
 
 ## Theme derivation
