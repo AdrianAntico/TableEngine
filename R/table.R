@@ -738,7 +738,7 @@ theme_tokens <- function(name="nocturne") {
         if (!is.null(supplied$fontSize)) tokens$title_size <- as.integer(supplied$fontSize)
         if (!is.null(supplied$fontWeight)) tokens$title_weight <- as.integer(supplied$fontWeight)
         if (!is.null(supplied$color)) tokens$title_color <- supplied$color
-        if (!is.null(supplied$fontFamily)) tokens$font_family <- supplied$fontFamily
+        if (!is.null(supplied$fontFamily)) tokens$title_family <- supplied$fontFamily
       }
       if (identical(style$constructor, "TextStyle")) {
         if (!is.null(supplied$fontSize)) tokens$font_size <- as.integer(supplied$fontSize)
@@ -833,10 +833,131 @@ Theme <- function(name="nocturne", extends=.te_unset, TitleStyle=.te_unset, Text
   list(theme=theme, title=NULL, subtitle=NULL, caption=NULL, density="comfortable", TitleStyle=.te_empty(), TextStyle=.te_empty(), ColumnStyle=.te_empty(), HeaderStyle=list("*"=.te_empty()), CellStyle=.te_empty(), ConditionalStyle=list(), FootnoteStyle=list(), AnnotationStyle=list(), UncertaintyStyle=NULL, HierarchyStyle=NULL)
 }
 .te_merge <- function(slot, supplied) {
+  # NULL stays on the table so a later theme cannot restore the cleared property.
+  if (is.null(slot)) slot <- .te_empty()
+  if (is.null(supplied)) return(slot)
+  for (key in names(supplied)) slot <- .te_put(slot, key, supplied[[key]])
+  slot
+}
+.te_merge_kept <- function(slot, supplied) {
+  if (is.null(slot)) slot <- .te_empty()
+  if (is.null(supplied)) return(slot)
   for (key in names(supplied)) {
-    if (is.null(supplied[[key]])) slot[[key]] <- NULL else slot[[key]] <- supplied[[key]]
+    if (identical(key, "column")) next
+    if (is.null(supplied[[key]])) slot[[key]] <- NULL else slot <- .te_put(slot, key, supplied[[key]])
   }
-  if (is.null(slot)) .te_empty() else slot
+  if (!length(slot)) .te_empty() else slot
+}
+.te_theme_layers <- function(theme) {
+  columns <- .te_empty()
+  headers <- .te_empty()
+  title <- .te_empty()
+  text <- .te_empty()
+  styles <- if (is.list(theme)) theme$styles else NULL
+  if (!is.null(styles)) {
+    for (style in styles) {
+      if (identical(style$constructor, "TitleStyle")) title <- .te_merge_kept(title, style$supplied)
+      else if (identical(style$constructor, "TextStyle")) text <- .te_merge_kept(text, style$supplied)
+      else if (identical(style$constructor, "ColumnStyle")) {
+        assignments <- style$assignments
+        if (is.null(assignments)) assignments <- list()
+        for (item in assignments) {
+          column <- item$column
+          if (is.null(column) || !nzchar(column)) next
+          columns[[column]] <- .te_merge_kept(columns[[column]], item)
+        }
+      } else if (identical(style$constructor, "HeaderStyle")) {
+        assignments <- style$assignments
+        if (is.null(assignments)) assignments <- list()
+        for (item in assignments) {
+          key <- item$column
+          if (is.null(key) || !is.character(key) || !nzchar(key)) key <- "*"
+          headers[[key]] <- .te_merge_kept(headers[[key]], item)
+        }
+      }
+    }
+  }
+  list(columns=columns, headers=headers, title=title, text=text)
+}
+.te_overlay <- function(base, override) {
+  if (is.null(base)) base <- .te_empty()
+  if (is.null(override)) return(base)
+  for (key in names(override)) {
+    if (identical(key, "column")) next
+    if (is.null(override[[key]])) base[[key]] <- NULL else base <- .te_put(base, key, override[[key]])
+  }
+  if (is.null(base) || !length(base)) .te_empty() else base
+}
+.te_effective_column <- function(presentation, column) {
+  theme_columns <- .te_theme_layers(presentation$theme)$columns
+  layered <- .te_overlay(.te_empty(), theme_columns[["*"]])
+  layered <- .te_overlay(layered, theme_columns[[column]])
+  .te_overlay(layered, presentation$ColumnStyle[[column]])
+}
+.te_effective_header <- function(presentation, column) {
+  theme_headers <- .te_theme_layers(presentation$theme)$headers
+  table <- presentation$HeaderStyle
+  layered <- .te_overlay(.te_empty(), theme_headers[["*"]])
+  layered <- .te_overlay(layered, theme_headers[[column]])
+  layered <- .te_overlay(layered, table[["*"]])
+  .te_overlay(layered, table[[column]])
+}
+.te_expand_column_star <- function(presentation, names) {
+  star <- presentation$ColumnStyle[["*"]]
+  if (is.null(star)) return(presentation)
+  presentation$ColumnStyle[["*"]] <- NULL
+  payload <- star[setdiff(names(star), "column")]
+  if (!length(payload)) return(presentation)
+  for (column in names) {
+    existing <- presentation$ColumnStyle[[column]]
+    slot <- .te_merge(list(column=column), payload)
+    if (!is.null(existing)) slot <- .te_merge(slot, existing[setdiff(names(existing), "column")])
+    presentation$ColumnStyle[[column]] <- slot
+  }
+  presentation
+}
+.te_style_field <- function(style, key) {
+  if (identical(style, .te_unset) || is.null(style) || is.null(style$supplied) || !(key %in% names(style$supplied))) return(.te_unset)
+  style$supplied[[key]]
+}
+.te_refuse_title <- function(title, subtitle, title_style) {
+  text <- .te_style_field(title_style, "text")
+  subtext <- .te_style_field(title_style, "subtext")
+  if (!identical(title, .te_unset) && !is.null(title) && !identical(text, .te_unset) && !identical(text, title)) stop("TITLE_CONFLICT", call.=FALSE)
+  if (!identical(subtitle, .te_unset) && !is.null(subtitle) && !identical(subtext, .te_unset) && !identical(subtext, subtitle)) stop("TITLE_CONFLICT", call.=FALSE)
+}
+.te_visible_text <- function(presentation, field, key, layers) {
+  style <- presentation$TitleStyle
+  if (key %in% names(style)) return(style[[key]])
+  if (!is.null(presentation[[field]])) return(presentation[[field]])
+  layers$title[[key]]
+}
+.te_annotation_html <- function(notes) {
+  if (!length(notes)) return(list(html="", marks=.te_empty()))
+  parts <- character()
+  marks <- .te_empty()
+  number <- 0L
+  for (item in notes) {
+    column <- item$column
+    if (!is.null(column) && nzchar(column)) {
+      number <- number + 1L
+      marker <- as.character(number)
+      marks[[column]] <- c(marks[[column]], marker)
+      parts <- c(parts, paste0("<p class=\"te-annotation\" id=\"an-", marker, "\"><sup>", marker, "</sup> ", .te_escape(item$text), "</p>"))
+    } else parts <- c(parts, paste0("<p class=\"te-annotation\">", .te_escape(item$text), "</p>"))
+  }
+  list(html=paste(parts, collapse=""), marks=marks)
+}
+.te_paint <- function(tokens, catalog, style, keys, targets) {
+  if (is.null(style) || !length(style)) return(tokens)
+  for (i in seq_along(keys)) {
+    key <- keys[[i]]
+    if (!(key %in% names(style))) next
+    value <- style[[key]]
+    target <- targets[[i]]
+    tokens[[target]] <- if (is.null(value)) catalog[[target]] else if (target %in% c("title_size", "title_weight", "font_size")) as.integer(value) else value
+  }
+  tokens
 }
 .te_same_rule <- function(rule, supplied) identical(rule$column, supplied$column) && identical(rule$comparison, supplied$comparison) && identical(rule$value, supplied$value)
 .te_merge_column <- function(presentation, supplied) {
@@ -851,9 +972,9 @@ Theme <- function(name="nocturne", extends=.te_unset, TitleStyle=.te_unset, Text
 .te_clear_paths <- function(presentation) {
   for (column in names(presentation$ColumnStyle)) {
     slot <- presentation$ColumnStyle[[column]]
-    slot$group <- NULL
-    slot$header_path <- NULL
-    if (length(setdiff(names(slot), "column")) == 0L) presentation$ColumnStyle[[column]] <- NULL else presentation$ColumnStyle[[column]] <- slot
+    slot <- .te_put(slot, "group", NULL)
+    slot <- .te_put(slot, "header_path", NULL)
+    presentation$ColumnStyle[[column]] <- slot
   }
   presentation
 }
@@ -913,6 +1034,10 @@ Theme <- function(name="nocturne", extends=.te_unset, TitleStyle=.te_unset, Text
 .te_check_columns <- function(presentation, names) {
   known <- names
   for (column in names(presentation$ColumnStyle)) if (!(column %in% known)) stop("COLUMN_UNKNOWN", call.=FALSE)
+  layers <- .te_theme_layers(presentation$theme)
+  themed <- c(names(layers$columns), names(layers$headers))
+  themed <- themed[!themed %in% "*"]
+  if (any(!(themed %in% known))) stop("COLUMN_UNKNOWN", call.=FALSE)
   for (cell in presentation$CellStyle) if (!(cell$column %in% known)) stop("COLUMN_UNKNOWN", call.=FALSE)
   for (rule in presentation$ConditionalStyle) if (!(rule$column %in% known)) stop("COLUMN_UNKNOWN", call.=FALSE)
   for (note in presentation$AnnotationStyle) if (!is.null(note$column) && !(note$column %in% known)) stop("COLUMN_UNKNOWN", call.=FALSE)
@@ -955,6 +1080,7 @@ Theme <- function(name="nocturne", extends=.te_unset, TitleStyle=.te_unset, Text
 .te_finish <- function(columns, types, order, suppressed, presentation, authoring, values_digest=NULL, native=NULL) {
   order <- as.list(order)
   if (!length(suppressed)) suppressed <- .te_empty()
+  presentation <- .te_expand_column_star(presentation, unlist(order, use.names=FALSE))
   .te_check_columns(presentation, unlist(order, use.names=FALSE))
   if (is.null(values_digest)) values_digest <- .te_digest(columns, order, suppressed, types)
   out <- list(constructor="Table", contract="tableengine.table", version="1", columns=columns, order=order, types=types, suppressed=suppressed, presentation=presentation, authoring=authoring, values_digest=values_digest)
@@ -990,6 +1116,7 @@ Theme <- function(name="nocturne", extends=.te_unset, TitleStyle=.te_unset, Text
   document(list(source), id=supplied$document_id)
 }
 Table <- function(data, Theme="nocturne", title=NULL, subtitle=NULL, caption=NULL, density="comfortable", footnotes=NULL, TitleStyle=.te_unset, TextStyle=.te_unset, ColumnStyle=.te_unset, HeaderPath=.te_unset, HeaderStyle=.te_unset, CellStyle=.te_unset, ConditionalStyle=.te_unset, FootnoteStyle=.te_unset, AnnotationStyle=.te_unset, UncertaintyStyle=.te_unset, HierarchyStyle=.te_unset, Authoring=NULL) {
+  .te_refuse_title(title, subtitle, TitleStyle)
   if (!(density %in% c("comfortable", "compact"))) stop("DENSITY", call.=FALSE)
   if (!is.null(footnotes) && !identical(FootnoteStyle, .te_unset)) stop("FOOTNOTE_CONFLICT", call.=FALSE)
   frame <- .te_frame(data)
@@ -1017,6 +1144,7 @@ Table <- function(data, Theme="nocturne", title=NULL, subtitle=NULL, caption=NUL
     AnnotationStyle=list(), UncertaintyStyle=NULL, HierarchyStyle=NULL, stop("STYLE_OBJECT", call.=FALSE))
 }
 Update <- function(table, data=.te_unset, Theme=.te_unset, title=.te_unset, subtitle=.te_unset, caption=.te_unset, density=.te_unset, TitleStyle=.te_unset, TextStyle=.te_unset, ColumnStyle=.te_unset, HeaderPath=.te_unset, HeaderStyle=.te_unset, CellStyle=.te_unset, ConditionalStyle=.te_unset, FootnoteStyle=.te_unset, AnnotationStyle=.te_unset, UncertaintyStyle=.te_unset, HierarchyStyle=.te_unset) {
+  .te_refuse_title(title, subtitle, TitleStyle)
   if (!is.list(table) || !identical(table$constructor, "Table")) stop("UPDATE_OBJECT", call.=FALSE)
   presentation <- .te_clone(table$presentation)
   columns <- table$columns
@@ -1035,8 +1163,16 @@ Update <- function(table, data=.te_unset, Theme=.te_unset, title=.te_unset, subt
     native <- payload$native
   }
   if (!identical(Theme, .te_unset)) presentation <- .te_put(presentation, "theme", .te_resolve_theme(Theme))
-  if (!identical(title, .te_unset)) presentation <- .te_put(presentation, "title", title)
-  if (!identical(subtitle, .te_unset)) presentation <- .te_put(presentation, "subtitle", subtitle)
+  if (!identical(title, .te_unset)) {
+    presentation <- .te_put(presentation, "title", title)
+    if (is.null(title)) presentation$TitleStyle <- .te_put(presentation$TitleStyle, "text", NULL)
+    else if ("text" %in% names(presentation$TitleStyle)) presentation$TitleStyle$text <- title
+  }
+  if (!identical(subtitle, .te_unset)) {
+    presentation <- .te_put(presentation, "subtitle", subtitle)
+    if (is.null(subtitle)) presentation$TitleStyle <- .te_put(presentation$TitleStyle, "subtext", NULL)
+    else if ("subtext" %in% names(presentation$TitleStyle)) presentation$TitleStyle$subtext <- subtitle
+  }
   if (!identical(caption, .te_unset)) presentation <- .te_put(presentation, "caption", caption)
   if (!identical(density, .te_unset)) {
     if (!(density %in% c("comfortable", "compact"))) stop("DENSITY", call.=FALSE)
@@ -1128,15 +1264,15 @@ project_authoring <- function(table) {
   (parts[[1]] + 0.05) / (parts[[2]] + 0.05)
 }
 .te_resolved <- function(presentation) {
-  tokens <- theme_tokens(presentation$theme)
-  title <- presentation$TitleStyle
-  text <- presentation$TextStyle
-  if (!is.null(title$fontSize)) tokens$title_size <- as.integer(title$fontSize)
-  if (!is.null(title$fontWeight)) tokens$title_weight <- as.integer(title$fontWeight)
-  if (!is.null(title$color)) tokens$title_color <- title$color
-  if (!is.null(text$fontSize)) tokens$font_size <- as.integer(text$fontSize)
-  if (!is.null(text$color)) tokens$foreground <- text$color
-  if (!is.null(text$fontFamily)) tokens$font_family <- text$fontFamily
+  theme <- presentation$theme
+  parent <- if (is.list(theme) && !is.null(theme$extends)) theme$extends else if (is.list(theme)) theme$name else theme
+  catalog <- theme_tokens(parent)
+  tokens <- catalog
+  layers <- .te_theme_layers(if (is.list(theme)) theme else list())
+  tokens <- .te_paint(tokens, catalog, layers$title, c("fontSize", "fontWeight", "color"), c("title_size", "title_weight", "title_color"))
+  tokens <- .te_paint(tokens, catalog, presentation$TitleStyle, c("fontSize", "fontWeight", "color"), c("title_size", "title_weight", "title_color"))
+  tokens <- .te_paint(tokens, catalog, layers$text, c("fontSize", "color", "fontFamily"), c("font_size", "foreground", "font_family"))
+  tokens <- .te_paint(tokens, catalog, presentation$TextStyle, c("fontSize", "color", "fontFamily"), c("font_size", "foreground", "font_family"))
   tokens
 }
 Inspect <- function(table) {
@@ -1223,7 +1359,7 @@ Inspect <- function(table) {
   stop("CONDITIONAL_COMPARISON", call.=FALSE)
 }
 .te_cell_text <- function(table, column, row_index, value) {
-  style <- table$presentation$ColumnStyle[[column]]
+  style <- .te_effective_column(table$presentation, column)
   if (is.null(style)) style <- .te_empty()
   kind <- table$types[[column]]
   if (is.null(value)) return(NULL)
@@ -1262,29 +1398,28 @@ Render <- function(table) {
   if (!is.list(table) || !identical(table$constructor, "Table")) stop("UPDATE_OBJECT", call.=FALSE)
   presentation <- table$presentation
   tokens <- .te_resolved(presentation)
+  layers <- .te_theme_layers(presentation$theme)
   title_style <- presentation$TitleStyle
-  title <- if (!is.null(title_style$text)) title_style$text else presentation$title
-  subtitle <- if (!is.null(title_style$subtext)) title_style$subtext else presentation$subtitle
+  title <- .te_visible_text(presentation, "title", "text", layers)
+  subtitle <- .te_visible_text(presentation, "subtitle", "subtext", layers)
   columns <- unlist(table$order, use.names=FALSE)
-  header_all <- presentation$HeaderStyle[["*"]]
-  if (is.null(header_all)) header_all <- .te_empty()
   body_html <- .te_body(table)
+  noted <- .te_annotation_html(presentation$AnnotationStyle)
+  annotations <- noted$html
   heads <- character()
   for (index in seq_along(columns)) {
     column <- columns[[index]]
-    column_style <- presentation$ColumnStyle[[column]]
-    if (is.null(column_style)) column_style <- .te_empty()
+    column_style <- .te_effective_column(presentation, column)
     label <- if (!is.null(column_style$header)) column_style$header else column
-    specific <- presentation$HeaderStyle[[column]]
-    if (is.null(specific)) specific <- .te_empty()
+    header_style <- .te_effective_header(presentation, column)
     styles <- character()
-    fill <- if (!is.null(specific$fill)) specific$fill else header_all$fill
-    color <- if (!is.null(specific$color)) specific$color else header_all$color
+    fill <- header_style$fill
+    color <- header_style$color
     if (!is.null(fill)) styles <- c(styles, paste0("background:", fill))
     if (!is.null(color)) styles <- c(styles, paste0("color:", color))
-    size <- if (!is.null(specific$fontSize)) specific$fontSize else header_all$fontSize
-    weight <- if (!is.null(specific$fontWeight)) specific$fontWeight else header_all$fontWeight
-    align <- if (!is.null(specific$align)) specific$align else header_all$align
+    size <- header_style$fontSize
+    weight <- header_style$fontWeight
+    align <- header_style$align
     if (!is.null(size)) styles <- c(styles, paste0("font-size:", size, "px"))
     if (!is.null(weight)) styles <- c(styles, paste0("font-weight:", weight))
     if (!is.null(align)) styles <- c(styles, paste0("text-align:", align))
@@ -1293,9 +1428,11 @@ Render <- function(table) {
     class_attr <- if (length(classes)) paste0(" class=\"", paste(classes, collapse=" "), "\"") else ""
     style_attr <- if (length(styles)) paste0(' style="', paste(styles, collapse=";"), '"') else ""
     tab <- if (index == 1L) " tabindex=\"0\"" else ""
-    heads <- c(heads, paste0("<th scope=\"col\"", class_attr, tab, " data-col=\"", index - 1L, "\"", style_attr, ">", .te_escape(label), "</th>"))
+    marks <- noted$marks[[column]]
+    suffix <- if (length(marks)) paste0("<sup>", paste(vapply(marks, .te_escape, character(1)), collapse="</sup><sup>"), "</sup>") else ""
+    heads <- c(heads, paste0("<th scope=\"col\"", class_attr, tab, " data-col=\"", index - 1L, "\"", style_attr, ">", .te_escape(label), suffix, "</th>"))
   }
-  column_paths <- lapply(columns, function(column) .te_column_path(presentation$ColumnStyle[[column]]))
+  column_paths <- lapply(columns, function(column) .te_column_path(.te_effective_column(presentation, column)))
   path_depth <- if (length(column_paths)) max(vapply(column_paths, length, integer(1))) else 0L
   if (path_depth > 1L) {
     path_rows <- character()
@@ -1324,8 +1461,7 @@ Render <- function(table) {
     head_html <- paste0("<thead>", paste(path_rows, collapse=""), "<tr>", paste(heads, collapse=""), "</tr></thead>")
   } else {
   group_labels <- vapply(columns, function(column) {
-    style <- presentation$ColumnStyle[[column]]
-    group <- if (is.null(style)) NULL else style$group
+    group <- .te_effective_column(presentation, column)$group
     if (is.character(group) && length(group) == 1L && !is.na(group)) group else ""
   }, character(1))
   if (any(nzchar(group_labels))) {
@@ -1351,11 +1487,12 @@ Render <- function(table) {
   if (length(presentation$FootnoteStyle)) {
     for (note in presentation$FootnoteStyle) notes <- c(notes, paste0("<li id=\"fn-", .te_escape(note$marker), "\"><sup>", .te_escape(note$marker), "</sup> ", .te_escape(note$text), "</li>"))
   }
-  annotations <- if (length(presentation$AnnotationStyle)) paste(vapply(presentation$AnnotationStyle, function(item) paste0("<p class=\"te-annotation\">", .te_escape(item$text), "</p>"), character(1)), collapse="") else ""
   caption <- if (!is.null(presentation$caption)) presentation$caption else if (!is.null(title)) title else "Table"
   title_css <- character()
-  if (!is.null(title_style$backgroundColor)) title_css <- c(title_css, paste0("background:", title_style$backgroundColor))
-  if (!is.null(title_style$fontFamily)) title_css <- c(title_css, paste0("font-family:", title_style$fontFamily))
+  background <- if ("backgroundColor" %in% names(title_style)) title_style$backgroundColor else layers$title$backgroundColor
+  family <- if ("fontFamily" %in% names(title_style)) title_style$fontFamily else layers$title$fontFamily
+  if (!is.null(background)) title_css <- c(title_css, paste0("background:", background))
+  if (!is.null(family)) title_css <- c(title_css, paste0("font-family:", family))
   title_attr <- if (length(title_css)) paste0(" style=\"", paste(title_css, collapse=";"), "\"") else ""
   title_html <- if (!is.null(title)) paste0("<h1 class=\"te-title\"", title_attr, ">", .te_escape(title), "</h1>") else ""
   subtitle_html <- if (!is.null(subtitle)) paste0("<p class=\"te-subtitle\">", .te_escape(subtitle), "</p>") else ""

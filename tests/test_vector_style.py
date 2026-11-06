@@ -134,7 +134,7 @@ def test_successive_updates_match_one_vector_and_keep_the_value_digest(tmp_path)
     assert style_of(colored, "rate")["color"] == "#2563EB"
     assert "color" not in style_of(colored, "visits") and "color" not in vector["presentation"]["ColumnStyle"]["rate"]
     cleared = te.Update(colored, ColumnStyle=te.ColumnStyle(column="rate", digits=None))
-    assert "digits" not in style_of(cleared, "rate") and style_of(cleared, "rate")["percent"] is True
+    assert style_of(cleared, "rate")["digits"] is None and style_of(cleared, "rate")["percent"] is True
     reordered = te.Update(
         colored,
         data=pl.DataFrame({"revenue": [19.5, None], "visits": [1280, None], "rate": [0.184, 0.091]}),
@@ -165,7 +165,7 @@ def test_header_path_is_one_hierarchy_and_group_is_one_label_per_column(tmp_path
     labeled = te.Render(labels)
     assert 'data-col="0">Activity</th>' in labeled and 'data-col="1">Volume</th>' in labeled
     assert 'colspan="2">Activity</th>' not in labeled
-    assert "header_path" not in style_of(labels, "visits")
+    assert style_of(labels, "visits").get("header_path") is None
     split = te.Table(
         frame(),
         HeaderPath=te.HeaderPath(
@@ -183,11 +183,11 @@ def test_header_path_is_one_hierarchy_and_group_is_one_label_per_column(tmp_path
         te.HeaderPath(column=["visits", "rate"], level=[["Activity"]])
     replaced = te.Update(shared, ColumnStyle=te.ColumnStyle(column="visits", group="Place"))
     assert style_of(replaced, "visits")["group"] == "Place"
-    assert "header_path" not in style_of(replaced, "visits")
+    assert style_of(replaced, "visits").get("header_path") is None
     assert style_of(replaced, "rate")["header_path"] == ["Activity", "Volume"]
     cleared = te.Update(shared, HeaderPath=None)
-    assert "group" not in cleared["presentation"]["ColumnStyle"].get("visits", {})
-    assert "header_path" not in cleared["presentation"]["ColumnStyle"].get("rate", {})
+    assert cleared["presentation"]["ColumnStyle"]["visits"].get("group") is None
+    assert cleared["presentation"]["ColumnStyle"]["rate"].get("header_path") is None
     path = tmp_path / "headers.json"
     te.Save(shared, path)
     assert te.Render(te.Open(path)) == html

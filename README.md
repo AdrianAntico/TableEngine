@@ -311,9 +311,7 @@ journal$title_weight
 
 ## Change a theme
 
-Level 2 starts here. `Theme(name, extends=, TitleStyle=, TextStyle=)` derives a theme from a built-in parent. The background, palette, grid, radius, and padding stay with the parent. Title size, title color, title weight, body size, body color, and the font family are the properties this derivation applies to the HTML.
-
-`Theme` also accepts `ColumnStyle` and `HeaderStyle` and stores them on the theme object. The HTML renderer does not apply those two from the theme object. Put column and header changes on `Table` or `Update`. There is no public argument for a new background color.
+Level 2 starts here. `Theme(name, extends=, TitleStyle=, TextStyle=, ColumnStyle=, HeaderStyle=)` derives a theme from a built-in parent. The background, palette, grid, radius, and padding stay with the parent. Title type, body type, column defaults, and header defaults are applied. A `column` of `*` is every column. The same property on `Table` or `Update` replaces the theme. `None` or `NULL` clears that property. There is no public argument for a new background color.
 
 ![Nocturne at its built-in type size](docs/images/showcase/theme-base.png)
 
@@ -359,6 +357,33 @@ derived <- Table(
 theme_tokens("nocturne")$font_size
 theme_tokens(room)$font_size
 theme_tokens(room)$title_size
+```
+
+A theme can also carry the column and header defaults for every table that uses it. `column="*"` means every column. The table below shows two decimal places and a header fill from the theme. The update keeps the fill and changes only the amount's digits. A cell color then replaces the column color on that one cell.
+
+```python
+ledger = te.Theme(
+    "ledger",
+    extends="journal",
+    ColumnStyle=te.ColumnStyle(column="*", digits=2),
+    HeaderStyle=te.HeaderStyle(fill="#F7F1E5"),
+)
+themed = te.Table(
+    pl.DataFrame({"account": ["Cash"], "amount": [19.5]}),
+    Theme=ledger,
+    title="Theme default digits",
+)
+te.Update(themed, ColumnStyle=te.ColumnStyle("amount", digits=0))
+te.Update(themed, CellStyle=te.CellStyle(1, "amount", color="#9A3412"))
+```
+
+```r
+ledger <- Theme("ledger", extends="journal", ColumnStyle=ColumnStyle(column="*", digits=2L), HeaderStyle=HeaderStyle(fill="#F7F1E5"))
+themed <- Table(
+  data.table::data.table(account="Cash", amount=19.5),
+  Theme=ledger, title="Theme default digits")
+Update(themed, ColumnStyle=ColumnStyle("amount", digits=0L))
+Update(themed, CellStyle=CellStyle(1L, "amount", color="#9A3412"))
 ```
 
 `Save` stores the derived theme with the table. `Open` restores it. Saving a theme by itself is `Save(room, "room.json")` when the object is a `Theme`. That file is the theme record, not a table.
@@ -776,7 +801,7 @@ names(studio_capabilities())
 
 Document modes are `records`, `grouped`, `pivot`, `hierarchy`, `property`, `comparison`, and `sectioned`. Typed constructors worth completing from the IDE: `ColumnStyle`, `HeaderPath`, `HeaderStyle`, `CellStyle`, `ConditionalStyle`, `FootnoteStyle`, `AnnotationStyle`, `UncertaintyStyle`, `HierarchyStyle`, `TitleStyle`, `TextStyle`, `Theme`, `header`, `filter_spec`, `branch`, `column_state`, `pivot_measure`, `window_spec`.
 
-Where a catalog is still a schema rather than a picture, or a theme argument is stored but not drawn, the notes are in [Discoverability](docs/DISCOVERABILITY.md).
+Where a catalog is still a schema rather than a picture, the notes are in [Discoverability](docs/DISCOVERABILITY.md).
 
 ## Reproduce the pictures and the gallery
 
@@ -830,7 +855,7 @@ One `ColumnStyle` call covers every column it names. A scalar applies to each of
 
 `Update` replaces footnotes, the uncertainty specification, and the hierarchy column. It appends annotations. A style-only update keeps `values_digest`.
 
-`footnotes=` and `FootnoteStyle=` are mutually exclusive. `Theme=` accepts a name from `theme_names()` or a `Theme` object. `Theme(ColumnStyle=)` is stored and is not drawn. Column appearance belongs on `Table`.
+`footnotes=` and `FootnoteStyle=` are mutually exclusive. `Theme=` accepts a name from `theme_names()` or a `Theme` object. `Theme(ColumnStyle=)` and `Theme(HeaderStyle=)` are the defaults. A property set on `Table` replaces that default. `None` or `NULL` clears it. `CellStyle` then replaces color and fill on the cells it names.
 
 The full accepted values are on `?Table` and in the Python docstrings. The naming record is [API Design 2.0](docs/API-DESIGN-2.0.md).
 

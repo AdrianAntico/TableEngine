@@ -67,7 +67,7 @@ Inside one call:
 - Keeps `values_digest` when the admitted frame is unchanged.
 - Refuses `data=` when the table was created with `Authoring`.
 
-`Theme(ColumnStyle=)` and `Theme(HeaderStyle=)` are stored on the theme object. `Render` does not apply them. Column and header appearance belong on `Table` or `Update`. There is no public argument for a new background, palette, grid, radius, or padding.
+`Theme(ColumnStyle=)` and `Theme(HeaderStyle=)` are defaults. `Render` applies them under the table's own styles. A property set on `Table` or `Update` replaces that property. `None` or `NULL` clears it, so the theme value does not return. `CellStyle` color and fill replace the column color and fill on the named cells. `column="*"` means every column: on a table it is stored per column, and on a theme it follows whatever columns the table has. There is no public argument for a new background, palette, grid, radius, or padding. A column annotation is numbered on that column's header.
 
 ## Where the accepted values live
 

@@ -8,9 +8,9 @@ The IDE path for a standalone table is `Table`, `Update`, and the style construc
 
 ## Theme derivation
 
-`Theme(extends=, TitleStyle=, TextStyle=)` changes the title and body tokens that `Render` uses. The parent keeps its background, palette, grid, radius, and padding. There is no public argument for a replacement background.
+`Theme(extends=, TitleStyle=, TextStyle=, ColumnStyle=, HeaderStyle=)` changes the title, the body type, and the column and header defaults that `Render` uses. The parent keeps its background, palette, grid, radius, and padding. There is no public argument for a replacement background.
 
-`Theme` also accepts `ColumnStyle` and `HeaderStyle` and stores them on the theme object. `Render` does not apply those two from the theme. Column and header appearance belong on `Table` or `Update`.
+A property on `Table` replaces the same property from the theme. `None` or `NULL` clears it. `column="*"` means every column.
 
 `Save(theme, path)` writes a theme record. `Save(table, path)` writes the table, including a derived theme stored on it.
 
@@ -24,7 +24,7 @@ The IDE path for a standalone table is `Table`, `Update`, and the style construc
 
 `UncertaintyStyle` composes `estimate (lower, upper)` and still shows the lower and upper columns.
 
-`AnnotationStyle(column=)` records the column. The page shows the note text. It does not draw a column badge.
+`AnnotationStyle(column=)` numbers that note and draws the number on the column header. A note without a column stays under the title.
 
 `ConditionalStyle` accepts `gt`, `gte`, `lt`, `lte`, `eq`, `neq`, and `between`. A comparison named `significant`, `favorable`, or `threshold` is refused. The mark wraps the value.
 

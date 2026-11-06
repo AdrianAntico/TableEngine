@@ -104,7 +104,7 @@ def test_omission_inherits_and_none_clears_without_touching_values():
     assert same["presentation"]["TitleStyle"]["text"] == "Model Performance"
     assert te.values_digest(same) == te.values_digest(table)
     cleared = te.Update(same, ColumnStyle=te.ColumnStyle("n", digits=None), TitleStyle=None)
-    assert "n" not in cleared["presentation"]["ColumnStyle"]
+    assert cleared["presentation"]["ColumnStyle"]["n"]["digits"] is None
     assert cleared["presentation"]["TitleStyle"] == {}
     assert te.values_digest(cleared) == te.values_digest(table)
 

@@ -262,7 +262,7 @@
 }
 
 .te_column_text <- function(table, column, values, atoms) {
-  style <- table$presentation$ColumnStyle[[column]]
+  style <- .te_effective_column(table$presentation, column)
   if (is.null(style)) style <- .te_empty()
   kind <- table$types[[column]]
   n <- length(values)
@@ -339,7 +339,7 @@
   presentation <- table$presentation
   kind <- table$types[[column]]
   numeric_kind <- kind %in% c("integer", "number")
-  style <- presentation$ColumnStyle[[column]]
+  style <- .te_effective_column(presentation, column)
   if (is.null(style)) style <- .te_empty()
   hidden <- .te_hidden_mask(table, column, n)
   text <- .te_column_text(table, column, values, atoms)
@@ -439,7 +439,7 @@
 }
 
 .te_style_attr <- function(column, table) {
-  style <- table$presentation$ColumnStyle[[column]]
+  style <- .te_effective_column(table$presentation, column)
   if (is.null(style)) style <- .te_empty()
   base <- .te_style_base(style)
   if (nzchar(base)) paste0(' style="', base, '"') else ""
