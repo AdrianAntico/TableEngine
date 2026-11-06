@@ -1,0 +1,215 @@
+{
+  "package": "2.0.0",
+  "themes": [
+    "studio",
+    "nocturne",
+    "editorial",
+    "aurora",
+    "copper",
+    "ink",
+    "laboratory",
+    "fieldnotes",
+    "blueprint",
+    "observatory",
+    "clinical",
+    "journal",
+    "gazette",
+    "folio",
+    "atlas",
+    "letterpress",
+    "contrast-light",
+    "contrast-dark",
+    "signal",
+    "vellum",
+    "swiss",
+    "graphite",
+    "silence",
+    "porcelain",
+    "linen",
+    "arctic",
+    "slate",
+    "velvet",
+    "ember",
+    "circuit",
+    "bauhaus",
+    "orchid"
+  ],
+  "groups": {
+    "Light presentation": [
+      "studio",
+      "ink",
+      "laboratory",
+      "clinical",
+      "contrast-light",
+      "swiss",
+      "arctic",
+      "bauhaus"
+    ],
+    "Light paper": [
+      "fieldnotes",
+      "graphite",
+      "porcelain",
+      "linen",
+      "orchid"
+    ],
+    "Editorial": [
+      "editorial",
+      "journal",
+      "gazette",
+      "folio",
+      "atlas",
+      "letterpress"
+    ],
+    "Minimalist": [
+      "vellum",
+      "silence"
+    ],
+    "Dark presentation": [
+      "nocturne",
+      "aurora",
+      "copper",
+      "contrast-dark",
+      "slate"
+    ],
+    "Dark instrument": [
+      "blueprint",
+      "observatory",
+      "signal",
+      "velvet",
+      "ember",
+      "circuit"
+    ]
+  },
+  "pages": {
+    "records": {
+      "theme": "nocturne",
+      "bytes": 7980
+    },
+    "grouped": {
+      "theme": "journal",
+      "bytes": 8161
+    },
+    "headers": {
+      "theme": "editorial",
+      "bytes": 8148
+    },
+    "hierarchy": {
+      "theme": "clinical",
+      "bytes": 8149
+    },
+    "scientific": {
+      "theme": "journal",
+      "bytes": 7894
+    },
+    "financial": {
+      "theme": "editorial",
+      "bytes": 7516
+    },
+    "numbers-before": {
+      "theme": "ink",
+      "bytes": 7965
+    },
+    "numbers-after": {
+      "theme": "ink",
+      "bytes": 8003
+    },
+    "conditional-before": {
+      "theme": "nocturne",
+      "bytes": 7437
+    },
+    "conditional-after": {
+      "theme": "nocturne",
+      "bytes": 7588
+    },
+    "cells-before": {
+      "theme": "slate",
+      "bytes": 7123
+    },
+    "cells-after": {
+      "theme": "slate",
+      "bytes": 7221
+    },
+    "density-comfortable": {
+      "theme": "swiss",
+      "bytes": 7391
+    },
+    "density-compact": {
+      "theme": "swiss",
+      "bytes": 7374
+    },
+    "wide": {
+      "theme": "journal",
+      "bytes": 8189
+    },
+    "theme-base": {
+      "theme": "nocturne",
+      "bytes": 7572
+    },
+    "theme-extended": {
+      "theme": "room",
+      "bytes": 7632
+    },
+    "headers-before": {
+      "theme": "laboratory",
+      "bytes": 7416
+    },
+    "headers-after": {
+      "theme": "laboratory",
+      "bytes": 7536
+    },
+    "crosstab": {
+      "theme": "atlas",
+      "bytes": 7580
+    },
+    "comparison": {
+      "theme": "folio",
+      "bytes": 7460
+    },
+    "property": {
+      "theme": "linen",
+      "bytes": 7263
+    },
+    "flagship": {
+      "theme": "nocturne",
+      "bytes": 8677
+    },
+    "suppressed": {
+      "theme": "clinical",
+      "bytes": 7217
+    }
+  },
+  "images": [
+    "cells-after.png",
+    "cells-before.png",
+    "comparison.png",
+    "conditional-after.png",
+    "conditional-before.png",
+    "crosstab.png",
+    "density-comfortable.png",
+    "density-compact.png",
+    "financial.png",
+    "flagship.png",
+    "grouped.png",
+    "headers-after.png",
+    "headers-before.png",
+    "headers.png",
+    "hierarchy.png",
+    "numbers-after.png",
+    "numbers-before.png",
+    "property.png",
+    "records.png",
+    "scientific.png",
+    "suppressed.png",
+    "theme-base.png",
+    "theme-extended.png",
+    "themes-dark-instrument.png",
+    "themes-dark-presentation.png",
+    "themes-editorial.png",
+    "themes-light-paper.png",
+    "themes-light-presentation.png",
+    "themes-minimalist.png",
+    "wide-focus.png",
+    "wide-narrow.png",
+    "wide.png"
+  ]
+}
