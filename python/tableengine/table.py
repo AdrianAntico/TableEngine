@@ -845,13 +845,41 @@ def _frame_payload(frame):
     return columns, types, list(frame.columns)
 
 
-def _own_frame(frame):
-    """Admission snapshot. Arrow rebuilds an owned frame; clone() would share buffers.
+def _copy_arrow_array(array):
+    """Copy one Arrow column. ``from_arrow`` would keep the caller's buffers."""
+    import pyarrow as pa
 
-    Canonical JSON does not include it. A style-only Update keeps this object.
+    if isinstance(array, pa.ChunkedArray):
+        array = array.combine_chunks()
+    if pa.types.is_dictionary(array.type):
+        return pa.DictionaryArray.from_arrays(
+            _copy_arrow_array(array.indices),
+            _copy_arrow_array(array.dictionary),
+            ordered=array.type.ordered,
+        )
+    # A non-zero offset still points at the parent allocation. Materialize the slice.
+    if array.offset:
+        array = pa.concat_arrays([array])
+    buffers = [None if buf is None else pa.py_buffer(buf.to_pybytes()) for buf in array.buffers()]
+    return pa.Array.from_buffers(array.type, len(array), buffers, null_count=array.null_count, offset=array.offset)
+
+
+def _own_frame(frame):
+    """Admission snapshot. Each Arrow buffer is copied once.
+
+    ``clone()`` and ``from_arrow`` share the caller's buffers, so a numpy array
+    the caller still holds can change rendered values under the stored digest.
+    Canonical JSON does not include this frame. A style-only Update keeps it.
     It is replaced only when the columns are replaced.
     """
-    owned = pl.from_arrow(frame.to_arrow())
+    import pyarrow as pa
+
+    table = frame.to_arrow()
+    copied = pa.table(
+        [_copy_arrow_array(table.column(index)) for index in range(table.num_columns)],
+        names=table.column_names,
+    )
+    owned = pl.from_arrow(copied)
     if isinstance(owned, pl.Series):
         owned = owned.to_frame()
     return owned

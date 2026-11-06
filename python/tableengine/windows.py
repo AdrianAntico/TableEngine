@@ -12,7 +12,8 @@ class WindowSource:
         if key not in frame.columns or frame[key].null_count() or frame[key].n_unique()!=frame.height:raise TableError('ROW_IDENTITY')
         if not isinstance(revision,str) or not revision or not grain or not set(grain)<=set(frame.columns):raise TableError('SOURCE_CONTRACT')
         if type(max_window)!=int or not 1<=max_window<=10000:raise TableError('WINDOW_BOUND')
-        self._frame=frame.clone();self.source_id=source_id;self.revision=revision;self.key=key
+        from .table import _own_frame
+        self._frame=_own_frame(frame);self.source_id=source_id;self.revision=revision;self.key=key
         self.grain=copy.deepcopy(grain);self.qualifications=copy.deepcopy(qualifications);self.max_window=max_window
         self._queries={};self._lock=threading.RLock();self.metrics={'queries':0,'windows':0,'query_seconds':0.0,'window_seconds':0.0}
 

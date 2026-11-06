@@ -321,6 +321,107 @@ test_that("columnar hierarchy keys match canonical cells", {
   expect_identical(got, vapply(cells, function(cell) as.character(TableEngine:::ti_json(cell)), character(1)))
 })
 
+test_that("a native snapshot and a reopened table render the same text", {
+  hostile <- paste0("caf\u00e9 \u2603 ", paste(rep("long ", 30), collapse=""), "<script>alert(1)</script> & \"quote\" 'apos'")
+  fast <- Table(
+    data.table::data.table(label=c(hostile, "ok", NA_character_), n=c(1L, 0L, -2L)),
+    title="A <title>",
+    footnotes="See <script> and caf\u00e9."
+  )
+  direct <- Render(fast)
+  path <- tempfile(fileext=".json")
+  on.exit(unlink(path), add=TRUE)
+  Save(fast, path)
+  opened <- Open(path)
+  expect_null(opened$native)
+  expect_identical(Render(opened), direct)
+  bare <- fast
+  bare$native <- NULL
+  expect_identical(Render(bare), direct)
+  body <- strsplit(strsplit(direct, "<tbody>", fixed=TRUE)[[1]][[2]], "</tbody>", fixed=TRUE)[[1]][[1]]
+  expect_false(grepl("<script>", body, fixed=TRUE))
+  expect_true(grepl("&lt;script&gt;alert(1)&lt;/script&gt;", body, fixed=TRUE))
+  expect_true(grepl("&amp;", body, fixed=TRUE))
+  expect_true(grepl("&quot;", body, fixed=TRUE))
+  expect_true(grepl("caf\u00e9 \u2603", body, fixed=TRUE))
+  expect_true(grepl("te-missing", body, fixed=TRUE))
+  expect_true(grepl("&lt;title&gt;", direct, fixed=TRUE))
+  complex <- Table(
+    data.table::data.table(label=c(hostile, "ok"), n=c(10L, 1L), x=c(1.25, NA_real_)),
+    HeaderPath=HeaderPath(c("label", "n", "x"), c("Group <g>", "Inner")),
+    CellStyle=CellStyle(1L, "label", note="note <b>"),
+    ConditionalStyle=ConditionalStyle("n", "gt", 5, fill="#FF6E76"),
+    footnotes="Foot <note>"
+  )
+  complex_html <- Render(complex)
+  complex_path <- tempfile(fileext=".json")
+  on.exit(unlink(complex_path), add=TRUE)
+  Save(complex, complex_path)
+  expect_identical(Render(Open(complex_path)), complex_html)
+  without_native <- complex
+  without_native$native <- NULL
+  expect_identical(Render(without_native), complex_html)
+  complex_body <- strsplit(strsplit(complex_html, "<tbody>", fixed=TRUE)[[1]][[2]], "</tbody>", fixed=TRUE)[[1]][[1]]
+  expect_false(grepl("<script>", complex_body, fixed=TRUE))
+  expect_true(grepl("&lt;script&gt;alert(1)&lt;/script&gt;", complex_body, fixed=TRUE))
+  expect_true(grepl("note &lt;b&gt;", complex_body, fixed=TRUE))
+  expect_true(grepl("Group &lt;g&gt;", complex_html, fixed=TRUE))
+  expect_true(grepl("te-mark", complex_body, fixed=TRUE))
+  expect_true(grepl("te-number te-missing", complex_body, fixed=TRUE))
+})
+
+test_that("an admitted table keeps its values when the caller mutates", {
+  dt <- data.table::data.table(id=c("a", "b"), amount=c(1L, 2L), score=c(1.5, 2.5))
+  table <- Table(dt, title="Kept")
+  html <- Render(table)
+  digest <- values_digest(table)
+  data.table::set(dt, j="amount", value=c(9L, 9L))
+  data.table::set(dt, j="id", value=c("z", "y"))
+  data.table::setcolorder(dt, c("score", "amount", "id"))
+  data.table::setnames(dt, "score", "metric")
+  expect_identical(table$columns$id, list("a", "b"))
+  expect_identical(table$columns$amount, list(1L, 2L))
+  expect_identical(table$columns$score, list(1.5, 2.5))
+  expect_identical(unlist(table$order), c("id", "amount", "score"))
+  expect_identical(unlist(table$types), c(id="character", amount="integer", score="number"))
+  expect_identical(Render(table), html)
+  expect_identical(values_digest(table), digest)
+  expect_false(grepl(">z<", Render(table), fixed=TRUE))
+  expect_false(grepl(">9<", Render(table), fixed=TRUE))
+  styled <- Update(table, title="Styled")
+  expect_identical(values_digest(styled), digest)
+  expect_identical(styled$columns, table$columns)
+  expect_true(grepl(">Styled<", Render(styled), fixed=TRUE))
+  expect_true(grepl(">a<", Render(styled), fixed=TRUE))
+  replaced <- Update(table, data=data.table::data.table(id="q", amount=8L, score=3))
+  expect_true(grepl(">q<", Render(replaced), fixed=TRUE))
+  expect_identical(Render(table), html)
+  expect_false(identical(values_digest(replaced), digest))
+  path <- tempfile(fileext=".json")
+  csv <- tempfile(fileext=".csv")
+  on.exit(unlink(c(path, csv)), add=TRUE)
+  Save(table, path)
+  opened <- Open(path)
+  expect_null(opened$native)
+  expect_identical(Render(opened), Render(table))
+  expect_identical(values_digest(opened), digest)
+  Export(table, csv, format="csv")
+  expect_identical(readLines(csv, warn=FALSE), c("id,amount,score", "a,1,1.5", "b,2,2.5"))
+  src <- data.table::data.table(id=c("a", "b"), amount=c(1L, 2L))
+  one <- Table(src)
+  two <- Table(src)
+  data.table::set(src, j="amount", value=c(4L, 5L))
+  data.table::setcolorder(src, c("amount", "id"))
+  data.table::setnames(src, "id", "key")
+  expect_identical(Render(one), Render(two))
+  expect_identical(one$columns$id, list("a", "b"))
+  expect_identical(two$columns$amount, list(1L, 2L))
+  rm(src)
+  gc()
+  expect_true(grepl(">a<", Render(one), fixed=TRUE))
+  expect_identical(one$columns$amount, list(1L, 2L))
+})
+
 test_that("a foreign trust proof is recomputed and the fallback window is explicit", {
   one <- document(list(dataset(data.table::data.table(id="a"), id="s", key="id", grain="id", lineage="owner", qualifications="supplied")))
   two <- document(list(

@@ -3,6 +3,8 @@ testthat::test_that("native windows remain bounded and deterministic", {
   original=data.table::data.table(id=c(3L,1L,2L,4L),group=c("a","a","b","b"),v=c(0,0,NA_real_,2))
   s=window_source(original,"s","r1","id","id",list("Synthetic"),max_window=2L)
   original[,id:=id+10L]
+  data.table::setcolorder(original, c("v", "group", "id"))
+  data.table::setnames(original, "group", "g")
   q=s$query(order=list(list(field="group",descending=FALSE)),columns="v")
   testthat::expect_equal(q$count,4)
   testthat::expect_equal(unlist(q$columns),c("id","v"))

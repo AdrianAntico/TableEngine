@@ -23,6 +23,17 @@ def test_cancel_stale_and_response_ownership():
     cancelled=threading.Event();cancelled.set()
     with pytest.raises(TableError,match='CANCELLED'):s.window(**req,limit=2,cancelled=cancelled)
     with pytest.raises(TableError,match='STALE_SOURCE'):s.window(**dict(req,source_revision='r0'),limit=2)
+def test_window_source_keeps_admitted_values_after_caller_writes():
+    import numpy as np
+    raw = np.array([1, 2, 3], dtype=np.int64)
+    frame = pl.DataFrame({"id": ["a", "b", "c"], "n": raw})
+    source = WindowSource(frame, source_id="s", revision="r1", key="id", grain=["id"], qualifications=["Synthetic"])
+    raw[0] = 9
+    frame = frame.select(["n", "id"])
+    query = source.query(order=[{"field": "id", "descending": False}], columns=["n"])
+    page = source.window(query_id=query["query_id"], source_revision="r1", request_id="a", limit=3)
+    assert [row["values"]["n"]["raw"] for row in page["rows"]] == ["1", "2", "3"]
+
 def test_filter_types_and_release():
     s=source();q=s.query(order=[],filters=[{'field':'v','value':None}]);assert q['count']==1
     with pytest.raises(TableError,match='FILTER_TYPE'):s.query(order=[],filters=[{'field':'id','value':'1'}])

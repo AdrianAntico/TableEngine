@@ -656,11 +656,15 @@ Theme <- function(name="nocturne", extends=.te_unset, TitleStyle=.te_unset, Text
   .te_nulls(as.list(text), is.na(column) | !nzchar(text) & is.na(column))
 }
 .te_payload <- function(frame) {
-  names <- names(frame)
-  columns <- setNames(lapply(names, function(name) .te_values(frame[[name]])), names)
-  types <- setNames(lapply(names, function(name) .te_kind(frame[[name]])), names)
-  # `native` is copied here, shared by a style-only Update, and omitted from Save.
-  list(columns=columns, types=types, order=as.list(names), native=data.table::copy(frame))
+  # setcolorder and setnames rewrite names(frame) in place. Each admitted
+  # names vector is its own copy, so that rewrite cannot retarget columns.
+  fresh <- function() names(frame)[seq_along(names(frame))]
+  column_names <- fresh()
+  columns <- setNames(lapply(column_names, function(name) .te_values(frame[[name]])), column_names)
+  type_names <- fresh()
+  types <- setNames(lapply(type_names, function(name) .te_kind(frame[[name]])), type_names)
+  # native is copied here, shared by a style-only Update, and omitted from Save.
+  list(columns=columns, types=types, order=as.list(fresh()), native=data.table::copy(frame))
 }
 .te_styles_of <- function(items) {
   if (identical(items, .te_unset)) return(list())

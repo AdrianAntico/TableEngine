@@ -368,3 +368,144 @@ def test_headers_intervals_missing_and_hierarchy_are_visible():
     journal = te.Render(te.Table(pl.DataFrame({"n": [1]}), Theme="journal", title="Journal"))
     assert "letter-spacing: 0;" in journal
     assert "letter-spacing: -0.015em" not in journal
+
+
+def test_admitted_table_ignores_caller_mutation(tmp_path):
+    import datetime
+    import gc
+
+    import numpy as np
+    import pyarrow as pa
+
+    amount = np.array([1, 2], dtype=np.int64)
+    score = np.array([1.5, 2.5], dtype=np.float64)
+    frame = pl.DataFrame({"id": ["a", "b"], "amount": amount, "score": score})
+    table = te.Table(frame, title="Kept")
+    html = te.Render(table)
+    digest = te.values_digest(table)
+    amount[0] = 50
+    score[0] = 99.0
+    frame.replace_column(1, pl.Series("amount", [9, 9]))
+    frame[0, "id"] = "z"
+    frame.extend(pl.DataFrame({"id": ["c"], "amount": [3], "score": [3.5]}))
+    assert table["columns"]["id"] == ["a", "b"]
+    assert table["columns"]["amount"] == [1, 2]
+    assert table["columns"]["score"] == [1.5, 2.5]
+    assert table["order"] == ["id", "amount", "score"]
+    assert te.Render(table) == html
+    assert te.values_digest(table) == digest
+    assert ">50<" not in html and ">99<" not in html
+    styled = te.Update(table, title="Styled")
+    assert te.values_digest(styled) == digest
+    assert styled["columns"] == table["columns"]
+    assert styled.get("native") is table.get("native")
+    styled_html = te.Render(styled)
+    assert ">Styled<" in styled_html and ">a<" in styled_html and ">50<" not in styled_html
+    replaced = te.Update(table, data=pl.DataFrame({"id": ["q"], "amount": [8], "score": [3.0]}))
+    assert ">q<" in te.Render(replaced)
+    assert te.Render(table) == html
+    assert te.values_digest(replaced) != digest
+    path = tmp_path / "owned.json"
+    te.Save(table, path)
+    opened = te.Open(path)
+    assert opened.get("native") is None
+    assert te.Render(opened) == te.Render(table)
+    assert te.values_digest(opened) == digest
+    csv_path = tmp_path / "owned.csv"
+    te.Export(table, csv_path, format="csv")
+    assert csv_path.read_text(encoding="utf-8").splitlines() == ["id,amount,score", "a,1,1.5", "b,2,2.5"]
+    raw = np.array([4, 5], dtype=np.int64)
+    arrow_frame = pl.from_arrow(pa.table({"n": pa.array(raw), "s": pa.array(["p", "q"])}))
+    from_arrow = te.Table(arrow_frame)
+    raw[0] = 70
+    arrow_frame = arrow_frame.select(["s", "n"])
+    assert from_arrow["columns"]["n"] == [4, 5]
+    assert ">70<" not in te.Render(from_arrow) and ">4<" in te.Render(from_arrow)
+    shared = np.array([1, 2], dtype=np.int64)
+    source = pl.DataFrame({"id": ["a", "b"], "n": shared})
+    one = te.Table(source)
+    two = te.Table(source)
+    shared[0] = 9
+    source.replace_column(0, pl.Series("id", ["z", "y"]))
+    assert te.Render(one) == te.Render(two)
+    assert one["columns"]["n"] == [1, 2] and ">9<" not in te.Render(one) and ">a<" in te.Render(one)
+    te.Save(one, tmp_path / "fast.json")
+    assert te.Render(te.Open(tmp_path / "fast.json")) == te.Render(one)
+    del source, shared, frame, amount, score
+    gc.collect()
+    assert te.Render(table) == html
+    assert te.Render(one) == te.Render(two)
+    ruled_raw = np.array([1.0, 20.0], dtype=np.float64)
+    ruled = te.Table(
+        pl.DataFrame({"n": ruled_raw}),
+        ConditionalStyle=te.ConditionalStyle("n", "gt", 15, fill="#FF6E76"),
+    )
+    ruled_html = te.Render(ruled)
+    ruled_raw[1] = 0.0
+    assert te.Render(ruled) == ruled_html
+    assert ruled_html.count('<td class="te-number"><span class="te-mark" style="background:#FF6E76">20</span></td>') == 1
+    typed = te.Table(pl.DataFrame({
+        "d": [datetime.date(2020, 1, 2), None],
+        "t": [datetime.datetime(2024, 1, 2, 3, 4, 5), None],
+        "c": pl.Series(["aa", "bb"]).cast(pl.Categorical),
+        "f": pl.Series([1.25, None], dtype=pl.Float32),
+    }))
+    typed_html = te.Render(typed)
+    assert ">2020-01-02<" in typed_html
+    assert "2024-01-02T03:04:05" in typed_html
+    assert ">aa<" in typed_html and ">1.25<" in typed_html
+    te.Save(typed, tmp_path / "typed.json")
+    assert te.Render(te.Open(tmp_path / "typed.json")) == typed_html
+
+
+def test_native_snapshot_and_portable_body_render_the_same_text(tmp_path):
+    import numpy as np
+
+    hostile = "caf\u00e9 \u2603 " + ("long " * 30) + "<script>alert(1)</script> & \"quote\" 'apos'"
+    fast = te.Table(
+        pl.DataFrame({
+            "label": [hostile, "ok", None],
+            "n": np.array([1, 0, -2], dtype=np.int64),
+        }),
+        title="A <title>",
+        footnotes=["See <script> and caf\u00e9."],
+    )
+    direct = te.Render(fast)
+    te.Save(fast, tmp_path / "fast-body.json")
+    opened = te.Open(tmp_path / "fast-body.json")
+    assert opened.get("native") is None
+    assert te.Render(opened) == direct
+    bare = dict(fast)
+    bare.pop("native")
+    assert te.Render(bare) == direct
+    body = direct.split("<tbody>", 1)[1].split("</tbody>", 1)[0]
+    assert "<script>" not in body
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in body
+    assert "&amp;" in body and "&quot;" in body
+    assert "caf\u00e9 \u2603" in body
+    assert 'class="te-missing"' in body
+    assert "&lt;title&gt;" in direct
+    complex_table = te.Table(
+        pl.DataFrame({
+            "label": [hostile, "ok"],
+            "n": [10, 1],
+            "x": pl.Series([1.25, None], dtype=pl.Float32),
+        }),
+        HeaderPath=te.HeaderPath(["label", "n", "x"], ["Group <g>", "Inner"]),
+        CellStyle=te.CellStyle(1, "label", note="note <b>"),
+        ConditionalStyle=te.ConditionalStyle("n", "gt", 5, fill="#FF6E76"),
+        footnotes=["Foot <note>"],
+    )
+    complex_html = te.Render(complex_table)
+    te.Save(complex_table, tmp_path / "complex-body.json")
+    assert te.Render(te.Open(tmp_path / "complex-body.json")) == complex_html
+    without_native = dict(complex_table)
+    without_native.pop("native")
+    assert te.Render(without_native) == complex_html
+    complex_body = complex_html.split("<tbody>", 1)[1].split("</tbody>", 1)[0]
+    assert "<script>" not in complex_body
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in complex_body
+    assert "note &lt;b&gt;" in complex_body
+    assert "Group &lt;g&gt;" in complex_html
+    assert 'class="te-mark"' in complex_body
+    assert 'class="te-number te-missing"' in complex_body

@@ -602,3 +602,50 @@ The LF wheel is 135,327 bytes, SHA-256 `9425d39a8f2a02e6b6dc51f730b69b60b4bcbc4c
 ### Limits left in view
 
 A second operating system was not available. A screen reader was not used. The installed suites ran once per line ending, and the acceptor gate remains five processes. `malloc` failure was not injected. A kill during `MoveFileExW` was not run. Python `scope_keys`, `reduction_frame`, and hierarchy traversal still walk rows. R hierarchy still visits rows. The column-store byte counts and the identity-memory probes were not repeated. These measurements are not a certification.
+
+## Final engineering closure
+
+This section records the ownership and handoff work on package 2.0.0. It does not assign an 8, a 9, or a 10. The procedure for an acceptor is `checks/INDEPENDENT-QUALIFICATION-2.0.0.md`. The older qualification files stay the procedures for the commits they name.
+
+The commit that contains this section is the candidate. Record `git rev-parse HEAD`, the tree, and the parent from that commit. Do not reuse the commit names in the 1.2.0 or earlier 2.0 procedures.
+
+Host: Windows. R 4.5.2. Python 3.12.6. Polars 1.35.2. PyArrow 21.0.0. The R install used gcc 14.3.0, `-O2 -Wall -std=gnu2x`, and the install log showed no compiler warning. PlotEngine, SupervisedLearningIntelligence, ShinyCapabilities, and ReportIntelligence were not modified. Issue 3 was left open. NVDA is not installed here. WSL Python 3.8.10 is not a second operating system.
+
+### Admitted snapshots
+
+Python `from_arrow(frame.to_arrow())` and `DataFrame.clone()` share the caller's Arrow buffers. A numpy array used to build the frame stays writable, so a later write changed rendered HTML while the stored digest still named the admitted values. Admission now copies each Arrow buffer once. At 400,000 rows by 4 columns that copy sits inside admission: Python admission was 0.592 s against the previous 0.56 s band, and render stayed on the plain path.
+
+R `data.table::copy` already duplicated column vectors. `setcolorder` and `setnames` rewrite the caller's names vector in place, and the admitted columns and types were using that same vector, so a reorder swapped portable values under the old names. Each admitted names vector is now its own copy. `window_source` already copied the data.table. `WindowSource` now uses the same Arrow buffer copy as `Table()`.
+
+After those copies, caller writes, column replacement, `extend`, reorder, rename, `Save`/`Open`, `Export`, a second table from the same source, and deleting the caller leave the admitted HTML, digest, and export in place. `Open()` and a table with the native frame removed render the same HTML as the direct table, including escaped script text, `café`, a snowman, a grouped header, a cell note, and a conditional mark.
+
+### Plain-table measurements
+
+Same shape as the columnar renderer: `id`, `region`, `period`, and integer `amount`, with missing amounts where the index is divisible by 17. One process, no `gc()` inside the timer. Render trials are the whole `Render`. Export is a separate call. Working set and peak are process bytes after export. The 400,000-row HTML is 33,397,075 bytes in both languages, the same size as the previous plain-table renderer.
+
+| Shape | Language | Admission s | Render median s | HTML bytes | Export s | Working set | Peak |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10,000 × 4 | R | 0.100 | 0.000 (timer 0.01 s) | 823,435 | 0.030 | 83,587,072 | 87,781,376 |
+| 10,000 × 4 | Python | 0.160 | 0.0222 | 823,435 | 0.0254 | 103,251,968 | 105,672,704 |
+| 100,000 × 4 | R | 0.390 | 0.070 | 8,271,195 | 0.220 | 194,473,984 | 211,968,000 |
+| 100,000 × 4 | Python | 0.251 | 0.133 | 8,271,195 | 0.163 | 169,840,640 | 194,588,672 |
+| 400,000 × 4 | R | 1.553 | 0.379 | 33,397,075 | 0.913 | 438,935,552 | 484,814,848 |
+| 400,000 × 4 | Python | 0.592 | 0.444 | 33,397,075 | 0.502 | 369,377,280 | 469,499,904 |
+| 10,000 × 64 | R | 0.420 | 0.175 | 19,501,607 | 0.450 | 200,970,240 | 250,925,056 |
+| 10,000 × 64 | Python | 0.286 | 0.354 | 19,501,607 | 0.404 | 203,984,896 | 262,406,144 |
+| 100,000 × 16 | Python | 0.799 | 0.645 | 49,452,534 | 0.732 | 357,736,448 | 506,011,648 |
+| 1,000,000 × 4 | R | 3.987 | 0.911 | 83,648,833 | 2.442 | 850,927,616 | 1,078,210,560 |
+| 1,000,000 × 4 | Python | 1.534 | 1.064 | 83,648,833 | 1.176 | 778,465,280 | 1,029,349,376 |
+
+The 10,000 × 4, 100,000 × 4, and 10,000 × 64 rows were taken while the other language was also running. Those R times are `system.time`, whose clock on this host is 0.01 s. The 400,000, 1,000,000, and 100,000 × 16 rows are solo processes, and the R times in those rows use `Sys.time()`. HTML sizes at 10,000, 100,000, 400,000, 1,000,000, and 100,000 × 16 match the previous renderer.
+
+Three Python cycles built a 100,000-row table, rendered it, dropped every reference, and collected. Live `Table` objects were 0 after each cycle. The process object count rose on the first cycle, from 34,971 to 46,867, and stayed at 46,898 after the third. The working set did not return to the starting 62 MB. That remainder is allocator retention, not a reachable table.
+
+### Installed suites
+
+R library `C:\Users\Bizon\AppData\Local\Temp\te-rlib-100`. Python target `C:\Users\Bizon\AppData\Local\Temp\te-py-100`. Wheel `tableengine-2.0.0-py3-none-any.whl`, 146,669 bytes, SHA-256 `d5eca37e3aa38374c1e1736ecd95c51a29bd63098fb72406e2278f850baa5a4f`.
+
+`checks/test-installed.R` finished `DONE`. A second fresh process reported 53 tests, 1,087 passed expectations, 0 failed, 0 skipped, 0 errors, 0 warnings. `checks/test-installed.py` reported 147 passed in 15.51 s from the install target. `checks/documentation-examples.py` reported `{'python': 14, 'R': 15}`. `checks/theme-canonical.py` reported catalog SHA-256 `bc6244635defa88eea3d2211d92e3f1ed13251b6f1ffef61999c389b2d8a45a6`, 517,857 bytes, 32 themes, nocturne background `#100C2A`, on both installs. `checks/presentation-parity.py` matched 41 files, including 37 gallery HTML pages. The archive digest was `afc86eb084903fecfca25b02b7c8783e43f0341d17641ada160658df769bc72a`. Package version 2.0.0. Design commit `a44d2988333ed5a86762453b75086a9eb6221be2`. `tests/bounded.R`, `tests/scientific.R`, and `tests/view-order.R` passed. Identity receipts stayed under the 200,000-byte cap: Python released to 0 identity entries; R's released receipt was 1,392 bytes and did not keep the 200,000-character payload.
+
+A headless Edge session, not a screen reader, opened one current page at 1280×800 and 390×844. The scroll region was `role="region"` with `tabindex="0"`. A missing cell was empty and named `missing`. The interval text `1.20 (1.00, 1.40)` and `$1,250.50` were present. ArrowDown entered the grid. No dialog opened. 268 relative documentation links resolved, and the checked Markdown had no replacement-character encoding. This is not a screen-reader result.
+
