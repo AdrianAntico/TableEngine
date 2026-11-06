@@ -13,8 +13,10 @@ local({
     library(PlotEngine, lib.loc=lib_pe)
   })
   shared <- sort(intersect(getNamespaceExports("TableEngine"), getNamespaceExports("PlotEngine")))
-  required <- c("Export", "Open", "Render", "Save", "TextStyle", "Theme", "TitleStyle", "Update")
+  required <- c("Export", "Open", "Render", "Save", "Update")
   if (!all(required %in% shared)) stop("missing shared names")
+  if (!all(c("ThemeParams", "TitleStyleParams", "TextStyleParams", "ChromeParams", "ColumnStyleParams") %in% getNamespaceExports("TableEngine"))) stop("missing TableEngine params")
+  if (any(c("Theme", "TitleStyle", "TextStyle", "ColumnStyle") %in% getNamespaceExports("TableEngine"))) stop("obsolete TableEngine alias")
   for (name in required) {
     if (identical(getExportedValue("TableEngine", name), getExportedValue("PlotEngine", name))) stop(paste("same function", name))
   }
@@ -28,8 +30,8 @@ local({
   })
   if (!identical(Update, getExportedValue("TableEngine", "Update"))) stop("reverse attachment did not mask Update")
   frame <- data.table::data.table(model=c("ridge", "forest"), rmse=c(0.184, 0.121))
-  table <- TableEngine::Table(frame, Theme="nocturne", TitleStyle=TableEngine::TitleStyle(text="Model Performance", fontSize=22L), ColumnStyle=TableEngine::ColumnStyle("rmse", digits=3L))
-  table <- TableEngine::Update(table, ColumnStyle=TableEngine::ColumnStyle("rmse", digits=4L))
+  table <- TableEngine::Table(frame, theme="nocturne", TitleStyleParams=TableEngine::TitleStyleParams(text="Model Performance", fontSize=22L), ColumnStyleParams=TableEngine::ColumnStyleParams("rmse", digits=3L))
+  table <- TableEngine::Update(table, ColumnStyleParams=TableEngine::ColumnStyleParams("rmse", digits=4L))
   chart <- PlotEngine::Bars(data=frame, x="model", y="rmse", theme="studio", TitleStyle=PlotEngine::TitleStyle(text="Model Performance"))
   chart <- PlotEngine::Update(chart, TitleStyle=PlotEngine::TitleStyle(text="Model Performance"))
   dir <- tempfile("te-coexist-")

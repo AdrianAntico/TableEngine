@@ -180,10 +180,10 @@ def _weight(value):
     return value
 
 
-def TitleStyle(text=_UNSET, subtext=_UNSET, fontSize=_UNSET, fontFamily=_UNSET, fontWeight=_UNSET, color=_UNSET, backgroundColor=_UNSET):
+def TitleStyleParams(text=_UNSET, subtext=_UNSET, fontSize=_UNSET, fontFamily=_UNSET, fontWeight=_UNSET, color=_UNSET, backgroundColor=_UNSET):
     """Title and subtitle text, type, and color.
 
-    ``fontSize`` is an integer from 12 to 48. ``fontWeight`` is 100 to 900.
+    ``fontSize`` is an integer from 12 to 48. ``fontWeight`` is 400, 500, 600, or 700.
     ``color`` and ``backgroundColor`` are hex colors. ``None`` clears one
     property. ``Update`` merges onto the current title style.
     """
@@ -197,13 +197,13 @@ def TitleStyle(text=_UNSET, subtext=_UNSET, fontSize=_UNSET, fontFamily=_UNSET, 
         fontFamily = _font_family(fontFamily)
     if fontWeight is not _UNSET:
         fontWeight = _weight(fontWeight)
-    return _style("TitleStyle", (
+    return _style("TitleStyleParams", (
         ("text", text), ("subtext", subtext), ("fontSize", fontSize), ("fontFamily", fontFamily),
         ("fontWeight", fontWeight), ("color", color), ("backgroundColor", backgroundColor),
     ))
 
 
-def TextStyle(fontFamily=_UNSET, fontSize=_UNSET, color=_UNSET):
+def TextStyleParams(fontFamily=_UNSET, fontSize=_UNSET, color=_UNSET):
     """Body text family, size, and color.
 
     ``fontSize`` is an integer from 10 to 32. ``color`` is a hex color.
@@ -215,7 +215,7 @@ def TextStyle(fontFamily=_UNSET, fontSize=_UNSET, color=_UNSET):
         color = _color(color, optional=True)
     if fontFamily is not _UNSET:
         fontFamily = _font_family(fontFamily)
-    return _style("TextStyle", (("fontFamily", fontFamily), ("fontSize", fontSize), ("color", color)))
+    return _style("TextStyleParams", (("fontFamily", fontFamily), ("fontSize", fontSize), ("color", color)))
 
 
 def _target_names(column):
@@ -345,7 +345,7 @@ def _threshold(comparison, value):
     return value
 
 
-def ColumnStyle(column, digits=_UNSET, percent=_UNSET, scientific=_UNSET, date=_UNSET, grouping=_UNSET, width=_UNSET, align=_UNSET, header=_UNSET, fontFamily=_UNSET, fontSize=_UNSET, color=_UNSET, currency=_UNSET, group=_UNSET):
+def ColumnStyleParams(column, digits=_UNSET, percent=_UNSET, scientific=_UNSET, date=_UNSET, grouping=_UNSET, width=_UNSET, align=_UNSET, header=_UNSET, fontFamily=_UNSET, fontSize=_UNSET, color=_UNSET, currency=_UNSET, group=_UNSET):
     """Column header, alignment, width, and explicit numeric format.
 
     One call addresses every named column. A scalar applies to each targeted
@@ -355,8 +355,8 @@ def ColumnStyle(column, digits=_UNSET, percent=_UNSET, scientific=_UNSET, date=_
     ``date``, and ``grouping`` are booleans. ``width`` is an integer from 48
     to 1200. ``align`` is ``left``, ``right``, or ``center``. ``currency`` is
     ``USD``, ``EUR``, or ``GBP``. ``group`` is one header-band label. A list
-    of ``ColumnStyle`` objects is refused. ``column='*'`` means every column
-    of the admitted table. On a ``Theme``, ``*`` is the default for whatever
+    of ``ColumnStyleParams`` objects is refused. ``column='*'`` means every column
+    of the admitted table. On a ``ThemeParams``, ``*`` is the default for whatever
     columns that table has. ``Update`` merges by column. ``None`` clears that
     property, including a theme default, and leaves every other property.
     """
@@ -388,14 +388,14 @@ def ColumnStyle(column, digits=_UNSET, percent=_UNSET, scientific=_UNSET, date=_
         mapped["currency"] = _checked_map(targets, currency, _currency_code)
     if group is not _UNSET:
         mapped["group"] = _checked_map(targets, group, _group_label)
-    return {"constructor": "ColumnStyle", "assignments": _collect(targets, mapped)}
+    return {"constructor": "ColumnStyleParams", "assignments": _collect(targets, mapped)}
 
 
-def HeaderPath(column, level):
+def HeaderPathParams(column, level):
     """`level` as a string or list of strings is one path for every targeted column.
 
     A dict selects columns. A list of paths assigns one path per column and
-    must have one entry per column. `ColumnStyle(group=)` remains one label
+    must have one entry per column. `ColumnStyleParams(group=)` remains one label
     per column.
     """
     targets = _target_names(column)
@@ -426,16 +426,16 @@ def HeaderPath(column, level):
             "group": path[0],
             "header_path": None if len(path) == 1 else path,
         })
-    return {"constructor": "HeaderPath", "assignments": assignments}
+    return {"constructor": "HeaderPathParams", "assignments": assignments}
 
 
-def HeaderStyle(column=_UNSET, fill=_UNSET, color=_UNSET, fontSize=_UNSET, fontWeight=_UNSET, align=_UNSET):
+def HeaderStyleParams(column=_UNSET, fill=_UNSET, color=_UNSET, fontSize=_UNSET, fontWeight=_UNSET, align=_UNSET):
     """Header fill, type, and alignment. An omitted column styles every header.
 
     Targeted columns use the same scalar, dict, and list rules as
-    ``ColumnStyle``. ``fill`` and ``color`` are hex colors. ``fontSize`` is
+    ``ColumnStyleParams``. ``fill`` and ``color`` are hex colors. ``fontSize`` is
     an integer from 10 to 32. ``align`` is ``left``, ``right``, or ``center``.
-    A list of ``HeaderStyle`` objects is refused. ``Update`` merges by header.
+    A list of ``HeaderStyleParams`` objects is refused. ``Update`` merges by header.
     """
     targets = ["*"] if column is _UNSET or column is None else _target_names(column)
     mapped = {}
@@ -449,7 +449,7 @@ def HeaderStyle(column=_UNSET, fill=_UNSET, color=_UNSET, fontSize=_UNSET, fontW
         mapped["fontWeight"] = _checked_map(targets, fontWeight, _weight)
     if align is not _UNSET:
         mapped["align"] = _checked_map(targets, align, _align)
-    return {"constructor": "HeaderStyle", "assignments": _collect(targets, mapped)}
+    return {"constructor": "HeaderStyleParams", "assignments": _collect(targets, mapped)}
 
 
 def _note_text(value):
@@ -483,12 +483,12 @@ def _pair_values(count, value, validate):
     raise TableError("TARGET_VALUE")
 
 
-def CellStyle(row, column, fill=_UNSET, color=_UNSET, note=_UNSET):
+def CellStyleParams(row, column, fill=_UNSET, color=_UNSET, note=_UNSET):
     """Cell fill, color, or note. ``row`` is 1-based.
 
     One row with several columns, or several rows with one column, pairs
     them. Two equal-length sequences pair by position. A cell the call does
-    not name is left alone. A list of ``CellStyle`` objects is refused.
+    not name is left alone. A list of ``CellStyleParams`` objects is refused.
     ``Update`` merges by row and column.
     """
     rows = _row_index(row)
@@ -531,10 +531,10 @@ def CellStyle(row, column, fill=_UNSET, color=_UNSET, note=_UNSET):
         put("note", notes)
         if len(slot) > 2:
             assignments.append(slot)
-    return {"constructor": "CellStyle", "assignments": assignments}
+    return {"constructor": "CellStyleParams", "assignments": assignments}
 
 
-def ConditionalStyle(column, comparison, value, fill=_UNSET, color=_UNSET, clear=False):
+def ConditionalStyleParams(column, comparison, value, fill=_UNSET, color=_UNSET, clear=False):
     """Mark cells by an explicit comparison. The comparison does not infer a threshold.
 
     ``comparison`` is ``gt``, ``gte``, ``lt``, ``lte``, ``eq``, ``neq``, or
@@ -579,7 +579,7 @@ def ConditionalStyle(column, comparison, value, fill=_UNSET, color=_UNSET, clear
         if colors is not None and target in colors:
             slot["color"] = colors[target]
         assignments.append(slot)
-    return {"constructor": "ConditionalStyle", "assignments": assignments}
+    return {"constructor": "ConditionalStyleParams", "assignments": assignments}
 
 
 def _note_texts(text, code):
@@ -645,7 +645,7 @@ def _note_columns(count, column):
     raise TableError("COLUMN_UNKNOWN")
 
 
-def FootnoteStyle(text, marker=_UNSET):
+def FootnoteStyleParams(text, marker=_UNSET):
     """One or more footnotes. ``text`` is one string or one string per note.
 
     An omitted marker is numbered. A marker is either omitted, one marker for
@@ -662,15 +662,15 @@ def FootnoteStyle(text, marker=_UNSET):
         if mark is not None:
             slot["marker"] = mark
         notes.append(slot)
-    return {"constructor": "FootnoteStyle", "notes": notes}
+    return {"constructor": "FootnoteStyleParams", "notes": notes}
 
 
-def AnnotationStyle(text, column=_UNSET):
+def AnnotationStyleParams(text, column=_UNSET):
     """One or more annotations. ``text`` is one string or one string per note.
 
     An omitted column belongs to the table. A column name applies to every
     note in the call. A list assigns one column per note, and ``None`` leaves
-    that note on the table. A list of ``AnnotationStyle`` objects is refused.
+    that note on the table. A list of ``AnnotationStyleParams`` objects is refused.
     ``Update`` appends. A note with a column is numbered and that number is
     drawn on the column header. A note without a column stays under the title.
     """
@@ -682,10 +682,10 @@ def AnnotationStyle(text, column=_UNSET):
         if name is not None:
             slot["column"] = name
         notes.append(slot)
-    return {"constructor": "AnnotationStyle", "notes": notes}
+    return {"constructor": "AnnotationStyleParams", "notes": notes}
 
 
-def UncertaintyStyle(estimate, lower, upper, digits=_UNSET):
+def UncertaintyStyleParams(estimate, lower, upper, digits=_UNSET):
     """Show one supplied interval beside its estimate. Bounds are not inferred.
 
     ``estimate``, ``lower``, and ``upper`` are column names. ``digits`` is an
@@ -698,17 +698,17 @@ def UncertaintyStyle(estimate, lower, upper, digits=_UNSET):
             raise TableError("UNCERTAINTY_COLUMN")
     if digits is not _UNSET and digits is not None and (isinstance(digits, bool) or not isinstance(digits, int) or not 0 <= digits <= 12):
         raise TableError("DIGITS")
-    return _style("UncertaintyStyle", (("estimate", estimate), ("lower", lower), ("upper", upper), ("digits", digits)))
+    return _style("UncertaintyStyleParams", (("estimate", estimate), ("lower", lower), ("upper", upper), ("digits", digits)))
 
 
-def HierarchyStyle(column):
+def HierarchyStyleParams(column):
     """Indent rows by a supplied integer depth column.
 
     Parents are not rolled up. ``Update`` replaces the depth column.
     """
     if not isinstance(column, str) or not column:
         raise TableError("HIERARCHY_COLUMN")
-    return _style("HierarchyStyle", (("column", column),))
+    return _style("HierarchyStyleParams", (("column", column),))
 
 
 def Authoring(id, key, grain, lineage, qualifications, coverage="complete", field=None, document_id="table"):
@@ -753,7 +753,7 @@ def _entry(name):
 
 def theme_tokens(name="nocturne"):
     """Table translation of one pinned PlotEngine theme. Colors are copied, not invented."""
-    if isinstance(name, dict) and name.get("constructor") == "Theme":
+    if isinstance(name, dict) and name.get("constructor") == "ThemeParams":
         overlay = name
         parent = overlay.get("extends") or overlay["name"]
     else:
@@ -802,7 +802,7 @@ def theme_tokens(name="nocturne"):
     if overlay:
         for style in overlay.get("styles") or []:
             supplied = style.get("supplied") or {}
-            if style["constructor"] == "TitleStyle":
+            if style["constructor"] == "TitleStyleParams":
                 if supplied.get("fontSize") is not None:
                     tokens["title_size"] = supplied["fontSize"]
                 if supplied.get("fontWeight") is not None:
@@ -811,7 +811,7 @@ def theme_tokens(name="nocturne"):
                     tokens["title_color"] = supplied["color"]
                 if supplied.get("fontFamily") is not None:
                     tokens["title_family"] = supplied["fontFamily"]
-            if style["constructor"] == "TextStyle":
+            if style["constructor"] == "TextStyleParams":
                 if supplied.get("fontSize") is not None:
                     tokens["font_size"] = supplied["fontSize"]
                 if supplied.get("color") is not None:
@@ -821,26 +821,29 @@ def theme_tokens(name="nocturne"):
     return tokens
 
 
-def Theme(name="nocturne", extends=_UNSET, TitleStyle=_UNSET, TextStyle=_UNSET, ColumnStyle=_UNSET, HeaderStyle=_UNSET):
-    """One pinned theme, or a derived theme that copies its parent's tokens.
+def ThemeParams(name: str = "nocturne", extends=_UNSET, ChromeParams=_UNSET, TitleStyleParams=_UNSET, TextStyleParams=_UNSET, ColumnStyleParams=_UNSET, HeaderStyleParams=_UNSET) -> dict:
+    """A reusable theme. ``name`` is the theme's own name.
 
-    ``name`` is one of ``theme_names()``. ``extends`` is a parent name or
-    ``Theme`` object. ``TitleStyle`` and ``TextStyle`` change the title and
-    body tokens that ``Render`` uses. The parent keeps its background,
-    palette, grid, radius, and padding. ``ColumnStyle`` and ``HeaderStyle``
-    are defaults for every table that uses the theme. A ``column`` of ``*``
-    applies to every column. A later ``Table`` or ``Update`` style replaces
+    ``extends`` is a catalog name from ``theme_names()`` or another
+    ``ThemeParams`` object. ``ChromeParams`` changes the background, surface,
+    palette, grid, radius, and padding. ``TitleStyleParams`` and
+    ``TextStyleParams`` change title and body type. ``ColumnStyleParams`` and
+    ``HeaderStyleParams`` are defaults for every table that uses the theme.
+    A column of ``*`` applies to every column. A later table style replaces
     one property at a time. ``None`` on that property clears the theme default.
+    Pass the result to ``Table(ThemeParams=)``. A catalog name belongs in
+    ``theme=``, not in this constructor's place.
     """
-    if isinstance(name, dict) and name.get("constructor") == "Theme":
-        if any(item is not _UNSET for item in (extends, TitleStyle, TextStyle, ColumnStyle, HeaderStyle)):
+    nested = (extends, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderStyleParams)
+    if isinstance(name, dict) and name.get("constructor") == "ThemeParams":
+        if any(item is not _UNSET for item in nested):
             raise TableError("THEME_PARENT")
         return name
     if extends is _UNSET:
         extends = None
     parent_name = None
     styles = []
-    if isinstance(extends, dict) and extends.get("constructor") == "Theme":
+    if isinstance(extends, dict) and extends.get("constructor") == "ThemeParams":
         parent_name = extends["name"]
         styles.extend(extends.get("styles") or [])
     elif isinstance(extends, str):
@@ -848,16 +851,125 @@ def Theme(name="nocturne", extends=_UNSET, TitleStyle=_UNSET, TextStyle=_UNSET, 
     elif extends is not None:
         raise TableError("THEME_UNKNOWN")
     base = parent_name or name
+    if not isinstance(base, str) or not base:
+        raise TableError("THEME_UNKNOWN")
     _entry(base)
-    for item in (TitleStyle, TextStyle, ColumnStyle, HeaderStyle):
+    accepted = {"ChromeParams", "TitleStyleParams", "TextStyleParams", "ColumnStyleParams", "HeaderStyleParams"}
+    for item in (ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderStyleParams):
         if item is _UNSET or item is None:
             continue
-        if not isinstance(item, dict) or item.get("constructor") not in {"TitleStyle", "TextStyle", "ColumnStyle", "HeaderStyle"}:
+        if not isinstance(item, dict) or item.get("constructor") not in accepted:
             raise TableError("STYLE_OBJECT")
         styles.append(item)
     if parent_name is None and not styles:
-        return {"constructor": "Theme", "name": name, "extends": None, "styles": []}
-    return {"constructor": "Theme", "name": name, "extends": base, "styles": styles}
+        return {"constructor": "ThemeParams", "name": name, "extends": None, "styles": []}
+    return {"constructor": "ThemeParams", "name": name, "extends": base, "styles": styles}
+
+
+def _px(value: int | None, high: int) -> int | None:
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= high:
+        raise TableError("CHROME_VALUE")
+    return value
+
+
+def ChromeParams(
+    background: str | None = _UNSET,
+    surface: str | None = _UNSET,
+    foreground: str | None = _UNSET,
+    muted: str | None = _UNSET,
+    label: str | None = _UNSET,
+    border: str | None = _UNSET,
+    grid: str | None = _UNSET,
+    gridStyle: str | None = _UNSET,
+    radius: int | None = _UNSET,
+    padding: int | None = _UNSET,
+    paddingX: int | None = _UNSET,
+    paddingY: int | None = _UNSET,
+    emphasis: str | None = _UNSET,
+    focus: str | None = _UNSET,
+    palette: list[str] | None = _UNSET,
+) -> dict:
+    """Table chrome. Every argument is painted by ``Render``.
+
+    Colors are hex strings such as ``#112233``. ``gridStyle`` is ``solid``,
+    ``dashed``, ``dotted``, or ``none``. ``radius`` is 0 to 48 pixels.
+    ``padding`` is 0 to 64 and sets both axes. ``paddingX`` and ``paddingY``
+    set one axis and must agree with ``padding`` when both are supplied.
+    ``palette`` is one to eight hex colors. The first is the accent unless
+    ``emphasis`` repeats it. The second is the focus ring when ``focus`` is
+    omitted. Two or more colors also draw the palette bar. ``None`` clears
+    that property so a later theme does not restore it.
+    """
+    colors = {}
+    for key, value in (
+        ("background", background), ("surface", surface), ("foreground", foreground),
+        ("muted", muted), ("label", label), ("border", border), ("grid", grid),
+        ("emphasis", emphasis), ("focus", focus),
+    ):
+        if value is not _UNSET:
+            colors[key] = _color(value, optional=True)
+    if gridStyle is not _UNSET and gridStyle is not None and gridStyle not in ("solid", "dashed", "dotted", "none"):
+        raise TableError("GRID_STYLE")
+    radius = radius if radius is _UNSET else _px(radius, 48)
+    padding = padding if padding is _UNSET else _px(padding, 64)
+    paddingX = paddingX if paddingX is _UNSET else _px(paddingX, 64)
+    paddingY = paddingY if paddingY is _UNSET else _px(paddingY, 64)
+    if padding is not _UNSET and paddingX is not _UNSET and padding != paddingX:
+        raise TableError("CHROME_CONFLICT")
+    if padding is not _UNSET and paddingY is not _UNSET and padding != paddingY:
+        raise TableError("CHROME_CONFLICT")
+    if palette is not _UNSET and palette is not None:
+        if isinstance(palette, str) or not isinstance(palette, (list, tuple)) or not 1 <= len(palette) <= 8:
+            raise TableError("PALETTE_VALUE")
+        palette = [_color(item) for item in palette]
+    if emphasis is not _UNSET and palette is not _UNSET:
+        if (emphasis is None) != (palette is None):
+            raise TableError("CHROME_CONFLICT")
+        if emphasis is not None and palette[0] != emphasis:
+            raise TableError("CHROME_CONFLICT")
+    pairs = list(colors.items())
+    if gridStyle is not _UNSET:
+        pairs.append(("gridStyle", gridStyle))
+    if radius is not _UNSET:
+        pairs.append(("radius", radius))
+    if padding is not _UNSET:
+        pairs.append(("padding", padding))
+    if paddingX is not _UNSET:
+        pairs.append(("paddingX", paddingX))
+    if paddingY is not _UNSET:
+        pairs.append(("paddingY", paddingY))
+    if palette is not _UNSET:
+        pairs.append(("palette", palette))
+    return _style("ChromeParams", pairs)
+
+
+def _named_theme(name: str) -> dict:
+    if not isinstance(name, str) or not name:
+        raise TableError("THEME_UNKNOWN")
+    return ThemeParams(name)
+
+
+def _choose_theme(theme, theme_params, *, default=False):
+    """A catalog name, a ThemeParams object, or both when they name the same design."""
+    object_missing = theme_params is _UNSET or theme_params is None
+    name_missing = theme is _UNSET or theme is None
+    if object_missing and name_missing:
+        if default:
+            return _named_theme("nocturne")
+        raise TableError("THEME_UNKNOWN")
+    if not object_missing:
+        if not isinstance(theme_params, dict) or theme_params.get("constructor") != "ThemeParams":
+            raise TableError("STYLE_OBJECT")
+        if not name_missing:
+            allowed = {theme_params.get("name")}
+            if theme_params.get("extends"):
+                allowed.add(theme_params["extends"])
+            if theme not in allowed:
+                raise TableError("THEME_CONFLICT")
+        return theme_params
+    return _named_theme(theme)
 
 
 def _as_frame(data):
@@ -973,7 +1085,7 @@ def _styles_of(items):
         return None
     if isinstance(items, dict) and "constructor" in items:
         return [items]
-    vectorized = {"ColumnStyle", "HeaderPath", "HeaderStyle", "CellStyle", "ConditionalStyle", "FootnoteStyle", "AnnotationStyle"}
+    vectorized = {"ColumnStyleParams", "HeaderPathParams", "HeaderStyleParams", "CellStyleParams", "ConditionalStyleParams", "FootnoteStyleParams", "AnnotationStyleParams"}
     if isinstance(items, (list, tuple)) and items and all(isinstance(item, dict) and "constructor" in item for item in items):
         if any(item["constructor"] in vectorized for item in items):
             raise TableError("STYLE_OBJECT")
@@ -983,21 +1095,22 @@ def _styles_of(items):
 
 def _blank_presentation(theme):
     return {
-        "theme": theme if isinstance(theme, dict) else Theme(theme),
+        "theme": theme if isinstance(theme, dict) else ThemeParams(theme),
         "title": None,
         "subtitle": None,
         "caption": None,
         "density": "comfortable",
-        "TitleStyle": {},
-        "TextStyle": {},
-        "ColumnStyle": {},
-        "HeaderStyle": {"*": {}},
-        "CellStyle": {},
-        "ConditionalStyle": [],
-        "FootnoteStyle": [],
-        "AnnotationStyle": [],
-        "UncertaintyStyle": None,
-        "HierarchyStyle": None,
+        "ChromeParams": {},
+        "TitleStyleParams": {},
+        "TextStyleParams": {},
+        "ColumnStyleParams": {},
+        "HeaderStyleParams": {"*": {}},
+        "CellStyleParams": {},
+        "ConditionalStyleParams": [],
+        "FootnoteStyleParams": [],
+        "AnnotationStyleParams": [],
+        "UncertaintyStyleParams": None,
+        "HierarchyStyleParams": None,
     }
 
 
@@ -1005,43 +1118,43 @@ def _merge_column(presentation, supplied):
     column = supplied.get("column")
     if not isinstance(column, str) or not column:
         raise TableError("COLUMN_UNKNOWN")
-    slot = presentation["ColumnStyle"].setdefault(column, {"column": column})
+    slot = presentation["ColumnStyleParams"].setdefault(column, {"column": column})
     _merge_map(slot, supplied)
     if set(slot) <= {"column"}:
-        presentation["ColumnStyle"].pop(column, None)
+        presentation["ColumnStyleParams"].pop(column, None)
 
 
 def _clear_paths(presentation):
-    for column, slot in list(presentation["ColumnStyle"].items()):
+    for column, slot in list(presentation["ColumnStyleParams"].items()):
         slot["group"] = None
         slot["header_path"] = None
         if set(slot) <= {"column"}:
-            presentation["ColumnStyle"].pop(column, None)
+            presentation["ColumnStyleParams"].pop(column, None)
 
 
 def _apply_assignments(presentation, style):
     for supplied in style.get("assignments") or []:
         name = style["constructor"]
-        if name in {"ColumnStyle", "HeaderPath"}:
+        if name in {"ColumnStyleParams", "HeaderPathParams"}:
             _merge_column(presentation, supplied)
-        elif name == "HeaderStyle":
+        elif name == "HeaderStyleParams":
             key = supplied.get("column") or "*"
             payload = dict(supplied)
             if key == "*":
                 payload.pop("column", None)
-            slot = presentation["HeaderStyle"].setdefault(key, {})
+            slot = presentation["HeaderStyleParams"].setdefault(key, {})
             _merge_map(slot, payload)
-        elif name == "CellStyle":
+        elif name == "CellStyleParams":
             key = f"{supplied['row']}:{supplied['column']}"
-            slot = presentation["CellStyle"].setdefault(key, {"row": supplied["row"], "column": supplied["column"]})
+            slot = presentation["CellStyleParams"].setdefault(key, {"row": supplied["row"], "column": supplied["column"]})
             _merge_map(slot, supplied)
-        elif name == "ConditionalStyle":
-            kept = [rule for rule in presentation["ConditionalStyle"] if not _same_rule(rule, supplied)]
+        elif name == "ConditionalStyleParams":
+            kept = [rule for rule in presentation["ConditionalStyleParams"] if not _same_rule(rule, supplied)]
             if supplied.get("clear") is True:
-                presentation["ConditionalStyle"] = kept
+                presentation["ConditionalStyleParams"] = kept
             else:
                 kept.append({k: v for k, v in supplied.items() if k != "clear" and v is not None})
-                presentation["ConditionalStyle"] = kept
+                presentation["ConditionalStyleParams"] = kept
         else:
             raise TableError("STYLE_OBJECT")
 
@@ -1052,19 +1165,21 @@ def _apply_styles(presentation, styles):
     for style in styles:
         name = style["constructor"]
         supplied = dict(style["supplied"]) if "supplied" in style else {}
-        if name == "TitleStyle":
-            _merge_map(presentation["TitleStyle"], supplied)
-        elif name == "TextStyle":
-            _merge_map(presentation["TextStyle"], supplied)
-        elif name in {"ColumnStyle", "HeaderPath", "HeaderStyle", "CellStyle", "ConditionalStyle"}:
+        if name == "ChromeParams":
+            _merge_map(presentation["ChromeParams"], supplied)
+        elif name == "TitleStyleParams":
+            _merge_map(presentation["TitleStyleParams"], supplied)
+        elif name == "TextStyleParams":
+            _merge_map(presentation["TextStyleParams"], supplied)
+        elif name in {"ColumnStyleParams", "HeaderPathParams", "HeaderStyleParams", "CellStyleParams", "ConditionalStyleParams"}:
             _apply_assignments(presentation, style)
-        elif name == "AnnotationStyle":
+        elif name == "AnnotationStyleParams":
             for note in style.get("notes") or []:
-                presentation["AnnotationStyle"].append(dict(note))
-        elif name == "UncertaintyStyle":
-            presentation["UncertaintyStyle"] = supplied
-        elif name == "HierarchyStyle":
-            presentation["HierarchyStyle"] = supplied
+                presentation["AnnotationStyleParams"].append(dict(note))
+        elif name == "UncertaintyStyleParams":
+            presentation["UncertaintyStyleParams"] = supplied
+        elif name == "HierarchyStyleParams":
+            presentation["HierarchyStyleParams"] = supplied
         else:
             raise TableError("STYLE_OBJECT")
 
@@ -1088,24 +1203,26 @@ def _merge_kept(slot, supplied):
 
 
 def _theme_layers(theme):
-    columns, headers, title, text = {}, {}, {}, {}
+    columns, headers, title, text, chrome = {}, {}, {}, {}, {}
     styles = theme.get("styles") if isinstance(theme, dict) else None
     for style in styles or []:
         name = style.get("constructor")
-        if name == "TitleStyle":
+        if name == "ChromeParams":
+            _merge_kept(chrome, style.get("supplied") or {})
+        elif name == "TitleStyleParams":
             _merge_kept(title, style.get("supplied") or {})
-        elif name == "TextStyle":
+        elif name == "TextStyleParams":
             _merge_kept(text, style.get("supplied") or {})
-        elif name == "ColumnStyle":
+        elif name == "ColumnStyleParams":
             for slot in style.get("assignments") or []:
                 column = slot.get("column")
                 if column:
                     _merge_kept(columns.setdefault(column, {}), slot)
-        elif name == "HeaderStyle":
+        elif name == "HeaderStyleParams":
             for slot in style.get("assignments") or []:
                 key = slot.get("column") or "*"
                 _merge_kept(headers.setdefault(key, {}), slot)
-    return {"columns": columns, "headers": headers, "title": title, "text": text}
+    return {"columns": columns, "headers": headers, "title": title, "text": text, "chrome": chrome}
 
 
 def _overlay(base, override):
@@ -1124,12 +1241,12 @@ def _effective_column(presentation, column):
     theme_columns = _theme_layers(presentation.get("theme"))["columns"]
     layered = _overlay({}, theme_columns.get("*") or {})
     layered = _overlay(layered, theme_columns.get(column) or {})
-    return _overlay(layered, (presentation.get("ColumnStyle") or {}).get(column) or {})
+    return _overlay(layered, (presentation.get("ColumnStyleParams") or {}).get(column) or {})
 
 
 def _effective_header(presentation, column):
     theme_headers = _theme_layers(presentation.get("theme"))["headers"]
-    table = presentation.get("HeaderStyle") or {}
+    table = presentation.get("HeaderStyleParams") or {}
     layered = _overlay({}, theme_headers.get("*") or {})
     layered = _overlay(layered, theme_headers.get(column) or {})
     layered = _overlay(layered, table.get("*") or {})
@@ -1137,20 +1254,20 @@ def _effective_header(presentation, column):
 
 
 def _expand_column_star(presentation, names):
-    """``ColumnStyle(column='*')`` means every column of this table."""
-    star = presentation["ColumnStyle"].pop("*", None)
+    """``ColumnStyleParams(column='*')`` means every column of this table."""
+    star = presentation["ColumnStyleParams"].pop("*", None)
     if not star:
         return
     payload = {key: value for key, value in star.items() if key != "column"}
     if not payload:
         return
     for column in names:
-        existing = presentation["ColumnStyle"].get(column)
+        existing = presentation["ColumnStyleParams"].get(column)
         slot = {"column": column}
         _merge_map(slot, payload)
         if existing:
             _merge_map(slot, {key: value for key, value in existing.items() if key != "column"})
-        presentation["ColumnStyle"][column] = slot
+        presentation["ColumnStyleParams"][column] = slot
 
 
 def _style_field(style, key):
@@ -1172,7 +1289,7 @@ def _refuse_title_conflict(title, subtitle, title_style):
 
 
 def _visible_text(presentation, field, key, layers):
-    style = presentation.get("TitleStyle") or {}
+    style = presentation.get("TitleStyleParams") or {}
     if key in style:
         return style[key]
     if presentation.get(field) is not None:
@@ -1204,26 +1321,26 @@ def _same_rule(rule, supplied):
 
 def _check_columns(presentation, names):
     known = set(names)
-    for column in presentation["ColumnStyle"]:
+    for column in presentation["ColumnStyleParams"]:
         if column not in known:
             raise TableError("COLUMN_UNKNOWN")
     layers = _theme_layers(presentation.get("theme"))
     for column in list(layers["columns"]) + list(layers["headers"]):
         if column != "*" and column not in known:
             raise TableError("COLUMN_UNKNOWN")
-    for cell in presentation["CellStyle"].values():
+    for cell in presentation["CellStyleParams"].values():
         if cell["column"] not in known:
             raise TableError("COLUMN_UNKNOWN")
-    for rule in presentation["ConditionalStyle"]:
+    for rule in presentation["ConditionalStyleParams"]:
         if rule["column"] not in known:
             raise TableError("COLUMN_UNKNOWN")
-    for note in presentation["AnnotationStyle"]:
+    for note in presentation["AnnotationStyleParams"]:
         if note.get("column") not in (None, "") and note["column"] not in known:
             raise TableError("COLUMN_UNKNOWN")
-    hierarchy = presentation["HierarchyStyle"]
+    hierarchy = presentation["HierarchyStyleParams"]
     if hierarchy and hierarchy["column"] not in known:
         raise TableError("HIERARCHY_COLUMN")
-    uncertainty = presentation["UncertaintyStyle"]
+    uncertainty = presentation["UncertaintyStyleParams"]
     if uncertainty:
         for key in ("estimate", "lower", "upper"):
             if uncertainty[key] not in known:
@@ -1396,60 +1513,96 @@ def _prepare_notes(notes):
 def _footnotes_from(style):
     if style is _UNSET or style is None:
         return []
-    if isinstance(style, dict) and style.get("constructor") == "FootnoteStyle":
+    if isinstance(style, dict) and style.get("constructor") == "FootnoteStyleParams":
         return _prepare_notes(style.get("notes") or [])
     raise TableError("STYLE_OBJECT")
 
 
-def Table(data, Theme="nocturne", title=None, subtitle=None, caption=None, density="comfortable", footnotes=None, TitleStyle=_UNSET, TextStyle=_UNSET, ColumnStyle=_UNSET, HeaderPath=_UNSET, HeaderStyle=_UNSET, CellStyle=_UNSET, ConditionalStyle=_UNSET, FootnoteStyle=_UNSET, AnnotationStyle=_UNSET, UncertaintyStyle=_UNSET, HierarchyStyle=_UNSET, Authoring=None):
+def _text_color(style):
+    if style is _UNSET or style is None or not isinstance(style, dict):
+        return _UNSET
+    supplied = style.get("supplied")
+    if not isinstance(supplied, dict) or "color" not in supplied:
+        return _UNSET
+    return supplied["color"]
+
+
+def _refuse_chrome_conflict(text_style, chrome, stored_text=None):
+    if chrome is _UNSET or chrome is None:
+        return
+    if not isinstance(chrome, dict) or chrome.get("constructor") != "ChromeParams":
+        raise TableError("STYLE_OBJECT")
+    supplied = chrome.get("supplied") or {}
+    if "foreground" not in supplied:
+        return
+    foreground = supplied["foreground"]
+    candidates = []
+    incoming = _text_color(text_style)
+    if incoming is not _UNSET:
+        candidates.append(incoming)
+    elif stored_text and "color" in stored_text:
+        candidates.append(stored_text["color"])
+    for color in candidates:
+        if color != foreground:
+            raise TableError("CHROME_CONFLICT")
+
+
+def Table(data, theme: str | None = None, ThemeParams: dict | None = None, title: str | None = None, subtitle: str | None = None, caption: str | None = None, density: str = "comfortable", footnotes=None, ChromeParams=_UNSET, TitleStyleParams=_UNSET, TextStyleParams=_UNSET, ColumnStyleParams=_UNSET, HeaderPathParams=_UNSET, HeaderStyleParams=_UNSET, CellStyleParams=_UNSET, ConditionalStyleParams=_UNSET, FootnoteStyleParams=_UNSET, AnnotationStyleParams=_UNSET, UncertaintyStyleParams=_UNSET, HierarchyStyleParams=_UNSET, Authoring=None):
     """Admit a Polars frame or column dict.
 
-    Each structured argument expects the constructor of the same name:
-    ``ColumnStyle=ColumnStyle(...)``. Omitted style arguments inherit.
-    ``None`` clears that slot where the constructor allows it. ``Theme`` is a
-    built-in name from ``theme_names()`` or a ``Theme`` object. Theme column
-    and header styles apply first. The same property on this call replaces
-    the theme. ``density`` is ``comfortable`` or ``compact``. ``footnotes``
-    is a list of strings and is mutually exclusive with ``FootnoteStyle``.
-    ``title`` and ``TitleStyle(text=)`` must agree when both are supplied.
+    ``theme`` is a name from ``theme_names()``. The default is nocturne.
+    ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
+    when ``theme`` is that object's name or its ``extends`` parent.
+    Structured arguments use the same name as their constructor:
+    ``ColumnStyleParams=ColumnStyleParams(...)``. Omitted arguments inherit.
+    ``None`` clears that property. ``ChromeParams`` paints the background,
+    surface, palette, grid, radius, and padding. ``density`` is
+    ``comfortable`` or ``compact``. ``footnotes`` is a list of strings and
+    is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
+    ``TitleStyleParams(text=)`` must agree when both are supplied.
     ``Authoring`` stores a governed document. It does not choose an aggregate.
     """
-    _refuse_title_conflict(title, subtitle, TitleStyle)
+    _refuse_title_conflict(title, subtitle, TitleStyleParams)
+    _refuse_chrome_conflict(TextStyleParams, ChromeParams)
     if density not in ("comfortable", "compact"):
         raise TableError("DENSITY")
-    if footnotes is not None and FootnoteStyle is not _UNSET:
+    if footnotes is not None and FootnoteStyleParams is not _UNSET:
         raise TableError("FOOTNOTE_CONFLICT")
     frame = _as_frame(data)
-    presentation = _blank_presentation(Theme)
+    presentation = _blank_presentation(_choose_theme(theme, ThemeParams, default=True))
     presentation["title"] = title
     presentation["subtitle"] = subtitle
     presentation["caption"] = caption
     presentation["density"] = density
-    for group in (TitleStyle, TextStyle, ColumnStyle, HeaderPath, HeaderStyle, CellStyle, ConditionalStyle, AnnotationStyle, UncertaintyStyle, HierarchyStyle):
+    for group in (ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams):
         parsed = _styles_of(group)
         if parsed:
             _apply_styles(presentation, parsed)
     if footnotes is not None:
         if not isinstance(footnotes, (list, tuple)) or not all(isinstance(item, str) and item for item in footnotes):
             raise TableError("FOOTNOTE_TEXT")
-        presentation["FootnoteStyle"] = [{"text": item, "marker": str(index + 1), "marker_supplied": False} for index, item in enumerate(footnotes)]
+        presentation["FootnoteStyleParams"] = [{"text": item, "marker": str(index + 1), "marker_supplied": False} for index, item in enumerate(footnotes)]
     else:
-        presentation["FootnoteStyle"] = _footnotes_from(FootnoteStyle)
+        presentation["FootnoteStyleParams"] = _footnotes_from(FootnoteStyleParams)
     columns, types, order = _frame_payload(frame)
     return _finish(columns, types, order, {}, presentation, _authoring_document(frame, Authoring), native=_own_frame(frame))
 
 
-def Update(table, data=_UNSET, Theme=_UNSET, title=_UNSET, subtitle=_UNSET, caption=_UNSET, density=_UNSET, TitleStyle=_UNSET, TextStyle=_UNSET, ColumnStyle=_UNSET, HeaderPath=_UNSET, HeaderStyle=_UNSET, CellStyle=_UNSET, ConditionalStyle=_UNSET, FootnoteStyle=_UNSET, AnnotationStyle=_UNSET, UncertaintyStyle=_UNSET, HierarchyStyle=_UNSET):
+def Update(table, data=_UNSET, theme=_UNSET, ThemeParams=_UNSET, title=_UNSET, subtitle=_UNSET, caption=_UNSET, density=_UNSET, ChromeParams=_UNSET, TitleStyleParams=_UNSET, TextStyleParams=_UNSET, ColumnStyleParams=_UNSET, HeaderPathParams=_UNSET, HeaderStyleParams=_UNSET, CellStyleParams=_UNSET, ConditionalStyleParams=_UNSET, FootnoteStyleParams=_UNSET, AnnotationStyleParams=_UNSET, UncertaintyStyleParams=_UNSET, HierarchyStyleParams=_UNSET):
     """Change presentation or replace the admitted frame.
 
-    A style-only change keeps ``values_digest``. Column, header, and cell
-    styles merge by target. ``None`` clears that property, including a theme
-    default. Conditional rules replace the same column, comparison, and value.
-    Footnotes, the uncertainty specification, and the hierarchy column are
-    replaced. Annotations are appended. ``title=None`` clears a theme title.
+    A style-only change keeps ``values_digest``. ``theme`` selects a catalog
+    design. ``ThemeParams`` supplies a theme object. ``ThemeParams=None``
+    drops derived theme styles and keeps the parent catalog design.
+    Column, header, cell, and chrome styles merge by target. ``None`` clears
+    that property, including a theme default, and a later theme does not
+    restore it. Conditional rules replace the same column, comparison, and
+    value. Footnotes, the uncertainty specification, and the hierarchy column
+    are replaced. Annotations are appended. ``title=None`` clears a theme title.
     A table created with ``Authoring`` refuses ``data=``.
     """
-    _refuse_title_conflict(title, subtitle, TitleStyle)
+    _refuse_title_conflict(title, subtitle, TitleStyleParams)
+    _refuse_chrome_conflict(TextStyleParams, ChromeParams, None if not isinstance(table, dict) else (table.get("presentation") or {}).get("TextStyleParams"))
     if not isinstance(table, dict) or table.get("constructor") != "Table":
         raise TableError("UPDATE_OBJECT")
     presentation = json.loads(json.dumps(table["presentation"]))
@@ -1463,20 +1616,24 @@ def Update(table, data=_UNSET, Theme=_UNSET, title=_UNSET, subtitle=_UNSET, capt
         columns, types, order = _frame_payload(frame)
         suppressed = {}
         native = _own_frame(frame)
-    if Theme is not _UNSET:
-        presentation["theme"] = _blank_presentation(Theme)["theme"]
+    if ThemeParams is None and theme is _UNSET:
+        current = presentation.get("theme") or {}
+        parent = current.get("extends") or current.get("name")
+        presentation["theme"] = _named_theme(parent)
+    elif theme is not _UNSET or ThemeParams is not _UNSET:
+        presentation["theme"] = _choose_theme(theme, ThemeParams)
     if title is not _UNSET:
         presentation["title"] = title
         if title is None:
-            presentation["TitleStyle"]["text"] = None
-        elif "text" in presentation["TitleStyle"]:
-            presentation["TitleStyle"]["text"] = title
+            presentation["TitleStyleParams"]["text"] = None
+        elif "text" in presentation["TitleStyleParams"]:
+            presentation["TitleStyleParams"]["text"] = title
     if subtitle is not _UNSET:
         presentation["subtitle"] = subtitle
         if subtitle is None:
-            presentation["TitleStyle"]["subtext"] = None
-        elif "subtext" in presentation["TitleStyle"]:
-            presentation["TitleStyle"]["subtext"] = subtitle
+            presentation["TitleStyleParams"]["subtext"] = None
+        elif "subtext" in presentation["TitleStyleParams"]:
+            presentation["TitleStyleParams"]["subtext"] = subtitle
     if caption is not _UNSET:
         presentation["caption"] = caption
     if density is not _UNSET:
@@ -1484,26 +1641,26 @@ def Update(table, data=_UNSET, Theme=_UNSET, title=_UNSET, subtitle=_UNSET, capt
             raise TableError("DENSITY")
         presentation["density"] = density
     for name, group in (
-        ("TitleStyle", TitleStyle), ("TextStyle", TextStyle), ("ColumnStyle", ColumnStyle),
-        ("HeaderPath", HeaderPath), ("HeaderStyle", HeaderStyle), ("CellStyle", CellStyle),
-        ("ConditionalStyle", ConditionalStyle), ("AnnotationStyle", AnnotationStyle),
-        ("UncertaintyStyle", UncertaintyStyle), ("HierarchyStyle", HierarchyStyle),
+        ("ChromeParams", ChromeParams), ("TitleStyleParams", TitleStyleParams), ("TextStyleParams", TextStyleParams), ("ColumnStyleParams", ColumnStyleParams),
+        ("HeaderPathParams", HeaderPathParams), ("HeaderStyleParams", HeaderStyleParams), ("CellStyleParams", CellStyleParams),
+        ("ConditionalStyleParams", ConditionalStyleParams), ("AnnotationStyleParams", AnnotationStyleParams),
+        ("UncertaintyStyleParams", UncertaintyStyleParams), ("HierarchyStyleParams", HierarchyStyleParams),
     ):
         if group is _UNSET:
             continue
-        if group is None and name == "HeaderPath":
+        if group is None and name == "HeaderPathParams":
             _clear_paths(presentation)
             continue
         if group is None:
             presentation[name] = {
-                "TitleStyle": {}, "TextStyle": {}, "ColumnStyle": {}, "HeaderStyle": {"*": {}},
-                "CellStyle": {}, "ConditionalStyle": [], "AnnotationStyle": [],
-                "UncertaintyStyle": None, "HierarchyStyle": None,
+                "ChromeParams": {}, "TitleStyleParams": {}, "TextStyleParams": {}, "ColumnStyleParams": {}, "HeaderStyleParams": {"*": {}},
+                "CellStyleParams": {}, "ConditionalStyleParams": [], "AnnotationStyleParams": [],
+                "UncertaintyStyleParams": None, "HierarchyStyleParams": None,
             }[name]
             continue
         _apply_styles(presentation, _styles_of(group))
-    if FootnoteStyle is not _UNSET:
-        presentation["FootnoteStyle"] = [] if FootnoteStyle is None else _footnotes_from(FootnoteStyle)
+    if FootnoteStyleParams is not _UNSET:
+        presentation["FootnoteStyleParams"] = [] if FootnoteStyleParams is None else _footnotes_from(FootnoteStyleParams)
     kept = table["values_digest"] if data is _UNSET else None
     return _finish(columns, types, order, suppressed, presentation, authoring, kept, native)
 
@@ -1585,23 +1742,99 @@ def _paint_tokens(tokens, catalog, style, mapping):
         tokens[token] = catalog[token] if value is None else value
 
 
+_CHROME_FIELDS = (
+    ("background", "background"), ("surface", "surface"), ("foreground", "foreground"),
+    ("muted", "muted"), ("label", "label"), ("border", "border"), ("grid", "grid"),
+    ("gridStyle", "grid_style"), ("radius", "radius"), ("emphasis", "emphasis"), ("focus", "focus"),
+)
+_CHROME_CLEARED = {
+    "background": "transparent", "surface": "transparent", "foreground": "transparent",
+    "muted": "transparent", "label": "transparent", "border": "transparent", "grid": "transparent",
+    "grid_style": "none", "radius": 0, "emphasis": "transparent", "focus": "transparent",
+    "padding_x": 0, "padding_y": 0,
+}
+
+
+def _paint_chrome(tokens, chrome, *, block):
+    """Theme chrome replaces catalog colors. A table ``None`` blocks the theme."""
+    if not chrome:
+        return
+    for key, token in _CHROME_FIELDS:
+        if key not in chrome:
+            continue
+        value = chrome[key]
+        if value is None:
+            if block:
+                tokens[token] = _CHROME_CLEARED[token]
+        else:
+            tokens[token] = value
+    touched = False
+    if "padding" in chrome:
+        touched = True
+        value = chrome["padding"]
+        if value is None:
+            if block:
+                tokens["padding_x"] = 0
+                tokens["padding_y"] = 0
+        else:
+            tokens["padding_x"] = value
+            tokens["padding_y"] = value
+    if "paddingX" in chrome:
+        touched = True
+        value = chrome["paddingX"]
+        if value is None:
+            if block:
+                tokens["padding_x"] = 0
+        else:
+            tokens["padding_x"] = value
+    if "paddingY" in chrome:
+        touched = True
+        value = chrome["paddingY"]
+        if value is None:
+            if block:
+                tokens["padding_y"] = 0
+        else:
+            tokens["padding_y"] = value
+    if touched:
+        tokens["padding_supplied"] = True
+    if "palette" not in chrome:
+        return
+    value = chrome["palette"]
+    if value is None:
+        if block:
+            tokens["palette_supplied"] = True
+            tokens["palette"] = []
+            if "emphasis" not in chrome:
+                tokens["emphasis"] = "transparent"
+            if "focus" not in chrome:
+                tokens["focus"] = "transparent"
+        return
+    tokens["palette"] = list(value)
+    tokens["palette_supplied"] = True
+    if "emphasis" not in chrome:
+        tokens["emphasis"] = value[0]
+    if "focus" not in chrome and len(value) > 1:
+        tokens["focus"] = value[1]
+
+
 def _resolved_tokens(presentation):
-    """Catalog, then theme type, then table type. None returns that token to the catalog."""
+    """Catalog, then theme, then table. A cleared table chrome value does not return."""
     theme = presentation.get("theme")
-    if isinstance(theme, dict) and theme.get("constructor") == "Theme":
+    if isinstance(theme, dict) and theme.get("constructor") == "ThemeParams":
         parent = theme.get("extends") or theme.get("name")
-        layers = _theme_layers(theme)
     else:
         parent = theme
-        layers = {"title": {}, "text": {}}
+    layers = _theme_layers(theme)
     catalog = theme_tokens(parent)
     tokens = dict(catalog)
     title_map = (("fontSize", "title_size"), ("fontWeight", "title_weight"), ("color", "title_color"))
     text_map = (("fontSize", "font_size"), ("color", "foreground"), ("fontFamily", "font_family"))
     _paint_tokens(tokens, catalog, layers["title"], title_map)
-    _paint_tokens(tokens, catalog, presentation.get("TitleStyle") or {}, title_map)
+    _paint_tokens(tokens, catalog, presentation.get("TitleStyleParams") or {}, title_map)
     _paint_tokens(tokens, catalog, layers["text"], text_map)
-    _paint_tokens(tokens, catalog, presentation.get("TextStyle") or {}, text_map)
+    _paint_tokens(tokens, catalog, presentation.get("TextStyleParams") or {}, text_map)
+    _paint_chrome(tokens, layers.get("chrome"), block=False)
+    _paint_chrome(tokens, presentation.get("ChromeParams") or {}, block=True)
     return tokens
 
 
@@ -1618,9 +1851,9 @@ def Inspect(table):
         "theme": tokens["name"],
         "extends": tokens["extends"],
         "density": presentation["density"],
-        "supplied_title": presentation["TitleStyle"],
-        "supplied_columns": presentation["ColumnStyle"],
-        "conditional_rules": len(presentation["ConditionalStyle"]),
+        "supplied_title": presentation["TitleStyleParams"],
+        "supplied_columns": presentation["ColumnStyleParams"],
+        "conditional_rules": len(presentation["ConditionalStyleParams"]),
         "authoring": table["authoring"] is not None,
         "values_digest": table["values_digest"],
         "contrast_body": round(_contrast(tokens["foreground"], tokens["background"]), 2),
@@ -1639,6 +1872,8 @@ def _channel(hex_color):
 
 
 def _luminance(hex_color):
+    if not isinstance(hex_color, str) or not hex_color.startswith("#"):
+        return 1.0
     def linear(channel):
         return channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
     red, green, blue = _channel(hex_color)
@@ -1740,7 +1975,7 @@ def _cell_text(table, column, row_index, value):
         return value.split("T", 1)[0]
     if kind in ("integer", "number") and any(key in style for key in ("digits", "percent", "scientific", "currency", "grouping")):
         return _display_number(value, style)
-    uncertainty = table["presentation"]["UncertaintyStyle"]
+    uncertainty = table["presentation"]["UncertaintyStyleParams"]
     if uncertainty and column == uncertainty["estimate"] and kind in ("integer", "number"):
         lower = table["columns"][uncertainty["lower"]][row_index]
         upper = table["columns"][uncertainty["upper"]][row_index]
@@ -1760,8 +1995,12 @@ def _cell_text(table, column, row_index, value):
 
 def _css(tokens, density):
     scale = 0.62 if density == "compact" else 1
-    pad_x = max(8, round(tokens["padding_x"] * scale))
-    pad_y = max(6, round(tokens["padding_y"] * scale * 0.45))
+    if tokens.get("padding_supplied"):
+        pad_x = round(tokens["padding_x"] * scale)
+        pad_y = round(tokens["padding_y"] * scale)
+    else:
+        pad_x = max(8, round(tokens["padding_x"] * scale))
+        pad_y = max(6, round(tokens["padding_y"] * scale * 0.45))
     track = "0" if int(tokens["title_weight"]) == 500 else "-0.015em"
     return f""":root {{
   --te-background: {tokens['background']};
@@ -1882,10 +2121,10 @@ def _native_fast_body(table, columns, count):
         return None
     presentation = table["presentation"]
     if (
-        presentation.get("ConditionalStyle")
-        or presentation.get("CellStyle")
-        or presentation.get("HierarchyStyle")
-        or presentation.get("UncertaintyStyle")
+        presentation.get("ConditionalStyleParams")
+        or presentation.get("CellStyleParams")
+        or presentation.get("HierarchyStyleParams")
+        or presentation.get("UncertaintyStyleParams")
         or table.get("suppressed")
     ):
         return None
@@ -2033,7 +2272,7 @@ def _column_text(table, column, columns):
     numeric = kind in ("integer", "number")
     if numeric and any(key in style for key in ("digits", "percent", "scientific", "currency", "grouping")):
         return [None if value is None else _display_number(value, style) for value in values]
-    uncertainty = table["presentation"]["UncertaintyStyle"]
+    uncertainty = table["presentation"]["UncertaintyStyleParams"]
     if uncertainty and column == uncertainty["estimate"] and numeric:
         lower = columns[uncertainty["lower"]]
         upper = columns[uncertainty["upper"]]
@@ -2089,9 +2328,9 @@ def _column_cells(table, column, columns, hidden, first):
                 text[index] = "suppressed"
     escaped = _escape_column(text)
     base = _style_base(style)
-    rules = [rule for rule in presentation["ConditionalStyle"] if rule.get("column") == column]
-    cell_hits = [cell for cell in presentation["CellStyle"].values() if cell.get("column") == column]
-    hierarchy = presentation["HierarchyStyle"]
+    rules = [rule for rule in presentation["ConditionalStyleParams"] if rule.get("column") == column]
+    cell_hits = [cell for cell in presentation["CellStyleParams"].values() if cell.get("column") == column]
+    hierarchy = presentation["HierarchyStyleParams"]
     hierarchical = bool(first and hierarchy)
     if not any(hidden) and not rules and not cell_hits and not hierarchical:
         style_attr = f' style="{base}"' if base else ""
@@ -2200,12 +2439,12 @@ def Render(table):
     presentation = table["presentation"]
     tokens = _resolved_tokens(presentation)
     layers = _theme_layers(presentation.get("theme"))
-    title_style = presentation["TitleStyle"]
+    title_style = presentation["TitleStyleParams"]
     title = _visible_text(presentation, "title", "text", layers)
     subtitle = _visible_text(presentation, "subtitle", "subtext", layers)
     columns = list(table["order"])
     body_html = _columnar_body(table)
-    annotations, annotation_marks = _annotation_html(presentation["AnnotationStyle"])
+    annotations, annotation_marks = _annotation_html(presentation["AnnotationStyleParams"])
     def column_header(index, column):
         column_style = _effective_column(presentation, column)
         label = column_style.get("header") or column
@@ -2285,7 +2524,7 @@ def Render(table):
         else:
             head_html = f"<thead><tr>{column_heads}</tr></thead>"
     notes = []
-    for note in presentation["FootnoteStyle"]:
+    for note in presentation["FootnoteStyleParams"]:
         notes.append(f"<li id=\"fn-{html.escape(str(note['marker']))}\"><sup>{html.escape(str(note['marker']))}</sup> {html.escape(note['text'])}</li>")
     caption = presentation["caption"] or title or "Table"
     title_css = []
@@ -2298,6 +2537,11 @@ def Render(table):
     title_attr = f' style="{";".join(title_css)}"' if title_css else ""
     title_html = f"<h1 class=\"te-title\"{title_attr}>{html.escape(str(title))}</h1>" if title else ""
     subtitle_html = f"<p class=\"te-subtitle\">{html.escape(str(subtitle))}</p>" if subtitle else ""
+    palette = tokens.get("palette") if tokens.get("palette_supplied") else None
+    palette_html = ""
+    if isinstance(palette, list) and len(palette) > 1:
+        gradient = ",".join(palette)
+        palette_html = f'<div class="te-palette" style="height:4px;margin-top:8px;border-radius:999px;background:linear-gradient(90deg,{gradient})"></div>'
     footnote_html = f"<ol class=\"te-footnotes\">{''.join(notes)}</ol>" if notes else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -2309,7 +2553,7 @@ def Render(table):
 </head>
 <body>
 <main class="te-wrap" data-theme="{html.escape(tokens['name'])}" data-design-commit="{tokens['design_commit']}">
-{title_html}{subtitle_html}{annotations}
+{title_html}{subtitle_html}{palette_html}{annotations}
 <div class="te-scroll" tabindex="0" role="region" aria-label="{html.escape(str(caption))}">
 <table class="te-table">
 <caption>{html.escape(str(caption))}</caption>
@@ -2420,7 +2664,7 @@ def _atomic_write(path, payload):
 
 def Save(table, path):
     """Write canonical JSON for a table or a theme. Finite numbers and large integers stay exact."""
-    if isinstance(table, dict) and table.get("constructor") == "Theme":
+    if isinstance(table, dict) and table.get("constructor") == "ThemeParams":
         payload = _canonical_dumps({"contract": "tableengine.theme", "extends": table["extends"], "name": table["name"], "styles": table["styles"], "version": "1"})
         return _atomic_write(path, payload)
     if not isinstance(table, dict) or table.get("constructor") != "Table":
@@ -2436,7 +2680,7 @@ def Open(path):
     except (OSError, json.JSONDecodeError) as exc:
         raise TableError("TABLE_JSON") from exc
     if parsed.get("contract") == "tableengine.theme":
-        theme = {"constructor": "Theme", "name": parsed["name"], "extends": parsed.get("extends"), "styles": parsed.get("styles") or []}
+        theme = {"constructor": "ThemeParams", "name": parsed["name"], "extends": parsed.get("extends"), "styles": parsed.get("styles") or []}
         _entry(theme.get("extends") or theme["name"])
         return theme
     if parsed.get("contract") != "tableengine.table" or "order" not in parsed:
@@ -2526,11 +2770,11 @@ def presentation_gallery(output):
     for name in theme_names():
         table = Table(
             performance,
-            Theme=name,
+            theme=name,
             title="Model performance",
             subtitle="Supplied scores. Lower error is not a declared preference.",
             caption=f"{name} model performance",
-            ColumnStyle=ColumnStyle(
+            ColumnStyleParams=ColumnStyleParams(
                 column=["rmse", "mae", "n"],
                 header=["RMSE", "MAE", "Rows"],
                 digits={"rmse": 3, "mae": 3},
@@ -2545,34 +2789,34 @@ def presentation_gallery(output):
     families.mkdir()
     scientific = Table(
         pl.DataFrame({"lab": ["A", "B"], "estimate": [1.2, None], "lower": [1.0, 0.4], "upper": [1.4, 0.9]}),
-        Theme="journal",
+        theme="journal",
         title="Supplied estimates",
         caption="Scientific comparison",
-        UncertaintyStyle=UncertaintyStyle("estimate", "lower", "upper", digits=2),
-        ColumnStyle=ColumnStyle("estimate", header="Estimate (interval)"),
-        AnnotationStyle=AnnotationStyle("The interval was supplied. It was not computed here."),
+        UncertaintyStyleParams=UncertaintyStyleParams("estimate", "lower", "upper", digits=2),
+        ColumnStyleParams=ColumnStyleParams("estimate", header="Estimate (interval)"),
+        AnnotationStyleParams=AnnotationStyleParams("The interval was supplied. It was not computed here."),
     )
     financial = Table(
         pl.DataFrame({"account": ["Cash", "Fees"], "amount": [1250.5, None]}),
-        Theme="editorial",
+        theme="editorial",
         title="Treasury",
         caption="Financial amounts",
-        ColumnStyle=ColumnStyle("amount", currency="USD", digits=2, grouping=True, header="Amount"),
+        ColumnStyleParams=ColumnStyleParams("amount", currency="USD", digits=2, grouping=True, header="Amount"),
     )
     hierarchy = Table(
         pl.DataFrame({"label": ["All", "North", "Clinic"], "depth": [0, 1, 2], "visits": [40, 25, 25]}),
-        Theme="clinical",
+        theme="clinical",
         title="Supplied hierarchy",
         caption="Hierarchy",
-        HierarchyStyle=HierarchyStyle("depth"),
+        HierarchyStyleParams=HierarchyStyleParams("depth"),
     )
     ruled = Table(
         performance,
-        Theme="nocturne",
+        theme="nocturne",
         title="Explicit threshold",
         caption="Conditional formatting",
-        ConditionalStyle=ConditionalStyle("rmse", "gt", 0.15, fill="#FF6E76"),
-        AnnotationStyle=AnnotationStyle("The 0.15 cutoff was supplied by the caller. It is not a significance test."),
+        ConditionalStyleParams=ConditionalStyleParams("rmse", "gt", 0.15, fill="#FF6E76"),
+        AnnotationStyleParams=AnnotationStyleParams("The 0.15 cutoff was supplied by the caller. It is not a significance test."),
     )
     Export(scientific, families / "scientific.html")
     Export(financial, families / "financial.html")

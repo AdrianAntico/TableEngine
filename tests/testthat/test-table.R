@@ -2,9 +2,9 @@ library(TableEngine)
 
 test_that("table formals are explicit and do not mask base verbs", {
   exports <- getNamespaceExports("TableEngine")
-  expected <- c("Table", "Update", "Inspect", "Render", "Theme", "Save", "Open", "Export", "TitleStyle", "TextStyle", "ColumnStyle", "HeaderPath", "HeaderStyle", "CellStyle", "ConditionalStyle", "FootnoteStyle", "AnnotationStyle", "UncertaintyStyle", "HierarchyStyle", "Authoring", "theme_names", "theme_tokens", "table_defaults", "values_digest")
+  expected <- c("Table", "Update", "Inspect", "Render", "ThemeParams", "Save", "Open", "Export", "TitleStyleParams", "TextStyleParams", "ColumnStyleParams", "HeaderPathParams", "HeaderStyleParams", "CellStyleParams", "ConditionalStyleParams", "FootnoteStyleParams", "AnnotationStyleParams", "UncertaintyStyleParams", "HierarchyStyleParams", "Authoring", "theme_names", "theme_tokens", "table_defaults", "values_digest")
   expect_true(all(expected %in% exports))
-  for (name in c("Table", "Update", "Theme", "TitleStyle", "ColumnStyle", "Save", "Open", "Export")) {
+  for (name in c("Table", "Update", "ThemeParams", "TitleStyleParams", "ColumnStyleParams", "Save", "Open", "Export")) {
     expect_false("..." %in% names(formals(get(name))))
   }
   expect_false(any(c("save", "load", "capabilities", "filter") %in% exports))
@@ -63,19 +63,19 @@ test_that("pinned nocturne tokens and all 32 themes stay readable", {
 frame <- function() data.table::data.table(model=c("ridge", "forest"), n=c(240L, NA_integer_), ok=c(TRUE, FALSE))
 
 test_that("omission inherits, NULL clears, and a theme change keeps values", {
-  table <- Table(frame(), TitleStyle=TitleStyle(text="Model Performance", fontSize=22L), ColumnStyle=ColumnStyle("n", digits=3L))
-  expect_identical(table$presentation$TitleStyle$fontSize, 22L)
-  expect_identical(ColumnStyle("n", digits=3L)$assignments, list(list(column="n", digits=3L)))
-  same <- Update(table, ColumnStyle=ColumnStyle("n", digits=4L))
-  expect_identical(same$presentation$ColumnStyle$n$digits, 4L)
-  expect_identical(same$presentation$TitleStyle$text, "Model Performance")
+  table <- Table(frame(), TitleStyleParams=TitleStyleParams(text="Model Performance", fontSize=22L), ColumnStyleParams=ColumnStyleParams("n", digits=3L))
+  expect_identical(table$presentation$TitleStyleParams$fontSize, 22L)
+  expect_identical(ColumnStyleParams("n", digits=3L)$assignments, list(list(column="n", digits=3L)))
+  same <- Update(table, ColumnStyleParams=ColumnStyleParams("n", digits=4L))
+  expect_identical(same$presentation$ColumnStyleParams$n$digits, 4L)
+  expect_identical(same$presentation$TitleStyleParams$text, "Model Performance")
   expect_identical(values_digest(same), values_digest(table))
-  cleared <- Update(same, ColumnStyle=ColumnStyle("n", digits=NULL), TitleStyle=NULL)
-  expect_true("n" %in% names(cleared$presentation$ColumnStyle))
-  expect_null(cleared$presentation$ColumnStyle$n$digits)
-  expect_identical(length(cleared$presentation$TitleStyle), 0L)
+  cleared <- Update(same, ColumnStyleParams=ColumnStyleParams("n", digits=NULL), TitleStyleParams=NULL)
+  expect_true("n" %in% names(cleared$presentation$ColumnStyleParams))
+  expect_null(cleared$presentation$ColumnStyleParams$n$digits)
+  expect_identical(length(cleared$presentation$TitleStyleParams), 0L)
   expect_identical(values_digest(cleared), values_digest(table))
-  html <- Render(Table(frame(), TitleStyle=TitleStyle(text="Model Performance", fontSize=22L)))
+  html <- Render(Table(frame(), TitleStyleParams=TitleStyleParams(text="Model Performance", fontSize=22L)))
   expect_true(grepl("--te-title-size: 22px", html, fixed=TRUE))
   expect_true(grepl("data-missing=\"true\"", html, fixed=TRUE))
   expect_false(grepl(">0<", html, fixed=TRUE))
@@ -84,12 +84,12 @@ test_that("omission inherits, NULL clears, and a theme change keeps values", {
   expect_true(grepl("width: max-content", html, fixed=TRUE))
   expect_false(grepl("te-swatch", html, fixed=TRUE))
   expect_false(grepl("te-palette", html, fixed=TRUE))
-  expect_error(ConditionalStyle("n", "significant", 0.05), "CONDITIONAL_AUTHORITY")
-  expect_error(Table(frame(), Theme="light"), "THEME_UNKNOWN")
+  expect_error(ConditionalStyleParams("n", "significant", 0.05), "CONDITIONAL_AUTHORITY")
+  expect_error(Table(frame(), theme="light"), "THEME_UNKNOWN")
 })
 
 test_that("save, open, and csv export preserve integers, missingness, and order", {
-  table <- Table(frame(), title="Kept", ColumnStyle=ColumnStyle("n", digits=0L, header="Rows"), footnotes="Supplied.")
+  table <- Table(frame(), title="Kept", ColumnStyleParams=ColumnStyleParams("n", digits=0L, header="Rows"), footnotes="Supplied.")
   path <- tempfile(fileext=".json")
   Save(table, path)
   raw <- readBin(path, "raw", file.info(path)$size)
@@ -110,9 +110,9 @@ test_that("save, open, and csv export preserve integers, missingness, and order"
 })
 
 test_that("authoring digest is stable across theme updates and suppressed cells stay distinct", {
-  table <- Table(data.table::data.table(id="a1", amount=0L), Theme="nocturne", Authoring=Authoring("observations", "id", "id", "Clinic owner r1", "A zero is not missing."))
+  table <- Table(data.table::data.table(id="a1", amount=0L), theme="nocturne", Authoring=Authoring("observations", "id", "id", "Clinic owner r1", "A zero is not missing."))
   original <- portable_digest(authoring_document(table))
-  styled <- Update(table, Theme="journal", ColumnStyle=ColumnStyle("amount", digits=1L))
+  styled <- Update(table, theme="journal", ColumnStyleParams=ColumnStyleParams("amount", digits=1L))
   expect_identical(portable_digest(authoring_document(styled)), original)
   expect_identical(values_digest(styled), values_digest(table))
   expect_error(Update(styled, data=data.table::data.table(id="a1", amount=1L)), "AUTHORING_DATA")
@@ -162,21 +162,21 @@ test_that("a failed replace leaves the destination bytes and no backup file", {
 })
 
 test_that("currency, grouping, percent, and derived themes are explicit", {
-  table <- Table(data.table::data.table(amount=1250.5, share=0.125), ColumnStyle=ColumnStyle(column=c("amount", "share"), currency=c(amount="USD"), digits=c(amount=2L, share=1L), grouping=c(amount=TRUE), percent=c(share=TRUE)))
+  table <- Table(data.table::data.table(amount=1250.5, share=0.125), ColumnStyleParams=ColumnStyleParams(column=c("amount", "share"), currency=c(amount="USD"), digits=c(amount=2L, share=1L), grouping=c(amount=TRUE), percent=c(share=TRUE)))
   html <- Render(table)
   expect_true(grepl("$1,250.50", html, fixed=TRUE))
   expect_true(grepl("12.5%", html, fixed=TRUE))
-  expect_error(ColumnStyle("amount", currency="yen"), "CURRENCY_UNKNOWN")
-  derived <- Theme("room", extends="nocturne", TextStyle=TextStyle(fontSize=16L))
+  expect_error(ColumnStyleParams("amount", currency="yen"), "CURRENCY_UNKNOWN")
+  derived <- ThemeParams("room", extends="nocturne", TextStyleParams=TextStyleParams(fontSize=16L))
   expect_identical(theme_tokens("nocturne")$font_size, 14L)
   expect_identical(theme_tokens(derived)$font_size, 16L)
   expect_identical(theme_tokens(derived)$background, "#100C2A")
 })
 
 test_that("the values digest stays byte-stable and a style update reuses it", {
-  table <- Table(data.table::data.table(model=c("ridge", "forest"), n=c(240L, NA_integer_)), title="Model Performance", ColumnStyle=ColumnStyle("n", digits=0L, header="Rows"), footnotes="Supplied.")
+  table <- Table(data.table::data.table(model=c("ridge", "forest"), n=c(240L, NA_integer_)), title="Model Performance", ColumnStyleParams=ColumnStyleParams("n", digits=0L, header="Rows"), footnotes="Supplied.")
   expect_identical(values_digest(table), "afc86eb084903fecfca25b02b7c8783e43f0341d17641ada160658df769bc72a")
-  expect_identical(values_digest(Update(table, Theme="studio")), values_digest(table))
+  expect_identical(values_digest(Update(table, theme="studio")), values_digest(table))
   changed <- Update(table, data=data.table::data.table(model=c("ridge", "forest"), n=c(241L, NA_integer_)))
   expect_false(identical(values_digest(changed), values_digest(table)))
   one <- Table(data.table::data.table(id="a1", amount=0L))
@@ -223,9 +223,9 @@ test_that("unstyled numbers follow the plain contract and the gallery ends in on
 })
 
 test_that("table styles stay beside the governed presentation", {
-  table <- Table(data.table::data.table(id="a1", amount=1.25), Theme="nocturne", TitleStyle=TitleStyle(text="Shown", fontSize=22L), ColumnStyle=ColumnStyle("amount", digits=2L), Authoring=Authoring("observations", "id", "id", "Owner", "Supplied."))
+  table <- Table(data.table::data.table(id="a1", amount=1.25), theme="nocturne", TitleStyleParams=TitleStyleParams(text="Shown", fontSize=22L), ColumnStyleParams=ColumnStyleParams("amount", digits=2L), Authoring=Authoring("observations", "id", "id", "Owner", "Supplied."))
   before <- portable_digest(authoring_document(table))
-  styled <- Update(table, Theme="journal", ColumnStyle=ColumnStyle("amount", digits=3L))
+  styled <- Update(table, theme="journal", ColumnStyleParams=ColumnStyleParams("amount", digits=3L))
   document <- authoring_document(styled)
   expect_identical(portable_digest(document), before)
   # document() materializes layout through JSON, so an empty presentation is an object.
@@ -239,13 +239,13 @@ test_that("table styles stay beside the governed presentation", {
   expect_identical(governed$layout$presentation$title, "Governed title")
   replaced <- replace_authoring(styled, governed)
   expect_identical(replaced$presentation$theme$name, "journal")
-  expect_identical(replaced$presentation$ColumnStyle$amount$digits, 3L)
+  expect_identical(replaced$presentation$ColumnStyleParams$amount$digits, 3L)
   rendered <- Render(replaced)
   expect_true(grepl("data-theme=\"journal\"", rendered, fixed=TRUE))
   expect_false(grepl("Governed title", rendered, fixed=TRUE))
   expect_true(grepl("1.250", rendered, fixed=TRUE))
   projected <- project_authoring(replaced)
-  expect_identical(projected$presentation$ColumnStyle$amount$digits, 3L)
+  expect_identical(projected$presentation$ColumnStyleParams$amount$digits, 3L)
   expect_identical(authoring_document(projected)$layout$presentation$title, "Governed title")
   expect_identical(portable_digest(authoring_document(projected)), portable_digest(governed))
   archive <- tempfile(fileext=".json")
@@ -263,19 +263,19 @@ test_that("table styles stay beside the governed presentation", {
 })
 
 test_that("headers, intervals, missing cells, and hierarchy stay visible", {
-  expect_error(ColumnStyle("amount", group=""), "HEADER_GROUP")
-  expect_error(ColumnStyle("amount", group=1L), "HEADER_GROUP")
+  expect_error(ColumnStyleParams("amount", group=""), "HEADER_GROUP")
+  expect_error(ColumnStyleParams("amount", group=1L), "HEADER_GROUP")
   shown <- Table(
     data.table::data.table(region=c("North", "South"), estimate=c(1.2, NA_real_), lower=c(1.0, 0.4), upper=c(1.4, 0.9), amount=c(1250.5, NA_real_)),
     title="Comparison", subtitle="The same supplied rows in every theme.", caption="Standard comparison",
-    UncertaintyStyle=UncertaintyStyle("estimate", "lower", "upper", digits=2L),
-    ColumnStyle=ColumnStyle(
+    UncertaintyStyleParams=UncertaintyStyleParams("estimate", "lower", "upper", digits=2L),
+    ColumnStyleParams=ColumnStyleParams(
       column=c("region", "estimate", "lower", "upper", "amount"),
       header=c("Region", "Estimate", "Lower", "Upper", "Amount"),
       group=c(region="Place", estimate="Uncertainty", lower="Uncertainty", upper="Uncertainty"),
       currency=c(amount="USD"), digits=c(amount=2L), grouping=c(amount=TRUE)
     ),
-    HeaderStyle=HeaderStyle("amount", align="left")
+    HeaderStyleParams=HeaderStyleParams("amount", align="left")
   )
   html <- Render(shown)
   expect_true(grepl('<th scope="colgroup" class="te-group" data-col="1" colspan="3">Uncertainty</th>', html, fixed=TRUE))
@@ -296,15 +296,15 @@ test_that("headers, intervals, missing cells, and hierarchy stay visible", {
   expect_true(grepl("overflow-wrap: anywhere", html, fixed=TRUE))
   expect_true(grepl(".te-mark { display: inline-block;", html, fixed=TRUE))
   expect_true(grepl('td.te-missing::after { content: ""; display: inline-block; width: 1em;', html, fixed=TRUE))
-  tree <- Table(data.table::data.table(name=c("All", "North"), depth=c(0L, 1L), n=c(10L, 4L)), HierarchyStyle=HierarchyStyle("depth"))
+  tree <- Table(data.table::data.table(name=c("All", "North"), depth=c(0L, 1L), n=c(10L, 4L)), HierarchyStyleParams=HierarchyStyleParams("depth"))
   nested <- Render(tree)
   expect_true(grepl("padding-left:12px", nested, fixed=TRUE))
   expect_true(grepl("padding-left:32px", nested, fixed=TRUE))
   expect_true(grepl("box-shadow:inset 3px 0 0 var(--te-emphasis)", nested, fixed=TRUE))
-  ruled <- Render(Table(data.table::data.table(n=c(10, 20)), ConditionalStyle=ConditionalStyle("n", "gt", 15, fill="#FF6E76")))
+  ruled <- Render(Table(data.table::data.table(n=c(10, 20)), ConditionalStyleParams=ConditionalStyleParams("n", "gt", 15, fill="#FF6E76")))
   expect_true(grepl('<td class="te-number"><span class="te-mark" style="background:#FF6E76">20</span></td>', ruled, fixed=TRUE))
   expect_false(grepl('style="background:#FF6E76">20</td>', ruled, fixed=TRUE))
-  journal <- Render(Table(data.table::data.table(n=1L), Theme="journal", title="Journal"))
+  journal <- Render(Table(data.table::data.table(n=1L), theme="journal", title="Journal"))
   expect_true(grepl("letter-spacing: 0;", journal, fixed=TRUE))
   expect_false(grepl("letter-spacing: -0.015em", journal, fixed=TRUE))
 })
@@ -356,9 +356,9 @@ test_that("a native snapshot and a reopened table render the same text", {
   expect_true(grepl("&lt;title&gt;", direct, fixed=TRUE))
   complex <- Table(
     data.table::data.table(label=c(hostile, "ok"), n=c(10L, 1L), x=c(1.25, NA_real_)),
-    HeaderPath=HeaderPath(c("label", "n", "x"), c("Group <g>", "Inner")),
-    CellStyle=CellStyle(1L, "label", note="note <b>"),
-    ConditionalStyle=ConditionalStyle("n", "gt", 5, fill="#FF6E76"),
+    HeaderPathParams=HeaderPathParams(c("label", "n", "x"), c("Group <g>", "Inner")),
+    CellStyleParams=CellStyleParams(1L, "label", note="note <b>"),
+    ConditionalStyleParams=ConditionalStyleParams("n", "gt", 5, fill="#FF6E76"),
     footnotes="Foot <note>"
   )
   complex_html <- Render(complex)
@@ -540,7 +540,7 @@ test_that("integers above 2^53 stay exact decimals", {
   html <- Render(opened)
   expect_true(grepl("9007199254740993", html, fixed=TRUE))
   expect_true(grepl("-9223372036854775807", html, fixed=TRUE))
-  expect_error(Render(Update(opened, ColumnStyle=ColumnStyle("n", percent=TRUE))), "INTEGER_RANGE")
+  expect_error(Render(Update(opened, ColumnStyleParams=ColumnStyleParams("n", percent=TRUE))), "INTEGER_RANGE")
   if (requireNamespace("bit64", quietly=TRUE)) {
     column <- bit64::as.integer64(c("1", "9007199254740993", "-9223372036854775807"))
     admitted <- Table(data.table::data.table(n=column))

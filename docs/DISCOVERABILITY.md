@@ -2,31 +2,31 @@
 
 These are limits of the public surface as it stands. They are not a request to change the qualified renderer.
 
-The naming decision is in [API Design 2.0](API-DESIGN-2.0.md). Presentation arguments already share a name with their constructor. A `Params` suffix was not added. `?Table` and the Python docstrings list the accepted values and the `Update` rules.
+The naming decision is in [API Design 2.0](API-DESIGN-2.0.md). A structured presentation argument uses the `Params` suffix and the same name as its constructor. `theme` is the catalog name. `?ColumnStyleParams` and the Python docstrings list the accepted values and the `Update` rules.
 
 The IDE path for a standalone table is `Table`, `Update`, and the style constructors. `?Table` in R and the Python docstrings name those arguments. `theme_names()` and `theme_tokens()` name the designs and the translated colors. `layout_options()`, `source_field_options()`, and `style_options()` return schemas. They are complete and dense. A newcomer still needs the README pictures to see what a mode looks like.
 
-## Theme derivation
+## ThemeParams derivation
 
-`Theme(extends=, TitleStyle=, TextStyle=, ColumnStyle=, HeaderStyle=)` changes the title, the body type, and the column and header defaults that `Render` uses. The parent keeps its background, palette, grid, radius, and padding. There is no public argument for a replacement background.
+`theme` selects a catalog name. `ThemeParams(extends=, ChromeParams=, TitleStyleParams=, TextStyleParams=, ColumnStyleParams=, HeaderStyleParams=)` builds a reusable theme. `ChromeParams` paints background, surface, foreground, border, grid, radius, padding, and a palette of one to eight colors. Two or more palette colors also draw a bar.
 
-A property on `Table` replaces the same property from the theme. `None` or `NULL` clears it. `column="*"` means every column.
+A property on `Table` replaces the same property from the theme. `None` or `NULL` clears it, and a later theme does not restore that property. `column="*"` means every column.
 
 `Save(theme, path)` writes a theme record. `Save(table, path)` writes the table, including a derived theme stored on it.
 
 ## Two theme vocabularies
 
-`Table(Theme=)` uses the 32 PlotEngine names. `style_table(theme=)` uses `light` and `dark`. Those are the governed presentation record. They do not select nocturne or journal.
+`Table(theme=)` uses the 32 PlotEngine names. `ThemeParams` is the object. `style_table(theme=)` uses `light` and `dark`. Those are the governed presentation record. They do not select nocturne or journal.
 
 `Table(density=)` is `comfortable` or `compact`. `style_table(density=)` also accepts `spacious`. Spacious is stored on the document. The standalone HTML renderer does not use it.
 
 ## What the HTML shows
 
-`UncertaintyStyle` composes `estimate (lower, upper)` and still shows the lower and upper columns.
+`UncertaintyStyleParams` composes `estimate (lower, upper)` and still shows the lower and upper columns.
 
-`AnnotationStyle(column=)` numbers that note and draws the number on the column header. A note without a column stays under the title.
+`AnnotationStyleParams(column=)` numbers that note and draws the number on the column header. A note without a column stays under the title.
 
-`ConditionalStyle` accepts `gt`, `gte`, `lt`, `lte`, `eq`, `neq`, and `between`. A comparison named `significant`, `favorable`, or `threshold` is refused. The mark wraps the value.
+`ConditionalStyleParams` accepts `gt`, `gte`, `lt`, `lte`, `eq`, `neq`, and `between`. A comparison named `significant`, `favorable`, or `threshold` is refused. The mark wraps the value.
 
 An apostrophe in a title is escaped in Python HTML and left as itself in R HTML.
 
@@ -36,7 +36,7 @@ An apostrophe in a title is escaped in Python HTML and left as itself in R HTML.
 
 `propose_pivot` performs an authorized reduction. `Table` does not. An empty pivot coordinate stays absent.
 
-`sectioned` has no screenshot in this README.
+`sectioned` is previewed from a document. It is not a `Render` page, and this README does not invent a Studio screenshot for it.
 
 `header=` is the constructor name on `command` and `propose`. `headers=` is still accepted and is the stored layout key. Supplying both raises `HEADER_ARGUMENT`. A `changes=` list still exists beside the typed arguments. The typed arguments are the path the README teaches.
 

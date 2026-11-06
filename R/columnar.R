@@ -280,7 +280,7 @@
     text[present] <- formatted[present]
     return(text)
   }
-  uncertainty <- table$presentation$UncertaintyStyle
+  uncertainty <- table$presentation$UncertaintyStyleParams
   if (!is.null(uncertainty) && identical(column, uncertainty$estimate) && numeric_kind) {
     rule <- if (is.null(uncertainty$digits)) .te_empty() else list(digits=uncertainty$digits)
     lower <- atoms[[uncertainty$lower]]
@@ -348,14 +348,14 @@
   escaped <- rep(NA_character_, n)
   if (any(present)) escaped[present] <- .te_escape(text[present])
   base <- .te_style_base(style)
-  rules <- presentation$ConditionalStyle
+  rules <- presentation$ConditionalStyleParams
   if (length(rules)) rules <- rules[vapply(rules, function(rule) identical(rule$column, column), logical(1))]
-  cells <- presentation$CellStyle
+  cells <- presentation$CellStyleParams
   cell_hits <- list()
   if (length(cells)) {
     for (cell in cells) if (identical(cell$column, column)) cell_hits[[length(cell_hits) + 1L]] <- cell
   }
-  hierarchy <- presentation$HierarchyStyle
+  hierarchy <- presentation$HierarchyStyleParams
   hierarchical <- isTRUE(first && !is.null(hierarchy))
   simple <- !any(hidden) && !length(rules) && !length(cell_hits) && !hierarchical
   style_attr_const <- if (nzchar(base)) paste0(' style="', base, '"') else ""
@@ -447,10 +447,10 @@
 
 .te_all_simple <- function(table, columns) {
   presentation <- table$presentation
-  if (!is.null(presentation$HierarchyStyle)) return(FALSE)
-  rules <- presentation$ConditionalStyle
+  if (!is.null(presentation$HierarchyStyleParams)) return(FALSE)
+  rules <- presentation$ConditionalStyleParams
   if (length(rules) && any(vapply(rules, function(rule) isTRUE(rule$column %in% columns), logical(1)))) return(FALSE)
-  cells <- presentation$CellStyle
+  cells <- presentation$CellStyleParams
   if (length(cells) && any(vapply(cells, function(cell) isTRUE(cell$column %in% columns), logical(1)))) return(FALSE)
   suppressed <- table$suppressed
   n <- length(table$columns[[columns[[1L]]]])

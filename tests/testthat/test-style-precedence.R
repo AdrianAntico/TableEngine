@@ -1,15 +1,15 @@
 ledger <- function() {
-  Theme(
+  ThemeParams(
     "ledger", extends="journal",
-    TitleStyle=TitleStyle(text="From the theme", fontSize=30L, fontFamily="Georgia, serif"),
-    ColumnStyle=ColumnStyle(column="*", digits=2L, color="#111111"),
-    HeaderStyle=HeaderStyle(fill="#F7F1E5")
+    TitleStyleParams=TitleStyleParams(text="From the theme", fontSize=30L, fontFamily="Georgia, serif"),
+    ColumnStyleParams=ColumnStyleParams(column="*", digits=2L, color="#111111"),
+    HeaderStyleParams=HeaderStyleParams(fill="#F7F1E5")
   )
 }
 frame <- function() data.table::data.table(account=c("Cash", "Fees"), amount=c(19.5, NA_real_))
 
 test_that("theme defaults apply and a table property replaces one field", {
-  table <- Table(frame(), Theme=ledger())
+  table <- Table(frame(), ThemeParams=ledger())
   html <- Render(table)
   expect_true(grepl("From the theme", html, fixed=TRUE))
   expect_true(grepl("--te-title-size: 30px", html, fixed=TRUE))
@@ -19,7 +19,7 @@ test_that("theme defaults apply and a table property replaces one field", {
   expect_true(grepl("font-family:Georgia, serif", html, fixed=TRUE))
   expect_identical(theme_tokens(ledger())$font_family, theme_tokens("journal")$font_family)
   expect_identical(theme_tokens(ledger())$title_family, "Georgia, serif")
-  named <- Update(table, title="From the table", ColumnStyle=ColumnStyle("amount", digits=0L))
+  named <- Update(table, title="From the table", ColumnStyleParams=ColumnStyleParams("amount", digits=0L))
   named_html <- Render(named)
   expect_true(grepl("From the table", named_html, fixed=TRUE))
   expect_false(grepl("From the theme", named_html, fixed=TRUE))
@@ -29,15 +29,15 @@ test_that("theme defaults apply and a table property replaces one field", {
 })
 
 test_that("NULL clears a theme default and a cell color overrides the column", {
-  table <- Table(frame(), Theme=ledger(), title="Ledger")
-  cleared <- Update(table, ColumnStyle=ColumnStyle("amount", digits=NULL), title=NULL)
+  table <- Table(frame(), ThemeParams=ledger(), title="Ledger")
+  cleared <- Update(table, ColumnStyleParams=ColumnStyleParams("amount", digits=NULL), title=NULL)
   html <- Render(cleared)
   expect_true(grepl(">19.5</td>", html, fixed=TRUE))
   expect_false(grepl("19.50", html, fixed=TRUE))
   expect_false(grepl("From the theme", html, fixed=TRUE))
-  expect_null(cleared$presentation$ColumnStyle$amount$digits)
-  expect_true("digits" %in% names(cleared$presentation$ColumnStyle$amount))
-  painted <- Update(table, CellStyle=CellStyle(1L, "amount", color="#9A3412"))
+  expect_null(cleared$presentation$ColumnStyleParams$amount$digits)
+  expect_true("digits" %in% names(cleared$presentation$ColumnStyleParams$amount))
+  painted <- Update(table, CellStyleParams=CellStyleParams(1L, "amount", color="#9A3412"))
   body <- Render(painted)
   expect_true(regexpr("color:#111111", body, fixed=TRUE) < regexpr("color:#9A3412", body, fixed=TRUE))
   expect_true(grepl("data-missing=\"true\"", body, fixed=TRUE))
@@ -45,18 +45,18 @@ test_that("NULL clears a theme default and a cell color overrides the column", {
 })
 
 test_that("a star targets every column and an unknown theme column is refused", {
-  starred <- Table(frame(), ColumnStyle=ColumnStyle("*", digits=2L))
-  expect_identical(starred$presentation$ColumnStyle$account$digits, 2L)
-  expect_identical(starred$presentation$ColumnStyle$amount$digits, 2L)
-  expect_false("*" %in% names(starred$presentation$ColumnStyle))
-  expect_error(Table(frame(), Theme=Theme("missing", extends="journal", ColumnStyle=ColumnStyle("absent", digits=1L))), "COLUMN_UNKNOWN")
-  expect_error(Table(frame(), title="One", TitleStyle=TitleStyle(text="Other")), "TITLE_CONFLICT")
+  starred <- Table(frame(), ColumnStyleParams=ColumnStyleParams("*", digits=2L))
+  expect_identical(starred$presentation$ColumnStyleParams$account$digits, 2L)
+  expect_identical(starred$presentation$ColumnStyleParams$amount$digits, 2L)
+  expect_false("*" %in% names(starred$presentation$ColumnStyleParams))
+  expect_error(Table(frame(), ThemeParams=ThemeParams("missing", extends="journal", ColumnStyleParams=ColumnStyleParams("absent", digits=1L))), "COLUMN_UNKNOWN")
+  expect_error(Table(frame(), title="One", TitleStyleParams=TitleStyleParams(text="Other")), "TITLE_CONFLICT")
 })
 
 test_that("a column annotation is drawn and save keeps the theme", {
   table <- Table(
-    frame(), Theme=ledger(), title="Ledger",
-    AnnotationStyle=AnnotationStyle(c("Table note.", "Amount note."), column=c(NA, "amount"))
+    frame(), ThemeParams=ledger(), title="Ledger",
+    AnnotationStyleParams=AnnotationStyleParams(c("Table note.", "Amount note."), column=c(NA, "amount"))
   )
   html <- Render(table)
   expect_true(grepl("<p class=\"te-annotation\">Table note.</p>", html, fixed=TRUE))
@@ -70,7 +70,7 @@ test_that("a column annotation is drawn and save keeps the theme", {
 })
 
 test_that("a table header replaces the theme header", {
-  table <- Table(frame(), Theme=ledger(), HeaderStyle=HeaderStyle(fill="#112233"))
+  table <- Table(frame(), ThemeParams=ledger(), HeaderStyleParams=HeaderStyleParams(fill="#112233"))
   html <- Render(table)
   expect_true(grepl("background:#112233", html, fixed=TRUE))
   expect_false(grepl("background:#F7F1E5", html, fixed=TRUE))

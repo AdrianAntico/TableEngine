@@ -57,7 +57,7 @@ def test_design_pin_matches_both_packaged_copies():
 
 def test_public_table_formals_are_explicit():
     import inspect
-    for name in ("Table", "Update", "Theme", "TitleStyle", "ColumnStyle", "HeaderPath", "HeaderStyle", "CellStyle", "ConditionalStyle", "Save", "Open", "Export"):
+    for name in ("Table", "Update", "ThemeParams", "TitleStyleParams", "ColumnStyleParams", "HeaderPathParams", "HeaderStyleParams", "CellStyleParams", "ConditionalStyleParams", "Save", "Open", "Export"):
         assert name in te.__all__
         assert "..." not in str(inspect.signature(getattr(te, name)))
         assert "kwargs" not in inspect.signature(getattr(te, name)).parameters
@@ -86,7 +86,7 @@ def test_every_theme_keeps_readable_contrast_and_chart_grid_is_recorded():
     hidden = []
     for name in te.theme_names():
         tokens = te.theme_tokens(name)
-        info = te.Inspect(te.Table(pl.DataFrame({"x": [1]}), Theme=name))
+        info = te.Inspect(te.Table(pl.DataFrame({"x": [1]}), theme=name))
         assert info["contrast_body"] >= 4.5
         assert info["contrast_muted"] >= 4.5
         assert tokens["grid_style"] in {"solid", "dashed", "dotted"}
@@ -96,28 +96,28 @@ def test_every_theme_keeps_readable_contrast_and_chart_grid_is_recorded():
 
 
 def test_omission_inherits_and_none_clears_without_touching_values():
-    table = te.Table(frame(), TitleStyle=te.TitleStyle(text="Model Performance", fontSize=22), ColumnStyle=te.ColumnStyle("n", digits=3))
-    assert table["presentation"]["TitleStyle"]["fontSize"] == 22
-    assert te.ColumnStyle("n", digits=3)["assignments"] == [{"column": "n", "digits": 3}]
-    same = te.Update(table, ColumnStyle=te.ColumnStyle("n", digits=4))
-    assert same["presentation"]["ColumnStyle"]["n"]["digits"] == 4
-    assert same["presentation"]["TitleStyle"]["text"] == "Model Performance"
+    table = te.Table(frame(), TitleStyleParams=te.TitleStyleParams(text="Model Performance", fontSize=22), ColumnStyleParams=te.ColumnStyleParams("n", digits=3))
+    assert table["presentation"]["TitleStyleParams"]["fontSize"] == 22
+    assert te.ColumnStyleParams("n", digits=3)["assignments"] == [{"column": "n", "digits": 3}]
+    same = te.Update(table, ColumnStyleParams=te.ColumnStyleParams("n", digits=4))
+    assert same["presentation"]["ColumnStyleParams"]["n"]["digits"] == 4
+    assert same["presentation"]["TitleStyleParams"]["text"] == "Model Performance"
     assert te.values_digest(same) == te.values_digest(table)
-    cleared = te.Update(same, ColumnStyle=te.ColumnStyle("n", digits=None), TitleStyle=None)
-    assert cleared["presentation"]["ColumnStyle"]["n"]["digits"] is None
-    assert cleared["presentation"]["TitleStyle"] == {}
+    cleared = te.Update(same, ColumnStyleParams=te.ColumnStyleParams("n", digits=None), TitleStyleParams=None)
+    assert cleared["presentation"]["ColumnStyleParams"]["n"]["digits"] is None
+    assert cleared["presentation"]["TitleStyleParams"] == {}
     assert te.values_digest(cleared) == te.values_digest(table)
 
 
 def test_conditional_rules_reject_inferred_authority_and_missing_is_not_zero():
     with pytest.raises(te.TableError, match="CONDITIONAL_AUTHORITY"):
-        te.ConditionalStyle("n", "significant", 0.05)
+        te.ConditionalStyleParams("n", "significant", 0.05)
     with pytest.raises(te.TableError, match="THEME_UNKNOWN"):
-        te.Table(frame(), Theme="light")
+        te.Table(frame(), theme="light")
     table = te.Table(
         frame(),
-        ConditionalStyle=te.ConditionalStyle("n", "gt", 100, fill="#FF6E76"),
-        ColumnStyle=te.ColumnStyle("n", digits=0),
+        ConditionalStyleParams=te.ConditionalStyleParams("n", "gt", 100, fill="#FF6E76"),
+        ColumnStyleParams=te.ColumnStyleParams("n", digits=0),
     )
     html = te.Render(table)
     assert 'data-missing="true"' in html and "aria-label=\"missing\"" in html
@@ -125,20 +125,20 @@ def test_conditional_rules_reject_inferred_authority_and_missing_is_not_zero():
     assert "#100C2A" in html and "240" in html and "640px" in html and "prefers-reduced-motion" in html
     assert "function rowAt" in html and "width: max-content" in html
     assert "te-swatch" not in html and "te-palette" not in html
-    ruled = te.Table(pl.DataFrame({"n": [10, 20]}), ConditionalStyle=te.ConditionalStyle("n", "gt", 15, fill="#FF6E76"))
+    ruled = te.Table(pl.DataFrame({"n": [10, 20]}), ConditionalStyleParams=te.ConditionalStyleParams("n", "gt", 15, fill="#FF6E76"))
     body = te.Render(ruled)
     assert body.count('<td class="te-number"><span class="te-mark" style="background:#FF6E76">20</span></td>') == 1
     assert 'style="background:#FF6E76">20</td>' not in body
 
 
 def test_title_size_reaches_the_rendered_css():
-    table = te.Table(frame(), TitleStyle=te.TitleStyle(text="Model Performance", fontSize=22))
+    table = te.Table(frame(), TitleStyleParams=te.TitleStyleParams(text="Model Performance", fontSize=22))
     assert "--te-title-size: 22px" in te.Render(table)
     assert "Model Performance" in te.Render(table)
 
 
 def test_save_open_export_round_trip(tmp_path):
-    table = te.Table(frame(), title="Kept", ColumnStyle=te.ColumnStyle("n", digits=0, header="Rows"), footnotes=["Supplied."])
+    table = te.Table(frame(), title="Kept", ColumnStyleParams=te.ColumnStyleParams("n", digits=0, header="Rows"), footnotes=["Supplied."])
     path = tmp_path / "table.json"
     te.Save(table, path)
     raw = path.read_bytes()
@@ -160,11 +160,11 @@ def test_save_open_export_round_trip(tmp_path):
 def test_theme_update_does_not_change_authoring_digest(tmp_path):
     table = te.Table(
         pl.DataFrame({"id": ["a1"], "amount": [0]}),
-        Theme="nocturne",
+        theme="nocturne",
         Authoring=te.Authoring("observations", "id", ["id"], ["Clinic owner r1"], ["A zero is not missing."]),
     )
     original = te.portable_digest(te.authoring_document(table))
-    styled = te.Update(table, Theme="journal", ColumnStyle=te.ColumnStyle("amount", digits=1))
+    styled = te.Update(table, theme="journal", ColumnStyleParams=te.ColumnStyleParams("amount", digits=1))
     assert te.portable_digest(te.authoring_document(styled)) == original
     assert te.values_digest(styled) == te.values_digest(table)
     assert styled["columns"]["amount"] == [0]
@@ -206,18 +206,18 @@ def test_suppressed_cells_stay_distinct_from_missing(tmp_path):
 
 
 def test_derived_theme_does_not_mutate_the_builtin():
-    derived = te.Theme("room", extends="nocturne", TextStyle=te.TextStyle(fontSize=16))
+    derived = te.ThemeParams("room", extends="nocturne", TextStyleParams=te.TextStyleParams(fontSize=16))
     assert te.theme_tokens("nocturne")["font_size"] == 14
     assert te.theme_tokens(derived)["font_size"] == 16
     assert te.theme_tokens(derived)["background"] == "#100C2A"
-    parent = te.Theme("nocturne")
+    parent = te.ThemeParams("nocturne")
     assert parent["extends"] is None and parent["styles"] == []
 
 
 def test_currency_grouping_and_percent_are_explicit():
     table = te.Table(
         pl.DataFrame({"amount": [1250.5], "share": [0.125]}),
-        ColumnStyle=te.ColumnStyle(
+        ColumnStyleParams=te.ColumnStyleParams(
             column=["amount", "share"],
             currency={"amount": "USD"},
             digits={"amount": 2, "share": 1},
@@ -228,18 +228,18 @@ def test_currency_grouping_and_percent_are_explicit():
     html = te.Render(table)
     assert "$1,250.50" in html and "12.5%" in html
     with pytest.raises(te.TableError, match="CURRENCY_UNKNOWN"):
-        te.ColumnStyle("amount", currency="yen")
+        te.ColumnStyleParams("amount", currency="yen")
 
 
 def test_integer_archive_digest_is_stable_and_style_updates_reuse_it():
     table = te.Table(
         pl.DataFrame({"model": ["ridge", "forest"], "n": [240, None]}),
         title="Model Performance",
-        ColumnStyle=te.ColumnStyle("n", digits=0, header="Rows"),
+        ColumnStyleParams=te.ColumnStyleParams("n", digits=0, header="Rows"),
         footnotes=["Supplied."],
     )
     assert te.values_digest(table) == "afc86eb084903fecfca25b02b7c8783e43f0341d17641ada160658df769bc72a"
-    assert te.values_digest(te.Update(table, Theme="studio")) == te.values_digest(table)
+    assert te.values_digest(te.Update(table, theme="studio")) == te.values_digest(table)
     changed = te.Update(table, data=pl.DataFrame({"model": ["ridge", "forest"], "n": [241, None]}))
     assert te.values_digest(changed) != te.values_digest(table)
 
@@ -272,13 +272,13 @@ def test_gallery_index_and_scientific_page_share_one_line_ending(tmp_path):
 def test_table_styles_stay_beside_the_governed_presentation(tmp_path):
     table = te.Table(
         pl.DataFrame({"id": ["a1"], "amount": [1.25]}),
-        Theme="nocturne",
-        TitleStyle=te.TitleStyle(text="Shown", fontSize=22),
-        ColumnStyle=te.ColumnStyle("amount", digits=2),
+        theme="nocturne",
+        TitleStyleParams=te.TitleStyleParams(text="Shown", fontSize=22),
+        ColumnStyleParams=te.ColumnStyleParams("amount", digits=2),
         Authoring=te.Authoring("observations", "id", ["id"], ["Owner"], ["Supplied."]),
     )
     before = te.portable_digest(te.authoring_document(table))
-    styled = te.Update(table, Theme="journal", ColumnStyle=te.ColumnStyle("amount", digits=3))
+    styled = te.Update(table, theme="journal", ColumnStyleParams=te.ColumnStyleParams("amount", digits=3))
     document = te.authoring_document(styled)
     assert te.portable_digest(document) == before
     assert document["layout"]["presentation"] == {}
@@ -290,12 +290,12 @@ def test_table_styles_stay_beside_the_governed_presentation(tmp_path):
     assert governed["layout"]["presentation"]["title"] == "Governed title"
     replaced = te.replace_authoring(styled, governed)
     assert replaced["presentation"]["theme"]["name"] == "journal"
-    assert replaced["presentation"]["ColumnStyle"]["amount"]["digits"] == 3
+    assert replaced["presentation"]["ColumnStyleParams"]["amount"]["digits"] == 3
     assert replaced["presentation"] is not governed["layout"]["presentation"]
     rendered = te.Render(replaced)
     assert 'data-theme="journal"' in rendered and "Governed title" not in rendered and "1.250" in rendered
     projected = te.project_authoring(replaced)
-    assert projected["presentation"]["ColumnStyle"]["amount"]["digits"] == 3
+    assert projected["presentation"]["ColumnStyleParams"]["amount"]["digits"] == 3
     assert te.authoring_document(projected)["layout"]["presentation"]["title"] == "Governed title"
     assert te.portable_digest(te.authoring_document(projected)) == te.portable_digest(governed)
     archive = tmp_path / "both.json"
@@ -313,9 +313,9 @@ def test_table_styles_stay_beside_the_governed_presentation(tmp_path):
 
 def test_headers_intervals_missing_and_hierarchy_are_visible():
     with pytest.raises(te.TableError, match="HEADER_GROUP"):
-        te.ColumnStyle("amount", group="")
+        te.ColumnStyleParams("amount", group="")
     with pytest.raises(te.TableError, match="HEADER_GROUP"):
-        te.ColumnStyle("amount", group=1)
+        te.ColumnStyleParams("amount", group=1)
     shown = te.Table(
         pl.DataFrame({
             "region": ["North", "South"],
@@ -327,8 +327,8 @@ def test_headers_intervals_missing_and_hierarchy_are_visible():
         title="Comparison",
         subtitle="The same supplied rows in every theme.",
         caption="Standard comparison",
-        UncertaintyStyle=te.UncertaintyStyle("estimate", "lower", "upper", digits=2),
-        ColumnStyle=te.ColumnStyle(
+        UncertaintyStyleParams=te.UncertaintyStyleParams("estimate", "lower", "upper", digits=2),
+        ColumnStyleParams=te.ColumnStyleParams(
             column=["region", "estimate", "lower", "upper", "amount"],
             header=["Region", "Estimate", "Lower", "Upper", "Amount"],
             group={"region": "Place", "estimate": "Uncertainty", "lower": "Uncertainty", "upper": "Uncertainty"},
@@ -336,8 +336,8 @@ def test_headers_intervals_missing_and_hierarchy_are_visible():
             digits={"amount": 2},
             grouping={"amount": True},
         ),
-        HeaderStyle=te.HeaderStyle("amount", align="left"),
-        HierarchyStyle=te.HierarchyStyle("lower"),
+        HeaderStyleParams=te.HeaderStyleParams("amount", align="left"),
+        HierarchyStyleParams=te.HierarchyStyleParams("lower"),
     )
     html = te.Render(shown)
     assert '<th scope="colgroup" class="te-group" data-col="1" colspan="3">Uncertainty</th>' in html
@@ -358,14 +358,14 @@ def test_headers_intervals_missing_and_hierarchy_are_visible():
     assert 'td.te-missing::after { content: ""; display: inline-block; width: 1em;' in html
     tree = te.Table(
         pl.DataFrame({"name": ["All", "North"], "depth": [0, 1], "n": [10, 4]}),
-        HierarchyStyle=te.HierarchyStyle("depth"),
+        HierarchyStyleParams=te.HierarchyStyleParams("depth"),
     )
     nested = te.Render(tree)
     assert "padding-left:12px" in nested
     assert "padding-left:32px" in nested and "box-shadow:inset 3px 0 0 var(--te-emphasis)" in nested
-    ruled = te.Table(pl.DataFrame({"n": [10, 20]}), ConditionalStyle=te.ConditionalStyle("n", "gt", 15, fill="#FF6E76"))
+    ruled = te.Table(pl.DataFrame({"n": [10, 20]}), ConditionalStyleParams=te.ConditionalStyleParams("n", "gt", 15, fill="#FF6E76"))
     assert te.Render(ruled).count('<td class="te-number"><span class="te-mark" style="background:#FF6E76">20</span></td>') == 1
-    journal = te.Render(te.Table(pl.DataFrame({"n": [1]}), Theme="journal", title="Journal"))
+    journal = te.Render(te.Table(pl.DataFrame({"n": [1]}), theme="journal", title="Journal"))
     assert "letter-spacing: 0;" in journal
     assert "letter-spacing: -0.015em" not in journal
 
@@ -438,7 +438,7 @@ def test_admitted_table_ignores_caller_mutation(tmp_path):
     ruled_raw = np.array([1.0, 20.0], dtype=np.float64)
     ruled = te.Table(
         pl.DataFrame({"n": ruled_raw}),
-        ConditionalStyle=te.ConditionalStyle("n", "gt", 15, fill="#FF6E76"),
+        ConditionalStyleParams=te.ConditionalStyleParams("n", "gt", 15, fill="#FF6E76"),
     )
     ruled_html = te.Render(ruled)
     ruled_raw[1] = 0.0
@@ -498,7 +498,7 @@ def test_binary64_identity_and_integer_range(tmp_path):
     assert restored["columns"]["n"] == [1, 2**53 + 1, -(2**63)]
     assert "9007199254740993" in te.Render(huge)
     with pytest.raises(te.TableError, match="INTEGER_RANGE"):
-        te.Render(te.Update(huge, ColumnStyle=te.ColumnStyle("n", percent=True)))
+        te.Render(te.Update(huge, ColumnStyleParams=te.ColumnStyleParams("n", percent=True)))
 
 
 def test_timestamps_keep_fractions_and_offsets(tmp_path):
@@ -552,9 +552,9 @@ def test_native_snapshot_and_portable_body_render_the_same_text(tmp_path):
             "n": [10, 1],
             "x": pl.Series([1.25, None], dtype=pl.Float32),
         }),
-        HeaderPath=te.HeaderPath(["label", "n", "x"], ["Group <g>", "Inner"]),
-        CellStyle=te.CellStyle(1, "label", note="note <b>"),
-        ConditionalStyle=te.ConditionalStyle("n", "gt", 5, fill="#FF6E76"),
+        HeaderPathParams=te.HeaderPathParams(["label", "n", "x"], ["Group <g>", "Inner"]),
+        CellStyleParams=te.CellStyleParams(1, "label", note="note <b>"),
+        ConditionalStyleParams=te.ConditionalStyleParams("n", "gt", 5, fill="#FF6E76"),
         footnotes=["Foot <note>"],
     )
     complex_html = te.Render(complex_table)

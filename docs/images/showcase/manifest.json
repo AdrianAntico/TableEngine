@@ -146,8 +146,8 @@
       "bytes": 7572
     },
     "theme-extended": {
-      "theme": "room",
-      "bytes": 7632
+      "theme": "nocturne",
+      "bytes": 7636
     },
     "headers-before": {
       "theme": "laboratory",
@@ -176,11 +176,35 @@
     "suppressed": {
       "theme": "clinical",
       "bytes": 7217
+    },
+    "theme-defaults": {
+      "theme": "journal",
+      "bytes": 7074
+    },
+    "column-override": {
+      "theme": "journal",
+      "bytes": 7073
+    },
+    "cell-override": {
+      "theme": "journal",
+      "bytes": 7098
+    },
+    "cleared-digits": {
+      "theme": "ember",
+      "bytes": 7008
+    },
+    "chrome": {
+      "theme": "journal",
+      "bytes": 7203
     }
   },
   "images": [
+    "cell-override.png",
     "cells-after.png",
     "cells-before.png",
+    "chrome.png",
+    "cleared-digits.png",
+    "column-override.png",
     "comparison.png",
     "conditional-after.png",
     "conditional-before.png",
@@ -201,6 +225,7 @@
     "scientific.png",
     "suppressed.png",
     "theme-base.png",
+    "theme-defaults.png",
     "theme-extended.png",
     "themes-dark-instrument.png",
     "themes-dark-presentation.png",

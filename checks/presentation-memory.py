@@ -65,8 +65,8 @@ def main():
     work.mkdir(parents=True, exist_ok=True)
     if mode == "presentation":
         def present():
-            table = te.Table(frame, title="Supplied counts", ColumnStyle=te.ColumnStyle("amount", header="Visits"))
-            return table, te.Update(table, Theme="studio")
+            table = te.Table(frame, title="Supplied counts", ColumnStyleParams=te.ColumnStyleParams("amount", header="Visits"))
+            return table, te.Update(table, theme="studio")
         (table, updated), seconds = once(present)
         assert table["authoring"] is None
         assert te.values_digest(table) == te.values_digest(updated)

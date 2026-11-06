@@ -5,6 +5,8 @@ Version: 2.0.0
 Authors@R: person("TableEngine", "Contributors", role = c("aut", "cre"), email = "unconfigured@example.invalid")
 Description: Neutral table specifications, supplied-value table plans and guarded layout commands. Analytical calculations and interactive rendering belong to their respective owners.
 Encoding: UTF-8
+Roxygen: list(markdown = TRUE, roclets = c("rd"))
 Imports: data.table, jsonlite, digest
 Suggests: testthat
 Config/testthat/edition: 3
+RoxygenNote: 7.3.3

@@ -86,28 +86,29 @@ Proposal version `1` includes `binding.fingerprint_scope` = `language`. `base_fi
 
 The table's `presentation` and the document's `layout.presentation` are both kept. `Render` uses the table record. `style_table` uses the document record. `replace_authoring` and `project_authoring` do not copy one record over the other. `Save`/`Open` restore both. `save_document` writes only the document.
 
-PlotEngine exports `Update`, `Theme`, `TitleStyle`, `TextStyle`, `Save`, `Open`, `Export`, and `Render` for charts. TableEngine exports the same names for tables, with table formals. They are separate functions. Use `TableEngine::` and `PlotEngine::`. An unqualified call uses whichever package was attached later. TableEngine does not modify PlotEngine's namespace and does not import PlotEngine.
+PlotEngine exports `Update`, `Theme`, `TitleStyle`, `TextStyle`, `Save`, `Open`, `Export`, and `Render` for charts. TableEngine exports `Update`, `Save`, `Open`, `Export`, and `Render` for tables, and its presentation constructors are `ThemeParams`, `ChromeParams`, `TitleStyleParams`, and `TextStyleParams`. The five shared names are separate functions. Use `TableEngine::` and `PlotEngine::`. An unqualified call uses whichever package was attached later. TableEngine does not modify PlotEngine's namespace and does not import PlotEngine.
 
 ```text
-Table(data, Theme='nocturne', title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, TitleStyle, TextStyle, ColumnStyle, HeaderPath, HeaderStyle, CellStyle, ConditionalStyle, FootnoteStyle, AnnotationStyle, UncertaintyStyle, HierarchyStyle, Authoring=None)
-Update(table, data, Theme, title, subtitle, caption, density, TitleStyle, TextStyle, ColumnStyle, HeaderPath, HeaderStyle, CellStyle, ConditionalStyle, FootnoteStyle, AnnotationStyle, UncertaintyStyle, HierarchyStyle)
+Table(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, Authoring=None)
+Update(table, data, theme, ThemeParams, title, subtitle, caption, density, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams)
 Inspect(table)
 Render(table)
 Save(table_or_theme, path)
 Open(path)
 Export(table, path, format='html')
-Theme(name='nocturne', extends, TitleStyle, TextStyle, ColumnStyle, HeaderStyle)
-TitleStyle(text, subtext, fontSize, fontFamily, fontWeight, color, backgroundColor)
-TextStyle(fontFamily, fontSize, color)
-ColumnStyle(column, digits, percent, scientific, date, grouping, width, align, header, fontFamily, fontSize, color, currency, group)
-HeaderPath(column, level)
-HeaderStyle(column, fill, color, fontSize, fontWeight, align)
-CellStyle(row, column, fill, color, note)
-ConditionalStyle(column, comparison, value, fill, color, clear=False)
-FootnoteStyle(text, marker)
-AnnotationStyle(text, column)
-UncertaintyStyle(estimate, lower, upper, digits)
-HierarchyStyle(column)
+ThemeParams(name='nocturne', extends, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderStyleParams)
+ChromeParams(background, surface, foreground, muted, label, border, grid, gridStyle, radius, padding, paddingX, paddingY, emphasis, focus, palette)
+TitleStyleParams(text, subtext, fontSize, fontFamily, fontWeight, color, backgroundColor)
+TextStyleParams(fontFamily, fontSize, color)
+ColumnStyleParams(column, digits, percent, scientific, date, grouping, width, align, header, fontFamily, fontSize, color, currency, group)
+HeaderPathParams(column, level)
+HeaderStyleParams(column, fill, color, fontSize, fontWeight, align)
+CellStyleParams(row, column, fill, color, note)
+ConditionalStyleParams(column, comparison, value, fill, color, clear=False)
+FootnoteStyleParams(text, marker)
+AnnotationStyleParams(text, column)
+UncertaintyStyleParams(estimate, lower, upper, digits)
+HierarchyStyleParams(column)
 Authoring(id, key, grain, lineage, qualifications, coverage='complete', field=None, document_id='table')
 theme_names()
 theme_tokens(name='nocturne')
@@ -119,12 +120,12 @@ values_digest(table)
 presentation_gallery(output)
 ```
 
-`comparison` is `gt`, `gte`, `lt`, `lte`, `eq`, `neq`, or `between`. Words that would infer significance, a favorable outcome, or a threshold are rejected. `currency` is `USD`, `EUR`, or `GBP`. `density` is `comfortable` or `compact`. Built-in theme names are the 32 pinned PlotEngine themes. The standalone default is `nocturne`. `row` in `CellStyle` is 1-based in both languages. Archives use contract `tableengine.table` or `tableengine.theme`.
+`comparison` is `gt`, `gte`, `lt`, `lte`, `eq`, `neq`, or `between`. Words that would infer significance, a favorable outcome, or a threshold are rejected. `currency` is `USD`, `EUR`, or `GBP`. `density` is `comfortable` or `compact`. `theme` is one of the 32 pinned PlotEngine names. Both `theme` and `ThemeParams` omitted selects `nocturne`. Passing both requires `theme` to be the object's name or its `extends` parent. `ChromeParams` paints background, surface, type colors, border, grid, radius, padding, and a palette of one to eight hex colors. `gridStyle` is `solid`, `dashed`, `dotted`, or `none`. `radius` is an integer from 0 to 48. `padding`, `paddingX`, and `paddingY` are integers from 0 to 64. `fontWeight` is 400, 500, 600, or 700. `row` in `CellStyleParams` is 1-based in both languages. Archives use contract `tableengine.table` or `tableengine.theme`.
 
-`ColumnStyle`, `HeaderPath`, `HeaderStyle`, `CellStyle`, and `ConditionalStyle` configure every selected target in one call. A scalar, including an R length-one atomic vector, R `NULL`, and Python `None`, applies to each target. An unnamed vector must contain one value per target, in the order given to `column`. A Python list or tuple, and an R list, is that explicit sequence: a one-element list is not a scalar, and a different length is refused. Nothing is recycled. A named vector or dictionary changes only the names it carries. Unknown names, duplicate names, and a mixture of named and unnamed items are refused. Omitted properties stay as they were. Positional values are bound to those column names when the constructor runs.
+`ColumnStyleParams`, `HeaderPathParams`, `HeaderStyleParams`, `CellStyleParams`, and `ConditionalStyleParams` configure every selected target in one call. A scalar, including an R length-one atomic vector, R `NULL`, and Python `None`, applies to each target. An unnamed vector must contain one value per target, in the order given to `column`. A Python list or tuple, and an R list, is that explicit sequence: a one-element list is not a scalar, and a different length is refused. Nothing is recycled. A named vector or dictionary changes only the names it carries. Unknown names, duplicate names, and a mixture of named and unnamed items are refused. Omitted properties stay as they were. Positional values are bound to those column names when the constructor runs.
 
-`HeaderPath` does not use that rule for `level`. In R an unnamed character vector is one hierarchy path, outer group first, shared by every selected column even when its length equals the number of columns. An R list is one path per column and must have one element per column; names select columns. In Python a string or a flat list of strings is the shared path, and a list of paths assigns one path per column. `ColumnStyle(group=)` remains one single-level label per column. `Update(..., HeaderPath=NULL)` in R, or `HeaderPath=None` in Python, clears groups and paths and leaves the other column properties. `between` is one length-2 interval broadcast to every selected column, not two positional thresholds. `HierarchyStyle` and `UncertaintyStyle` each name one column.
+`HeaderPathParams` does not use that rule for `level`. In R an unnamed character vector is one hierarchy path, outer group first, shared by every selected column even when its length equals the number of columns. An R list is one path per column and must have one element per column; names select columns. In Python a string or a flat list of strings is the shared path, and a list of paths assigns one path per column. `ColumnStyleParams(group=)` remains one single-level label per column. `Update(..., HeaderPathParams=NULL)` in R, or `HeaderPathParams=None` in Python, clears groups and paths and leaves the other column properties. `between` is one length-2 interval broadcast to every selected column, not two positional thresholds. `HierarchyStyleParams` and `UncertaintyStyleParams` each name one column.
 
-`FootnoteStyle(text, marker)` and `AnnotationStyle(text, column)` each take one note or several. `text` is one string or one string per note. A marker is omitted, supplied for the single note, or supplied once per note; one marker is not copied onto the other notes, and a repeated marker is refused. An annotation column may be shared by every note in the call, or listed once per note. A second `AnnotationStyle` update adds notes. A `FootnoteStyle` update replaces the footnote list. `footnotes=` remains a character vector of note text and conflicts with `FootnoteStyle`.
+`FootnoteStyleParams(text, marker)` and `AnnotationStyleParams(text, column)` each take one note or several. `text` is one string or one string per note. A marker is omitted, supplied for the single note, or supplied once per note; one marker is not copied onto the other notes, and a repeated marker is refused. An annotation column may be shared by every note in the call, or listed once per note. A second `AnnotationStyleParams` update adds notes. A `FootnoteStyleParams` update replaces the footnote list. `footnotes=` remains a character vector of note text and conflicts with `FootnoteStyleParams`.
 
 `filter_spec`, `branch`, `sort_key`, `action_spec`, `subtotal`, and `pivot_measure` accept one record or several parallel records in the same constructor. Pass that result directly to `filter_spec`, `branch`, `window_spec(sort_key=)`, `document(action_spec=)`, `annotate_source(subtotal=)`, and `propose_pivot(pivot_measure=)`. A shared action kind, value type, nullable flag, or numeric bound is one scalar. Python `None`, or R `NULL` or `NA`, in that sequence omits the property on that one action. A field binding is never copied onto the other actions. A stored list of those records is still accepted, because reopening a document replays the records rather than the constructor call. `header_group(id, label, children)` keeps a tree: each child is a `header` or a nested `header_group`, with its own id. `header=` is the constructor name on `command` and `propose`. `headers=` remains accepted and is the stored layout key. Supplying both raises `HEADER_ARGUMENT`. `command(headers=)` accepts one of those nodes or the top-level forest. `document(sources=)` takes dataset records. Those collections are data and nested structure, not a generic list of unrelated constructors.

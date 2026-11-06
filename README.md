@@ -23,7 +23,7 @@ R CMD INSTALL .
 
 ## Start with a table
 
-Level 1 is one frame, one theme, and a page. `Theme` selects a built-in design. A missing number stays a blank cell with an accessible name. It is not drawn as zero.
+Level 1 is one frame, one theme, and a page. `ThemeParams` selects a built-in design. A missing number stays a blank cell with an accessible name. It is not drawn as zero.
 
 ![Five supplied clinic rows in nocturne, before extra styling](docs/images/showcase/records.png)
 
@@ -40,7 +40,7 @@ clinic = pl.DataFrame({
 })
 table = te.Table(
     clinic,
-    Theme="nocturne",
+    theme="nocturne",
     title="Regional clinic activity",
     subtitle="Synthetic counts prepared for this guide. A blank cell was not supplied.",
     caption="Records",
@@ -58,7 +58,7 @@ clinic <- data.table::data.table(
   revenue=c(240150, 81240.5, 198440, 22110, NA_real_))
 table <- Table(
   clinic,
-  Theme="nocturne",
+  theme="nocturne",
   title="Regional clinic activity",
   subtitle="Synthetic counts prepared for this guide. A blank cell was not supplied.",
   caption="Records")
@@ -74,12 +74,12 @@ These are the structures the installed packages can show, and the document modes
 | Records | Grouped headers |
 | --- | --- |
 | ![Plain clinic rows](docs/images/showcase/records.png) | ![The same rows with Where and Supplied results groups](docs/images/showcase/grouped.png) |
-| One row per supplied observation. Use this when the reader should see every value you admitted. | `ColumnStyle(group=)` adds one band above the column names. Grouping labels does not calculate a subtotal. |
+| One row per supplied observation. Use this when the reader should see every value you admitted. | `ColumnStyleParams(group=)` adds one band above the column names. Grouping labels does not calculate a subtotal. |
 
 | Two header levels | Supplied hierarchy |
 | --- | --- |
 | ![Place and Activity header paths](docs/images/showcase/headers.png) | ![Indented clinic tree](docs/images/showcase/hierarchy.png) |
-| `HeaderPath` gives each column its own path. A shared path is one character vector, not one group per column. | `HierarchyStyle` indents the first column by a supplied depth. Parent rows stay observations. They are not inferred totals. |
+| `HeaderPathParams` gives each column its own path. A shared path is one character vector, not one group per column. | `HierarchyStyleParams` indents the first column by a supplied depth. Parent rows stay observations. They are not inferred totals. |
 
 | Prepared cross-tab | Prepared comparison |
 | --- | --- |
@@ -89,7 +89,7 @@ These are the structures the installed packages can show, and the document modes
 | Scientific results | Financial amounts |
 | --- | --- |
 | ![Estimates with supplied intervals](docs/images/showcase/scientific.png) | ![Currency amounts, including a credit and a blank](docs/images/showcase/financial.png) |
-| `UncertaintyStyle` writes `estimate (lower, upper)` from columns you supply. The bound columns remain visible. | `currency`, `digits`, and `grouping` format a number. USD, EUR, and GBP are the currency codes. |
+| `UncertaintyStyleParams` writes `estimate (lower, upper)` from columns you supply. The bound columns remain visible. | `currency`, `digits`, and `grouping` format a number. USD, EUR, and GBP are the currency codes. |
 
 | Property list | Supplied zero beside a suppressed amount |
 | --- | --- |
@@ -113,7 +113,7 @@ These are the structures the installed packages can show, and the document modes
 | --- | --- | --- | --- |
 | [![Studio breakdown](docs/images/selective-breakdown.png)](docs/GALLERY.md#selective-breakdown) | [![Studio nested detail](docs/images/nested-detail.png)](docs/GALLERY.md#different-schema-nested-detail) | [![Studio comparison](docs/images/comparison.png)](docs/GALLERY.md#transposed-comparison) | [![Studio scientific](docs/images/scientific.png)](docs/GALLERY.md#scientific-results) |
 
-`sectioned` is a document mode in `layout_options()`. This README does not show a Studio screenshot of it. Filter, selection, collapse, and column width in the pictures below are also Studio.
+`sectioned` is a document mode in `layout_options()`. `preview()` returns one section per distinct row field. `Render` does not draw that mode, and this README does not invent a Studio screenshot of it. Filter, selection, collapse, and column width in the pictures below are also Studio.
 
 | Filter | Selection | Collapse | Width |
 | --- | --- | --- | --- |
@@ -124,11 +124,11 @@ A grouped header in the installed renderer:
 ```python
 grouped = te.Table(
     clinic,
-    Theme="journal",
+    theme="journal",
     title="Regional clinic activity",
     subtitle="The same supplied rows, with headers gathered into two groups.",
     caption="Grouped headers",
-    ColumnStyle=te.ColumnStyle(
+    ColumnStyleParams=te.ColumnStyleParams(
         column=["region", "service", "visits", "rate", "revenue"],
         header=["Region", "Service", "Visits", "Kept rate", "Revenue"],
         group={"region": "Where", "service": "Where", "visits": "Supplied results", "rate": "Supplied results", "revenue": "Supplied results"},
@@ -142,11 +142,11 @@ grouped = te.Table(
 
 ```r
 grouped <- Table(
-  clinic, Theme="journal",
+  clinic, theme="journal",
   title="Regional clinic activity",
   subtitle="The same supplied rows, with headers gathered into two groups.",
   caption="Grouped headers",
-  ColumnStyle=ColumnStyle(
+  ColumnStyleParams=ColumnStyleParams(
     column=c("region", "service", "visits", "rate", "revenue"),
     header=c("Region", "Service", "Visits", "Kept rate", "Revenue"),
     group=c(region="Where", service="Where", visits="Supplied results", rate="Supplied results", revenue="Supplied results"),
@@ -161,15 +161,15 @@ A header path, one path per column:
 ```python
 leveled = te.Table(
     clinic.select(["region", "service", "visits", "rate"]),
-    Theme="editorial",
+    theme="editorial",
     title="Where the visits were supplied",
     subtitle="Each column has its own header path. TableEngine did not aggregate the rows.",
     caption="Two header levels",
-    HeaderPath=te.HeaderPath(
+    HeaderPathParams=te.HeaderPathParams(
         ["region", "service", "visits", "rate"],
         [["Place", "Region"], ["Place", "Service"], ["Activity", "Visits"], ["Activity", "Kept rate"]],
     ),
-    ColumnStyle=te.ColumnStyle(
+    ColumnStyleParams=te.ColumnStyleParams(
         column=["visits", "rate"],
         grouping={"visits": True},
         digits={"visits": 0, "rate": 1},
@@ -181,14 +181,14 @@ leveled = te.Table(
 ```r
 leveled <- Table(
   clinic[, list(region, service, visits, rate)],
-  Theme="editorial",
+  theme="editorial",
   title="Where the visits were supplied",
   subtitle="Each column has its own header path. TableEngine did not aggregate the rows.",
   caption="Two header levels",
-  HeaderPath=HeaderPath(
+  HeaderPathParams=HeaderPathParams(
     c("region", "service", "visits", "rate"),
     list(c("Place", "Region"), c("Place", "Service"), c("Activity", "Visits"), c("Activity", "Kept rate"))),
-  ColumnStyle=ColumnStyle(
+  ColumnStyleParams=ColumnStyleParams(
     column=c("visits", "rate"),
     grouping=c(visits=TRUE),
     digits=c(visits=0L, rate=1L),
@@ -204,12 +204,12 @@ tree = te.Table(
         "depth": [0, 1, 2, 2, 1, 2, 1],
         "visits": [45900, 21680, 18420, 3260, 15110, 15110, 9080],
     }),
-    Theme="clinical",
+    theme="clinical",
     title="Supplied clinic tree",
     subtitle="Depth is a column the caller supplied. Parent rows are not rolled-up totals.",
     caption="Hierarchy",
-    HierarchyStyle=te.HierarchyStyle("depth"),
-    ColumnStyle=te.ColumnStyle("visits", header="Visits", grouping=True, digits=0),
+    HierarchyStyleParams=te.HierarchyStyleParams("depth"),
+    ColumnStyleParams=te.ColumnStyleParams("visits", header="Visits", grouping=True, digits=0),
 )
 ```
 
@@ -219,21 +219,21 @@ tree <- Table(
     label=c("All clinics", "North", "Primary", "Urgent", "South", "Primary", "West"),
     depth=c(0L, 1L, 2L, 2L, 1L, 2L, 1L),
     visits=c(45900L, 21680L, 18420L, 3260L, 15110L, 15110L, 9080L)),
-  Theme="clinical",
+  theme="clinical",
   title="Supplied clinic tree",
   subtitle="Depth is a column the caller supplied. Parent rows are not rolled-up totals.",
   caption="Hierarchy",
-  HierarchyStyle=HierarchyStyle("depth"),
-  ColumnStyle=ColumnStyle("visits", header="Visits", grouping=TRUE, digits=0L))
+  HierarchyStyleParams=HierarchyStyleParams("depth"),
+  ColumnStyleParams=ColumnStyleParams("visits", header="Visits", grouping=TRUE, digits=0L))
 ```
 
-Crosstab, comparison, property list, financial amounts, and the wide table are the same kind of call: a prepared frame plus `ColumnStyle`, `HeaderStyle`, or `FootnoteStyle`. The picture generator writes every page. [Capability matrix](docs/COVERAGE.md).
+Crosstab, comparison, property list, financial amounts, and the wide table are the same kind of call: a prepared frame plus `ColumnStyleParams`, `HeaderStyleParams`, or `FootnoteStyleParams`. The picture generator writes every page. [Capability matrix](docs/COVERAGE.md).
 
 ## Every built-in theme
 
-`theme_names()` returns these 32 names, in this order. Every card in a sheet is the same three rows, the same columns, and the same width. A missing visit is blank. Body text and muted text clear 4.5:1 against that theme's background. No theme color was rewritten. The series-color row is the chart palette carried with the design. Ordinary `Render` does not add that row. The sheets below include it so the palettes can be compared.
+`theme_names()` returns these 32 names, in this order. Every card in a sheet is the same three rows, the same columns, and the same width. A missing visit is blank. Body text and muted text clear 4.5:1 against that theme's background. No theme color was rewritten. The series-color row is the chart palette carried with the design. Ordinary `Render` does not add that row. `ChromeParams(palette=)` with two or more colors draws a separate bar on the table you style. The sheets below include the catalog row so the palettes can be compared.
 
-Select one with `Theme="journal"` or `Theme="clinical"`.
+Select one with `theme="journal"` or `theme="clinical"`.
 
 ### Light presentation
 
@@ -311,26 +311,28 @@ journal$title_weight
 
 ## Change a theme
 
-Level 2 starts here. `Theme(name, extends=, TitleStyle=, TextStyle=, ColumnStyle=, HeaderStyle=)` derives a theme from a built-in parent. The background, palette, grid, radius, and padding stay with the parent. Title type, body type, column defaults, and header defaults are applied. A `column` of `*` is every column. The same property on `Table` or `Update` replaces the theme. `None` or `NULL` clears that property. There is no public argument for a new background color.
+Level 2 starts here. `theme` is a name from `theme_names()`. `ThemeParams(name, extends=, ChromeParams=, TitleStyleParams=, TextStyleParams=, ColumnStyleParams=, HeaderStyleParams=)` is a reusable theme object. Pass the object to `ThemeParams=`. When you also pass `theme=`, that name must be the object's name or its `extends` parent. Both omitted selects nocturne.
+
+`ChromeParams` changes the background, surface, type colors, border, grid, radius, padding, and palette. Title type, body type, column defaults, and header defaults come from the theme and then from the table. A `column` of `*` is every column. The same property on `Table` or `Update` replaces the theme. `None` or `NULL` clears that property, and a later theme does not bring it back.
 
 ![Nocturne at its built-in type size](docs/images/showcase/theme-base.png)
 
 ![The same rows with a larger title, a title color taken from the palette, and a larger body size](docs/images/showcase/theme-extended.png)
 
 ```python
-room = te.Theme(
+room = te.ThemeParams(
     "room",
     extends="nocturne",
-    TitleStyle=te.TitleStyle(fontSize=34, color="#E7C27A"),
-    TextStyle=te.TextStyle(fontSize=16),
+    TitleStyleParams=te.TitleStyleParams(fontSize=34, color="#E7C27A"),
+    TextStyleParams=te.TextStyleParams(fontSize=16),
 )
 derived = te.Table(
     clinic.select(["region", "visits", "rate"]),
-    Theme=room,
+    ThemeParams=room,
     title="Nocturne, with a derived title",
     subtitle="The background stays nocturne. The title size, title color, and body size were supplied.",
     caption="Extended theme",
-    ColumnStyle=te.ColumnStyle(
+    ColumnStyleParams=te.ColumnStyleParams(
         column=["visits", "rate"],
         grouping={"visits": True},
         digits={"visits": 0, "rate": 1},
@@ -342,14 +344,14 @@ print(te.theme_tokens(room)["font_size"], te.theme_tokens(room)["title_size"])
 ```
 
 ```r
-room <- Theme("room", extends="nocturne", TitleStyle=TitleStyle(fontSize=34, color="#E7C27A"), TextStyle=TextStyle(fontSize=16))
+room <- ThemeParams("room", extends="nocturne", TitleStyleParams=TitleStyleParams(fontSize=34, color="#E7C27A"), TextStyleParams=TextStyleParams(fontSize=16))
 derived <- Table(
   clinic[, list(region, visits, rate)],
-  Theme=room,
+  ThemeParams=room,
   title="Nocturne, with a derived title",
   subtitle="The background stays nocturne. The title size, title color, and body size were supplied.",
   caption="Extended theme",
-  ColumnStyle=ColumnStyle(
+  ColumnStyleParams=ColumnStyleParams(
     column=c("visits", "rate"),
     grouping=c(visits=TRUE),
     digits=c(visits=0L, rate=1L),
@@ -359,36 +361,111 @@ theme_tokens(room)$font_size
 theme_tokens(room)$title_size
 ```
 
-A theme can also carry the column and header defaults for every table that uses it. `column="*"` means every column. The table below shows two decimal places and a header fill from the theme. The update keeps the fill and changes only the amount's digits. A cell color then replaces the column color on that one cell.
+A theme can also carry the column and header defaults for every table that uses it. `column="*"` means every column. The first table shows two decimal places and a header fill from the theme. The column update changes the amount's digits and color. The cell update replaces that color and fill on one cell. Clearing `digits` and then selecting ember leaves the plain amount.
 
 ```python
-ledger = te.Theme(
+ledger = te.ThemeParams(
     "ledger",
     extends="journal",
-    ColumnStyle=te.ColumnStyle(column="*", digits=2),
-    HeaderStyle=te.HeaderStyle(fill="#F7F1E5"),
+    ColumnStyleParams=te.ColumnStyleParams(column="*", digits=2),
+    HeaderStyleParams=te.HeaderStyleParams(fill="#F7F1E5"),
 )
 themed = te.Table(
     pl.DataFrame({"account": ["Cash"], "amount": [19.5]}),
-    Theme=ledger,
+    ThemeParams=ledger,
     title="Theme default digits",
 )
-te.Update(themed, ColumnStyle=te.ColumnStyle("amount", digits=0))
-te.Update(themed, CellStyle=te.CellStyle(1, "amount", color="#9A3412"))
+column_override = te.Update(
+    themed,
+    title="Column override",
+    ColumnStyleParams=te.ColumnStyleParams("amount", digits=0, color="#9A3412"),
+)
+cell_override = te.Update(
+    column_override,
+    title="Cell override",
+    CellStyleParams=te.CellStyleParams(1, "amount", color="#1D4ED8", fill="#FEF3C7"),
+)
+cleared = te.Update(
+    themed,
+    title="Cleared digits",
+    ColumnStyleParams=te.ColumnStyleParams("amount", digits=None),
+)
+cleared = te.Update(cleared, theme="ember")
 ```
 
 ```r
-ledger <- Theme("ledger", extends="journal", ColumnStyle=ColumnStyle(column="*", digits=2L), HeaderStyle=HeaderStyle(fill="#F7F1E5"))
+ledger <- ThemeParams("ledger", extends="journal", ColumnStyleParams=ColumnStyleParams(column="*", digits=2L), HeaderStyleParams=HeaderStyleParams(fill="#F7F1E5"))
 themed <- Table(
   data.table::data.table(account="Cash", amount=19.5),
-  Theme=ledger, title="Theme default digits")
-Update(themed, ColumnStyle=ColumnStyle("amount", digits=0L))
-Update(themed, CellStyle=CellStyle(1L, "amount", color="#9A3412"))
+  ThemeParams=ledger, title="Theme default digits")
+column_override <- Update(themed, title="Column override", ColumnStyleParams=ColumnStyleParams("amount", digits=0L, color="#9A3412"))
+cell_override <- Update(column_override, title="Cell override", CellStyleParams=CellStyleParams(1L, "amount", color="#1D4ED8", fill="#FEF3C7"))
+cleared <- Update(themed, title="Cleared digits", ColumnStyleParams=ColumnStyleParams("amount", digits=NULL))
+cleared <- Update(cleared, theme="ember")
 ```
 
-`Save` stores the derived theme with the table. `Open` restores it. Saving a theme by itself is `Save(room, "room.json")` when the object is a `Theme`. That file is the theme record, not a table.
+The first table shows the theme's two decimal places and header fill. The column update keeps that fill and changes only the amount. The cell update replaces the column color on that one cell. Clearing `digits` and then selecting ember leaves the amount unformatted. The theme's two decimal places do not return.
 
-`Update(table, Theme="editorial")` switches the built-in design and leaves the admitted values in place. `values_digest` does not change.
+![Theme default digits and header fill](docs/images/showcase/theme-defaults.png)
+
+![Column digits and color replace the theme](docs/images/showcase/column-override.png)
+
+![The cell color and fill replace the column](docs/images/showcase/cell-override.png)
+
+![Cleared digits stay clear on ember](docs/images/showcase/cleared-digits.png)
+
+## Paint the chrome
+
+`ChromeParams` is table chrome. Colors are hex strings. `gridStyle` is `solid`, `dashed`, `dotted`, or `none`. `radius` is 0 to 48. `padding` is 0 to 64 and sets both axes. A palette of two or more colors draws the bar and uses the first color as the accent. `foreground` and `TextStyleParams(color=)` must be the same color when both are set.
+
+![Journal rows on a supplied background, dashed grid, radius, padding, and palette](docs/images/showcase/chrome.png)
+
+```python
+painted = te.Table(
+    pl.DataFrame({"account": ["Cash"], "amount": [19.5]}),
+    theme="journal",
+    title="Painted chrome",
+    subtitle="Background, grid, radius, padding, and palette were supplied.",
+    caption="Chrome",
+    TitleStyleParams=te.TitleStyleParams(color="#F4EFE4", fontSize=28),
+    TextStyleParams=te.TextStyleParams(color="#F4EFE4"),
+    ChromeParams=te.ChromeParams(
+        background="#102030",
+        surface="#1C3148",
+        foreground="#F4EFE4",
+        muted="#D5CBB8",
+        label="#F4EFE4",
+        border="#E7C27A",
+        grid="#E7C27A",
+        gridStyle="dashed",
+        radius=16,
+        padding=22,
+        palette=["#E7C27A", "#7EB6FF", "#7DCEA0"],
+    ),
+    ColumnStyleParams=te.ColumnStyleParams("amount", digits=2, header="Amount"),
+)
+```
+
+```r
+painted <- Table(
+  data.table::data.table(account="Cash", amount=19.5),
+  theme="journal",
+  title="Painted chrome",
+  subtitle="Background, grid, radius, padding, and palette were supplied.",
+  caption="Chrome",
+  TitleStyleParams=TitleStyleParams(color="#F4EFE4", fontSize=28L),
+  TextStyleParams=TextStyleParams(color="#F4EFE4"),
+  ChromeParams=ChromeParams(
+    background="#102030", surface="#1C3148", foreground="#F4EFE4",
+    muted="#D5CBB8", label="#F4EFE4", border="#E7C27A", grid="#E7C27A",
+    gridStyle="dashed", radius=16L, padding=22L,
+    palette=c("#E7C27A", "#7EB6FF", "#7DCEA0")),
+  ColumnStyleParams=ColumnStyleParams("amount", digits=2L, header="Amount"))
+```
+
+`Save` stores the derived theme with the table. `Open` restores it. Saving a theme by itself is `Save(room, "room.json")` when the object is a `ThemeParams`. That file is the theme record, not a table.
+
+`Update(table, theme="editorial")` switches the built-in design and leaves the admitted values in place. `values_digest` does not change.
 
 ## Customize the table
 
@@ -405,11 +482,11 @@ A scalar applies to every selected column. A named vector changes only the colum
 ```python
 formatted = te.Table(
     clinic,
-    Theme="ink",
+    theme="ink",
     title="After number formatting",
     subtitle="Grouping, a percent, and USD were requested explicitly.",
     caption="Formatted numbers",
-    ColumnStyle=te.ColumnStyle(
+    ColumnStyleParams=te.ColumnStyleParams(
         column=["visits", "rate", "revenue"],
         header=["Visits", "Kept rate", "Revenue"],
         grouping={"visits": True, "revenue": True},
@@ -422,11 +499,11 @@ formatted = te.Table(
 
 ```r
 formatted <- Table(
-  clinic, Theme="ink",
+  clinic, theme="ink",
   title="After number formatting",
   subtitle="Grouping, a percent, and USD were requested explicitly.",
   caption="Formatted numbers",
-  ColumnStyle=ColumnStyle(
+  ColumnStyleParams=ColumnStyleParams(
     column=c("visits", "rate", "revenue"),
     header=c("Visits", "Kept rate", "Revenue"),
     grouping=c(visits=TRUE, revenue=TRUE),
@@ -441,18 +518,18 @@ formatted <- Table(
 | --- | --- |
 | ![Laboratory headers](docs/images/showcase/headers-before.png) | ![Blue header band](docs/images/showcase/headers-after.png) |
 
-`HeaderStyle` sets fill, color, size, weight, and alignment. Omit `column` to style every header. `align` is `left`, `right`, or `center`.
+`HeaderStyleParams` sets fill, color, size, weight, and alignment. Omit `column` to style every header. `align` is `left`, `right`, or `center`.
 
 ```python
 colored = te.Update(
     te.Table(
         clinic.select(["region", "service", "visits"]),
-        Theme="laboratory",
+        theme="laboratory",
         title="Colored headers",
         caption="After header color",
-        ColumnStyle=te.ColumnStyle("visits", header="Visits", grouping=True, digits=0),
+        ColumnStyleParams=te.ColumnStyleParams("visits", header="Visits", grouping=True, digits=0),
     ),
-    HeaderStyle=te.HeaderStyle(color="#0B3A75", fill="#D7E8FF"),
+    HeaderStyleParams=te.HeaderStyleParams(color="#0B3A75", fill="#D7E8FF"),
 )
 ```
 
@@ -460,9 +537,9 @@ colored = te.Update(
 colored <- Update(
   Table(
     clinic[, list(region, service, visits)],
-    Theme="laboratory", title="Colored headers", caption="After header color",
-    ColumnStyle=ColumnStyle("visits", header="Visits", grouping=TRUE, digits=0L)),
-  HeaderStyle=HeaderStyle(color="#0B3A75", fill="#D7E8FF"))
+    theme="laboratory", title="Colored headers", caption="After header color",
+    ColumnStyleParams=ColumnStyleParams("visits", header="Visits", grouping=TRUE, digits=0L)),
+  HeaderStyleParams=HeaderStyleParams(color="#0B3A75", fill="#D7E8FF"))
 ```
 
 ### Cells and comparisons
@@ -477,27 +554,27 @@ The comparison is `gt`, `gte`, `lt`, `lte`, `eq`, `neq`, or `between`. A word su
 | --- | --- |
 | ![Three visit totals](docs/images/showcase/cells-before.png) | ![North visits filled and annotated](docs/images/showcase/cells-after.png) |
 
-`CellStyle` addresses a cell by a 1-based row and a column name.
+`CellStyleParams` addresses a cell by a 1-based row and a column name.
 
 ```python
 noted = te.Table(
     pl.DataFrame({"region": ["North", "South", "West"], "visits": [18420, 15110, 9080]}),
-    Theme="slate",
+    theme="slate",
     title="Visits, with one note",
     caption="After a cell note",
-    ColumnStyle=te.ColumnStyle("visits", header="Visits", grouping=True, digits=0),
-    CellStyle=te.CellStyle(row=1, column="visits", fill="#4992FF", note="Includes the urgent-care site."),
-    ConditionalStyle=te.ConditionalStyle("visits", "gt", 16000, fill="#FF6E76"),
+    ColumnStyleParams=te.ColumnStyleParams("visits", header="Visits", grouping=True, digits=0),
+    CellStyleParams=te.CellStyleParams(row=1, column="visits", fill="#4992FF", note="Includes the urgent-care site."),
+    ConditionalStyleParams=te.ConditionalStyleParams("visits", "gt", 16000, fill="#FF6E76"),
 )
 ```
 
 ```r
 noted <- Table(
   data.table::data.table(region=c("North", "South", "West"), visits=c(18420L, 15110L, 9080L)),
-  Theme="slate", title="Visits, with one note", caption="After a cell note",
-  ColumnStyle=ColumnStyle("visits", header="Visits", grouping=TRUE, digits=0L),
-  CellStyle=CellStyle(row=1L, column="visits", fill="#4992FF", note="Includes the urgent-care site."),
-  ConditionalStyle=ConditionalStyle("visits", "gt", 16000, fill="#FF6E76"))
+  theme="slate", title="Visits, with one note", caption="After a cell note",
+  ColumnStyleParams=ColumnStyleParams("visits", header="Visits", grouping=TRUE, digits=0L),
+  CellStyleParams=CellStyleParams(row=1L, column="visits", fill="#4992FF", note="Includes the urgent-care site."),
+  ConditionalStyleParams=ConditionalStyleParams("visits", "gt", 16000, fill="#FF6E76"))
 ```
 
 ### Density, width, and alignment
@@ -506,9 +583,9 @@ noted <- Table(
 | --- | --- |
 | ![Comfortable padding](docs/images/showcase/density-comfortable.png) | ![Compact padding](docs/images/showcase/density-compact.png) |
 
-`density` is `comfortable` or `compact`. Width is an integer from 48 to 1200. `ColumnStyle(align=)` and `ColumnStyle(width=)` apply per column. `fontSize` on a column or on `TextStyle` changes type. `TitleStyle` can set the title's text, size, weight, color, family, and background.
+`density` is `comfortable` or `compact`. Width is an integer from 48 to 1200. `ColumnStyleParams(align=)` and `ColumnStyleParams(width=)` apply per column. `fontSize` on a column or on `TextStyleParams` changes type. `TitleStyleParams` can set the title's text, size, weight, color, family, and background.
 
-Footnotes are one `FootnoteStyle`. A missing marker is numbered. A marker is not copied onto every note. `AnnotationStyle` prints the qualification under the subtitle. You can record a column on the note. The page shows the text, not a separate badge.
+Footnotes are one `FootnoteStyleParams`. A missing marker is numbered. A marker is not copied onto every note. `AnnotationStyleParams` prints the qualification under the subtitle. You can record a column on the note. The page shows the text, not a separate badge.
 
 ## A composed table
 
@@ -517,11 +594,11 @@ Level 3 and level 4 meet in the opening picture. Grouped headers, formats, a cut
 ```python
 flagship = te.Table(
     clinic,
-    Theme="nocturne",
+    theme="nocturne",
     title="Regional clinic activity",
     subtitle="Synthetic counts. Blank means not supplied. A kept rate above 18% uses the caller's cutoff.",
     caption="Composed table",
-    ColumnStyle=te.ColumnStyle(
+    ColumnStyleParams=te.ColumnStyleParams(
         column=["region", "service", "visits", "rate", "revenue"],
         header=["Region", "Service", "Visits", "Kept rate", "Revenue"],
         group={"region": "Where", "service": "Where", "visits": "Supplied results", "rate": "Supplied results", "revenue": "Supplied results"},
@@ -530,24 +607,24 @@ flagship = te.Table(
         percent={"rate": True},
         currency={"revenue": "USD"},
     ),
-    ConditionalStyle=te.ConditionalStyle("rate", "gt", 0.18, fill="#FF6E76"),
-    HeaderStyle=te.HeaderStyle(align="left"),
-    FootnoteStyle=te.FootnoteStyle(
+    ConditionalStyleParams=te.ConditionalStyleParams("rate", "gt", 0.18, fill="#FF6E76"),
+    HeaderStyleParams=te.HeaderStyleParams(align="left"),
+    FootnoteStyleParams=te.FootnoteStyleParams(
         ["Visits and revenue were supplied.", "The 18% mark is not a test."],
         marker=[None, "a"],
     ),
-    AnnotationStyle=te.AnnotationStyle("TableEngine did not rank regions or services."),
+    AnnotationStyleParams=te.AnnotationStyleParams("TableEngine did not rank regions or services."),
 )
 te.Render(flagship)
 ```
 
 ```r
 flagship <- Table(
-  clinic, Theme="nocturne",
+  clinic, theme="nocturne",
   title="Regional clinic activity",
   subtitle="Synthetic counts. Blank means not supplied. A kept rate above 18% uses the caller's cutoff.",
   caption="Composed table",
-  ColumnStyle=ColumnStyle(
+  ColumnStyleParams=ColumnStyleParams(
     column=c("region", "service", "visits", "rate", "revenue"),
     header=c("Region", "Service", "Visits", "Kept rate", "Revenue"),
     group=c(region="Where", service="Where", visits="Supplied results", rate="Supplied results", revenue="Supplied results"),
@@ -555,10 +632,10 @@ flagship <- Table(
     digits=c(visits=0L, rate=1L, revenue=2L),
     percent=c(rate=TRUE),
     currency=c(revenue="USD")),
-  ConditionalStyle=ConditionalStyle("rate", "gt", 0.18, fill="#FF6E76"),
-  HeaderStyle=HeaderStyle(align="left"),
-  FootnoteStyle=FootnoteStyle(c("Visits and revenue were supplied.", "The 18% mark is not a test."), marker=c(NA, "a")),
-  AnnotationStyle=AnnotationStyle("TableEngine did not rank regions or services."))
+  ConditionalStyleParams=ConditionalStyleParams("rate", "gt", 0.18, fill="#FF6E76"),
+  HeaderStyleParams=HeaderStyleParams(align="left"),
+  FootnoteStyleParams=FootnoteStyleParams(c("Visits and revenue were supplied.", "The 18% mark is not a test."), marker=c(NA, "a")),
+  AnnotationStyleParams=AnnotationStyleParams("TableEngine did not rank regions or services."))
 invisible(Render(flagship))
 ```
 
@@ -577,17 +654,17 @@ estimates = te.Table(
         "upper": [0.209, 0.649, 0.05],
         "n": [240, 240, 18],
     }),
-    Theme="journal",
+    theme="journal",
     title="Supplied endpoint estimates",
     subtitle="Each interval was supplied with its estimate. TableEngine did not compute it.",
     caption="Scientific results",
-    UncertaintyStyle=te.UncertaintyStyle("estimate", "lower", "upper", digits=3),
-    ColumnStyle=te.ColumnStyle(
+    UncertaintyStyleParams=te.UncertaintyStyleParams("estimate", "lower", "upper", digits=3),
+    ColumnStyleParams=te.ColumnStyleParams(
         column=["endpoint", "estimate", "lower", "upper", "n"],
         header=["Endpoint", "Estimate (interval)", "Lower", "Upper", "Rows"],
         digits={"n": 0},
     ),
-    AnnotationStyle=te.AnnotationStyle("The transfer estimate was not supplied. Its bounds remain visible."),
+    AnnotationStyleParams=te.AnnotationStyleParams("The transfer estimate was not supplied. Its bounds remain visible."),
 )
 ```
 
@@ -599,16 +676,16 @@ estimates <- Table(
     lower=c(0.161, 0.574, 0.02),
     upper=c(0.209, 0.649, 0.05),
     n=c(240L, 240L, 18L)),
-  Theme="journal",
+  theme="journal",
   title="Supplied endpoint estimates",
   subtitle="Each interval was supplied with its estimate. TableEngine did not compute it.",
   caption="Scientific results",
-  UncertaintyStyle=UncertaintyStyle("estimate", "lower", "upper", digits=3L),
-  ColumnStyle=ColumnStyle(
+  UncertaintyStyleParams=UncertaintyStyleParams("estimate", "lower", "upper", digits=3L),
+  ColumnStyleParams=ColumnStyleParams(
     column=c("endpoint", "estimate", "lower", "upper", "n"),
     header=c("Endpoint", "Estimate (interval)", "Lower", "Upper", "Rows"),
     digits=c(n=0L)),
-  AnnotationStyle=AnnotationStyle("The transfer estimate was not supplied. Its bounds remain visible."))
+  AnnotationStyleParams=AnnotationStyleParams("The transfer estimate was not supplied. Its bounds remain visible."))
 ```
 
 Suppression is an owner decision on a governed source. The zero stays a zero. The suppressed amount is not drawn as zero or as missing.
@@ -616,12 +693,12 @@ Suppression is an owner decision on a governed source. The zero stays a zero. Th
 ```python
 small = te.Table(
     pl.DataFrame({"id": ["north-1", "north-2"], "amount": [5, 0]}),
-    Theme="clinical",
+    theme="clinical",
     title="A supplied zero, and a suppressed amount",
     subtitle="The zero remains a value. The owner suppressed the second amount.",
     caption="Suppression",
     Authoring=te.Authoring("observations", "id", ["id"], ["Clinic owner"], ["Supplied counts."]),
-    ColumnStyle=te.ColumnStyle(column=["id", "amount"], header=["Clinic", "Visits"], digits={"amount": 0}),
+    ColumnStyleParams=te.ColumnStyleParams(column=["id", "amount"], header=["Clinic", "Visits"], digits={"amount": 0}),
 )
 source = te.annotate_source(
     te.authoring_document(small)["sources"][0],
@@ -636,12 +713,12 @@ te.Render(shown)
 ```r
 small <- Table(
   data.table::data.table(id=c("north-1", "north-2"), amount=c(5L, 0L)),
-  Theme="clinical",
+  theme="clinical",
   title="A supplied zero, and a suppressed amount",
   subtitle="The zero remains a value. The owner suppressed the second amount.",
   caption="Suppression",
   Authoring=Authoring("observations", "id", "id", "Clinic owner", "Supplied counts."),
-  ColumnStyle=ColumnStyle(column=c("id", "amount"), header=c("Clinic", "Visits"), digits=c(amount=0L)))
+  ColumnStyleParams=ColumnStyleParams(column=c("id", "amount"), header=c("Clinic", "Visits"), digits=c(amount=0L)))
 source <- annotate_source(
   authoring_document(small)$sources[[1]],
   suppressions=list(list(field="amount", row_id=cell("north-2"), reason="small cell")))
@@ -661,7 +738,7 @@ Authorized arithmetic is separate. `pivot_measure` requires an authority string 
 
 ```python
 kept = te.values_digest(flagship)
-restyled = te.Update(flagship, Theme="journal", density="compact")
+restyled = te.Update(flagship, theme="journal", density="compact")
 te.Save(restyled, "clinic-restyled.json")
 reopened = te.Open("clinic-restyled.json")
 te.Export(reopened, "clinic-restyled.html")
@@ -672,7 +749,7 @@ print(te.Inspect(reopened)["theme"])
 
 ```r
 kept <- values_digest(flagship)
-restyled <- Update(flagship, Theme="journal", density="compact")
+restyled <- Update(flagship, theme="journal", density="compact")
 Save(restyled, "clinic-restyled.json")
 reopened <- Open("clinic-restyled.json")
 Export(reopened, "clinic-restyled.html")
@@ -757,6 +834,23 @@ invisible(load_document("clinic-governed.json"))
 choices$goal
 ```
 
+`sectioned` groups the rows you already supplied. It does not calculate a total. The preview below is the document mode. It is not an HTML theme.
+
+```python
+sectioned = te.command(
+    governed,
+    expected_revision=governed["revision"],
+    operation_id="sections",
+    changes={"mode": "sectioned", "rows": ["period"]},
+)
+print(len(te.preview(sectioned)["sections"]))
+```
+
+```r
+sectioned <- command(governed, governed$revision, "sections", list(mode="sectioned", rows=list("period")))
+length(preview(sectioned)$sections)
+```
+
 `command` applies a layout change immediately. `propose_branch` narrows one detail branch. Undo and redo are `command(..., action="undo")` and `action="redo"`. A stale revision is refused. [Human and agent walkthrough](docs/COLLABORATION.md).
 
 `window_source` pages a large record source. It does not serve a remote pivot, tree, or suppression query. [Bounded records](BOUNDED.md).
@@ -772,7 +866,7 @@ Level 6 is the boundary.
 | A standalone themed page | `Table`, `Render`, `Export` | TableEngine |
 | A saved governed layout | `document`, `propose`, `save_document` | TableEngine |
 | An authorized sum, mean, or count | `pivot_measure`, `propose_pivot` | TableEngine, with the authority you pass |
-| The 32 visual themes | `Theme`, `theme_names`, `theme_tokens` | TableEngine, from the pinned PlotEngine catalog |
+| The 32 visual themes | `ThemeParams`, `theme_names`, `theme_tokens` | TableEngine, from the pinned PlotEngine catalog |
 | A chart of the same prepared rows | PlotEngine | PlotEngine. TableEngine does not draw the chart |
 | Filter, selection, collapse, resize, undo in a browser | `studio(document, adapter=..., save_path=...)` | ShinyCapabilities. You pass the adapter |
 | A report and an Office export | the ReportIntelligence consumer | ReportIntelligence. [Export contract](SUBTOTAL-EXPORT.md) |
@@ -799,7 +893,7 @@ names(style_options())
 names(studio_capabilities())
 ```
 
-Document modes are `records`, `grouped`, `pivot`, `hierarchy`, `property`, `comparison`, and `sectioned`. Typed constructors worth completing from the IDE: `ColumnStyle`, `HeaderPath`, `HeaderStyle`, `CellStyle`, `ConditionalStyle`, `FootnoteStyle`, `AnnotationStyle`, `UncertaintyStyle`, `HierarchyStyle`, `TitleStyle`, `TextStyle`, `Theme`, `header`, `filter_spec`, `branch`, `column_state`, `pivot_measure`, `window_spec`.
+Document modes are `records`, `grouped`, `pivot`, `hierarchy`, `property`, `comparison`, and `sectioned`. Typed constructors worth completing from the IDE: `ChromeParams`, `ColumnStyleParams`, `HeaderPathParams`, `HeaderStyleParams`, `CellStyleParams`, `ConditionalStyleParams`, `FootnoteStyleParams`, `AnnotationStyleParams`, `UncertaintyStyleParams`, `HierarchyStyleParams`, `TitleStyleParams`, `TextStyleParams`, `ThemeParams`, `header`, `filter_spec`, `branch`, `column_state`, `pivot_measure`, `window_spec`. `theme` is the catalog name. `ThemeParams` is the object.
 
 Where a catalog is still a schema rather than a picture, the notes are in [Discoverability](docs/DISCOVERABILITY.md).
 
@@ -829,18 +923,19 @@ Both refuse an existing output directory. Optional Studio capture is [docs/REPRO
 
 ## Public API index
 
-The argument name is the constructor. `ColumnStyle=` expects `ColumnStyle()`. Ordinary text and density stay ordinary arguments. In R, `?Table` opens the installed help. In Python, the same names have docstrings.
+The argument name is the constructor. `ColumnStyleParams=` expects `ColumnStyleParams()`. Ordinary text and density stay ordinary arguments. In R, `?Table` opens the installed help. In Python, the same names have docstrings.
 
 | You want | Call |
 | --- | --- |
 | A page | `Table`, `Render`, `Export` |
-| A theme name or a derived theme | `theme_names`, `theme_tokens`, `Theme` |
-| Title and body type | `TitleStyle`, `TextStyle` |
-| Columns, header bands, header levels | `ColumnStyle`, `HeaderPath`, `HeaderStyle` |
-| One cell, or a comparison | `CellStyle`, `ConditionalStyle` |
-| Notes | `FootnoteStyle`, or `footnotes=` for a plain list of strings |
-| A qualification under the subtitle | `AnnotationStyle` |
-| A supplied interval or a tree | `UncertaintyStyle`, `HierarchyStyle` |
+| A catalog theme, or a reusable theme | `theme`, `theme_names`, `theme_tokens`, `ThemeParams` |
+| Background, grid, radius, padding, palette | `ChromeParams` |
+| Title and body type | `TitleStyleParams`, `TextStyleParams` |
+| Columns, header bands, header levels | `ColumnStyleParams`, `HeaderPathParams`, `HeaderStyleParams` |
+| One cell, or a comparison | `CellStyleParams`, `ConditionalStyleParams` |
+| Notes | `FootnoteStyleParams`, or `footnotes=` for a plain list of strings |
+| A qualification under the subtitle | `AnnotationStyleParams` |
+| A supplied interval or a tree | `UncertaintyStyleParams`, `HierarchyStyleParams` |
 | Continue a table | `Update`, `Save`, `Open`, `Inspect`, `values_digest` |
 | A governed source | `dataset`, `document`, `Authoring`, `propose`, `commit_proposal` |
 | An authorized reduction | `pivot_measure`, `propose_pivot` |
@@ -849,13 +944,13 @@ The argument name is the constructor. `ColumnStyle=` expects `ColumnStyle()`. Or
 <details>
 <summary>How several styles combine</summary>
 
-One `ColumnStyle` call covers every column it names. A scalar applies to each of those columns. A named vector changes only the columns it names. A second `Update` merges by column, so an omitted column keeps its previous format.
+One `ColumnStyleParams` call covers every column it names. A scalar applies to each of those columns. A named vector changes only the columns it names. A second `Update` merges by column, so an omitted column keeps its previous format.
 
-`CellStyle` addresses the cells it names. `HeaderStyle` with no column styles every header. A list of those constructor objects is refused. Put the targets inside one call.
+`CellStyleParams` addresses the cells it names. `HeaderStyleParams` with no column styles every header. A list of those constructor objects is refused. Put the targets inside one call.
 
 `Update` replaces footnotes, the uncertainty specification, and the hierarchy column. It appends annotations. A style-only update keeps `values_digest`.
 
-`footnotes=` and `FootnoteStyle=` are mutually exclusive. `Theme=` accepts a name from `theme_names()` or a `Theme` object. `Theme(ColumnStyle=)` and `Theme(HeaderStyle=)` are the defaults. A property set on `Table` replaces that default. `None` or `NULL` clears it. `CellStyle` then replaces color and fill on the cells it names.
+`footnotes=` and `FootnoteStyleParams=` are mutually exclusive. `theme=` is a catalog name. `ThemeParams=` is a `ThemeParams` object. Supply either, or both when the name matches the object or its parent. `ThemeParams(ChromeParams=)`, `ThemeParams(ColumnStyleParams=)`, and `ThemeParams(HeaderStyleParams=)` are the defaults. A property set on `Table` replaces that default. `None` or `NULL` clears it. `CellStyleParams` then replaces color and fill on the cells it names.
 
 The full accepted values are on `?Table` and in the Python docstrings. The naming record is [API Design 2.0](docs/API-DESIGN-2.0.md).
 
@@ -866,7 +961,7 @@ The full accepted values are on `?Table` and in the Python docstrings. The namin
 | Question | Start |
 | --- | --- |
 | Which picture uses which call | [Coverage matrix](docs/COVERAGE.md) |
-| Why the constructors are not named Params | [API Design 2.0](docs/API-DESIGN-2.0.md) |
+| Why the constructors are named Params | [API Design 2.0](docs/API-DESIGN-2.0.md) |
 | What still blocks a 10 | [Product-Ready 10 notes](docs/PRODUCT-READY-10.md) |
 | PlotEngine review, without a score | [Independent review](docs/PLOTENGINE-REVIEW.md) |
 | What is awkward to discover | [Discoverability notes](docs/DISCOVERABILITY.md) |

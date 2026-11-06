@@ -45,8 +45,8 @@ rows <- 100000L
 frame <- bench_frame(rows)
 result <- if (identical(mode, "presentation")) {
   timed <- once(function() {
-    table <- Table(frame, title="Supplied counts", ColumnStyle=ColumnStyle("amount", header="Visits"))
-    updated <- Update(table, Theme="studio")
+    table <- Table(frame, title="Supplied counts", ColumnStyleParams=ColumnStyleParams("amount", header="Visits"))
+    updated <- Update(table, theme="studio")
     list(table=table, updated=updated)
   })
   stopifnot(

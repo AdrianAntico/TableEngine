@@ -19,7 +19,7 @@ def python_side(output):
     table = te.Table(
         __import__("polars").DataFrame({"model": ["ridge", "forest"], "n": [240, None]}),
         title="Model Performance",
-        ColumnStyle=te.ColumnStyle("n", digits=0, header="Rows"),
+        ColumnStyleParams=te.ColumnStyleParams("n", digits=0, header="Rows"),
         footnotes=["Supplied."],
     )
     te.Save(table, output / "archive.json")
@@ -41,7 +41,7 @@ def r_side(library, output, rscript):
             "dir.create(dest, recursive=TRUE)",
             "tokens <- stats::setNames(lapply(theme_names(), theme_tokens), theme_names())",
             "TableEngine:::.ti_replace_file(file.path(dest, 'tokens.json'), TableEngine:::.te_json(tokens))",
-            "table <- Table(data.table::data.table(model=c('ridge', 'forest'), n=c(240L, NA_integer_)), title='Model Performance', ColumnStyle=ColumnStyle('n', digits=0L, header='Rows'), footnotes='Supplied.')",
+            "table <- Table(data.table::data.table(model=c('ridge', 'forest'), n=c(240L, NA_integer_)), title='Model Performance', ColumnStyleParams=ColumnStyleParams('n', digits=0L, header='Rows'), footnotes='Supplied.')",
             "Save(table, file.path(dest, 'archive.json'))",
             "Export(table, file.path(dest, 'archive.html'))",
             "TableEngine:::.ti_replace_file(file.path(dest, 'digest.txt'), values_digest(table))",

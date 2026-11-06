@@ -14,9 +14,9 @@ stopifnot(
   startsWith(normalizePath(find.package("TableEngine"), winslash="/"), table_lib),
   !identical(PlotEngine::Update, TableEngine::Update),
   !identical(PlotEngine::Export, TableEngine::Export),
-  !identical(PlotEngine::Theme, TableEngine::Theme),
+  !identical(PlotEngine::Theme, TableEngine::ThemeParams),
   identical(formals(PlotEngine::Lines)$theme, "nocturne"),
-  identical(formals(TableEngine::Table)$theme, "nocturne")
+  is.null(formals(TableEngine::Table)$theme)
 )
 dir.create(output)
 frame <- data.table::data.table(model=c("ridge", "forest", "boosted"), rmse=c(0.184, 0.121, 0.098))
@@ -27,11 +27,11 @@ for (name in names) {
     TitleStyle=PlotEngine::TitleStyle(text="Model performance")
   )
   table <- TableEngine::Table(
-    frame, Theme=name, title="Model performance",
+    frame, theme=name, title="Model performance",
     subtitle="Supplied scores. Lower error is not a declared preference.",
-    ColumnStyle=TableEngine::ColumnStyle("rmse", digits=3L, header="RMSE")
+    ColumnStyleParams=TableEngine::ColumnStyleParams("rmse", digits=3L, header="RMSE")
   )
-  stopifnot(identical(TableEngine::values_digest(table), TableEngine::values_digest(TableEngine::Update(table, Theme="studio"))))
+  stopifnot(identical(TableEngine::values_digest(table), TableEngine::values_digest(TableEngine::Update(table, theme="studio"))))
   PlotEngine::Export(chart, file.path(output, paste0("plot-", name, ".html")))
   TableEngine::Export(table, file.path(output, paste0("table-", name, ".html")))
 }
