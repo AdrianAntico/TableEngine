@@ -42,44 +42,44 @@
     {
       "rows": 12,
       "cols": 3,
-      "construct_s": 0.1538,
-      "render_s": 0.0051,
+      "construct_s": 0.158,
+      "render_s": 0.2348,
       "html_bytes": 1922829
     },
     {
       "rows": 100,
       "cols": 10,
-      "construct_s": 0.002,
-      "render_s": 0.0047,
+      "construct_s": 0.0022,
+      "render_s": 0.005,
       "html_bytes": 1934471
     },
     {
       "rows": 1000,
       "cols": 20,
-      "construct_s": 0.0163,
-      "render_s": 0.0606,
+      "construct_s": 0.0184,
+      "render_s": 0.0605,
       "html_bytes": 2165588
     },
     {
       "rows": 20000,
       "cols": 8,
-      "construct_s": 0.1227,
-      "render_s": 0.4592,
+      "construct_s": 0.123,
+      "render_s": 0.4686,
       "html_bytes": 4337112
     },
     {
       "rows": 50000,
       "cols": 6,
-      "construct_s": 0.2368,
-      "render_s": 0.8644,
+      "construct_s": 0.2391,
+      "render_s": 0.8818,
       "html_bytes": 6651038
     }
   ],
   "rows_100000": {
     "rows": 100000,
     "cols": 4,
-    "construct_s": 0.3365,
-    "render_s": 1.129,
+    "construct_s": 0.3434,
+    "render_s": 1.178,
     "html_bytes": 8344969
   },
   "historical_native_render_median_s": {
@@ -110,7 +110,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "studio",
-      "ready_s": 0.32
+      "ready_s": 0.267
     },
     {
       "name": "wide-studio",
@@ -137,7 +137,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "nocturne",
-      "ready_s": 0.228
+      "ready_s": 0.214
     },
     {
       "name": "wide-nocturne",
@@ -164,7 +164,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "editorial",
-      "ready_s": 0.2
+      "ready_s": 0.211
     },
     {
       "name": "wide-editorial",
@@ -191,7 +191,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "aurora",
-      "ready_s": 0.193
+      "ready_s": 0.186
     },
     {
       "name": "wide-aurora",
@@ -218,7 +218,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "copper",
-      "ready_s": 0.191
+      "ready_s": 0.185
     },
     {
       "name": "wide-copper",
@@ -245,7 +245,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "ink",
-      "ready_s": 0.201
+      "ready_s": 0.199
     },
     {
       "name": "wide-ink",
@@ -272,7 +272,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "laboratory",
-      "ready_s": 0.193
+      "ready_s": 0.203
     },
     {
       "name": "wide-laboratory",
@@ -299,7 +299,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "fieldnotes",
-      "ready_s": 0.186
+      "ready_s": 0.205
     },
     {
       "name": "wide-fieldnotes",
@@ -326,7 +326,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "blueprint",
-      "ready_s": 0.21
+      "ready_s": 0.2
     },
     {
       "name": "wide-blueprint",
@@ -353,7 +353,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "observatory",
-      "ready_s": 0.182
+      "ready_s": 0.181
     },
     {
       "name": "wide-observatory",
@@ -380,7 +380,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "clinical",
-      "ready_s": 0.172
+      "ready_s": 0.193
     },
     {
       "name": "wide-clinical",
@@ -407,7 +407,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "journal",
-      "ready_s": 0.188
+      "ready_s": 0.192
     },
     {
       "name": "wide-journal",
@@ -434,7 +434,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "gazette",
-      "ready_s": 0.179
+      "ready_s": 0.185
     },
     {
       "name": "wide-gazette",
@@ -461,7 +461,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "folio",
-      "ready_s": 0.177
+      "ready_s": 0.199
     },
     {
       "name": "wide-folio",
@@ -488,7 +488,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "atlas",
-      "ready_s": 0.182
+      "ready_s": 0.185
     },
     {
       "name": "wide-atlas",
@@ -515,7 +515,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "letterpress",
-      "ready_s": 0.181
+      "ready_s": 0.19
     },
     {
       "name": "wide-letterpress",
@@ -542,7 +542,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "contrast-light",
-      "ready_s": 0.178
+      "ready_s": 0.186
     },
     {
       "name": "wide-contrast-light",
@@ -569,7 +569,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "contrast-dark",
-      "ready_s": 0.189
+      "ready_s": 0.193
     },
     {
       "name": "wide-contrast-dark",
@@ -596,7 +596,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "signal",
-      "ready_s": 0.181
+      "ready_s": 0.187
     },
     {
       "name": "wide-signal",
@@ -623,7 +623,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "vellum",
-      "ready_s": 0.177
+      "ready_s": 0.19
     },
     {
       "name": "wide-vellum",
@@ -650,7 +650,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "swiss",
-      "ready_s": 0.189
+      "ready_s": 0.191
     },
     {
       "name": "wide-swiss",
@@ -677,7 +677,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "graphite",
-      "ready_s": 0.19
+      "ready_s": 0.203
     },
     {
       "name": "wide-graphite",
@@ -704,7 +704,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "silence",
-      "ready_s": 0.199
+      "ready_s": 0.195
     },
     {
       "name": "wide-silence",
@@ -731,7 +731,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "porcelain",
-      "ready_s": 0.177
+      "ready_s": 0.191
     },
     {
       "name": "wide-porcelain",
@@ -758,7 +758,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "linen",
-      "ready_s": 0.177
+      "ready_s": 0.194
     },
     {
       "name": "wide-linen",
@@ -785,7 +785,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "arctic",
-      "ready_s": 0.186
+      "ready_s": 0.196
     },
     {
       "name": "wide-arctic",
@@ -812,7 +812,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "slate",
-      "ready_s": 0.177
+      "ready_s": 0.182
     },
     {
       "name": "wide-slate",
@@ -839,7 +839,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "velvet",
-      "ready_s": 0.185
+      "ready_s": 0.194
     },
     {
       "name": "wide-velvet",
@@ -866,7 +866,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "ember",
-      "ready_s": 0.176
+      "ready_s": 0.22
     },
     {
       "name": "wide-ember",
@@ -893,7 +893,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "circuit",
-      "ready_s": 0.185
+      "ready_s": 0.211
     },
     {
       "name": "wide-circuit",
@@ -920,7 +920,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "bauhaus",
-      "ready_s": 0.179
+      "ready_s": 0.188
     },
     {
       "name": "wide-bauhaus",
@@ -947,7 +947,7 @@
       "copy": true,
       "renderer": "ag-grid-community",
       "theme": "orchid",
-      "ready_s": 0.196
+      "ready_s": 0.19
     },
     {
       "name": "wide-orchid",
@@ -1020,6 +1020,18 @@
       "missing": 1
     },
     {
+      "name": "incremental-update",
+      "ok": true,
+      "texts": [
+        "North",
+        "11",
+        "South",
+        "20"
+      ],
+      "selected": "r2",
+      "selected_after": "r2"
+    },
+    {
       "name": "virtualized-50000",
       "ok": true,
       "layout": "normal",
@@ -1035,8 +1047,8 @@
     {
       "name": "engine-1000-ready",
       "ok": true,
-      "ready_s": 0.184,
-      "direct_grid_ms": 47.4
+      "ready_s": 0.197,
+      "direct_grid_ms": 51.0
     }
   ],
   "failed": [],

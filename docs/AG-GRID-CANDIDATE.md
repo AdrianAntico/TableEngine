@@ -23,7 +23,7 @@ Ordinary `Table(data)` renders through AG Grid. There is no renderer flag. `Rend
 
 ## Defaults that were exercised in Edge
 
-`checks/ag-grid-acceptance.py` drove headless Edge. The ledger is `docs/AG-GRID-LEDGER.json`. The last run recorded 79 checks and 0 failures.
+`checks/ag-grid-acceptance.py` drove headless Edge. The ledger is `docs/AG-GRID-LEDGER.json`. The last run recorded 80 checks and 0 failures. One of those checks selects a row, applies `TableEngineGrid.update` with a new visit, and confirms the new text and the same selected row.
 
 For a four-row table with only the data, and again with only a theme name, the page was `autoHeight`, had 4 DOM rows, stayed under 520 pixels, and exposed search, the Columns button, and Copy. That held for all 32 themes. A 25-column table pinned the first column, kept 4 DOM rows, and scrolled horizontally (`scrollLeft` moved, and the wide-note capture reached the 720-pixel qualification by keyboard). A 50,000-row table used layout `normal`, reported 50,000 rows, and painted 27 DOM rows at a 560-pixel viewport. A supplied parent/child hierarchy started expanded, then collapsed from 4 DOM rows to 1, and the card shrank to the remaining row. The integer `9007199254740993` was in the payload and was the painted cell text. One missing cell was painted as missing.
 
@@ -43,14 +43,14 @@ These times are one Python `Table` plus `Render` on this machine. They include i
 
 | Rows x columns | Construct | Render | HTML bytes |
 | --- | ---: | ---: | ---: |
-| 12 x 3 | 0.1538 s | 0.0051 s | 1,922,829 |
-| 100 x 10 | 0.0020 s | 0.0047 s | 1,934,471 |
-| 1,000 x 20 | 0.0163 s | 0.0606 s | 2,165,588 |
-| 20,000 x 8 | 0.1227 s | 0.4592 s | 4,337,112 |
-| 50,000 x 6 | 0.2368 s | 0.8644 s | 6,651,038 |
-| 100,000 x 4 | 0.3365 s | 1.1290 s | 8,344,969 |
+| 12 x 3 | 0.1580 s | 0.2348 s | 1,922,829 |
+| 100 x 10 | 0.0022 s | 0.0050 s | 1,934,471 |
+| 1,000 x 20 | 0.0184 s | 0.0605 s | 2,165,588 |
+| 20,000 x 8 | 0.1230 s | 0.4686 s | 4,337,112 |
+| 50,000 x 6 | 0.2391 s | 0.8818 s | 6,651,038 |
+| 100,000 x 4 | 0.3434 s | 1.1780 s | 8,344,969 |
 
-The 100,000-row page was not opened in the browser. A 1,000-row TableEngine page reached `[data-te-ready="1"]` in 0.184 s, which includes navigation and parsing the library. A direct `createGrid` of the same row count, measured inside the page, was 47.4 ms. Those two clocks are not the same interval.
+The 100,000-row page was not opened in the browser. These are single samples from the same run as `docs/AG-GRID-LEDGER.json`. The 12-row render sample includes the first inlined library read and is slower than the later samples. A 1,000-row TableEngine page reached `[data-te-ready="1"]` in 0.197 s, which includes navigation and parsing the library. A direct `createGrid` of the same row count, measured inside the page, was 51.0 ms. Those two clocks are not the same interval.
 
 Earlier native HTML render medians, from before this renderer, were 0.04697 s at 2,000 rows, 0.3343 s at 20,000, and 0.8102 s at 50,000, with every row in the DOM. They are kept in the ledger as history.
 

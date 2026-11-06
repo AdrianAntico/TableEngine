@@ -4,8 +4,9 @@ Run from the repository root with the package importable:
 
     python checks/ag-grid-acceptance.py
 
-Playwright drives Edge. Screenshots land in docs/images/ag-grid/ and replace
-docs/images/themes/standard/<theme>.png with the ordinary default table.
+Playwright drives Edge. Screenshots land in docs/images/ag-grid/.
+The clinic cards under docs/images/themes/standard/ are produced by
+checks/capture-theme-readme.py, not by this script.
 """
 from __future__ import annotations
 
@@ -289,6 +290,27 @@ def main():
             record("exact-integer-painted", shown == "9007199254740993", shown=shown)
             missing = page.locator("[data-missing='true']").count()
             record("missing-painted", missing == 1, missing=missing)
+
+            base = te.Table(pl.DataFrame({"region": ["North", "South"], "visits": [10, 20]}), theme="studio")
+            revised = te.Update(base, data=pl.DataFrame({"region": ["North", "South"], "visits": [11, 20]}))
+            open_table("update-base", base)
+            page.locator(".ag-row").nth(1).click()
+            selected = page.evaluate("() => document.querySelector('.ag-row-selected')?.getAttribute('row-id')")
+            marker = 'id="te-grid-payload">'
+            revised_html = te.Render(revised)
+            start = revised_html.index(marker) + len(marker)
+            payload = json.loads(revised_html[start:revised_html.index("</script>", start)])
+            page.evaluate("(payload) => window.TableEngineGrid.update('te-grid', payload)", payload)
+            page.wait_for_timeout(200)
+            texts = page.locator(".ag-cell").all_inner_texts()
+            selected_after = page.evaluate("() => document.querySelector('.ag-row-selected')?.getAttribute('row-id')")
+            record(
+                "incremental-update",
+                "11" in texts and selected is not None and selected == selected_after,
+                texts=texts,
+                selected=selected,
+                selected_after=selected_after,
+            )
 
             open_table("large", te.Table(pl.DataFrame({"region": ["North"] * 50000, "n": list(range(50000))})))
             large = metrics()
