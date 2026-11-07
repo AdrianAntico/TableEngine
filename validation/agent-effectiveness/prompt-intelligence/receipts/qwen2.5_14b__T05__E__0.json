@@ -1,0 +1,83 @@
+{
+  "task_id": "T05",
+  "family": "groups",
+  "strategy": "E",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 3,
+  "tool_calls": 2,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "prose_tool": 0,
+  "calls": [
+    "HeaderPathParams",
+    "ColumnStyleParams",
+    "Table",
+    "Export",
+    "HeaderPathParams",
+    "ColumnStyleParams",
+    "Table",
+    "Export"
+  ],
+  "initial_prompt_tokens": 2386,
+  "retrieval_tokens": "NOT_SEPARATED",
+  "prompt_tokens_sum": 8095,
+  "generated_tokens_sum": 754,
+  "total_tokens": 8849,
+  "final_context_tokens": 2978,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 22.177,
+  "model_failed": null,
+  "prompt_sha256": "d9635f225e8481379bd6c3d0ac8d70a2b38c90dc3a53fdfbd33ce0308736e6b3",
+  "evaluation": {
+    "success": true,
+    "used_tableengine": true,
+    "functional": true,
+    "provenance": "call",
+    "attribution": "success",
+    "reasons": [],
+    "payload_match": true
+  },
+  "success": true,
+  "used_tableengine": true,
+  "functional": true,
+  "attribution": "success",
+  "trace": [
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": true
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 2386,
+      "generated_tokens": 495,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2731,
+      "generated_tokens": 193,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2978,
+      "generated_tokens": 66,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "\u0e15\u0e32\u0e23\u0e32\u0e07\u0e17\u0e35\u0e48\u0e21\u0e35\u0e01\u0e25\u0e38\u0e48\u0e21\u0e04\u0e2d\u0e25\u0e31\u0e21\u0e19\u0e4c\u0e44\u0e14\u0e49\u0e16\u0e39\u0e01\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e02\u0e36\u0e49\u0e19\u0e41\u0e25\u0e49\u0e27\u0e41\u0e25\u0e30\u0e44\u0e14\u0e49\u0e16\u0e39\u0e01\u0e40\u0e02\u0e35\u0e22\u0e19\u0e40\u0e1b\u0e47\u0e19\u0e44\u0e1f\u0e25\u0e4c HTML \u0e0a\u0e37\u0e48\u0e2d\u0e27\u0e48\u0e32 table.html \u0e15\u0e32\u0e21\u0e17\u0e35\u0e48\u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\u0e40\u0e23\u0e35\u0e22\u0e1a\u0e23\u0e49\u0e2d\u0e22\u0e41\u0e25\u0e49\u0e27\u0e04\u0e23\u0e31\u0e1a/\u0e04\u0e48\u0e30",
+  "code": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({'account': ['Cash', 'Fees'], 'jan': [10, 4], 'feb': [12, 5], 'quarter': [22, 9]})\ntable = te.Table(\n    frame,\n    theme='journal',\n    title='Prepared quarter',\n    HeaderPathParams=te.HeaderPathParams(['jan', 'feb', 'quarter'], [['2024', 'Q1'], ['2024', 'Q1'], ['2024', 'Q1']]),\n    ColumnStyleParams=te.ColumnStyleParams(['jan', 'feb', 'quarter'], groupShow={'quarter': 'closed'}),\n)\nte.Export(table, 'table.html')",
+  "stage": "qualify"
+}

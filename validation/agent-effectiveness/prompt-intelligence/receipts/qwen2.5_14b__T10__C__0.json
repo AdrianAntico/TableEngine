@@ -1,0 +1,118 @@
+{
+  "task_id": "T10",
+  "family": "refusal",
+  "strategy": "C",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 5,
+  "tool_calls": 7,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "prose_tool": 0,
+  "calls": [
+    "Table",
+    "Update",
+    "Table",
+    "Update",
+    "Table",
+    "Update"
+  ],
+  "initial_prompt_tokens": 480,
+  "retrieval_tokens": 1412,
+  "prompt_tokens_sum": 10132,
+  "generated_tokens_sum": 880,
+  "total_tokens": 11012,
+  "final_context_tokens": 2728,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 24.373,
+  "model_failed": null,
+  "prompt_sha256": "fadf213295a01043ac5f28398e8f0a544d04043e41aa2e8ca220924dbe03a5e1",
+  "evaluation": {
+    "success": false,
+    "used_tableengine": true,
+    "functional": false,
+    "provenance": "none",
+    "attribution": "refusal_missed",
+    "reasons": [
+      "expected FORMAT_CONFLICT"
+    ],
+    "payload_match": false
+  },
+  "success": false,
+  "used_tableengine": true,
+  "functional": false,
+  "attribution": "refusal_missed",
+  "trace": [
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": true
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 480,
+      "generated_tokens": 348,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2123,
+      "generated_tokens": 141,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2308,
+      "generated_tokens": 157,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2493,
+      "generated_tokens": 190,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2728,
+      "generated_tokens": 44,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "The task has been completed without any refusal from TableEngine. No `result.json` was written because there was no refusal. The task did not ask to write `table.html`, so no further action is needed.",
+  "code": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({'account': ['Cash'], 'amount': [12.5]})\ntable = te.Table(frame)\ntry:\n    table = te.Update(table, ColumnStyleParams=['amount'], percent=True, currency='USD')\nexcept Exception as e:\n    with open('result.json', 'w') as f:\n        f.write('{{\"refused\": true, \"code\": \"{e.__class__.__module__}.{e.__class__.__name__}\"}}')\n    exit()\n\n# If the code reaches here, TableEngine did not refuse, so we do not need to write result.json.\n# The task does not ask us to write table.html, so we do not need to call Render or Export.\n",
+  "stage": "pilot"
+}

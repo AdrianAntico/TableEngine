@@ -1,0 +1,226 @@
+Use TableEngine. Follow this task-specific execution sheet, and use the MCP tools for discovery, execution, and verification.
+Call discover_capabilities when a constructor is unclear. Call get_parameters before using an unfamiliar constructor. validate_table before render_table. render_table writes the file. The workspace directory is <workspace>. Use the filename named in the task.
+If a tool returns a package refusal, that refusal is the result. Do not invent a value the package refused.
+
+Use TableEngine. Do not use another table library and do not hand-write the HTML.
+An omitted argument inherits. None in Python, or NULL in R, resets that one property.
+Table() does not sum, pivot, or estimate. A refusal is the result when the package cannot do the thing.
+
+### `Table`
+
+```text
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, Authoring=None)
+```
+
+- `data`: required
+- `theme`: optional; default None
+- `ThemeParams`: optional; default None
+- `title`: optional; default None
+- `subtitle`: optional; default None
+- `caption`: optional; default None
+- `density`: optional; default 'comfortable'
+- `footnotes`: optional; default None
+- `ChromeParams`: optional; omitted inherits; None resets that property
+- `TitleStyleParams`: optional; omitted inherits; None resets that property
+- `TextStyleParams`: optional; omitted inherits; None resets that property
+- `ColumnStyleParams`: optional; omitted inherits; None resets that property
+- `HeaderPathParams`: optional; omitted inherits; None resets that property
+- `HeaderStyleParams`: optional; omitted inherits; None resets that property
+- `CellStyleParams`: optional; omitted inherits; None resets that property
+- `ConditionalStyleParams`: optional; omitted inherits; None resets that property
+- `FootnoteStyleParams`: optional; omitted inherits; None resets that property
+- `AnnotationStyleParams`: optional; omitted inherits; None resets that property
+- `UncertaintyStyleParams`: optional; omitted inherits; None resets that property
+- `HierarchyStyleParams`: optional; omitted inherits; None resets that property
+- `InteractionParams`: optional; omitted inherits; None resets that property
+- `Authoring`: optional; default None
+
+Admit a Polars frame or column dict.
+
+``theme`` is a name from ``theme_names()``. The default is nocturne.
+``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
+when ``theme`` is that object's name or its ``extends`` parent.
+Structured arguments use the same name as their constructor:
+``ColumnStyleParams=ColumnStyleParams(...)``. Omitted arguments inherit.
+``None`` resets that property to the theme or built-in default.
+``ChromeParams`` paints the background,
+surface, palette, grid, radius, and padding. ``density`` is
+``comfortable`` or ``compact``. ``footnotes`` is a list of strings and
+is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
+``TitleStyleParams(text=)`` must agree when both are supplied.
+``Authoring`` stores a governed document. It does not choose an aggregate.
+
+### `InteractionParams`
+
+```text
+(sorting=<omitted>, filtering=<omitted>, search=<omitted>, selection=<omitted>, resizing=<omitted>, reordering=<omitted>, pinning=<omitted>, columnVisibility=<omitted>, pagination=<omitted>, pageSize=<omitted>, keyboard=<omitted>, wrapping=<omitted>, copy=<omitted>, editable=<omitted>, export=<omitted>, visibleRows=<omitted>)
+```
+
+- `sorting`: optional; omitted inherits; None resets that property
+- `filtering`: optional; omitted inherits; None resets that property
+- `search`: optional; omitted inherits; None resets that property
+- `selection`: optional; omitted inherits; None resets that property
+- `resizing`: optional; omitted inherits; None resets that property
+- `reordering`: optional; omitted inherits; None resets that property
+- `pinning`: optional; omitted inherits; None resets that property
+- `columnVisibility`: optional; omitted inherits; None resets that property
+- `pagination`: optional; omitted inherits; None resets that property
+- `pageSize`: optional; omitted inherits; None resets that property
+- `keyboard`: optional; omitted inherits; None resets that property
+- `wrapping`: optional; omitted inherits; None resets that property
+- `copy`: optional; omitted inherits; None resets that property
+- `editable`: optional; omitted inherits; None resets that property
+- `export`: optional; omitted inherits; None resets that property
+- `visibleRows`: optional; omitted inherits; None resets that property
+
+Override one interaction default. Omitted arguments keep the default.
+
+Defaults already sort, filter, search, select one row, resize, reorder,
+pin, show or hide columns, copy, and export CSV. ``pagination`` is off.
+``visibleRows`` is ``auto``, ``10``, ``25``, ``50``, or ``100``. It sizes
+the scrolling window and does not drop rows. ``pageSize`` is the
+pagination window, used only when pagination is on, and is an integer from
+5 to 500. ``editable`` is off and never writes admitted values back.
+``selection`` is ``False``, ``True``, ``"single"``, ``"multiple"``, or
+``"none"``. ``None`` resets that one switch to the default.
+
+### `Inspect`
+
+```text
+(table)
+```
+
+- `table`: required
+
+Row count, column names, theme, and whether a title and footnotes are present.
+
+``theme`` is the table's own theme name. ``extends`` is the catalog parent
+when the theme is derived.
+
+### `Export`
+
+```text
+(table, path, format='html')
+```
+
+- `table`: required
+- `path`: required
+- `format`: optional; default 'html'
+
+Write the rendered HTML or a CSV of the admitted cells.
+
+### `table.construct` — Ordinary table
+
+Status: `implemented`.
+
+Table() admits a caller-prepared frame and renders it. It does not aggregate, pivot, or estimate.
+
+Python: `Table`, `Inspect`, `Render`
+R: `Table`, `Inspect`, `Render`
+Constructors: none.
+Required: `data`
+Config: `theme`, `title`, `subtitle`, `caption`, `density`
+Unsupported: automatic aggregation; infer a pivot; estimate an interval
+Output: A Table object. Inspect returns counts, names, and theme without cell values.
+Documentation: `skills/tableengine/references/getting-started.md`
+Installed examples: `01_first_table`
+
+```python
+import polars as pl
+import tableengine as te
+
+frame = pl.DataFrame({"account": ["Cash", "Fees"], "amount": [12.5, None]})
+table = te.Table(frame)
+te.Inspect(table)
+```
+
+```r
+library(TableEngine)
+library(data.table)
+
+frame <- data.table(account = c("Cash", "Fees"), amount = c(12.5, NA))
+table <- Table(frame)
+Inspect(table)
+```
+
+
+### `table.theme` — Named theme
+
+Status: `implemented`.
+
+theme= selects one of the 32 catalog names. The default is nocturne. light and dark are not table themes.
+
+Python: `Table`, `theme_names`, `theme_tokens`, `Update`
+R: `Table`, `theme_names`, `theme_tokens`, `Update`
+Constructors: none.
+Required: `data`
+Config: `theme`
+Unsupported: light; dark; a theme name that is not in theme_names()
+Output: Inspect(theme) is the selected catalog name.
+Documentation: `skills/tableengine/references/themes.md`
+Installed examples: `12_theme`
+Limitations: style_table() theme is light or dark. That is the governed document record, not a Table() theme name.
+
+```python
+import polars as pl
+import tableengine as te
+
+frame = pl.DataFrame({"account": ["Cash"], "amount": [12.5]})
+table = te.Table(frame, theme="journal")
+te.Inspect(table)["theme"]
+```
+
+```r
+library(TableEngine)
+library(data.table)
+
+frame <- data.table(account = "Cash", amount = 12.5)
+table <- Table(frame, theme = "journal")
+Inspect(table)$theme
+```
+
+
+### `table.selection` — Selection
+
+Status: `implemented`.
+
+The default selection is a single row. multiple and none are explicit. The browser selection is not returned to Export().
+
+Python: `InteractionParams`, `Table`
+R: `InteractionParams`, `Table`
+Constructors: `InteractionParams`
+Required: none.
+Config: `selection`
+Unsupported: Export() of only the browser selection
+Output: The interaction selection mode is stored on the table.
+Documentation: `skills/tableengine/references/interaction.md`
+Installed examples: `03_search`
+Limitations: A selected-row file has to be filtered by the caller, or exported from the browser menu.
+
+```python
+import polars as pl
+import tableengine as te
+
+frame = pl.DataFrame({"account": ["Cash", "Fees"], "amount": [12.5, 4.0]})
+table = te.Table(frame, InteractionParams=te.InteractionParams(selection="multiple"))
+te.Inspect(table)
+```
+
+```r
+library(TableEngine)
+library(data.table)
+
+frame <- data.table(account = c("Cash", "Fees"), amount = c(12.5, 4))
+table <- Table(frame, InteractionParams = InteractionParams(selection = "multiple"))
+Inspect(table)
+```
+
+
+## Task
+
+Build a table of this prepared data. Do not add or drop rows.
+account: North, South
+amount: 18.5, missing
+Use theme journal and title Branch ledger. Let a person select more than one row.
+Sorting and search stay available. Write table.html in the workspace.
+The missing amount stays missing. Do not replace it with zero.

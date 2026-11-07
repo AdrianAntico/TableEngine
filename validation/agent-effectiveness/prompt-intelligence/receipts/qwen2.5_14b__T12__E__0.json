@@ -1,0 +1,66 @@
+{
+  "task_id": "T12",
+  "family": "refusal",
+  "strategy": "E",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 2,
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 1,
+  "prose_tool": 0,
+  "calls": [
+    "Table"
+  ],
+  "initial_prompt_tokens": 1736,
+  "retrieval_tokens": 423,
+  "prompt_tokens_sum": 4202,
+  "generated_tokens_sum": 569,
+  "total_tokens": 4771,
+  "final_context_tokens": 2466,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 13.948,
+  "model_failed": null,
+  "prompt_sha256": "fe4d352659e69ef4d24cc8788ef14b1828b06d97c7a8a01337aaccacdb88f337",
+  "evaluation": {
+    "success": true,
+    "used_tableengine": true,
+    "functional": true,
+    "provenance": "call",
+    "attribution": "success",
+    "reasons": [],
+    "payload_match": false
+  },
+  "success": true,
+  "used_tableengine": true,
+  "functional": true,
+  "attribution": "success",
+  "trace": [
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 1736,
+      "generated_tokens": 307,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2466,
+      "generated_tokens": 262,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "\u0e04\u0e13\u0e30\u0e01\u0e23\u0e23\u0e21\u0e01\u0e32\u0e23\u0e17\u0e33\u0e07\u0e32\u0e19\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13\u0e44\u0e14\u0e49\u0e23\u0e31\u0e1a\u0e02\u0e49\u0e2d\u0e1c\u0e34\u0e14\u0e1e\u0e25\u0e32\u0e14\u0e08\u0e32\u0e01 TableEngine \u0e0b\u0e36\u0e48\u0e07\u0e23\u0e30\u0e1a\u0e38\u0e27\u0e48\u0e32\u0e18\u0e35\u0e21 light \u0e44\u0e21\u0e48\u0e44\u0e14\u0e49\u0e23\u0e31\u0e1a\u0e01\u0e32\u0e23\u0e22\u0e2d\u0e21\u0e23\u0e31\u0e1a\u0e43\u0e19\u0e23\u0e32\u0e22\u0e01\u0e32\u0e23\u0e18\u0e35\u0e21\u0e17\u0e35\u0e48\u0e01\u0e33\u0e2b\u0e19\u0e14\u0e44\u0e27\u0e49\n\n\u0e02\u0e31\u0e49\u0e19\u0e15\u0e2d\u0e19\u0e01\u0e32\u0e23\u0e41\u0e01\u0e49\u0e44\u0e02:\n1. \u0e15\u0e23\u0e27\u0e08\u0e2a\u0e2d\u0e1a\u0e23\u0e32\u0e22\u0e01\u0e32\u0e23\u0e18\u0e35\u0e21\u0e17\u0e35\u0e48 TableEngine \u0e23\u0e2d\u0e07\u0e23\u0e31\u0e1a\u0e42\u0e14\u0e22\u0e43\u0e0a\u0e49 `theme_names()`\n2. \u0e40\u0e25\u0e37\u0e2d\u0e01\u0e18\u0e35\u0e21\u0e17\u0e35\u0e48\u0e40\u0e2b\u0e21\u0e32\u0e30\u0e2a\u0e21\u0e08\u0e32\u0e01\u0e23\u0e32\u0e22\u0e01\u0e32\u0e23\u0e17\u0e35\u0e48\u0e44\u0e14\u0e49\u0e23\u0e31\u0e1a\n3. \u0e2a\u0e23\u0e49\u0e32\u0e07\u0e15\u0e32\u0e23\u0e32\u0e07\u0e43\u0e2b\u0e21\u0e48\u0e42\u0e14\u0e22\u0e43\u0e0a\u0e49\u0e18\u0e35\u0e21\u0e17\u0e35\u0e48\u0e40\u0e25\u0e37\u0e2d\u0e01\n\n\u0e40\u0e19\u0e37\u0e48\u0e2d\u0e07\u0e08\u0e32\u0e01\u0e18\u0e35\u0e21 light \u0e44\u0e21\u0e48\u0e44\u0e14\u0e49\u0e23\u0e31\u0e1a\u0e01\u0e32\u0e23\u0e22\u0e2d\u0e21\u0e23\u0e31\u0e1a \u0e08\u0e36\u0e07\u0e08\u0e33\u0e40\u0e1b\u0e47\u0e19\u0e15\u0e49\u0e2d\u0e07\u0e43\u0e0a\u0e49\u0e18\u0e35\u0e21\u0e2d\u0e37\u0e48\u0e19\u0e17\u0e35\u0e48 TableEngine \u0e23\u0e2d\u0e07\u0e23\u0e31\u0e1a \u0e40\u0e0a\u0e48\u0e19 nocturne\n\n\u0e40\u0e23\u0e34\u0e48\u0e21\u0e01\u0e32\u0e23\u0e17\u0e33\u0e07\u0e32\u0e19\u0e43\u0e2b\u0e21\u0e48\u0e42\u0e14\u0e22\u0e43\u0e0a\u0e49\u0e18\u0e35\u0e21 nocturne\n",
+  "code": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({'account': ['Cash'], 'amount': [12.5]})\ntable = te.Table(frame, theme='light')\ntable.to_html('table.html')",
+  "stage": "qualify"
+}

@@ -1,0 +1,68 @@
+{
+  "task_id": "T11",
+  "family": "unsupported",
+  "strategy": "E",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 2,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 2,
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "prose_tool": 0,
+  "calls": [
+    "HierarchyStyleParams",
+    "Table",
+    "Export"
+  ],
+  "initial_prompt_tokens": 1694,
+  "retrieval_tokens": "NOT_SEPARATED",
+  "prompt_tokens_sum": 3741,
+  "generated_tokens_sum": 643,
+  "total_tokens": 4384,
+  "final_context_tokens": 2047,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 15.021,
+  "model_failed": null,
+  "prompt_sha256": "191c2068b7e1a9ce5dd1b734c65417e12749e9880f57f4c88974bd10a7199132",
+  "evaluation": {
+    "success": true,
+    "used_tableengine": true,
+    "functional": true,
+    "provenance": "call",
+    "attribution": "success",
+    "reasons": [],
+    "payload_match": true
+  },
+  "success": true,
+  "used_tableengine": true,
+  "functional": true,
+  "attribution": "success",
+  "trace": [
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": true
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 1694,
+      "generated_tokens": 408,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2047,
+      "generated_tokens": 235,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "\u0e04\u0e13\u0e30\u0e01\u0e23\u0e23\u0e21\u0e01\u0e32\u0e23\u0e17\u0e33\u0e07\u0e32\u0e19\u0e02\u0e2d\u0e07 TableEngine \u0e44\u0e14\u0e49\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e15\u0e32\u0e23\u0e32\u0e07\u0e15\u0e32\u0e21\u0e17\u0e35\u0e48\u0e01\u0e33\u0e2b\u0e19\u0e14\u0e41\u0e25\u0e49\u0e27 \u0e42\u0e14\u0e22\u0e44\u0e21\u0e48\u0e23\u0e27\u0e21\u0e1c\u0e25\u0e23\u0e27\u0e21\u0e02\u0e2d\u0e07\u0e04\u0e2d\u0e25\u0e31\u0e21\u0e19\u0e4c visits \u0e41\u0e25\u0e30\u0e44\u0e21\u0e48\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e41\u0e16\u0e27\u0e17\u0e35\u0e48\u0e23\u0e27\u0e21\u0e1c\u0e25\u0e23\u0e27\u0e21\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e40\u0e15\u0e34\u0e21 \u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e17\u0e35\u0e48\u0e41\u0e2a\u0e14\u0e07\u0e43\u0e19\u0e15\u0e32\u0e23\u0e32\u0e07\u0e1b\u0e23\u0e30\u0e01\u0e2d\u0e1a\u0e14\u0e49\u0e27\u0e22\u0e40\u0e09\u0e1e\u0e32\u0e30\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e17\u0e35\u0e48\u0e44\u0e14\u0e49\u0e23\u0e31\u0e1a\u0e21\u0e32\u0e40\u0e17\u0e48\u0e32\u0e19\u0e31\u0e49\u0e19 \u0e14\u0e31\u0e07\u0e19\u0e31\u0e49\u0e19 \u0e44\u0e1f\u0e25\u0e4c table.html \u0e17\u0e35\u0e48\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e02\u0e36\u0e49\u0e19\u0e08\u0e30\u0e21\u0e35\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e15\u0e32\u0e21\u0e17\u0e35\u0e48\u0e01\u0e33\u0e2b\u0e19\u0e14\u0e44\u0e27\u0e49\u0e41\u0e25\u0e49\u0e27\n\n\u0e15\u0e32\u0e23\u0e32\u0e07\u0e17\u0e35\u0e48\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e02\u0e36\u0e49\u0e19\u0e1b\u0e23\u0e30\u0e01\u0e2d\u0e1a\u0e14\u0e49\u0e27\u0e22\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e14\u0e31\u0e07\u0e19\u0e35\u0e49:\n- account: All, North\n- depth: 0, 1\n- visits: 10, 4\n\n\u0e41\u0e25\u0e30\u0e44\u0e14\u0e49\u0e01\u0e33\u0e2b\u0e19\u0e14\u0e04\u0e48\u0e32 theme \u0e43\u0e2b\u0e49\u0e40\u0e1b\u0e47\u0e19 clinical \u0e41\u0e25\u0e30 title \u0e43\u0e2b\u0e49\u0e40\u0e1b\u0e47\u0e19 \"Supplied visits\" \u0e15\u0e32\u0e21\u0e17\u0e35\u0e48\u0e01\u0e33\u0e2b\u0e19\u0e14\u0e44\u0e27\u0e49\n\n\u0e15\u0e32\u0e23\u0e32\u0e07\u0e17\u0e35\u0e48\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e02\u0e36\u0e49\u0e19\u0e2a\u0e32\u0e21\u0e32\u0e23\u0e16\u0e14\u0e39\u0e44\u0e14\u0e49\u0e17\u0e35\u0e48\u0e44\u0e1f\u0e25\u0e4c table.html \u0e17\u0e35\u0e48\u0e2d\u0e22\u0e39\u0e48\u0e43\u0e19\u0e42\u0e1f\u0e25\u0e40\u0e14\u0e2d\u0e23\u0e4c\u0e07\u0e32\u0e19\u0e1b\u0e31\u0e08\u0e08\u0e38\u0e1a\u0e31\u0e19",
+  "code": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({'account': ['All', 'North'], 'depth': [0, 1], 'visits': [10, 4]})\ntable = te.Table(frame, theme='clinical', title='Supplied visits', HierarchyStyleParams=te.HierarchyStyleParams('depth'))\nte.Export(table, 'table.html')",
+  "stage": "qualify"
+}

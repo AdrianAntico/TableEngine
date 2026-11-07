@@ -1,0 +1,68 @@
+{
+  "task_id": "T03",
+  "family": "scientific",
+  "strategy": "G",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 2,
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "prose_tool": 0,
+  "calls": [
+    "UncertaintyStyleParams",
+    "Table",
+    "Export"
+  ],
+  "initial_prompt_tokens": 2634,
+  "retrieval_tokens": 50,
+  "prompt_tokens_sum": 5520,
+  "generated_tokens_sum": 248,
+  "total_tokens": 5768,
+  "final_context_tokens": 2886,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 8.921,
+  "model_failed": null,
+  "prompt_sha256": "edb96bb27120dd86bfc832882ac9135113937acb363c47b831721a9d7359fa45",
+  "evaluation": {
+    "success": true,
+    "used_tableengine": true,
+    "functional": true,
+    "provenance": "call",
+    "attribution": "success",
+    "reasons": [],
+    "payload_match": true
+  },
+  "success": true,
+  "used_tableengine": true,
+  "functional": true,
+  "attribution": "success",
+  "trace": [
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": true
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 2634,
+      "generated_tokens": 202,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2886,
+      "generated_tokens": 46,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "The scientific table has been created according to the specifications, and it is saved as `table.html`. The table uses the \"journal\" theme, displays the supplied intervals with 3 digits, and retains the missing Transfer estimate.",
+  "code": "import polars as pl\nimport tableengine as te\n\n# Create the DataFrame\nframe = pl.DataFrame({\n    'endpoint': ['Response', 'Retention', 'Transfer'],\n    'estimate': [0.42, 0.18, None],\n    'lower': [0.31, 0.11, 0.02],\n    'upper': [0.53, 0.26, 0.05],\n    'n': [80, 80, 12]\n})\n\ntable = te.Table(frame, theme='journal', title='Supplied intervals', UncertaintyStyleParams=te.UncertaintyStyleParams('estimate', 'lower', 'upper', digits=3))\nte.Export(table, 'table.html', format='html')",
+  "stage": "pilot"
+}

@@ -1,0 +1,121 @@
+Use TableEngine. Follow this task-specific execution sheet, including the functions, parameters, examples, and constraints for this table.
+
+Use TableEngine. Do not use another table library and do not hand-write the HTML.
+An omitted argument inherits. None in Python, or NULL in R, resets that one property.
+Table() does not sum, pivot, or estimate. A refusal is the result when the package cannot do the thing.
+
+### `Table`
+
+```text
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, Authoring=None)
+```
+
+- `data`: required
+- `theme`: optional; default None
+- `ThemeParams`: optional; default None
+- `title`: optional; default None
+- `subtitle`: optional; default None
+- `caption`: optional; default None
+- `density`: optional; default 'comfortable'
+- `footnotes`: optional; default None
+- `ChromeParams`: optional; omitted inherits; None resets that property
+- `TitleStyleParams`: optional; omitted inherits; None resets that property
+- `TextStyleParams`: optional; omitted inherits; None resets that property
+- `ColumnStyleParams`: optional; omitted inherits; None resets that property
+- `HeaderPathParams`: optional; omitted inherits; None resets that property
+- `HeaderStyleParams`: optional; omitted inherits; None resets that property
+- `CellStyleParams`: optional; omitted inherits; None resets that property
+- `ConditionalStyleParams`: optional; omitted inherits; None resets that property
+- `FootnoteStyleParams`: optional; omitted inherits; None resets that property
+- `AnnotationStyleParams`: optional; omitted inherits; None resets that property
+- `UncertaintyStyleParams`: optional; omitted inherits; None resets that property
+- `HierarchyStyleParams`: optional; omitted inherits; None resets that property
+- `InteractionParams`: optional; omitted inherits; None resets that property
+- `Authoring`: optional; default None
+
+Admit a Polars frame or column dict.
+
+``theme`` is a name from ``theme_names()``. The default is nocturne.
+``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
+when ``theme`` is that object's name or its ``extends`` parent.
+Structured arguments use the same name as their constructor:
+``ColumnStyleParams=ColumnStyleParams(...)``. Omitted arguments inherit.
+``None`` resets that property to the theme or built-in default.
+``ChromeParams`` paints the background,
+surface, palette, grid, radius, and padding. ``density`` is
+``comfortable`` or ``compact``. ``footnotes`` is a list of strings and
+is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
+``TitleStyleParams(text=)`` must agree when both are supplied.
+``Authoring`` stores a governed document. It does not choose an aggregate.
+
+### `Render`
+
+```text
+(table, embed=False, id='te-grid')
+```
+
+- `table`: required
+- `embed`: optional; default False
+- `id`: optional; default 'te-grid'
+
+Standalone HTML, or an embeddable fragment when ``embed`` is true.
+
+AG Grid Community draws the table. ``id`` names the grid element. The
+default is ``te-grid``. Ordinary calls already sort, filter, search, and
+select. Configuration alone is not the rendered table.
+
+### `grid_assets`
+
+```text
+()
+```
+
+
+Pinned AG Grid Community files shipped with the package.
+
+``enterprise`` is false. Ordinary rendering does not call a CDN. Paths are
+files inside this install. Hosts that embed several tables load them once.
+
+### `table.embed` — Embedded HTML
+
+Status: `implemented`.
+
+Render(embed=TRUE) returns a fragment. The host loads grid_assets once. A standalone Render inlines AG Grid.
+
+Python: `Render`, `grid_assets`, `Export`
+R: `Render`, `grid_assets`, `Export`
+Constructors: none.
+Required: `table`
+Config: `embed`, `id`
+Unsupported: a second copy of AG Grid inside the fragment
+Output: A fragment without a DOCTYPE when embed is true.
+Documentation: `skills/tableengine/references/persistence.md`
+Installed examples: `18_save`
+Limitations: The host must include the files from grid_assets().
+
+```python
+import polars as pl
+import tableengine as te
+
+frame = pl.DataFrame({"account": ["Cash"], "amount": [12.5]})
+fragment = te.Render(te.Table(frame), embed=True, id="ledger")
+fragment.startswith("<!DOCTYPE")
+```
+
+```r
+library(TableEngine)
+library(data.table)
+
+frame <- data.table(account = "Cash", amount = 12.5)
+fragment <- Render(Table(frame), embed = TRUE, id = "ledger")
+startsWith(fragment, "<!DOCTYPE")
+```
+
+
+## Task
+
+Prepare an embeddable TableEngine fragment for a host page. Do not write a standalone document and do not inline AG Grid.
+account: Cash
+amount: 12.5
+Render with embed true and id ledger. Write that fragment to fragment.html.
+The fragment must call TableEngineGrid.mount for ledger.

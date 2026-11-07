@@ -1,0 +1,110 @@
+{
+  "task_id": "T01",
+  "family": "basic",
+  "strategy": "F",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 4,
+  "tool_calls": 7,
+  "invalid_tool_calls": 0,
+  "tool_errors": 5,
+  "prose_tool": 0,
+  "calls": [
+    "explain_error",
+    "explain_error"
+  ],
+  "initial_prompt_tokens": 2890,
+  "retrieval_tokens": 865,
+  "prompt_tokens_sum": 14293,
+  "generated_tokens_sum": 595,
+  "total_tokens": 14888,
+  "final_context_tokens": 4239,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 15.705,
+  "model_failed": null,
+  "prompt_sha256": "d5eee3270887a41fd45ee5661cb7eb21439f3da33d482d591b4203499470b04d",
+  "evaluation": {
+    "success": false,
+    "used_tableengine": false,
+    "functional": false,
+    "provenance": "none",
+    "attribution": "missing_file",
+    "reasons": [
+      "title",
+      "missing calls Export,Table"
+    ],
+    "payload_match": false
+  },
+  "success": false,
+  "used_tableengine": false,
+  "functional": false,
+  "attribution": "missing_file",
+  "trace": [
+    {
+      "name": "validate_table",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "render_table",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "validate_table",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "render_table",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "explain_error",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "explain_error",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "render_table",
+      "invalid": null,
+      "ok": false
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 2890,
+      "generated_tokens": 217,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 3391,
+      "generated_tokens": 136,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 3773,
+      "generated_tokens": 131,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 4239,
+      "generated_tokens": 111,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "",
+  "code": "",
+  "stage": "pilot"
+}

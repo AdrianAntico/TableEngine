@@ -1,0 +1,102 @@
+{
+  "task_id": "T03",
+  "family": "scientific",
+  "strategy": "A",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 5,
+  "tool_calls": 5,
+  "invalid_tool_calls": 0,
+  "tool_errors": 5,
+  "prose_tool": 0,
+  "calls": [],
+  "initial_prompt_tokens": 442,
+  "retrieval_tokens": 671,
+  "prompt_tokens_sum": 6812,
+  "generated_tokens_sum": 1406,
+  "total_tokens": 8218,
+  "final_context_tokens": 2259,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 33.716,
+  "model_failed": null,
+  "prompt_sha256": "86b8916d7b73623730f6cc5289a4bc7e6322993c93ea9b1a1f38c6af09acbf01",
+  "evaluation": {
+    "success": false,
+    "used_tableengine": false,
+    "functional": false,
+    "provenance": "none",
+    "attribution": "missing_file",
+    "reasons": [
+      "title",
+      "missing calls Export,Table"
+    ],
+    "payload_match": false
+  },
+  "success": false,
+  "used_tableengine": false,
+  "functional": false,
+  "attribution": "missing_file",
+  "trace": [
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 442,
+      "generated_tokens": 296,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 912,
+      "generated_tokens": 295,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 1373,
+      "generated_tokens": 288,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 1826,
+      "generated_tokens": 267,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2259,
+      "generated_tokens": 260,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "",
+  "code": "import tableengine as te\nfrom tableengine import *\n\n# Define the table data\nintervals = [\n    {'endpoint': 'Response', 'estimate': 0.42, 'lower': 0.31, 'upper': 0.53, 'n': 80},\n    {'endpoint': 'Retention', 'estimate': 0.18, 'lower': 0.11, 'upper': 0.26, 'n': 80},\n    {'endpoint': 'Transfer', 'estimate': None, 'lower': 0.02, 'upper': 0.05, 'n': 12}\n]\n\n# Build the table\ntry:\n    table = te.style_table(\n        intervals,\n        theme='journal',\n        title='Supplied intervals'\n    )\n    table.write('table.html')\nexcept te.TableError as e:\n    with open('result.json', 'w') as f:\n        import json\n        json.dump({'refused': True, 'code': e.code}, f)",
+  "stage": "pilot"
+}

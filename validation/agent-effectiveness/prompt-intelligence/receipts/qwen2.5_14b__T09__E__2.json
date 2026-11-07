@@ -1,0 +1,78 @@
+{
+  "task_id": "T09",
+  "family": "navigation",
+  "strategy": "E",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 2,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 3,
+  "tool_calls": 2,
+  "invalid_tool_calls": 0,
+  "tool_errors": 1,
+  "prose_tool": 0,
+  "calls": [
+    "InteractionParams",
+    "Table",
+    "Export"
+  ],
+  "initial_prompt_tokens": 2679,
+  "retrieval_tokens": "NOT_SEPARATED",
+  "prompt_tokens_sum": 9566,
+  "generated_tokens_sum": 1370,
+  "total_tokens": 10936,
+  "final_context_tokens": 3533,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 31.626,
+  "model_failed": null,
+  "prompt_sha256": "67b05d0fb815e0146ddb311879954ea3ddafa8ccc27952f6c6458cfd417a9130",
+  "evaluation": {
+    "success": true,
+    "used_tableengine": true,
+    "functional": true,
+    "provenance": "call",
+    "attribution": "success",
+    "reasons": [],
+    "payload_match": true
+  },
+  "success": true,
+  "used_tableengine": true,
+  "functional": true,
+  "attribution": "success",
+  "trace": [
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": true
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 2679,
+      "generated_tokens": 584,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 3354,
+      "generated_tokens": 364,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 3533,
+      "generated_tokens": 422,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "\u0e04\u0e13\u0e30\u0e01\u0e23\u0e23\u0e21\u0e01\u0e32\u0e23\u0e17\u0e33\u0e15\u0e32\u0e23\u0e32\u0e07\u0e44\u0e14\u0e49\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e15\u0e32\u0e23\u0e32\u0e07\u0e17\u0e35\u0e48\u0e21\u0e35\u0e04\u0e2d\u0e25\u0e31\u0e21\u0e19\u0e4c\u0e01\u0e27\u0e49\u0e32\u0e07\u0e1e\u0e23\u0e49\u0e2d\u0e21\u0e01\u0e32\u0e23\u0e08\u0e31\u0e14\u0e01\u0e32\u0e23\u0e2b\u0e19\u0e49\u0e32 (pagination) \u0e42\u0e14\u0e22\u0e44\u0e21\u0e48\u0e25\u0e14\u0e08\u0e33\u0e19\u0e27\u0e19\u0e41\u0e16\u0e27\u0e25\u0e07\u0e41\u0e25\u0e49\u0e27 \u0e15\u0e32\u0e21\u0e17\u0e35\u0e48\u0e01\u0e33\u0e2b\u0e19\u0e14\u0e44\u0e27\u0e49\u0e43\u0e19\u0e02\u0e31\u0e49\u0e19\u0e15\u0e2d\u0e19\u0e01\u0e32\u0e23\u0e17\u0e33\u0e07\u0e32\u0e19\u0e04\u0e23\u0e31\u0e1a\n\n\u0e02\u0e31\u0e49\u0e19\u0e15\u0e2d\u0e19\u0e01\u0e32\u0e23\u0e17\u0e33\u0e07\u0e32\u0e19:\n1. \u0e2a\u0e23\u0e49\u0e32\u0e07 DataFrame \u0e14\u0e49\u0e27\u0e22\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e17\u0e35\u0e48\u0e01\u0e33\u0e2b\u0e19\u0e14\n2. \u0e2a\u0e23\u0e49\u0e32\u0e07 TableEngine \u0e14\u0e49\u0e27\u0e22 DataFrame \u0e17\u0e35\u0e48\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e02\u0e36\u0e49\u0e19\n3. \u0e01\u0e33\u0e2b\u0e19\u0e14\u0e04\u0e48\u0e32 InteractionParams \u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e04\u0e38\u0e13\u0e2a\u0e21\u0e1a\u0e31\u0e15\u0e34 pagination, search \u0e41\u0e25\u0e30 pinning\n4. \u0e01\u0e33\u0e2b\u0e19\u0e14\u0e04\u0e48\u0e32 ThemeParams \u0e41\u0e25\u0e30 TitleParams\n5. \u0e2a\u0e23\u0e49\u0e32\u0e07\u0e44\u0e1f\u0e25\u0e4c table.html \u0e14\u0e49\u0e27\u0e22 TableEngine\n\n\u0e15\u0e32\u0e23\u0e32\u0e07\u0e17\u0e35\u0e48\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e02\u0e36\u0e49\u0e19\u0e19\u0e35\u0e49\u0e21\u0e35\u0e04\u0e2d\u0e25\u0e31\u0e21\u0e19\u0e4c account, m1, m2, m3, m4, m5, m6, m7 \u0e41\u0e25\u0e30\u0e21\u0e35 12 \u0e41\u0e16\u0e27 \u0e42\u0e14\u0e22\u0e04\u0e2d\u0e25\u0e31\u0e21\u0e19\u0e4c account \u0e21\u0e35\u0e04\u0e48\u0e32\u0e08\u0e32\u0e01 A01 \u0e16\u0e36\u0e07 A12 \u0e41\u0e25\u0e30\u0e04\u0e2d\u0e25\u0e31\u0e21\u0e19\u0e4c m \u0e41\u0e15\u0e48\u0e25\u0e30\u0e04\u0e2d\u0e25\u0e31\u0e21\u0e19\u0e4c\u0e43\u0e19\u0e41\u0e16\u0e27\u0e17\u0e35\u0e48 i \u0e21\u0e35\u0e04\u0e48\u0e32\u0e40\u0e1b\u0e47\u0e19\u0e08\u0e33\u0e19\u0e27\u0e19\u0e40\u0e15\u0e47\u0e21 i \u0e42\u0e14\u0e22\u0e40\u0e23\u0e34\u0e48\u0e21\u0e15\u0e49\u0e19\u0e17\u0e35\u0e48 1. \u0e43\u0e0a\u0e49\u0e18\u0e35\u0e21 slate \u0e41\u0e25\u0e30\u0e0a\u0e37\u0e48\u0e2d\u0e15\u0e32\u0e23\u0e32\u0e07\u0e27\u0e48\u0e32 Wide ledger. \u0e40\u0e1b\u0e34\u0e14\u0e43\u0e0a\u0e49\u0e07\u0e32\u0e19\u0e01\u0e32\u0e23\u0e08\u0e31\u0e14\u0e01\u0e32\u0e23\u0e2b\u0e19\u0e49\u0e32 (pagination) \u0e42\u0e14\u0e22\u0e21\u0e35\u0e02\u0e19\u0e32\u0e14\u0e2b\u0e19\u0e49\u0e32\u0e40\u0e1b\u0e47\u0e19 10 \u0e41\u0e25\u0e30\u0e40\u0e1b\u0e34\u0e14\u0e43\u0e0a\u0e49\u0e07\u0e32\u0e19\u0e04\u0e38\u0e13\u0e2a\u0e21\u0e1a\u0e31\u0e15\u0e34\u0e01\u0e32\u0e23\u0e04\u0e49\u0e19\u0e2b\u0e32 (search) \u0e41\u0e25\u0e30\u0e01\u0e32\u0e23\u0e22\u0e36\u0e14\u0e04\u0e2d\u0e25\u0e31\u0e21\u0e19\u0e4c (pinning).\n\n\u0e44\u0e1f\u0e25\u0e4c table.html \u0e44\u0e14\u0e49\u0e16\u0e39\u0e01\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e02\u0e36\u0e49\u0e19\u0e41\u0e25\u0e49\u0e27\u0e04\u0e23\u0e31\u0e1a \u0e04\u0e38\u0e13\u0e2a\u0e32\u0e21\u0e32\u0e23\u0e16\u0e40\u0e1b\u0e34\u0e14\u0e44\u0e1f\u0e25\u0e4c\u0e19\u0e35\u0e49\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e14\u0e39\u0e15\u0e32\u0e23\u0e32\u0e07\u0e17\u0e35\u0e48\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e02\u0e36\u0e49\u0e19\u0e44\u0e14\u0e49\n\n\u0e2b\u0e32\u0e01\u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\u0e14\u0e39\u0e44\u0e1f\u0e25\u0e4c table.html \u0e2a\u0e32\u0e21\u0e32\u0e23\u0e16\u0e40\u0e1b\u0e34\u0e14\u0e44\u0e1f\u0e25\u0e4c\u0e19\u0e35\u0e49\u0e44\u0e14\u0e49\u0e40\u0e25\u0e22\u0e04\u0e23\u0e31\u0e1a",
+  "code": "import polars as pl\nimport tableengine as te\n\n# Create DataFrame\nframe = pl.DataFrame({\n    'account': [f'A{i:02d}' for i in range(1, 13)],\n    'm1': list(range(1, 13)),\n    'm2': list(range(1, 13)),\n    'm3': list(range(1, 13)),\n    'm4': list(range(1, 13)),\n    'm5': list(range(1, 13)),\n    'm6': list(range(1, 13)),\n    'm7': list(range(1, 13))\n})\n\ntable = te.Table(frame, theme='slate', title='Wide ledger', InteractionParams=te.InteractionParams(pagination=True, pageSize=10, pinning=True, search=True))\nte.Export(table, path='table.html')",
+  "stage": "qualify"
+}

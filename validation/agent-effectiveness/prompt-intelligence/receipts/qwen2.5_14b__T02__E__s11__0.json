@@ -1,0 +1,57 @@
+{
+  "task_id": "T02",
+  "family": "financial",
+  "strategy": "E",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "seed": 11,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 1,
+  "tool_calls": 0,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "prose_tool": 0,
+  "calls": [],
+  "initial_prompt_tokens": 3295,
+  "retrieval_tokens": 0,
+  "prompt_tokens_sum": 3295,
+  "generated_tokens_sum": 743,
+  "total_tokens": 4038,
+  "final_context_tokens": 3295,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 18.012,
+  "model_failed": null,
+  "prompt_sha256": "b67d4857255db3686462bcee65f4bfad7203e7eb05e97dbe180708e785e2fb39",
+  "evaluation": {
+    "success": false,
+    "used_tableengine": false,
+    "functional": false,
+    "provenance": "none",
+    "attribution": "missing_file",
+    "reasons": [
+      "title",
+      "missing calls Export,Table"
+    ],
+    "payload_match": false
+  },
+  "success": false,
+  "used_tableengine": false,
+  "functional": false,
+  "attribution": "missing_file",
+  "trace": [],
+  "turns": [
+    {
+      "prompt_tokens": 3295,
+      "generated_tokens": 743,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "\u0e04\u0e13\u0e30\u0e01\u0e23\u0e23\u0e21\u0e01\u0e32\u0e23\u0e17\u0e33\u0e15\u0e32\u0e23\u0e32\u0e07\u0e17\u0e32\u0e07\u0e01\u0e32\u0e23\u0e40\u0e07\u0e34\u0e19\u0e14\u0e49\u0e27\u0e22 TableEngine \u0e15\u0e32\u0e21\u0e17\u0e35\u0e48\u0e01\u0e33\u0e2b\u0e19\u0e14\u0e44\u0e27\u0e49:\n\n1. \u0e43\u0e0a\u0e49\u0e18\u0e35\u0e21 `editorial`.\n2. \u0e01\u0e33\u0e2b\u0e19\u0e14\u0e0a\u0e37\u0e48\u0e2d\u0e40\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e27\u0e48\u0e32 `Supplied amounts`.\n3. \u0e41\u0e2a\u0e14\u0e07\u0e04\u0e48\u0e32 `amount` \u0e40\u0e1b\u0e47\u0e19 USD \u0e1e\u0e23\u0e49\u0e2d\u0e21\u0e14\u0e49\u0e27\u0e22 2 \u0e2b\u0e25\u0e31\u0e01\u0e17\u0e28\u0e19\u0e34\u0e22\u0e21 \u0e41\u0e25\u0e30\u0e01\u0e32\u0e23\u0e08\u0e31\u0e14\u0e01\u0e25\u0e38\u0e48\u0e21\u0e1e\u0e31\u0e19.\n4. \u0e2b\u0e31\u0e27\u0e02\u0e49\u0e2d\u0e04\u0e2d\u0e25\u0e31\u0e21\u0e19\u0e4c `amount` \u0e04\u0e37\u0e2d `Amount`.\n5. \u0e04\u0e48\u0e32\u0e17\u0e35\u0e48\u0e2b\u0e32\u0e22\u0e44\u0e1b (`missing`) \u0e22\u0e31\u0e07\u0e04\u0e07\u0e40\u0e1b\u0e47\u0e19\u0e04\u0e48\u0e32\u0e17\u0e35\u0e48\u0e2b\u0e32\u0e22\u0e44\u0e1b.\n\n\u0e02\u0e31\u0e49\u0e19\u0e15\u0e2d\u0e19\u0e01\u0e32\u0e23\u0e17\u0e33\u0e07\u0e32\u0e19:\n\n1. \u0e2a\u0e23\u0e49\u0e32\u0e07 DataFrame \u0e14\u0e49\u0e27\u0e22\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e17\u0e35\u0e48\u0e01\u0e33\u0e2b\u0e19\u0e14.\n2. \u0e2a\u0e23\u0e49\u0e32\u0e07\u0e15\u0e32\u0e23\u0e32\u0e07\u0e14\u0e49\u0e27\u0e22 TableEngine \u0e42\u0e14\u0e22\u0e43\u0e0a\u0e49\u0e18\u0e35\u0e21 `editorial`.\n3. \u0e01\u0e33\u0e2b\u0e19\u0e14\u0e04\u0e48\u0e32 ColumnStyleParams \u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e04\u0e2d\u0e25\u0e31\u0e21\u0e19\u0e4c `amount`.\n4. \u0e2a\u0e23\u0e49\u0e32\u0e07\u0e44\u0e1f\u0e25\u0e4c `table.html` \u0e14\u0e49\u0e27\u0e22 Export.\n\n```python\nimport polars as pl\nimport tableengine as te\n\n# \u0e2a\u0e23\u0e49\u0e32\u0e07 DataFrame \u0e14\u0e49\u0e27\u0e22\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e17\u0e35\u0e48\u0e01\u0e33\u0e2b\u0e19\u0e14\nframe = pl.DataFrame({\n    \"account\": [\"Cash\", \"Fees\", \"Credit\"],\n    \"amount\": [2500.5, None, -80.25]\n})\n\n# \u0e2a\u0e23\u0e49\u0e32\u0e07\u0e15\u0e32\u0e23\u0e32\u0e07\u0e14\u0e49\u0e27\u0e22 TableEngine \u0e42\u0e14\u0e22\u0e43\u0e0a\u0e49\u0e18\u0e35\u0e21 'editorial'\ntable = te.Table(\n    frame,\n    theme='editorial',\n    title='Supplied amounts',\n    ColumnStyleParams=te.ColumnStyleParams(\n        'amount',\n        currency='USD',\n        digits=2,\n        grouping=True,\n        header='Amount'\n    )\n)\n\n# \u0e2a\u0e23\u0e49\u0e32\u0e07\u0e44\u0e1f\u0e25\u0e4c table.html\nte.Export(table, 'table.html')\n```\n\n\u0e14\u0e31\u0e07\u0e19\u0e31\u0e49\u0e19, \u0e04\u0e33\u0e2a\u0e31\u0e48\u0e07\u0e17\u0e35\u0e48\u0e08\u0e30\u0e43\u0e0a\u0e49\u0e04\u0e37\u0e2d:\n\n```python\nimport polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\n    \"account\": [\"Cash\", \"Fees\", \"Credit\"],\n    \"amount\": [2500.5, None, -80.25]\n})\ntable = te.Table(\n    frame,\n    theme='editorial',\n    title='Supplied amounts',\n    ColumnStyleParams=te.ColumnStyleParams(\n        'amount',\n        currency='USD',\n        digits=2,\n        grouping=True,\n        header='Amount'\n    )\n)\nte.Export(table, 'table.html')\n```\n\n\u0e40\u0e23\u0e35\u0e22\u0e01\u0e43\u0e0a\u0e49\u0e04\u0e33\u0e2a\u0e31\u0e48\u0e07\u0e14\u0e31\u0e07\u0e01\u0e25\u0e48\u0e32\u0e27:\n",
+  "code": "",
+  "stage": "seed11"
+}

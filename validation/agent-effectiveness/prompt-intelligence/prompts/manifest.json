@@ -1,0 +1,266 @@
+{
+  "note": "Hashes of the prompt files in this directory. They were not regenerated after the trials. Strategy D still contains the cheat sheet from before the common-mistakes section. Strategy E is the task-specific sheet used for every E trial.",
+  "strategies": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G"
+  ],
+  "tasks": [
+    {
+      "task_id": "T01",
+      "strategy": "A",
+      "sha256": "bc6a4c728711c2a5f2ab13452063e826f40bc990c946fe8ecc1050929e35e8b4",
+      "characters": 368,
+      "file": "T01-A.txt"
+    },
+    {
+      "task_id": "T01",
+      "strategy": "B",
+      "sha256": "2dce49bc4f6958c94a470f3f100ee4d991369bfdaa0cfc92597d77b5bc47c53e",
+      "characters": 516,
+      "file": "T01-B.txt"
+    },
+    {
+      "task_id": "T01",
+      "strategy": "C",
+      "sha256": "f26f689d7589d83df13ae0184d5d33c11f4e08951d6a40a75f02f40018473992",
+      "characters": 647,
+      "file": "T01-C.txt"
+    },
+    {
+      "task_id": "T01",
+      "strategy": "D",
+      "sha256": "84bf05ef05ca35593a15c3591f1e8c65d6fdbc7b6332d517bd4e194f5c2f8315",
+      "characters": 86982,
+      "file": "T01-D.txt"
+    },
+    {
+      "task_id": "T01",
+      "strategy": "E",
+      "sha256": "314705746c8e662ec161b72ee43c2f3113f440e332bceddb85507eb19b78a3ca",
+      "characters": 8993,
+      "file": "T01-E.txt"
+    },
+    {
+      "task_id": "T01",
+      "strategy": "F",
+      "sha256": "6c8a3efedecdda18562f39af8af41fe8bbe16c0e27186ba7878f2f590e46f519",
+      "characters": 9348,
+      "file": "T01-F.txt"
+    },
+    {
+      "task_id": "T01",
+      "strategy": "G",
+      "sha256": "898314f6e70c506ab306ec5c5424629a58ac511fdbbc097307d2f62dfb500541",
+      "characters": 9468,
+      "file": "T01-G.txt"
+    },
+    {
+      "task_id": "T02",
+      "strategy": "A",
+      "sha256": "15554c35c1720cd0bb0274ead11986754f4fd1aa7bfaf1348e4548eaf9bb6111",
+      "characters": 367,
+      "file": "T02-A.txt"
+    },
+    {
+      "task_id": "T02",
+      "strategy": "B",
+      "sha256": "5d0247be3765bf905cf9fb0290b64445f3e4836cf4ac37162c6cbd89eb987a03",
+      "characters": 515,
+      "file": "T02-B.txt"
+    },
+    {
+      "task_id": "T02",
+      "strategy": "C",
+      "sha256": "a1a86b20bb5e224dbc8144acba17e390a3d5ad10c65f159220c99096e1bd1938",
+      "characters": 646,
+      "file": "T02-C.txt"
+    },
+    {
+      "task_id": "T02",
+      "strategy": "D",
+      "sha256": "fca8027ba488b989a3aad417692c74c49a9ba6ab1a9321771d6e1e9f748a0f12",
+      "characters": 86981,
+      "file": "T02-D.txt"
+    },
+    {
+      "task_id": "T02",
+      "strategy": "E",
+      "sha256": "b67d4857255db3686462bcee65f4bfad7203e7eb05e97dbe180708e785e2fb39",
+      "characters": 11811,
+      "file": "T02-E.txt"
+    },
+    {
+      "task_id": "T02",
+      "strategy": "F",
+      "sha256": "fc0e81dc42d0aecb999347ef810b35027106ae4c50044092e4ca47ae8c3de7d3",
+      "characters": 12166,
+      "file": "T02-F.txt"
+    },
+    {
+      "task_id": "T02",
+      "strategy": "G",
+      "sha256": "2a999d793810155674e4d01c9e90290e56bdf3e15bbb409408e0f3c05e4333e5",
+      "characters": 12329,
+      "file": "T02-G.txt"
+    },
+    {
+      "task_id": "T03",
+      "strategy": "A",
+      "sha256": "86b8916d7b73623730f6cc5289a4bc7e6322993c93ea9b1a1f38c6af09acbf01",
+      "characters": 459,
+      "file": "T03-A.txt"
+    },
+    {
+      "task_id": "T03",
+      "strategy": "B",
+      "sha256": "127c7ba858d8258fab1c087630b487a1fa708afadc85b9da04a3409c331a2eee",
+      "characters": 607,
+      "file": "T03-B.txt"
+    },
+    {
+      "task_id": "T03",
+      "strategy": "C",
+      "sha256": "8e7167c107f8b9f9c678025ec336c2241dd0142ac848d0c820c07807756fc922",
+      "characters": 738,
+      "file": "T03-C.txt"
+    },
+    {
+      "task_id": "T03",
+      "strategy": "D",
+      "sha256": "26c63999fc1934ecf555237f35d1ae6918de50cdf4967561d9eaa0e2528ceda1",
+      "characters": 87073,
+      "file": "T03-D.txt"
+    },
+    {
+      "task_id": "T03",
+      "strategy": "E",
+      "sha256": "f8b24f587377fab4ff742ad4c213ec40947c2f9f0faae05ad3bee755168ce090",
+      "characters": 9142,
+      "file": "T03-E.txt"
+    },
+    {
+      "task_id": "T03",
+      "strategy": "F",
+      "sha256": "b1dad4684cdb17372afe72f10f0f7ae8d80448553f80c74d4c28934e31ededc4",
+      "characters": 9497,
+      "file": "T03-F.txt"
+    },
+    {
+      "task_id": "T03",
+      "strategy": "G",
+      "sha256": "edb96bb27120dd86bfc832882ac9135113937acb363c47b831721a9d7359fa45",
+      "characters": 9680,
+      "file": "T03-G.txt"
+    },
+    {
+      "task_id": "T04",
+      "strategy": "E",
+      "sha256": "695693ffa8713215ebad42ab4f3fac136db50914caa0a6e52e14d8e6e0c22208",
+      "characters": 5459,
+      "file": "T04-E.txt"
+    },
+    {
+      "task_id": "T05",
+      "strategy": "E",
+      "sha256": "d9635f225e8481379bd6c3d0ac8d70a2b38c90dc3a53fdfbd33ce0308736e6b3",
+      "characters": 8581,
+      "file": "T05-E.txt"
+    },
+    {
+      "task_id": "T06",
+      "strategy": "E",
+      "sha256": "884ac39fcdb31e68fe68cb5b011a04b2f1eba46326854617c519117bb1e6be15",
+      "characters": 5415,
+      "file": "T06-E.txt"
+    },
+    {
+      "task_id": "T07",
+      "strategy": "E",
+      "sha256": "819fbcb13e1e8b85f0ee927413b33e1c8f37f7da6ae5d928d689682267d4bfc3",
+      "characters": 10720,
+      "file": "T07-E.txt"
+    },
+    {
+      "task_id": "T08",
+      "strategy": "E",
+      "sha256": "a9f8d0003a755cd8a39a744617bf0c5450c86157926afa5fab7c58c3f4917abf",
+      "characters": 5064,
+      "file": "T08-E.txt"
+    },
+    {
+      "task_id": "T09",
+      "strategy": "E",
+      "sha256": "67b05d0fb815e0146ddb311879954ea3ddafa8ccc27952f6c6458cfd417a9130",
+      "characters": 9613,
+      "file": "T09-E.txt"
+    },
+    {
+      "task_id": "T10",
+      "strategy": "A",
+      "sha256": "ad0ad3752d4b70dd9f5411f22e7e93fa6f15e3c3aaad87646d95eeb2f9f4814c",
+      "characters": 342,
+      "file": "T10-A.txt"
+    },
+    {
+      "task_id": "T10",
+      "strategy": "B",
+      "sha256": "fb965465ffe9af994e5f2c6ddb869a74915b0515a718dfe087083d4c270e7701",
+      "characters": 490,
+      "file": "T10-B.txt"
+    },
+    {
+      "task_id": "T10",
+      "strategy": "C",
+      "sha256": "fadf213295a01043ac5f28398e8f0a544d04043e41aa2e8ca220924dbe03a5e1",
+      "characters": 621,
+      "file": "T10-C.txt"
+    },
+    {
+      "task_id": "T10",
+      "strategy": "D",
+      "sha256": "2a2c5d25cb80a88d8f4ae0864f7cf060617c7adbbd52f4a402b63a95293280f3",
+      "characters": 86956,
+      "file": "T10-D.txt"
+    },
+    {
+      "task_id": "T10",
+      "strategy": "E",
+      "sha256": "bbf1b745d08decc5c6706054c98b264c1c4ba871baac8e774bb1de0de483d025",
+      "characters": 9132,
+      "file": "T10-E.txt"
+    },
+    {
+      "task_id": "T10",
+      "strategy": "F",
+      "sha256": "1a72da47a4da7aa159c0d56616f03578306b9920839ed7d41b963ea17ef1d25a",
+      "characters": 9487,
+      "file": "T10-F.txt"
+    },
+    {
+      "task_id": "T10",
+      "strategy": "G",
+      "sha256": "f950f985474840353799d7c58c1068db3c17aa0ee6e7684235315e6e7bcfbc43",
+      "characters": 9574,
+      "file": "T10-G.txt"
+    },
+    {
+      "task_id": "T11",
+      "strategy": "E",
+      "sha256": "191c2068b7e1a9ce5dd1b734c65417e12749e9880f57f4c88974bd10a7199132",
+      "characters": 5859,
+      "file": "T11-E.txt"
+    },
+    {
+      "task_id": "T12",
+      "strategy": "E",
+      "sha256": "fe4d352659e69ef4d24cc8788ef14b1828b06d97c7a8a01337aaccacdb88f337",
+      "characters": 6132,
+      "file": "T12-E.txt"
+    }
+  ]
+}

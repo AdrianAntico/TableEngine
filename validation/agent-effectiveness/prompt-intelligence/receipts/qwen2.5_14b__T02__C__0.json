@@ -1,0 +1,98 @@
+{
+  "task_id": "T02",
+  "family": "financial",
+  "strategy": "C",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 3,
+  "tool_calls": 5,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "prose_tool": 0,
+  "calls": [
+    "Table",
+    "Update",
+    "ColumnStyleParams",
+    "Update",
+    "Export"
+  ],
+  "initial_prompt_tokens": 490,
+  "retrieval_tokens": 1401,
+  "prompt_tokens_sum": 4944,
+  "generated_tokens_sum": 452,
+  "total_tokens": 5396,
+  "final_context_tokens": 2321,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 11.927,
+  "model_failed": null,
+  "prompt_sha256": "a1a86b20bb5e224dbc8144acba17e390a3d5ad10c65f159220c99096e1bd1938",
+  "evaluation": {
+    "success": false,
+    "used_tableengine": true,
+    "functional": false,
+    "provenance": "call",
+    "attribution": "payload_mismatch",
+    "reasons": [
+      "title",
+      "$.columns[1].header"
+    ],
+    "payload_match": false
+  },
+  "success": false,
+  "used_tableengine": true,
+  "functional": false,
+  "attribution": "payload_mismatch",
+  "trace": [
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": true
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 490,
+      "generated_tokens": 297,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2133,
+      "generated_tokens": 133,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2321,
+      "generated_tokens": 22,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "The task is complete. The financial table has been built according to the specifications and saved as table.html.",
+  "code": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"Cash\", \"Fees\", \"Credit\"], \"amount\": [2500.5, None, -80.25]})\ntable = te.Table(frame)\ntable = te.Update(table, theme=\"editorial\")\ntable = te.Update(table, ColumnStyleParams=te.ColumnStyleParams([\"amount\"], currency=\"USD\", digits=2, grouping=True))\nte.Export(table, \"table.html\")",
+  "stage": "pilot"
+}

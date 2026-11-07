@@ -1,0 +1,89 @@
+{
+  "task_id": "T06",
+  "family": "exact",
+  "strategy": "E",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 4,
+  "tool_calls": 3,
+  "invalid_tool_calls": 0,
+  "tool_errors": 2,
+  "prose_tool": 0,
+  "calls": [
+    "Table",
+    "Table",
+    "Table",
+    "Export"
+  ],
+  "initial_prompt_tokens": 1650,
+  "retrieval_tokens": "NOT_SEPARATED",
+  "prompt_tokens_sum": 8726,
+  "generated_tokens_sum": 1025,
+  "total_tokens": 9751,
+  "final_context_tokens": 2629,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 27.405,
+  "model_failed": null,
+  "prompt_sha256": "884ac39fcdb31e68fe68cb5b011a04b2f1eba46326854617c519117bb1e6be15",
+  "evaluation": {
+    "success": true,
+    "used_tableengine": true,
+    "functional": true,
+    "provenance": "call",
+    "attribution": "success",
+    "reasons": [],
+    "payload_match": true
+  },
+  "success": true,
+  "used_tableengine": true,
+  "functional": true,
+  "attribution": "success",
+  "trace": [
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": true
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 1650,
+      "generated_tokens": 356,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2073,
+      "generated_tokens": 232,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2374,
+      "generated_tokens": 304,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2629,
+      "generated_tokens": 133,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "\u8868\u683c\u5df2\u7d93\u6210\u529f\u751f\u6210\u4e26\u4fdd\u5b58\u70ba `table.html` \u6587\u4ef6\u3002\u4ee5\u4e0b\u662f\u5b8c\u6210\u6b64\u4efb\u52d9\u7684 Python \u8173\u672c\uff1a\n\n```python\nimport polars as pl\nimport tableengine as te\n\n# \u5275\u5efa DataFrame\nframe = pl.DataFrame({\"n\": [9007199254740993, 0, None]})\n\n# \u4f7f\u7528 TableEngine \u5275\u5efa\u8868\u683c\ntable = te.Table(frame, title=\"Exact integer\")\n\n# \u4fdd\u5b58\u8868\u683c\u70ba table.html\nte.Export(table, \"table.html\")\n```\n\n\u73fe\u5728 `table.html` \u6587\u4ef6\u5df2\u7d93\u5728\u5de5\u4f5c\u5340\u4e2d\u4e86\uff0c\u4efb\u52d9\u5b8c\u6210\u3002",
+  "code": "import polars as pl\nimport tableengine as te\n\n# \u5275\u5efa DataFrame\nframe = pl.DataFrame({\"n\": [9007199254740993, 0, None]})\n\ntable = te.Table(frame, title=\"Exact integer\")\nte.Export(table, \"table.html\")",
+  "stage": "qualify"
+}

@@ -21,3 +21,5 @@ Inspect(table)
 ```
 
 `theme_names()` lists the 32 catalog themes. `table_defaults()` lists administrative defaults and the decisions the renderer does not infer. The installed examples are `01_first_table` through `21_discover` in `tools/readme_examples/`. `get_example` returns one of them.
+
+`Export(table, "table.html")` writes the standalone page. `Render(table)` returns that page, and `Render(table, embed=True, id="ledger")` returns a fragment. In R those calls are `Export(table, "table.html")` and `Render(table, embed=TRUE, id="ledger")`. They are functions. The table object has no `render`, `to_html`, `write`, or `build` method. Save and reopen are in [persistence.md](persistence.md).

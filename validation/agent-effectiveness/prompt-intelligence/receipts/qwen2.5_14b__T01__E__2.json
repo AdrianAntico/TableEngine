@@ -1,0 +1,68 @@
+{
+  "task_id": "T01",
+  "family": "basic",
+  "strategy": "E",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 2,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 2,
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "prose_tool": 0,
+  "calls": [
+    "InteractionParams",
+    "Table",
+    "Export"
+  ],
+  "initial_prompt_tokens": 2434,
+  "retrieval_tokens": 48,
+  "prompt_tokens_sum": 5015,
+  "generated_tokens_sum": 170,
+  "total_tokens": 5185,
+  "final_context_tokens": 2581,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 4.852,
+  "model_failed": null,
+  "prompt_sha256": "314705746c8e662ec161b72ee43c2f3113f440e332bceddb85507eb19b78a3ca",
+  "evaluation": {
+    "success": true,
+    "used_tableengine": true,
+    "functional": true,
+    "provenance": "call",
+    "attribution": "success",
+    "reasons": [],
+    "payload_match": true
+  },
+  "success": true,
+  "used_tableengine": true,
+  "functional": true,
+  "attribution": "success",
+  "trace": [
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": true
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 2434,
+      "generated_tokens": 99,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2581,
+      "generated_tokens": 71,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "The table has been constructed according to the specifications and saved as `table.html` in the workspace. The table uses the `journal` theme, includes the title \"Branch ledger\", and allows for multiple row selection while keeping sorting and search functionalities available. The missing value in the `amount` column for the \"South\" account remains as `None`.",
+  "code": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({'account': ['North', 'South'], 'amount': [18.5, None]})\ntable = te.Table(frame, theme='journal', title='Branch ledger', InteractionParams=te.InteractionParams(selection='multiple'))\nte.Export(table, path='table.html', format='html')",
+  "stage": "qualify"
+}

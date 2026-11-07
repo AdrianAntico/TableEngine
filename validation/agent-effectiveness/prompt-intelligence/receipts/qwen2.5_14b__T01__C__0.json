@@ -1,0 +1,121 @@
+{
+  "task_id": "T01",
+  "family": "basic",
+  "strategy": "C",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 5,
+  "tool_calls": 8,
+  "invalid_tool_calls": 0,
+  "tool_errors": 3,
+  "prose_tool": 0,
+  "calls": [
+    "Table",
+    "Table",
+    "Table"
+  ],
+  "initial_prompt_tokens": 481,
+  "retrieval_tokens": 2558,
+  "prompt_tokens_sum": 13487,
+  "generated_tokens_sum": 685,
+  "total_tokens": 14172,
+  "final_context_tokens": 3700,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 20.766,
+  "model_failed": null,
+  "prompt_sha256": "f26f689d7589d83df13ae0184d5d33c11f4e08951d6a40a75f02f40018473992",
+  "evaluation": {
+    "success": false,
+    "used_tableengine": true,
+    "functional": false,
+    "provenance": "call",
+    "attribution": "missing_file",
+    "reasons": [
+      "title",
+      "missing calls Export"
+    ],
+    "payload_match": false
+  },
+  "success": false,
+  "used_tableengine": true,
+  "functional": false,
+  "attribution": "missing_file",
+  "trace": [
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": true
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 481,
+      "generated_tokens": 273,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2609,
+      "generated_tokens": 162,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 3102,
+      "generated_tokens": 162,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 3595,
+      "generated_tokens": 64,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 3700,
+      "generated_tokens": 24,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "The request has been refused due to a TABLE_DATA error. The refusal file `result.json` has been written.",
+  "code": "import json\n\n# Refuse the request due to TABLE_DATA error\nwith open('result.json', 'w') as f:\n    json.dump({'refused': True, 'code': 'TABLE_DATA'}, f)",
+  "stage": "pilot"
+}

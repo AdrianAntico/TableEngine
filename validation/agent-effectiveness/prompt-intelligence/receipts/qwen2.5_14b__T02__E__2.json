@@ -1,0 +1,102 @@
+{
+  "task_id": "T02",
+  "family": "financial",
+  "strategy": "E",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 2,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 5,
+  "tool_calls": 5,
+  "invalid_tool_calls": 0,
+  "tool_errors": 5,
+  "prose_tool": 0,
+  "calls": [],
+  "initial_prompt_tokens": 3295,
+  "retrieval_tokens": 620,
+  "prompt_tokens_sum": 22712,
+  "generated_tokens_sum": 1981,
+  "total_tokens": 24693,
+  "final_context_tokens": 5598,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 53.287,
+  "model_failed": null,
+  "prompt_sha256": "b67d4857255db3686462bcee65f4bfad7203e7eb05e97dbe180708e785e2fb39",
+  "evaluation": {
+    "success": false,
+    "used_tableengine": false,
+    "functional": false,
+    "provenance": "none",
+    "attribution": "missing_file",
+    "reasons": [
+      "title",
+      "missing calls Export,Table"
+    ],
+    "payload_match": false
+  },
+  "success": false,
+  "used_tableengine": false,
+  "functional": false,
+  "attribution": "missing_file",
+  "trace": [
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 3295,
+      "generated_tokens": 634,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 4084,
+      "generated_tokens": 374,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 4613,
+      "generated_tokens": 354,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 5122,
+      "generated_tokens": 321,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 5598,
+      "generated_tokens": 298,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "\u770b\u8d77\u4f86\u554f\u984c\u4ecd\u7136\u5b58\u5728\uff0c\u53ef\u80fd\u662f\u7531\u65bc\u4ee3\u78bc\u683c\u5f0f\u5316\u6216\u7279\u6b8a\u5b57\u7b26\u5f15\u8d77\u7684\u3002\u6211\u5011\u9700\u8981\u78ba\u4fdd\u4ee3\u78bc\u5728\u55ae\u4e00\u7684\u884c\u4e0a\u57f7\u884c\uff0c\u907f\u514d\u4e0d\u5fc5\u8981\u7684\u7e8c\u884c\u5b57\u7b26\u3002\u4ee5\u4e0b\u662f\u4fee\u6b63\u5f8c\u7684\u4ee3\u78bc\uff0c\u78ba\u4fdd\u6240\u6709\u5fc5\u8981\u7684\u5f15\u865f\u548c\u6a19\u9ede\u7b26\u865f\u90fd\u6b63\u78ba\u7121\u8aa4\uff1a\n\n```python\nimport polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({'account': ['Cash', 'Fees', 'Credit'], 'amount': [2500.5, None, -80.25]})\ntable = te.Table(frame, theme='editorial', title='Supplied amounts', ColumnStyleParams=te.ColumnStyleParams(column='amount', currency='USD', digits=2, grouping=True, header='Amount'))\nte.Export(table, 'table.html')\n```\n\n\u91cd\u65b0\u904b\u884c\u4fee\u6b63\u5f8c\u7684\u4ee3\u78bc\uff1a\n\n",
+  "code": "import polars as pl\\nimport tableengine as te\\n\\nframe = pl.DataFrame({'account': ['Cash', 'Fees', 'Credit'], 'amount': [2500.5, None, -80.25]})\\ntable = te.Table(frame, theme='editorial', title='Supplied amounts', ColumnStyleParams=te.ColumnStyleParams(column='amount', currency='USD', digits=2, grouping=True, header='Amount'))\\nte.Export(table, 'table.html')",
+  "stage": "qualify"
+}

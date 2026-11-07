@@ -1,0 +1,67 @@
+{
+  "task_id": "T03",
+  "family": "scientific",
+  "strategy": "F",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 2,
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 1,
+  "prose_tool": 0,
+  "calls": [],
+  "initial_prompt_tokens": 2969,
+  "retrieval_tokens": "NOT_SEPARATED",
+  "prompt_tokens_sum": 6705,
+  "generated_tokens_sum": 815,
+  "total_tokens": 7520,
+  "final_context_tokens": 3736,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 21.914,
+  "model_failed": null,
+  "prompt_sha256": "7bd52b5827c5fdc0af8df573e58698e3925d52dbb3c786f22a2188c919360bee",
+  "evaluation": {
+    "success": false,
+    "used_tableengine": false,
+    "functional": false,
+    "provenance": "none",
+    "attribution": "missing_file",
+    "reasons": [
+      "title",
+      "missing calls Export,Table"
+    ],
+    "payload_match": false
+  },
+  "success": false,
+  "used_tableengine": false,
+  "functional": false,
+  "attribution": "missing_file",
+  "trace": [
+    {
+      "name": "render_table",
+      "invalid": null,
+      "ok": false
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 2969,
+      "generated_tokens": 794,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 3736,
+      "generated_tokens": 21,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "",
+  "code": "",
+  "stage": "pilot"
+}

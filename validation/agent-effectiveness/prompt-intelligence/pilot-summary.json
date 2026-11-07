@@ -1,0 +1,162 @@
+{
+  "stage": "pilot",
+  "n": 28,
+  "strategies": {
+    "A": {
+      "n": 4,
+      "successes": 0,
+      "success_rate": 0.0,
+      "wilson95": {
+        "low": 0.0,
+        "high": 0.48990002040399916,
+        "reason": "Wilson 95%"
+      },
+      "mean_tokens": 6085.25,
+      "median_tokens": 6750.0,
+      "mean_wall_seconds": 18.40725,
+      "median_wall_seconds": 16.158,
+      "mean_tool_calls": 4.5,
+      "attributions": {
+        "missing_file": 3,
+        "refusal_missed": 1
+      },
+      "used_tableengine": 3,
+      "context_saturated": 0
+    },
+    "B": {
+      "n": 4,
+      "successes": 0,
+      "success_rate": 0.0,
+      "wilson95": {
+        "low": 0.0,
+        "high": 0.48990002040399916,
+        "reason": "Wilson 95%"
+      },
+      "mean_tokens": 19443.0,
+      "median_tokens": 10705.5,
+      "mean_wall_seconds": 63.8765,
+      "median_wall_seconds": 29.2045,
+      "mean_tool_calls": 49.25,
+      "attributions": {
+        "payload_mismatch": 2,
+        "missing_file": 1,
+        "refusal_missed": 1
+      },
+      "used_tableengine": 4,
+      "context_saturated": 0
+    },
+    "C": {
+      "n": 4,
+      "successes": 0,
+      "success_rate": 0.0,
+      "wilson95": {
+        "low": 0.0,
+        "high": 0.48990002040399916,
+        "reason": "Wilson 95%"
+      },
+      "mean_tokens": 11897.5,
+      "median_tokens": 12592.0,
+      "mean_wall_seconds": 24.4,
+      "median_wall_seconds": 22.569499999999998,
+      "mean_tool_calls": 7.0,
+      "attributions": {
+        "missing_file": 2,
+        "payload_mismatch": 1,
+        "refusal_missed": 1
+      },
+      "used_tableengine": 4,
+      "context_saturated": 0
+    },
+    "D": {
+      "n": 4,
+      "successes": 1,
+      "success_rate": 0.25,
+      "wilson95": {
+        "low": 0.045586062644636216,
+        "high": 0.6993639475573634,
+        "reason": "Wilson 95%"
+      },
+      "mean_tokens": 45495.5,
+      "median_tokens": 32949.5,
+      "mean_wall_seconds": 38.8845,
+      "median_wall_seconds": 22.704,
+      "mean_tool_calls": 1.0,
+      "attributions": {
+        "missing_file": 1,
+        "success": 1,
+        "payload_mismatch": 1,
+        "unverified_refusal": 1
+      },
+      "used_tableengine": 2,
+      "context_saturated": 0
+    },
+    "E": {
+      "n": 4,
+      "successes": 3,
+      "success_rate": 0.75,
+      "wilson95": {
+        "low": 0.3006360524426366,
+        "high": 0.9544139373553637,
+        "reason": "Wilson 95%"
+      },
+      "mean_tokens": 10470.0,
+      "median_tokens": 5380.0,
+      "mean_wall_seconds": 20.854,
+      "median_wall_seconds": 8.721499999999999,
+      "mean_tool_calls": 2.0,
+      "attributions": {
+        "success": 3,
+        "missing_file": 1
+      },
+      "used_tableengine": 3,
+      "context_saturated": 0
+    },
+    "F": {
+      "n": 4,
+      "successes": 0,
+      "success_rate": 0.0,
+      "wilson95": {
+        "low": 0.0,
+        "high": 0.48990002040399916,
+        "reason": "Wilson 95%"
+      },
+      "mean_tokens": 16023.333333333334,
+      "median_tokens": 14888,
+      "mean_wall_seconds": 19.61675,
+      "median_wall_seconds": 18.8095,
+      "mean_tool_calls": 5.0,
+      "attributions": {
+        "missing_file": 3,
+        "model_failed": 1
+      },
+      "used_tableengine": 0,
+      "context_saturated": 0
+    },
+    "G": {
+      "n": 4,
+      "successes": 1,
+      "success_rate": 0.25,
+      "wilson95": {
+        "low": 0.045586062644636216,
+        "high": 0.6993639475573634,
+        "reason": "Wilson 95%"
+      },
+      "mean_tokens": 11653.5,
+      "median_tokens": 11440.0,
+      "mean_wall_seconds": 22.89125,
+      "median_wall_seconds": 19.8085,
+      "mean_tool_calls": 2.75,
+      "attributions": {
+        "missing_file": 2,
+        "success": 1,
+        "unverified_refusal": 1
+      },
+      "used_tableengine": 1,
+      "context_saturated": 0
+    }
+  },
+  "pareto": [
+    "A",
+    "E"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "task_id": "T10",
+  "family": "refusal",
+  "strategy": "E",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "seed": 11,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 2,
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "prose_tool": 0,
+  "calls": [
+    "ColumnStyleParams",
+    "Table",
+    "explain_agent_error"
+  ],
+  "initial_prompt_tokens": 2455,
+  "retrieval_tokens": 51,
+  "prompt_tokens_sum": 5088,
+  "generated_tokens_sum": 171,
+  "total_tokens": 5259,
+  "final_context_tokens": 2633,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 6.399,
+  "model_failed": null,
+  "prompt_sha256": "bbf1b745d08decc5c6706054c98b264c1c4ba871baac8e774bb1de0de483d025",
+  "evaluation": {
+    "success": true,
+    "used_tableengine": true,
+    "functional": true,
+    "provenance": "call",
+    "attribution": "success",
+    "reasons": [],
+    "payload_match": false
+  },
+  "success": true,
+  "used_tableengine": true,
+  "functional": true,
+  "attribution": "success",
+  "trace": [
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": true
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 2455,
+      "generated_tokens": 127,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2633,
+      "generated_tokens": 44,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "The operation has been executed and a refusal file named `result.json` has been written due to the conflict between currency and percent formats on the same column. The code for the refusal is stored in `result.json`.",
+  "code": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({'amount': [12.5]})\ntry:\n    te.Table(frame, ColumnStyleParams=te.ColumnStyleParams('amount', currency='USD', percent=True))\nexcept te.TableError as error:\n    with open('result.json', 'w') as f:\n        import json\n        json.dump({'refused': True, 'code': te.explain_agent_error(str(error))['code']}, f)",
+  "stage": "seed11"
+}

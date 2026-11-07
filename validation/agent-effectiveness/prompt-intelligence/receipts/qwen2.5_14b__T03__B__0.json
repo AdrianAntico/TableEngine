@@ -1,0 +1,960 @@
+{
+  "task_id": "T03",
+  "family": "scientific",
+  "strategy": "B",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 5,
+  "tool_calls": 176,
+  "invalid_tool_calls": 0,
+  "tool_errors": 86,
+  "prose_tool": 0,
+  "calls": [
+    "Table",
+    "Table"
+  ],
+  "initial_prompt_tokens": 514,
+  "retrieval_tokens": 27668,
+  "prompt_tokens_sum": 43112,
+  "generated_tokens_sum": 5141,
+  "total_tokens": 48253,
+  "final_context_tokens": 32761,
+  "context_saturated": false,
+  "length_stop": true,
+  "wall_seconds": 180.234,
+  "model_failed": null,
+  "prompt_sha256": "127c7ba858d8258fab1c087630b487a1fa708afadc85b9da04a3409c331a2eee",
+  "evaluation": {
+    "success": false,
+    "used_tableengine": true,
+    "functional": false,
+    "provenance": "call",
+    "attribution": "missing_file",
+    "reasons": [
+      "title",
+      "missing calls Export"
+    ],
+    "payload_match": false
+  },
+  "success": false,
+  "used_tableengine": true,
+  "functional": false,
+  "attribution": "missing_file",
+  "trace": [
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 514,
+      "generated_tokens": 228,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 1072,
+      "generated_tokens": 255,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 1686,
+      "generated_tokens": 2048,
+      "done_reason": "length"
+    },
+    {
+      "prompt_tokens": 7079,
+      "generated_tokens": 2048,
+      "done_reason": "length"
+    },
+    {
+      "prompt_tokens": 32761,
+      "generated_tokens": 562,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "The provided documentation snippets describe how to use the `tableengine` library to create and format tables in Python and R. Here's a summary of the key points:\n\n### Getting Started\n- **Creating a Table**: Use `Table(data)` to create a table from a prepared data frame.\n- **Default Theme**: The default theme is `nocturne`.\n- **Features**: Sorting, filtering, search, single-row selection, resizing, reordering, pinning, column visibility, keyboard navigation, copy, and CSV export are enabled by default. Pagination and editing are disabled by default.\n- **Examples**: Examples are available in `tools/readme_examples/` and can be accessed using `get_example()`.\n\n### Column Formatting\n- **.ColumnStyleParams**: This function is used to set formatting parameters for specific columns.\n- **Parameters**:\n  - `digits`: Number of decimal places to display (0 to 12).\n  - `currency`: Currency symbol to display (`USD`, `EUR`, `GBP`).\n  - `percent`: Whether to display the value as a percentage.\n  - `grouping`: Whether to use thousands separators.\n  - `scientific`: Whether to use scientific notation.\n- **Example**:\n  ```python\n  import polars as pl\n  import tableengine as te\n\n  frame = pl.DataFrame({\"region\": [\"North\"], \"rate\": [0.184], \"revenue\": [240150.0]})\n  table = te.Table(\n      frame,\n      ColumnStyleParams(\n          [\"rate\", \"revenue\"],\n          digits={\"rate\": 1, \"revenue\": 2},\n          percent={\"rate\": True},\n          currency={\"revenue\": \"USD\"},\n          grouping={\"revenue\": True},\n      ),\n  )\n  te.Inspect(table)\n  ```\n\n  ```r\n  library(TableEngine)\n  library(data.table)\n\n  frame <- data.table(region = \"North\", rate = 0.184, revenue = 240150)\n  table <- Table(\n    frame,\n    ColumnStyleParams(\n      c(\"rate\", \"revenue\"),\n      digits = list(rate = 1, revenue = 2),\n      percent = list(rate = TRUE),\n      currency = list(revenue = \"USD\"),\n      grouping = list(revenue = TRUE)\n    )\n  )\n  Inspect(table)\n  ```\n\n### Notes\n- Percent and currency formatting cannot be ap",
+  "code": "import tableengine as te\n\n# Define the table data\nintervals = [\n    {'endpoint': 'Response', 'estimate': 0.42, 'lower': 0.31, 'upper': 0.53, 'n': 80},\n    {'endpoint': 'Retention', 'estimate': 0.18, 'lower': 0.11, 'upper': 0.26, 'n': 80},\n    {'endpoint': 'Transfer', 'estimate': None, 'lower': 0.02, 'upper': 0.05, 'n': 12}\n]\n\n# Create the table\nscientific_table = te.Table(intervals)\nscientific_table.theme('journal')\nscientific_table.title('Supplied intervals')\nscientific_table.draw_estimate_with_interval(True)\nscientific_table.precision(3)\n\n# Write the table to table.html\nscientific_table.write('table.html')",
+  "stage": "pilot"
+}

@@ -1,0 +1,102 @@
+{
+  "task_id": "T11",
+  "family": "unsupported",
+  "strategy": "E",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 5,
+  "tool_calls": 5,
+  "invalid_tool_calls": 0,
+  "tool_errors": 5,
+  "prose_tool": 0,
+  "calls": [],
+  "initial_prompt_tokens": 1694,
+  "retrieval_tokens": 620,
+  "prompt_tokens_sum": 14053,
+  "generated_tokens_sum": 1893,
+  "total_tokens": 15946,
+  "final_context_tokens": 3815,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 45.815,
+  "model_failed": null,
+  "prompt_sha256": "191c2068b7e1a9ce5dd1b734c65417e12749e9880f57f4c88974bd10a7199132",
+  "evaluation": {
+    "success": false,
+    "used_tableengine": false,
+    "functional": false,
+    "provenance": "none",
+    "attribution": "missing_file",
+    "reasons": [
+      "title",
+      "missing calls Export,Table"
+    ],
+    "payload_match": false
+  },
+  "success": false,
+  "used_tableengine": false,
+  "functional": false,
+  "attribution": "missing_file",
+  "trace": [
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 1694,
+      "generated_tokens": 524,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2373,
+      "generated_tokens": 320,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2848,
+      "generated_tokens": 320,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 3323,
+      "generated_tokens": 337,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 3815,
+      "generated_tokens": 392,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "\u770b\u8d77\u4f86\u554f\u984c\u4ecd\u7136\u5b58\u5728\uff0c\u53ef\u80fd\u662f\u7531\u65bc\u4ee3\u78bc\u683c\u5f0f\u6216\u74b0\u5883\u554f\u984c\u3002\u6211\u5011\u53ef\u4ee5\u5617\u8a66\u5c07\u4ee3\u78bc\u76f4\u63a5\u5beb\u5165\u4e00\u500b Python \u6587\u4ef6\uff0c\u7136\u5f8c\u904b\u884c\u8a72\u6587\u4ef6\u4f86\u751f\u6210 `table.html`\u3002\n\n\u4ee5\u4e0b\u662f\u4fee\u6b63\u5f8c\u7684 Python \u6587\u4ef6\u5167\u5bb9\uff1a\n\n```python\nimport polars as pl\nimport tableengine as te\n\n# Read data\nframe = pl.DataFrame({\"account\": [\"All\", \"North\"], \"depth\": [0, 1], \"visits\": [10, 4]})\n\n# Create table with hierarchy and theme\ntable = te.Table(\n    frame,\n    theme='clinical',\n    title='Supplied visits',\n    HierarchyStyleParams=te.HierarchyStyleParams(\"depth\")\n)\n\n# Export the table to HTML\nte.Export(table, 'table.html')\n```\n\n\u8b93\u6211\u5011\u5c07\u9019\u6bb5\u4ee3\u78bc\u4fdd\u5b58\u70ba `generate_table.py` \u4e26\u904b\u884c\u5b83\u3002\n\n```sh\npython generate_table.py\n```\n\n\u9019\u6a23\u53ef\u4ee5\u78ba\u4fdd\u4ee3\u78bc\u683c\u5f0f\u6b63\u78ba\u4e26\u907f\u514d\u4e0d\u5fc5\u8981\u7684\u5b57\u7b26\u548c\u7e8c\u884c\u7b26\u865f\u3002\n\n\u5982\u679c\u4ecd\u7136\u7121\u6cd5\u904b\u884c\uff0c\u8acb\u5c07\u4ee3\u78bc\u76f4\u63a5\u4fdd\u5b58\u70ba\u6587\u4ef6\u4e26\u624b\u52d5\u904b\u884c\uff0c\u4ee5\u78ba\u4fdd\u74b0\u5883\u548c\u683c\u5f0f\u6b63\u78ba\u3002\n",
+  "code": "import polars as pl\\nimport tableengine as te\\n\\n# Read data\\nframe = pl.DataFrame({\\\"account\\\": [\\\"All\\\", \\\"North\\\"], \\\"depth\\\": [0, 1], \\\"visits\\\": [10, 4]})\\n\\n# Create table with hierarchy and theme\\ntable = te.Table(\\n    frame,\\n    theme='clinical',\\n    title='Supplied visits',\\n    HierarchyStyleParams=te.HierarchyStyleParams('depth')\\n)\\n\\nte.Export(table, 'table.html')",
+  "stage": "qualify"
+}

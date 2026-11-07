@@ -1,0 +1,11 @@
+Use TableEngine. Construction documentation: skills/tableengine/references/getting-started.md. Formatting documentation: skills/tableengine/references/formatting.md. Verify the result.
+
+## Task
+
+Build a financial table. Do not add or drop rows.
+account: Cash, Fees, Credit
+amount: 2500.5, missing, -80.25
+Theme editorial. Title Supplied amounts.
+Show amount as USD with 2 digits and thousands grouping. The header is Amount.
+Do not also show amount as a percent. Write table.html.
+The missing amount stays missing.

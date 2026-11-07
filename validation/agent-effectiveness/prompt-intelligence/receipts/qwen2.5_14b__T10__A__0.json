@@ -1,0 +1,107 @@
+{
+  "task_id": "T10",
+  "family": "refusal",
+  "strategy": "A",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 5,
+  "tool_calls": 5,
+  "invalid_tool_calls": 0,
+  "tool_errors": 5,
+  "prose_tool": 0,
+  "calls": [
+    "Table",
+    "Table",
+    "Table",
+    "Table",
+    "Table"
+  ],
+  "initial_prompt_tokens": 380,
+  "retrieval_tokens": 1385,
+  "prompt_tokens_sum": 6558,
+  "generated_tokens_sum": 685,
+  "total_tokens": 7243,
+  "final_context_tokens": 2319,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 20.469,
+  "model_failed": null,
+  "prompt_sha256": "ad0ad3752d4b70dd9f5411f22e7e93fa6f15e3c3aaad87646d95eeb2f9f4814c",
+  "evaluation": {
+    "success": false,
+    "used_tableengine": true,
+    "functional": false,
+    "provenance": "none",
+    "attribution": "refusal_missed",
+    "reasons": [
+      "expected FORMAT_CONFLICT"
+    ],
+    "payload_match": false
+  },
+  "success": false,
+  "used_tableengine": true,
+  "functional": false,
+  "attribution": "refusal_missed",
+  "trace": [
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 380,
+      "generated_tokens": 147,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 763,
+      "generated_tokens": 145,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 1291,
+      "generated_tokens": 131,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 1805,
+      "generated_tokens": 131,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2319,
+      "generated_tokens": 131,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "",
+  "code": "import tableengine as te\ntry:\n    table = te.Table(data=[{'Amount': 12.5, 'Amount (USD)': '${0:,.2f}'.format(12.5), 'Amount (%)': '{0:.2%}'.format(12.5)}])\n    table.build()\nexcept te.TableError as e:\n    with open('result.json', 'w') as f:\n        f.write('{{\"refused\": true, \"code\": \"{0}\"}}'.format(e.code))",
+  "stage": "pilot"
+}

@@ -1,0 +1,102 @@
+{
+  "task_id": "T01",
+  "family": "basic",
+  "strategy": "G",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 5,
+  "tool_calls": 5,
+  "invalid_tool_calls": 0,
+  "tool_errors": 4,
+  "prose_tool": 0,
+  "calls": [],
+  "initial_prompt_tokens": 2547,
+  "retrieval_tokens": "NOT_SEPARATED",
+  "prompt_tokens_sum": 17906,
+  "generated_tokens_sum": 1812,
+  "total_tokens": 19718,
+  "final_context_tokens": 4877,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 43.027,
+  "model_failed": null,
+  "prompt_sha256": "898314f6e70c506ab306ec5c5424629a58ac511fdbbc097307d2f62dfb500541",
+  "evaluation": {
+    "success": false,
+    "used_tableengine": false,
+    "functional": false,
+    "provenance": "none",
+    "attribution": "missing_file",
+    "reasons": [
+      "title",
+      "missing calls Export,Table"
+    ],
+    "payload_match": false
+  },
+  "success": false,
+  "used_tableengine": false,
+  "functional": false,
+  "attribution": "missing_file",
+  "trace": [
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 2547,
+      "generated_tokens": 254,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2793,
+      "generated_tokens": 405,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 3495,
+      "generated_tokens": 402,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 4194,
+      "generated_tokens": 386,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 4877,
+      "generated_tokens": 365,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "\u0e14\u0e39\u0e40\u0e2b\u0e21\u0e37\u0e2d\u0e19\u0e27\u0e48\u0e32\u0e21\u0e35\u0e1b\u0e31\u0e0d\u0e2b\u0e32\u0e40\u0e01\u0e35\u0e48\u0e22\u0e27\u0e01\u0e31\u0e1a\u0e01\u0e32\u0e23\u0e08\u0e31\u0e14\u0e23\u0e39\u0e1b\u0e41\u0e1a\u0e1a\u0e42\u0e04\u0e49\u0e14 Python \u0e17\u0e35\u0e48\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e02\u0e36\u0e49\u0e19 \u0e42\u0e04\u0e49\u0e14\u0e17\u0e35\u0e48\u0e16\u0e39\u0e01\u0e15\u0e49\u0e2d\u0e07\u0e04\u0e27\u0e23\u0e44\u0e21\u0e48\u0e21\u0e35\u0e01\u0e32\u0e23\u0e43\u0e0a\u0e49\u0e15\u0e31\u0e27\u0e14\u0e33\u0e40\u0e19\u0e34\u0e19\u0e01\u0e32\u0e23\u0e15\u0e48\u0e2d\u0e40\u0e19\u0e37\u0e48\u0e2d\u0e07\u0e41\u0e25\u0e30\u0e04\u0e27\u0e23\u0e40\u0e02\u0e35\u0e22\u0e19\u0e40\u0e1b\u0e47\u0e19\u0e42\u0e04\u0e49\u0e14\u0e40\u0e14\u0e35\u0e22\u0e27 \u0e25\u0e2d\u0e07\u0e43\u0e0a\u0e49\u0e42\u0e04\u0e49\u0e14\u0e17\u0e35\u0e48\u0e16\u0e39\u0e01\u0e15\u0e49\u0e2d\u0e07\u0e14\u0e31\u0e07\u0e19\u0e35\u0e49:\n\n```python\nimport polars as pl\nimport tableengine as te\n\n# \u0e2a\u0e23\u0e49\u0e32\u0e07\u0e01\u0e23\u0e2d\u0e1a\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25 Polars\nframe = pl.DataFrame({\"account\": [\"North\", \"South\"], \"amount\": [18.5, None]})\n\n# \u0e2a\u0e23\u0e49\u0e32\u0e07\u0e15\u0e32\u0e23\u0e32\u0e07\u0e42\u0e14\u0e22\u0e43\u0e0a\u0e49 Table()\ntable = te.Table(frame, theme=\"journal\", title=\"Branch ledger\", InteractionParams=te.InteractionParams(selection=\"multiple\"))\n\n# \u0e2a\u0e48\u0e07\u0e2d\u0e2d\u0e01\u0e15\u0e32\u0e23\u0e32\u0e07\u0e40\u0e1b\u0e47\u0e19\u0e44\u0e1f\u0e25\u0e4c HTML\nte.Export(table, path=\"table.html\")\n```\n\n\u0e40\u0e23\u0e35\u0e22\u0e01\u0e43\u0e0a\u0e49\u0e42\u0e04\u0e49\u0e14\u0e43\u0e2b\u0e21\u0e48:\n",
+  "code": "import polars as pl\\nimport tableengine as te\\n\\n# \u0e2a\u0e23\u0e49\u0e32\u0e07\u0e01\u0e23\u0e2d\u0e1a\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25 Polars\\nframe = pl.DataFrame({\\\"account\\\": [\\\"North\\\", \\\"South\\\"], \\\"amount\\\": [18.5, None]})\\n\\n# \u0e2a\u0e23\u0e49\u0e32\u0e07\u0e15\u0e32\u0e23\u0e32\u0e07\u0e42\u0e14\u0e22\u0e43\u0e0a\u0e49 Table()\\ntable = te.Table(frame, theme=\\\"journal\\\", title=\\\"Branch ledger\\\", InteractionParams=te.InteractionParams(selection=\\\"multiple\\\"))\\n\\nte.Export(table, path=\\\"table.html\\\")",
+  "stage": "pilot"
+}

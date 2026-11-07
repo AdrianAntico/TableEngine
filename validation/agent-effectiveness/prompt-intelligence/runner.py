@@ -39,7 +39,8 @@ REPORT = OUT / "PROMPT-EFFICIENCY-REPORT.md"
 ENDPOINT = os.environ.get("TE_OLLAMA", "http://127.0.0.1:11435")
 MODEL = os.environ.get("TE_MODEL", "qwen2.5:14b")
 NUM_CTX = 32768
-OPTIONS = {"temperature": 0, "top_p": 1, "seed": 7, "num_ctx": NUM_CTX, "num_predict": 2048}
+SEED = int(os.environ.get("TE_SEED", "7"))
+OPTIONS = {"temperature": 0, "top_p": 1, "seed": SEED, "num_ctx": NUM_CTX, "num_predict": 2048}
 MAX_ROUNDS = 5
 CALL_TIMEOUT = 180
 TOOL_CAP = 12000
@@ -320,6 +321,7 @@ def _trial(task: dict, strategy: str, model: str, workspace: Path, repeat: int) 
         "frontier": False,
         "endpoint": ENDPOINT,
         "repeat": repeat,
+        "seed": SEED,
         "commit": _git(),
         "rounds": len(turns),
         "tool_calls": len(trace),
@@ -373,7 +375,7 @@ def _saved() -> set[tuple]:
         except json.JSONDecodeError:
             continue
         if "task_id" in row and "strategy" in row:
-            found.add((row["model"], row["task_id"], row["strategy"], int(row.get("repeat") or 0)))
+            found.add((row["model"], row["task_id"], row["strategy"], int(row.get("seed") or 7), int(row.get("repeat") or 0)))
     return found
 
 
@@ -456,8 +458,70 @@ def summarize(stage: str) -> dict:
 
 def _fmt(value) -> str:
     if isinstance(value, float):
-        return f"{value:.3f}" if value <= 1 else f"{value:.1f}"
+        return f"{value:.3f}" if value < 1 else f"{value:.1f}"
     return str(value)
+
+
+def _seed_of(row: dict) -> int:
+    value = row.get("seed")
+    return int(value) if isinstance(value, int) else 7
+
+
+def _broken_newlines(row: dict) -> bool:
+    code = row.get("code") or ""
+    return "\\n" in code and "\n" not in code
+
+
+def _seed_section() -> str:
+    rows = _rows()
+    if not rows:
+        return "No receipts."
+    lines = [
+        "| Strategy | Seed | n | Successes | Rate | Wilson 95% | Mean tokens | Token gaps | Literal backslash-n code |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    keys = sorted({(row["strategy"], _seed_of(row)) for row in rows})
+    for strategy, seed in keys:
+        items = [row for row in rows if row["strategy"] == strategy and _seed_of(row) == seed]
+        tokens = [row["total_tokens"] for row in items if isinstance(row.get("total_tokens"), int)]
+        successes = sum(1 for row in items if row.get("success"))
+        wilson = _wilson(successes, len(items))
+        interval = wilson["low"] if wilson["low"] == "NOT_ESTIMATED" else f"{wilson['low']:.2f}–{wilson['high']:.2f}"
+        gaps = len(items) - len(tokens)
+        broken = sum(1 for row in items if _broken_newlines(row))
+        mean = (sum(tokens) / len(tokens)) if tokens else "NOT_OBSERVED"
+        rate = f"{successes / len(items):.3f}"
+        lines.append(
+            f"| {strategy} | {seed} | {len(items)} | {successes} | {rate} | {interval} | {_fmt(mean)} | {gaps} | {broken} |"
+        )
+    lines.extend([
+        "",
+        "Strategy E by task, pooled across recorded seeds. Same-seed repeats are stability checks.",
+        "",
+        "| Task | Trials | Successes | Seeds |",
+        "| --- | --- | --- | --- |",
+    ])
+    seen = []
+    for row in rows:
+        if row["strategy"] == "E" and row["task_id"] not in seen:
+            seen.append(row["task_id"])
+    for task_id in seen:
+        items = [row for row in rows if row["strategy"] == "E" and row["task_id"] == task_id]
+        seeds = sorted({_seed_of(row) for row in items})
+        successes = sum(1 for row in items if row.get("success"))
+        lines.append(f"| {task_id} | {len(items)} | {successes} | {', '.join(str(item) for item in seeds)} |")
+    seed7 = [row for row in rows if row["strategy"] == "E" and _seed_of(row) == 7]
+    if seed7:
+        failed = [row for row in seed7 if not row.get("success")]
+        broken = sum(1 for row in failed if _broken_newlines(row))
+        silent = sum(1 for row in failed if not row.get("tool_calls"))
+        lines.extend([
+            "",
+            f"Seed 7 strategy E: {sum(1 for row in seed7 if row.get('success'))} successes in {len(seed7)} trials. Of the {len(failed)} failures, {broken} passed `run_python` a code string that contained literal backslash-n sequences and no real line breaks, so the program did not compile. {silent} failures made no tool call and answered in prose. Those are agent execution failures. The oracle for each task had already passed.",
+            "",
+            "On the pilot, A is Pareto only because its mean token cost is lower while its success count is zero. E is the only strategy that produced repeated correct TableEngine artifacts. D and G cost more tokens than E and succeeded less often. B, C, and F succeeded zero times.",
+        ])
+    return "\n".join(lines)
 
 
 def write_report() -> None:
@@ -481,7 +545,7 @@ def write_report() -> None:
         f"- Package: TableEngine 2.0.0. Provider: local Ollama `{meta.get('ollama_version', 'NOT_OBSERVED')}` at `{meta.get('endpoint', ENDPOINT)}`.",
         f"- Model: `{meta.get('model', MODEL)}`. This is a local model. It is not a frontier-model result.",
         "- Frontier API: not executed. An OpenAI credential was present and the models endpoint listed frontier models, but a completion returned `insufficient_quota`. No xAI or Anthropic credential was set. Grok subagent spot checks, if present, are separate and do not have measured token counts.",
-        f"- Generation: temperature 0, top_p 1, seed 7, num_ctx {NUM_CTX}, num_predict 2048, max rounds {MAX_ROUNDS}.",
+        f"- Generation: temperature 0, top_p 1, num_ctx {NUM_CTX}, num_predict 2048, max rounds {MAX_ROUNDS}. Seed is recorded on each receipt. Receipts written before the seed field existed used seed 7.",
         "- `total_tokens` is the sum of Ollama `prompt_eval_count` and `eval_count` across rounds. Later rounds recount earlier context, so this is processed tokens, not unique conversation size. `final_context_tokens` is the last round's prompt count. `retrieval_tokens` is the sum of positive prompt-count deltas after subtracting the previous reply. A negative delta is `NOT_SEPARATED`.",
         "",
         "## Design",
@@ -540,14 +604,23 @@ def write_report() -> None:
         "- Agent-interface quality: the cheat sheet and routes are generated from signatures, the catalog, and the MCP source. `tools/render_agent_guide.py --check` fails if they drift. The MCP specification cannot Save, Open, or Render an embed; F is not asked to do those.",
         "- Agent execution success: the receipt fields `success`, `used_tableengine`, and `attribution`. An instruction-following miss is not a TableEngine defect unless the oracle for that task also fails.",
         "",
+        "## Same prompt, more than one seed",
+        "",
+        "Repeats that share temperature 0 and the same seed are stability checks. They are not independent draws, so a Wilson interval on those repeats is narrower than the uncertainty of a new seed. Trials with different seeds are the sampling comparison.",
+        "",
+        _seed_section(),
+        "",
         "## Limitations",
         "",
         "- Local model only. Do not generalize these rates to a frontier agent.",
         "- One model and a small task set. Pilot tasks are T01, T02, T03, and T10 unless a later stage says otherwise.",
         "- R agents were not run.",
         "- Browser mounting is a separate check on a saved HTML file, not a claim that every receipt was clicked.",
-        "- Processed token sums recount context. Compare strategies on that same definition.",
+        "- Processed token sums recount context. Compare strategies on that same definition. A mean omits trials whose token fields are `NOT_OBSERVED`, so the mean's denominator can be smaller than n. The table does not hide that: a strategy with a missing count is named in the seed section.",
+        "- Strategy E's task-specific sheet was not edited between the pilot and the later seeds. The common-mistakes section was added to the full cheat sheet after strategy D had already been measured, so D did not see that section.",
+        "- `skills/tableengine/references/getting-started.md` gained an `Export` / `Render` sentence after the pilot. Strategies B and C were not rerun.",
         "- The 10.1 six-condition matrix was not repeated.",
+        "- One headless Edge dump of the seed-7 T01 strategy E `table.html` showed `data-te-ready=\"1\"`, `data-renderer=\"ag-grid-community\"`, AG Grid Community 36.3.0, and `TableEngineGrid.mount`. The sort control was not clicked. Other artifacts were checked by the payload oracle, not in a browser.",
         "",
     ])
     REPORT.write_text("\n".join(lines), encoding="utf-8", newline="\n")
@@ -564,7 +637,7 @@ def campaign(stage: str, repeats: int, strategies: tuple[str, ...], task_ids: tu
     manifest = freeze(PROMPTS, strategies, tuple(tasks))
     (PROMPTS / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     write_cookbook()
-    meta = {"commit": _git(), "ollama_version": _version(), "endpoint": ENDPOINT, "model": MODEL, "stage": stage, "num_ctx": NUM_CTX}
+    meta = {"commit": _git(), "ollama_version": _version(), "endpoint": ENDPOINT, "model": MODEL, "stage": stage, "num_ctx": NUM_CTX, "seed": SEED}
     (OUT / "run.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     if not meta["ollama_version"]:
         raise SystemExit("Ollama version was not observed at " + ENDPOINT)
@@ -577,7 +650,7 @@ def campaign(stage: str, repeats: int, strategies: tuple[str, ...], task_ids: tu
             if strategy == "F" and not task["mcp"]:
                 continue
             for repeat in range(repeats):
-                key = (MODEL, task["id"], strategy, repeat)
+                key = (MODEL, task["id"], strategy, SEED, repeat)
                 if key in done:
                     print("skip", key, flush=True)
                     continue
@@ -598,7 +671,7 @@ def campaign(stage: str, repeats: int, strategies: tuple[str, ...], task_ids: tu
                     }
                 trial["stage"] = stage
                 RECEIPTS.mkdir(parents=True, exist_ok=True)
-                path = RECEIPTS / f"{MODEL.replace(':', '_')}__{task['id']}__{strategy}__{repeat}.json"
+                path = RECEIPTS / f"{MODEL.replace(':', '_')}__{task['id']}__{strategy}__s{SEED}__{repeat}.json"
                 path.write_text(json.dumps(trial, indent=2, default=str) + "\n", encoding="utf-8")
                 print(f"done {task['id']} {strategy} success={trial.get('success')} tokens={trial.get('total_tokens')} attribution={trial.get('attribution')}", flush=True)
     write_report()

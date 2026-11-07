@@ -1,0 +1,104 @@
+{
+  "task_id": "T04",
+  "family": "hierarchy",
+  "strategy": "E",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "seed": 11,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 5,
+  "tool_calls": 5,
+  "invalid_tool_calls": 0,
+  "tool_errors": 4,
+  "prose_tool": 0,
+  "calls": [
+    "HierarchyStyleParams",
+    "Table",
+    "Export"
+  ],
+  "initial_prompt_tokens": 1609,
+  "retrieval_tokens": "NOT_SEPARATED",
+  "prompt_tokens_sum": 12295,
+  "generated_tokens_sum": 1524,
+  "total_tokens": 13819,
+  "final_context_tokens": 3349,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 38.079,
+  "model_failed": null,
+  "prompt_sha256": "695693ffa8713215ebad42ab4f3fac136db50914caa0a6e52e14d8e6e0c22208",
+  "evaluation": {
+    "success": true,
+    "used_tableengine": true,
+    "functional": true,
+    "provenance": "call",
+    "attribution": "success",
+    "reasons": [],
+    "payload_match": true
+  },
+  "success": true,
+  "used_tableengine": true,
+  "functional": true,
+  "attribution": "success",
+  "trace": [
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 1609,
+      "generated_tokens": 491,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 1988,
+      "generated_tokens": 149,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2439,
+      "generated_tokens": 316,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2910,
+      "generated_tokens": 284,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 3349,
+      "generated_tokens": 284,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "\u770b\u8d77\u4f86\u554f\u984c\u4ecd\u7136\u5b58\u5728\uff0c\u53ef\u80fd\u662f\u7531\u65bc\u591a\u884c\u5b57\u7b26\u4e32\u4e2d\u7684\u7e8c\u884c\u7b26\u554f\u984c\u3002\u6211\u5c07\u76f4\u63a5\u5728\u55ae\u884c\u4e2d\u7de8\u5beb\u4ee3\u78bc\uff0c\u4ee5\u907f\u514d\u7e8c\u884c\u7b26\u554f\u984c\u3002\n\n\u4fee\u6b63\u5f8c\u7684\u4ee3\u78bc\u5982\u4e0b\uff1a\n\n```python\nimport polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"All\", \"North\", \"Primary\"], \"depth\": [0, 1, 2], \"visits\": [30, 20, 12]})\ntable = te.Table(frame, theme='clinical', title='Supplied tree', HierarchyStyleParams=te.HierarchyStyleParams('depth'))\nte.Export(table, 'table.html')\n```\n\n\u91cd\u65b0\u904b\u884c\u4fee\u6b63\u5f8c\u7684\u4ee3\u78bc\uff1a\n",
+  "code": "import polars as pl\\nimport tableengine as te\\n\\nframe = pl.DataFrame({\\\"account\\\": [\\\"All\\\", \\\"North\\\", \\\"Primary\\\"], \\\"depth\\\": [0, 1, 2], \\\"visits\\\": [30, 20, 12]})\\ntable = te.Table(frame, theme='clinical', title='Supplied tree', HierarchyStyleParams=te.HierarchyStyleParams('depth'))\\nte.Export(table, 'table.html')",
+  "stage": "seed11"
+}

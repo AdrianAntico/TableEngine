@@ -1,0 +1,14 @@
+Use TableEngine. The following documentation identifies the functions for construction, formatting, interaction, and export:
+- skills/tableengine/references/getting-started.md
+- skills/tableengine/references/formatting.md
+- skills/tableengine/references/interaction.md
+- skills/tableengine/references/persistence.md
+
+## Task
+
+Build a table of this prepared data. Do not add or drop rows.
+account: North, South
+amount: 18.5, missing
+Use theme journal and title Branch ledger. Let a person select more than one row.
+Sorting and search stay available. Write table.html in the workspace.
+The missing amount stays missing. Do not replace it with zero.

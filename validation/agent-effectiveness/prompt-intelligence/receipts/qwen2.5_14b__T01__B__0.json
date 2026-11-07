@@ -1,0 +1,113 @@
+{
+  "task_id": "T01",
+  "family": "basic",
+  "strategy": "B",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 5,
+  "tool_calls": 6,
+  "invalid_tool_calls": 0,
+  "tool_errors": 4,
+  "prose_tool": 0,
+  "calls": [
+    "Table",
+    "Table",
+    "Inspect",
+    "Table",
+    "Table"
+  ],
+  "initial_prompt_tokens": 453,
+  "retrieval_tokens": 1186,
+  "prompt_tokens_sum": 7459,
+  "generated_tokens_sum": 649,
+  "total_tokens": 8108,
+  "final_context_tokens": 2182,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 16.863,
+  "model_failed": null,
+  "prompt_sha256": "2dce49bc4f6958c94a470f3f100ee4d991369bfdaa0cfc92597d77b5bc47c53e",
+  "evaluation": {
+    "success": false,
+    "used_tableengine": true,
+    "functional": false,
+    "provenance": "call",
+    "attribution": "payload_mismatch",
+    "reasons": [
+      "title",
+      "missing calls Export"
+    ],
+    "payload_match": false
+  },
+  "success": false,
+  "used_tableengine": true,
+  "functional": false,
+  "attribution": "payload_mismatch",
+  "trace": [
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "read_file",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 453,
+      "generated_tokens": 208,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 1279,
+      "generated_tokens": 118,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 1633,
+      "generated_tokens": 111,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 1912,
+      "generated_tokens": 106,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2182,
+      "generated_tokens": 106,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "",
+  "code": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"North\", \"South\"], \"amount\": [18.5, None]})\ntable = te.Table(frame, theme=\"journal\", title=\"Branch ledger\")\n\n# Write the result to table.html\nwith open('table.html', 'w') as f:\n    f.write(table.render())",
+  "stage": "pilot"
+}

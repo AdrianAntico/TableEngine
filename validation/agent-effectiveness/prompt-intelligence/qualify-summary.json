@@ -1,0 +1,132 @@
+{
+  "stage": "qualify",
+  "n": 32,
+  "strategies": {
+    "A": {
+      "n": 0,
+      "successes": 0,
+      "success_rate": "NOT_EXECUTED",
+      "wilson95": {
+        "low": "NOT_EXECUTED",
+        "high": "NOT_EXECUTED"
+      },
+      "mean_tokens": "NOT_OBSERVED",
+      "median_tokens": "NOT_OBSERVED",
+      "mean_wall_seconds": "NOT_OBSERVED",
+      "median_wall_seconds": "NOT_OBSERVED",
+      "mean_tool_calls": "NOT_OBSERVED",
+      "attributions": {},
+      "used_tableengine": 0,
+      "context_saturated": 0
+    },
+    "B": {
+      "n": 0,
+      "successes": 0,
+      "success_rate": "NOT_EXECUTED",
+      "wilson95": {
+        "low": "NOT_EXECUTED",
+        "high": "NOT_EXECUTED"
+      },
+      "mean_tokens": "NOT_OBSERVED",
+      "median_tokens": "NOT_OBSERVED",
+      "mean_wall_seconds": "NOT_OBSERVED",
+      "median_wall_seconds": "NOT_OBSERVED",
+      "mean_tool_calls": "NOT_OBSERVED",
+      "attributions": {},
+      "used_tableengine": 0,
+      "context_saturated": 0
+    },
+    "C": {
+      "n": 0,
+      "successes": 0,
+      "success_rate": "NOT_EXECUTED",
+      "wilson95": {
+        "low": "NOT_EXECUTED",
+        "high": "NOT_EXECUTED"
+      },
+      "mean_tokens": "NOT_OBSERVED",
+      "median_tokens": "NOT_OBSERVED",
+      "mean_wall_seconds": "NOT_OBSERVED",
+      "median_wall_seconds": "NOT_OBSERVED",
+      "mean_tool_calls": "NOT_OBSERVED",
+      "attributions": {},
+      "used_tableengine": 0,
+      "context_saturated": 0
+    },
+    "D": {
+      "n": 0,
+      "successes": 0,
+      "success_rate": "NOT_EXECUTED",
+      "wilson95": {
+        "low": "NOT_EXECUTED",
+        "high": "NOT_EXECUTED"
+      },
+      "mean_tokens": "NOT_OBSERVED",
+      "median_tokens": "NOT_OBSERVED",
+      "mean_wall_seconds": "NOT_OBSERVED",
+      "median_wall_seconds": "NOT_OBSERVED",
+      "mean_tool_calls": "NOT_OBSERVED",
+      "attributions": {},
+      "used_tableengine": 0,
+      "context_saturated": 0
+    },
+    "E": {
+      "n": 32,
+      "successes": 24,
+      "success_rate": 0.75,
+      "wilson95": {
+        "low": 0.5789310822975338,
+        "high": 0.8674775601737845,
+        "reason": "Wilson 95%"
+      },
+      "mean_tokens": 10047.5,
+      "median_tokens": 8846.0,
+      "mean_wall_seconds": 25.731875,
+      "median_wall_seconds": 21.372999999999998,
+      "mean_tool_calls": 2.5,
+      "attributions": {
+        "success": 24,
+        "missing_file": 8
+      },
+      "used_tableengine": 24,
+      "context_saturated": 0
+    },
+    "F": {
+      "n": 0,
+      "successes": 0,
+      "success_rate": "NOT_EXECUTED",
+      "wilson95": {
+        "low": "NOT_EXECUTED",
+        "high": "NOT_EXECUTED"
+      },
+      "mean_tokens": "NOT_OBSERVED",
+      "median_tokens": "NOT_OBSERVED",
+      "mean_wall_seconds": "NOT_OBSERVED",
+      "median_wall_seconds": "NOT_OBSERVED",
+      "mean_tool_calls": "NOT_OBSERVED",
+      "attributions": {},
+      "used_tableengine": 0,
+      "context_saturated": 0
+    },
+    "G": {
+      "n": 0,
+      "successes": 0,
+      "success_rate": "NOT_EXECUTED",
+      "wilson95": {
+        "low": "NOT_EXECUTED",
+        "high": "NOT_EXECUTED"
+      },
+      "mean_tokens": "NOT_OBSERVED",
+      "median_tokens": "NOT_OBSERVED",
+      "mean_wall_seconds": "NOT_OBSERVED",
+      "median_wall_seconds": "NOT_OBSERVED",
+      "mean_tool_calls": "NOT_OBSERVED",
+      "attributions": {},
+      "used_tableengine": 0,
+      "context_saturated": 0
+    }
+  },
+  "pareto": [
+    "E"
+  ]
+}

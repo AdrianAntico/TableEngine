@@ -1,0 +1,111 @@
+{
+  "task_id": "T01",
+  "family": "basic",
+  "strategy": "A",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 5,
+  "tool_calls": 6,
+  "invalid_tool_calls": 0,
+  "tool_errors": 6,
+  "prose_tool": 0,
+  "calls": [
+    "Table",
+    "Table",
+    "Table"
+  ],
+  "initial_prompt_tokens": 381,
+  "retrieval_tokens": 1290,
+  "prompt_tokens_sum": 5892,
+  "generated_tokens_sum": 365,
+  "total_tokens": 6257,
+  "final_context_tokens": 1986,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 11.847,
+  "model_failed": null,
+  "prompt_sha256": "bc6a4c728711c2a5f2ab13452063e826f40bc990c946fe8ecc1050929e35e8b4",
+  "evaluation": {
+    "success": false,
+    "used_tableengine": true,
+    "functional": false,
+    "provenance": "call",
+    "attribution": "missing_file",
+    "reasons": [
+      "title",
+      "missing calls Export"
+    ],
+    "payload_match": false
+  },
+  "success": false,
+  "used_tableengine": true,
+  "functional": false,
+  "attribution": "missing_file",
+  "trace": [
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 381,
+      "generated_tokens": 79,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 696,
+      "generated_tokens": 68,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 1094,
+      "generated_tokens": 118,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 1735,
+      "generated_tokens": 50,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 1986,
+      "generated_tokens": 50,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "",
+  "code": "import json; with open('result.json', 'w') as f: json.dump({'refused': True, 'code': 'TABLE_DATA'}, f)",
+  "stage": "pilot"
+}

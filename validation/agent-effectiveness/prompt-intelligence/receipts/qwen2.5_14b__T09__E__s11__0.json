@@ -1,0 +1,98 @@
+{
+  "task_id": "T09",
+  "family": "navigation",
+  "strategy": "E",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "seed": 11,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 5,
+  "tool_calls": 4,
+  "invalid_tool_calls": 0,
+  "tool_errors": 4,
+  "prose_tool": 0,
+  "calls": [],
+  "initial_prompt_tokens": 2679,
+  "retrieval_tokens": 619,
+  "prompt_tokens_sum": 21566,
+  "generated_tokens_sum": 3212,
+  "total_tokens": 24778,
+  "final_context_tokens": 5874,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 83.804,
+  "model_failed": null,
+  "prompt_sha256": "67b05d0fb815e0146ddb311879954ea3ddafa8ccc27952f6c6458cfd417a9130",
+  "evaluation": {
+    "success": false,
+    "used_tableengine": false,
+    "functional": false,
+    "provenance": "none",
+    "attribution": "missing_file",
+    "reasons": [
+      "title",
+      "missing calls Export,Table"
+    ],
+    "payload_match": false
+  },
+  "success": false,
+  "used_tableengine": false,
+  "functional": false,
+  "attribution": "missing_file",
+  "trace": [
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 2679,
+      "generated_tokens": 844,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 3678,
+      "generated_tokens": 509,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 4342,
+      "generated_tokens": 496,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 4993,
+      "generated_tokens": 727,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 5874,
+      "generated_tokens": 636,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "\u770b\u8d77\u4f86\u554f\u984c\u4ecd\u7136\u5b58\u5728\uff0c\u53ef\u80fd\u662f\u7531\u65bc\u4ee3\u78bc\u683c\u5f0f\u6216\u74b0\u5883\u554f\u984c\u5f15\u8d77\u7684\u3002\u6211\u5011\u4f86\u91cd\u65b0\u6574\u7406\u4ee3\u78bc\u4e26\u78ba\u4fdd\u6bcf\u4e00\u6b65\u90fd\u6b63\u78ba\u7121\u8aa4\u3002\u9019\u6b21\u6211\u5011\u5c07\u4ee3\u78bc\u5206\u6210\u591a\u500b\u6b65\u9a5f\u4f86\u57f7\u884c\uff0c\u4ee5\u78ba\u4fdd\u6bcf\u4e00\u6b65\u90fd\u6210\u529f\u3002\n\n\u9996\u5148\uff0c\u6211\u5011\u751f\u6210 DataFrame\uff1a\n\n```python\nimport polars as pl\n\n# \u751f\u6210 DataFrame\ndata = {\n    \"account\": [f\"A{i:02d}\" for i in range(1, 13)],\n    \"m1\": list(range(1, 13)),\n    \"m2\": list(range(1, 13)),\n    \"m3\": list(range(1, 13)),\n    \"m4\": list(range(1, 13)),\n    \"m5\": list(range(1, 13)),\n    \"m6\": list(range(1, 13)),\n    \"m7\": list(range(1, 13))\n}\nframe = pl.DataFrame(data)\n```\n\n\u63a5\u4e0b\u4f86\uff0c\u6211\u5011\u751f\u6210 TableEngine\uff1a\n\n```python\nimport tableengine as te\n\n# \u751f\u6210 TableEngine\ntable = te.Table(frame, theme=\"slate\", title=\"Wide ledger\", InteractionParams=te.InteractionParams(pagination=True, pageSize=10, search=True, pinning=True))\n```\n\n\u6700\u5f8c\uff0c\u6211\u5011\u751f\u6210 HTML \u6587\u4ef6\uff1a\n\n```python\n# \u751f\u6210 HTML \u6587\u4ef6\nte.Export(table, path=\"table.html\")\n```\n\n\u8b93\u6211\u5011\u5206\u6b65\u57f7\u884c\u9019\u4e9b\u4ee3\u78bc\uff1a\n\n\u7b2c\u4e00\u6b65\uff1a\u751f\u6210 DataFrame\n```python\nimport polars as pl\n\n# \u751f\u6210 DataFrame\ndata = {\n    \"account\": [f\"A{i:02d}\" for i in range(1, 13)],\n    \"m1\": list(range(1, 13)),\n    \"m2\": list(range(1, 13)),\n    \"m3\": list(range(1, 13)),\n    \"m4\": list(range(1, 13)),\n    \"m5\": list(range(1, 13)),\n    \"m6\": list(range(1, 13)),\n    \"m7\": list(range(1, 13))\n}\nframe = pl.DataFrame(data)\n```\n\n\u57f7\u884c\u7b2c\u4e00\u6b65\uff1a\n",
+  "code": "import polars as pl\\ndata = {\\n    'account': [f'A{i:02d}' for i in range(1, 13)],\\n    'm1': list(range(1, 13)),\\n    'm2': list(range(1, 13)),\\n    'm3': list(range(1, 13)),\\n    'm4': list(range(1, 13)),\\n    'm5': list(range(1, 13)),\\n    'm6': list(range(1, 13)),\\n    'm7': list(range(1, 13))\\n}\\nframe = pl.DataFrame(data)",
+  "stage": "seed11"
+}

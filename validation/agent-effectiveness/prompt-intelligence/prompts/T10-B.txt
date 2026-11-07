@@ -1,0 +1,9 @@
+Use TableEngine. Construction documentation: skills/tableengine/references/getting-started.md. Formatting documentation: skills/tableengine/references/formatting.md. Verify the result.
+
+## Task
+
+Show this amount as both US dollars and a percent on the same column.
+amount: 12.5
+Use TableEngine. If TableEngine refuses, keep the refusal.
+Write result.json as {"refused": true, "code": "<the package code>"}.
+Do not write table.html and do not invent a display that combines the two formats.

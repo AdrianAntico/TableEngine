@@ -1,0 +1,126 @@
+{
+  "task_id": "T02",
+  "family": "financial",
+  "strategy": "F",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 5,
+  "tool_calls": 9,
+  "invalid_tool_calls": 0,
+  "tool_errors": 6,
+  "prose_tool": 0,
+  "calls": [
+    "explain_error",
+    "explain_error",
+    "explain_error"
+  ],
+  "initial_prompt_tokens": 3751,
+  "retrieval_tokens": "NOT_SEPARATED",
+  "prompt_tokens_sum": 24459,
+  "generated_tokens_sum": 1203,
+  "total_tokens": 25662,
+  "final_context_tokens": 5788,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 32.132,
+  "model_failed": null,
+  "prompt_sha256": "2d72b32514ab294da428919456b8364c255d68acade0cee678dcc72a6d865642",
+  "evaluation": {
+    "success": false,
+    "used_tableengine": false,
+    "functional": false,
+    "provenance": "none",
+    "attribution": "missing_file",
+    "reasons": [
+      "title",
+      "missing calls Export,Table"
+    ],
+    "payload_match": false
+  },
+  "success": false,
+  "used_tableengine": false,
+  "functional": false,
+  "attribution": "missing_file",
+  "trace": [
+    {
+      "name": "validate_table",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "render_table",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "explain_error",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "validate_table",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "render_table",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "explain_error",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "validate_table",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "render_table",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "explain_error",
+      "invalid": null,
+      "ok": true
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 3751,
+      "generated_tokens": 260,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 4291,
+      "generated_tokens": 239,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 4990,
+      "generated_tokens": 230,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 5639,
+      "generated_tokens": 246,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 5788,
+      "generated_tokens": 228,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "",
+  "code": "",
+  "stage": "pilot"
+}

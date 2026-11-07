@@ -1,0 +1,92 @@
+{
+  "task_id": "T03",
+  "family": "scientific",
+  "strategy": "D",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 4,
+  "tool_calls": 3,
+  "invalid_tool_calls": 0,
+  "tool_errors": 2,
+  "prose_tool": 0,
+  "calls": [
+    "UncertaintyStyleParams",
+    "ColumnStyleParams",
+    "Table",
+    "Export"
+  ],
+  "initial_prompt_tokens": 21722,
+  "retrieval_tokens": "NOT_SEPARATED",
+  "prompt_tokens_sum": 92035,
+  "generated_tokens_sum": 2201,
+  "total_tokens": 94236,
+  "final_context_tokens": 24025,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 102.674,
+  "model_failed": null,
+  "prompt_sha256": "26c63999fc1934ecf555237f35d1ae6918de50cdf4967561d9eaa0e2528ceda1",
+  "evaluation": {
+    "success": false,
+    "used_tableengine": true,
+    "functional": false,
+    "provenance": "call",
+    "attribution": "payload_mismatch",
+    "reasons": [
+      "$.text.estimate[0]",
+      "$.text.estimate[1]"
+    ],
+    "payload_match": false
+  },
+  "success": false,
+  "used_tableengine": true,
+  "functional": false,
+  "attribution": "payload_mismatch",
+  "trace": [
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": true
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 21722,
+      "generated_tokens": 748,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 22698,
+      "generated_tokens": 665,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 23590,
+      "generated_tokens": 617,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 24025,
+      "generated_tokens": 171,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "\u0e42\u0e04\u0e49\u0e14\u0e44\u0e14\u0e49\u0e23\u0e31\u0e19\u0e2a\u0e33\u0e40\u0e23\u0e47\u0e08\u0e41\u0e25\u0e30\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e44\u0e1f\u0e25\u0e4c `table.html` \u0e41\u0e25\u0e49\u0e27 \u0e15\u0e32\u0e23\u0e32\u0e07\u0e27\u0e34\u0e17\u0e22\u0e32\u0e28\u0e32\u0e2a\u0e15\u0e23\u0e4c\u0e1e\u0e23\u0e49\u0e2d\u0e21\u0e01\u0e31\u0e1a\u0e0a\u0e48\u0e27\u0e07\u0e17\u0e35\u0e48\u0e01\u0e33\u0e2b\u0e19\u0e14\u0e44\u0e14\u0e49\u0e16\u0e39\u0e01\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e02\u0e36\u0e49\u0e19\u0e41\u0e25\u0e30\u0e2a\u0e48\u0e07\u0e2d\u0e2d\u0e01\u0e40\u0e1b\u0e47\u0e19\u0e44\u0e1f\u0e25\u0e4c HTML \u0e15\u0e32\u0e21\u0e17\u0e35\u0e48\u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\n\n\u0e04\u0e38\u0e13\u0e2a\u0e32\u0e21\u0e32\u0e23\u0e16\u0e14\u0e39\u0e1c\u0e25\u0e25\u0e31\u0e1e\u0e18\u0e4c\u0e43\u0e19\u0e44\u0e1f\u0e25\u0e4c `table.html` \u0e17\u0e35\u0e48\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e02\u0e36\u0e49\u0e19\u0e41\u0e25\u0e49\u0e27\n\n\u0e2b\u0e32\u0e01\u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\u0e14\u0e39\u0e1c\u0e25\u0e25\u0e31\u0e1e\u0e18\u0e4c \u0e43\u0e2b\u0e49\u0e40\u0e1b\u0e34\u0e14\u0e44\u0e1f\u0e25\u0e4c `table.html` \u0e43\u0e19\u0e40\u0e1a\u0e23\u0e32\u0e27\u0e4c\u0e40\u0e0b\u0e2d\u0e23\u0e4c\n\n\u0e2b\u0e32\u0e01\u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\u0e14\u0e39\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e40\u0e15\u0e34\u0e21\u0e2b\u0e23\u0e37\u0e2d\u0e21\u0e35\u0e04\u0e33\u0e16\u0e32\u0e21\u0e2d\u0e37\u0e48\u0e19 \u0e46 \u0e42\u0e1b\u0e23\u0e14\u0e41\u0e08\u0e49\u0e07\u0e43\u0e2b\u0e49\u0e17\u0e23\u0e32\u0e1a \u0e04\u0e23\u0e31\u0e1a",
+  "code": "import polars as pl\nimport tableengine as te\n\n# \u0e2a\u0e23\u0e49\u0e32\u0e07 DataFrame \u0e08\u0e32\u0e01\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e17\u0e35\u0e48\u0e01\u0e33\u0e2b\u0e19\u0e14\nframe = pl.DataFrame({\n    'endpoint': ['Response', 'Retention', 'Transfer'],\n    'estimate': [0.42, 0.18, None],\n    'lower': [0.31, 0.11, 0.02],\n    'upper': [0.53, 0.26, 0.05],\n    'n': [80, 80, 12]\n})\n\ntable = te.Table(\n    frame,\n    UncertaintyStyleParams=te.UncertaintyStyleParams('estimate', 'lower', 'upper', digits=3),\n    ColumnStyleParams=te.ColumnStyleParams('estimate', digits=3),\n    theme='journal',\n    title='Supplied intervals'\n)\nte.Export(table, 'table.html', format='html')",
+  "stage": "pilot"
+}

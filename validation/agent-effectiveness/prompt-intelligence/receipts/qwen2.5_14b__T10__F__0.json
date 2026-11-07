@@ -1,0 +1,84 @@
+{
+  "task_id": "T10",
+  "family": "refusal",
+  "strategy": "F",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 3,
+  "tool_calls": 3,
+  "invalid_tool_calls": 0,
+  "tool_errors": 1,
+  "prose_tool": 0,
+  "calls": [
+    "get_example",
+    "get_example"
+  ],
+  "initial_prompt_tokens": 2911,
+  "retrieval_tokens": "NOT_OBSERVED",
+  "prompt_tokens_sum": "NOT_OBSERVED",
+  "generated_tokens_sum": "NOT_OBSERVED",
+  "total_tokens": "NOT_OBSERVED",
+  "final_context_tokens": 3633,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 8.716,
+  "model_failed": "HTTP 500: {\"error\":\"prediction aborted, token repeat limit reached\"}",
+  "prompt_sha256": "27ee32d3b7b360ba009336ef19c492edd894224bf7cbd7e7c53524217483b42d",
+  "evaluation": {
+    "success": false,
+    "used_tableengine": false,
+    "functional": false,
+    "provenance": "none",
+    "attribution": "unverified_refusal",
+    "reasons": [
+      "refusal was not produced by TableEngine"
+    ],
+    "payload_match": false
+  },
+  "success": false,
+  "used_tableengine": false,
+  "functional": false,
+  "attribution": "model_failed",
+  "trace": [
+    {
+      "name": "get_example",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "get_example",
+      "invalid": null,
+      "ok": true
+    },
+    {
+      "name": "validate_table",
+      "invalid": null,
+      "ok": false
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 2911,
+      "generated_tokens": 29,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 3275,
+      "generated_tokens": 26,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 3633,
+      "generated_tokens": 50,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "",
+  "code": "",
+  "stage": "pilot"
+}

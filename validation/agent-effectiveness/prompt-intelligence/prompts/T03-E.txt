@@ -1,0 +1,222 @@
+Use TableEngine. Follow this task-specific execution sheet, including the functions, parameters, examples, and constraints for this table.
+
+Use TableEngine. Do not use another table library and do not hand-write the HTML.
+An omitted argument inherits. None in Python, or NULL in R, resets that one property.
+Table() does not sum, pivot, or estimate. A refusal is the result when the package cannot do the thing.
+
+### `Table`
+
+```text
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, Authoring=None)
+```
+
+- `data`: required
+- `theme`: optional; default None
+- `ThemeParams`: optional; default None
+- `title`: optional; default None
+- `subtitle`: optional; default None
+- `caption`: optional; default None
+- `density`: optional; default 'comfortable'
+- `footnotes`: optional; default None
+- `ChromeParams`: optional; omitted inherits; None resets that property
+- `TitleStyleParams`: optional; omitted inherits; None resets that property
+- `TextStyleParams`: optional; omitted inherits; None resets that property
+- `ColumnStyleParams`: optional; omitted inherits; None resets that property
+- `HeaderPathParams`: optional; omitted inherits; None resets that property
+- `HeaderStyleParams`: optional; omitted inherits; None resets that property
+- `CellStyleParams`: optional; omitted inherits; None resets that property
+- `ConditionalStyleParams`: optional; omitted inherits; None resets that property
+- `FootnoteStyleParams`: optional; omitted inherits; None resets that property
+- `AnnotationStyleParams`: optional; omitted inherits; None resets that property
+- `UncertaintyStyleParams`: optional; omitted inherits; None resets that property
+- `HierarchyStyleParams`: optional; omitted inherits; None resets that property
+- `InteractionParams`: optional; omitted inherits; None resets that property
+- `Authoring`: optional; default None
+
+Admit a Polars frame or column dict.
+
+``theme`` is a name from ``theme_names()``. The default is nocturne.
+``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
+when ``theme`` is that object's name or its ``extends`` parent.
+Structured arguments use the same name as their constructor:
+``ColumnStyleParams=ColumnStyleParams(...)``. Omitted arguments inherit.
+``None`` resets that property to the theme or built-in default.
+``ChromeParams`` paints the background,
+surface, palette, grid, radius, and padding. ``density`` is
+``comfortable`` or ``compact``. ``footnotes`` is a list of strings and
+is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
+``TitleStyleParams(text=)`` must agree when both are supplied.
+``Authoring`` stores a governed document. It does not choose an aggregate.
+
+### `UncertaintyStyleParams`
+
+```text
+(estimate, lower, upper, digits=<omitted>)
+```
+
+- `estimate`: required
+- `lower`: required
+- `upper`: required
+- `digits`: optional; omitted inherits; None resets that property
+
+Show one supplied interval beside its estimate. Bounds are not inferred.
+
+``estimate``, ``lower``, and ``upper`` are column names. ``digits`` is an
+integer from 0 to 12. The estimate cell is drawn as
+``estimate (lower, upper)``. The bound columns stay visible. A missing
+estimate stays missing. ``Update`` replaces the interval specification.
+
+### `ColumnStyleParams`
+
+```text
+(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
+```
+
+- `column`: required
+- `digits`: optional; omitted inherits; None resets that property
+- `percent`: optional; omitted inherits; None resets that property
+- `scientific`: optional; omitted inherits; None resets that property
+- `date`: optional; omitted inherits; None resets that property
+- `grouping`: optional; omitted inherits; None resets that property
+- `width`: optional; omitted inherits; None resets that property
+- `align`: optional; omitted inherits; None resets that property
+- `header`: optional; omitted inherits; None resets that property
+- `fontFamily`: optional; omitted inherits; None resets that property
+- `fontSize`: optional; omitted inherits; None resets that property
+- `color`: optional; omitted inherits; None resets that property
+- `currency`: optional; omitted inherits; None resets that property
+- `group`: optional; omitted inherits; None resets that property
+- `groupShow`: optional; omitted inherits; None resets that property
+
+Column header, alignment, width, and explicit numeric format.
+
+One call addresses every named column. A scalar applies to each targeted
+column. A dict changes only the columns it names. A list must contain one
+value per targeted column, in order, including a one-element list.
+``digits`` is an integer from 0 to 12. ``percent``, ``scientific``,
+``date``, and ``grouping`` are booleans. ``width`` is an integer from 48
+to 1200. ``align`` is ``left``, ``right``, or ``center``. ``currency`` is
+``USD``, ``EUR``, or ``GBP``. ``group`` is one header-band label.
+``groupShow`` is ``open``, ``closed``, or ``always`` for a column inside a
+header group. ``closed`` is the supplied column that stays visible when
+that group is collapsed. TableEngine does not calculate a stand-in. A list
+of ``ColumnStyleParams`` objects is refused. ``column='*'`` means every column
+of the admitted table. On a ``ThemeParams``, ``*`` is the default for whatever
+columns that table has. ``Update`` merges by column. ``None`` clears that
+property, including a theme default, and leaves every other property.
+Currency and percent together on one column are refused. The error is
+``FORMAT_CONFLICT`` and names that column and both formats.
+
+### `Export`
+
+```text
+(table, path, format='html')
+```
+
+- `table`: required
+- `path`: required
+- `format`: optional; default 'html'
+
+Write the rendered HTML or a CSV of the admitted cells.
+
+### `table.uncertainty` — Supplied interval
+
+Status: `implemented`.
+
+UncertaintyStyleParams draws a supplied estimate and its lower and upper columns. The bounds are not estimated.
+
+Python: `UncertaintyStyleParams`, `Table`
+R: `UncertaintyStyleParams`, `Table`
+Constructors: `UncertaintyStyleParams`
+Required: `estimate`, `lower`, `upper`
+Config: `digits`
+Unsupported: estimate an interval; treat a missing estimate as zero
+Output: The estimate cell is drawn as estimate (lower, upper). The bound columns stay visible.
+Documentation: `skills/tableengine/references/scientific.md`
+Installed examples: `09_scientific`
+Limitations: A missing estimate stays missing.
+
+```python
+import polars as pl
+import tableengine as te
+
+frame = pl.DataFrame({
+    "endpoint": ["Readmission"],
+    "estimate": [0.184],
+    "lower": [0.161],
+    "upper": [0.209],
+})
+table = te.Table(frame, UncertaintyStyleParams=te.UncertaintyStyleParams("estimate", "lower", "upper", digits=3))
+te.Inspect(table)
+```
+
+```r
+library(TableEngine)
+library(data.table)
+
+frame <- data.table(endpoint = "Readmission", estimate = 0.184, lower = 0.161, upper = 0.209)
+table <- Table(frame, UncertaintyStyleParams = UncertaintyStyleParams("estimate", "lower", "upper", digits = 3))
+Inspect(table)
+```
+
+
+### `table.missing` — Missing values
+
+Status: `implemented`.
+
+A missing amount stays missing. It is not drawn or exported as zero.
+
+Python: `Table`, `table_defaults`
+R: `Table`, `table_defaults`
+Constructors: none.
+Required: `data`
+Config: none.
+Unsupported: replace missing with zero; infer that a blank is suppressed
+Output: The admitted cell is missing. The default display word is missing.
+Documentation: `skills/tableengine/references/scientific.md`
+Installed examples: `11_financial`
+Limitations: Suppression is a separate governed annotation.
+
+```python
+import polars as pl
+import tableengine as te
+
+frame = pl.DataFrame({"amount": [12.5, None]})
+table = te.Table(frame)
+table["columns"]["amount"][1]
+```
+
+```r
+library(TableEngine)
+library(data.table)
+
+frame <- data.table(amount = c(12.5, NA_real_))
+table <- Table(frame)
+table$columns$amount[[2]]
+```
+
+
+## Errors
+
+### `UNCERTAINTY_COLUMN`
+
+Class: `invalid_target`.
+
+An interval needs the estimate, lower, and upper column names.
+
+Accepted: three existing column names.
+Alternative: Supply the interval. TableEngine does not estimate it.
+Example: `09_scientific`.
+
+
+## Task
+
+Build a scientific table. The intervals are already supplied. Do not estimate a new interval and do not add rows.
+endpoint: Response, Retention, Transfer
+estimate: 0.42, 0.18, missing
+lower: 0.31, 0.11, 0.02
+upper: 0.53, 0.26, 0.05
+n: 80, 80, 12
+Theme journal. Title Supplied intervals.
+Draw each estimate with its supplied lower and upper, using 3 digits.
+The Transfer estimate stays missing. Write table.html.

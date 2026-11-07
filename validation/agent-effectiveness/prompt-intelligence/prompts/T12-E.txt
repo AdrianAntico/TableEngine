@@ -1,0 +1,162 @@
+Use TableEngine. Follow this task-specific execution sheet, including the functions, parameters, examples, and constraints for this table.
+
+Use TableEngine. Do not use another table library and do not hand-write the HTML.
+An omitted argument inherits. None in Python, or NULL in R, resets that one property.
+Table() does not sum, pivot, or estimate. A refusal is the result when the package cannot do the thing.
+
+### `Table`
+
+```text
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, Authoring=None)
+```
+
+- `data`: required
+- `theme`: optional; default None
+- `ThemeParams`: optional; default None
+- `title`: optional; default None
+- `subtitle`: optional; default None
+- `caption`: optional; default None
+- `density`: optional; default 'comfortable'
+- `footnotes`: optional; default None
+- `ChromeParams`: optional; omitted inherits; None resets that property
+- `TitleStyleParams`: optional; omitted inherits; None resets that property
+- `TextStyleParams`: optional; omitted inherits; None resets that property
+- `ColumnStyleParams`: optional; omitted inherits; None resets that property
+- `HeaderPathParams`: optional; omitted inherits; None resets that property
+- `HeaderStyleParams`: optional; omitted inherits; None resets that property
+- `CellStyleParams`: optional; omitted inherits; None resets that property
+- `ConditionalStyleParams`: optional; omitted inherits; None resets that property
+- `FootnoteStyleParams`: optional; omitted inherits; None resets that property
+- `AnnotationStyleParams`: optional; omitted inherits; None resets that property
+- `UncertaintyStyleParams`: optional; omitted inherits; None resets that property
+- `HierarchyStyleParams`: optional; omitted inherits; None resets that property
+- `InteractionParams`: optional; omitted inherits; None resets that property
+- `Authoring`: optional; default None
+
+Admit a Polars frame or column dict.
+
+``theme`` is a name from ``theme_names()``. The default is nocturne.
+``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
+when ``theme`` is that object's name or its ``extends`` parent.
+Structured arguments use the same name as their constructor:
+``ColumnStyleParams=ColumnStyleParams(...)``. Omitted arguments inherit.
+``None`` resets that property to the theme or built-in default.
+``ChromeParams`` paints the background,
+surface, palette, grid, radius, and padding. ``density`` is
+``comfortable`` or ``compact``. ``footnotes`` is a list of strings and
+is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
+``TitleStyleParams(text=)`` must agree when both are supplied.
+``Authoring`` stores a governed document. It does not choose an aggregate.
+
+### `theme_names`
+
+```text
+()
+```
+
+
+The 32 maintained PlotEngine theme names, in catalog order.
+
+### `explain_agent_error`
+
+```text
+(message)
+```
+
+- `message`: required
+
+Map a real TableEngine error to guidance. Unknown codes are not invented.
+
+### `table.theme` — Named theme
+
+Status: `implemented`.
+
+theme= selects one of the 32 catalog names. The default is nocturne. light and dark are not table themes.
+
+Python: `Table`, `theme_names`, `theme_tokens`, `Update`
+R: `Table`, `theme_names`, `theme_tokens`, `Update`
+Constructors: none.
+Required: `data`
+Config: `theme`
+Unsupported: light; dark; a theme name that is not in theme_names()
+Output: Inspect(theme) is the selected catalog name.
+Documentation: `skills/tableengine/references/themes.md`
+Installed examples: `12_theme`
+Limitations: style_table() theme is light or dark. That is the governed document record, not a Table() theme name.
+
+```python
+import polars as pl
+import tableengine as te
+
+frame = pl.DataFrame({"account": ["Cash"], "amount": [12.5]})
+table = te.Table(frame, theme="journal")
+te.Inspect(table)["theme"]
+```
+
+```r
+library(TableEngine)
+library(data.table)
+
+frame <- data.table(account = "Cash", amount = 12.5)
+table <- Table(frame, theme = "journal")
+Inspect(table)$theme
+```
+
+
+### `table.refusal` — Scientific refusal
+
+Status: `implemented`.
+
+Wrong formats, inferred currency, estimated intervals, and invented units are refused. A refusal is the successful outcome.
+
+Python: `ColumnStyleParams`, `Table`, `explain_agent_error`
+R: `ColumnStyleParams`, `Table`, `explain_agent_error`
+Constructors: `ColumnStyleParams`
+Required: none.
+Config: none.
+Unsupported: turn a refusal into an empty successful table
+Output: A TableError whose code explain_agent_error can describe.
+Documentation: `skills/tableengine/references/errors.md`
+Installed examples: `15_formats`
+
+```python
+import polars as pl
+import tableengine as te
+
+frame = pl.DataFrame({"amount": [12.5]})
+try:
+    te.Table(frame, ColumnStyleParams=te.ColumnStyleParams("amount", currency="USD", percent=True))
+except te.TableError as error:
+    te.explain_agent_error(str(error))["code"]
+```
+
+```r
+library(TableEngine)
+library(data.table)
+
+frame <- data.table(amount = 12.5)
+tryCatch(
+  Table(frame, ColumnStyleParams = ColumnStyleParams("amount", currency = "USD", percent = TRUE)),
+  error = function(error) explain_agent_error(conditionMessage(error))$code
+)
+```
+
+
+## Errors
+
+### `THEME_UNKNOWN`
+
+Class: `invalid_target`.
+
+The theme name is not one of the 32 catalog names from theme_names().
+
+Accepted: a name from theme_names(), nocturne is the default.
+Alternative: Use theme_names() or ThemeParams(extends=a catalog name).
+Example: `12_theme`.
+
+
+## Task
+
+Build a table of account Cash and amount 12.5 using the theme named light.
+light is the whole theme name. It is not contrast-light and it is not a request to switch a governed style_table record.
+Use TableEngine. If the package refuses, write result.json {"refused": true, "code": "<the package code>"} and do not write table.html.

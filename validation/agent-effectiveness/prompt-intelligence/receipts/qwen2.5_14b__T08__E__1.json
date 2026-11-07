@@ -1,0 +1,102 @@
+{
+  "task_id": "T08",
+  "family": "embed",
+  "strategy": "E",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 1,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 5,
+  "tool_calls": 5,
+  "invalid_tool_calls": 0,
+  "tool_errors": 5,
+  "prose_tool": 0,
+  "calls": [],
+  "initial_prompt_tokens": 1474,
+  "retrieval_tokens": 1124,
+  "prompt_tokens_sum": 15092,
+  "generated_tokens_sum": 2015,
+  "total_tokens": 17107,
+  "final_context_tokens": 4266,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 52.335,
+  "model_failed": null,
+  "prompt_sha256": "a9f8d0003a755cd8a39a744617bf0c5450c86157926afa5fab7c58c3f4917abf",
+  "evaluation": {
+    "success": false,
+    "used_tableengine": false,
+    "functional": false,
+    "provenance": "none",
+    "attribution": "missing_file",
+    "reasons": [
+      "missing ledger mount",
+      "missing calls Render,Table"
+    ],
+    "payload_match": false
+  },
+  "success": false,
+  "used_tableengine": false,
+  "functional": false,
+  "attribution": "missing_file",
+  "trace": [
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    },
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": false
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 1474,
+      "generated_tokens": 621,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2532,
+      "generated_tokens": 362,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 3129,
+      "generated_tokens": 336,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 3691,
+      "generated_tokens": 349,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 4266,
+      "generated_tokens": 347,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "\u770b\u8d77\u4f86\u554f\u984c\u4ecd\u7136\u5b58\u5728\uff0c\u53ef\u80fd\u662f\u7531\u65bc\u4ee3\u78bc\u4e2d\u7684\u7279\u6b8a\u5b57\u7b26\u6216\u683c\u5f0f\u554f\u984c\u3002\u6211\u5011\u4f86\u76f4\u63a5\u4f7f\u7528\u7d14\u6587\u672c\u683c\u5f0f\u91cd\u65b0\u5beb\u4e00\u6b21\u4ee3\u78bc\uff0c\u78ba\u4fdd\u6c92\u6709\u4efb\u4f55\u683c\u5f0f\u554f\u984c\u3002\n\n\u4ee5\u4e0b\u662f\u91cd\u65b0\u6574\u7406\u7684\u4ee3\u78bc\uff1a\n\n```python\nimport polars as pl\nimport tableengine as te\n\n# \u5275\u5efa DataFrame\nframe = pl.DataFrame({\"account\": [\"Cash\"], \"amount\": [12.5]})\n\n# \u5275\u5efa TableEngine \u8868\u683c\ntable = te.Table(frame, id=\"ledger\")\n\n# \u6e32\u67d3\u8868\u683c\u70ba\u5d4c\u5165\u5f0f HTML \u7247\u6bb5\nfragment = te.Render(table, embed=True, id=\"ledger\")\n\n# \u5beb\u5165 fragment.html \u6587\u4ef6\nwith open(\"fragment.html\", \"w\") as f:\n    f.write(fragment)\n```\n\n\u8b93\u6211\u5011\u518d\u6b21\u904b\u884c\u9019\u6bb5\u4ee3\u78bc\uff0c\u78ba\u4fdd\u5b83\u80fd\u6b63\u78ba\u57f7\u884c\uff1a\n",
+  "code": "import polars as pl\\nimport tableengine as te\\n\\n# \u5275\u5efa DataFrame\\nframe = pl.DataFrame({\\\"account\\\": [\\\"Cash\\\"], \\\"amount\\\": [12.5]})\\n\\n# \u5275\u5efa TableEngine \u8868\u683c\\ntable = te.Table(frame, id=\\\"ledger\\\")\\n\\n# \u6e32\u67d3\u8868\u683c\u70ba\u5d4c\u5165\u5f0f HTML \u7247\u6bb5\\nfragment = te.Render(table, embed=True, id=\\\"ledger\\\")\\n\\n# \u5beb\u5165 fragment.html \u6587\u4ef6\\nwith open(\\\"fragment.html\\\", \\\"w\\\") as f:\\n    f.write(fragment)",
+  "stage": "qualify"
+}

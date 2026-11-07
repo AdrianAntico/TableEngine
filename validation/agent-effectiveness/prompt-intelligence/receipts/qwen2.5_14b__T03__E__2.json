@@ -1,0 +1,68 @@
+{
+  "task_id": "T03",
+  "family": "scientific",
+  "strategy": "E",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 2,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 2,
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "prose_tool": 0,
+  "calls": [
+    "UncertaintyStyleParams",
+    "Table",
+    "Export"
+  ],
+  "initial_prompt_tokens": 2513,
+  "retrieval_tokens": 50,
+  "prompt_tokens_sum": 5267,
+  "generated_tokens_sum": 209,
+  "total_tokens": 5476,
+  "final_context_tokens": 2754,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 6.281,
+  "model_failed": null,
+  "prompt_sha256": "f8b24f587377fab4ff742ad4c213ec40947c2f9f0faae05ad3bee755168ce090",
+  "evaluation": {
+    "success": true,
+    "used_tableengine": true,
+    "functional": true,
+    "provenance": "call",
+    "attribution": "success",
+    "reasons": [],
+    "payload_match": true
+  },
+  "success": true,
+  "used_tableengine": true,
+  "functional": true,
+  "attribution": "success",
+  "trace": [
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": true
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 2513,
+      "generated_tokens": 191,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 2754,
+      "generated_tokens": 18,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "The scientific table with supplied intervals has been successfully created and written to `table.html`.",
+  "code": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\n    'endpoint': ['Response', 'Retention', 'Transfer'],\n    'estimate': [0.42, 0.18, None],\n    'lower': [0.31, 0.11, 0.02],\n    'upper': [0.53, 0.26, 0.05],\n    'n': [80, 80, 12]\n})\ntable = te.Table(frame, theme='journal', title='Supplied intervals', UncertaintyStyleParams=te.UncertaintyStyleParams('estimate', 'lower', 'upper', digits=3))\nte.Export(table, 'table.html')",
+  "stage": "qualify"
+}

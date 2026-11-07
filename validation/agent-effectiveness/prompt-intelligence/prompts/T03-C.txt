@@ -1,0 +1,17 @@
+Use TableEngine. The following documentation identifies the functions for construction, formatting, interaction, and export:
+- skills/tableengine/references/getting-started.md
+- skills/tableengine/references/formatting.md
+- skills/tableengine/references/interaction.md
+- skills/tableengine/references/persistence.md
+
+## Task
+
+Build a scientific table. The intervals are already supplied. Do not estimate a new interval and do not add rows.
+endpoint: Response, Retention, Transfer
+estimate: 0.42, 0.18, missing
+lower: 0.31, 0.11, 0.02
+upper: 0.53, 0.26, 0.05
+n: 80, 80, 12
+Theme journal. Title Supplied intervals.
+Draw each estimate with its supplied lower and upper, using 3 digits.
+The Transfer estimate stays missing. Write table.html.

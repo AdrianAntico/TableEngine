@@ -2434,6 +2434,14 @@ Example: `06_columns`.
 - R integers wider than 32 bits need the bit64 package.
 - JSON numbers above 2^53 must be sent to the agent runner as digit strings with column_kinds integer.
 
+## Common mistakes
+
+- `Export(table, path)` and `Render(table)` are functions. The table object has no `render`, `to_html`, `write`, `build`, or `theme` method.
+- `theme`, `title`, and `ColumnStyleParams` are arguments of `Table` or `Update`. Calling them as methods raises `AttributeError`.
+- `light` and `dark` are not `Table` themes. `theme_names()` lists the 32 names. `theme="light"` raises `THEME_UNKNOWN`.
+- Write `result.json` only after `Table` raises `TableError`. The code is the token before the colon. Do not invent a code, and do not also write a substitute table.
+- A hand-written `<table>` is not a TableEngine artifact. The page has to come from `Export` or `Render`.
+
 ## Verify
 
 1. `Inspect(table)` checks `nrow`, `ncol`, `columns`, and `theme`. It does not return cells.

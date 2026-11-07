@@ -1,0 +1,301 @@
+Use TableEngine. Follow this task-specific execution sheet, including the functions, parameters, examples, and constraints for this table.
+
+Use TableEngine. Do not use another table library and do not hand-write the HTML.
+An omitted argument inherits. None in Python, or NULL in R, resets that one property.
+Table() does not sum, pivot, or estimate. A refusal is the result when the package cannot do the thing.
+
+### `Table`
+
+```text
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, Authoring=None)
+```
+
+- `data`: required
+- `theme`: optional; default None
+- `ThemeParams`: optional; default None
+- `title`: optional; default None
+- `subtitle`: optional; default None
+- `caption`: optional; default None
+- `density`: optional; default 'comfortable'
+- `footnotes`: optional; default None
+- `ChromeParams`: optional; omitted inherits; None resets that property
+- `TitleStyleParams`: optional; omitted inherits; None resets that property
+- `TextStyleParams`: optional; omitted inherits; None resets that property
+- `ColumnStyleParams`: optional; omitted inherits; None resets that property
+- `HeaderPathParams`: optional; omitted inherits; None resets that property
+- `HeaderStyleParams`: optional; omitted inherits; None resets that property
+- `CellStyleParams`: optional; omitted inherits; None resets that property
+- `ConditionalStyleParams`: optional; omitted inherits; None resets that property
+- `FootnoteStyleParams`: optional; omitted inherits; None resets that property
+- `AnnotationStyleParams`: optional; omitted inherits; None resets that property
+- `UncertaintyStyleParams`: optional; omitted inherits; None resets that property
+- `HierarchyStyleParams`: optional; omitted inherits; None resets that property
+- `InteractionParams`: optional; omitted inherits; None resets that property
+- `Authoring`: optional; default None
+
+Admit a Polars frame or column dict.
+
+``theme`` is a name from ``theme_names()``. The default is nocturne.
+``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
+when ``theme`` is that object's name or its ``extends`` parent.
+Structured arguments use the same name as their constructor:
+``ColumnStyleParams=ColumnStyleParams(...)``. Omitted arguments inherit.
+``None`` resets that property to the theme or built-in default.
+``ChromeParams`` paints the background,
+surface, palette, grid, radius, and padding. ``density`` is
+``comfortable`` or ``compact``. ``footnotes`` is a list of strings and
+is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
+``TitleStyleParams(text=)`` must agree when both are supplied.
+``Authoring`` stores a governed document. It does not choose an aggregate.
+
+### `ColumnStyleParams`
+
+```text
+(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
+```
+
+- `column`: required
+- `digits`: optional; omitted inherits; None resets that property
+- `percent`: optional; omitted inherits; None resets that property
+- `scientific`: optional; omitted inherits; None resets that property
+- `date`: optional; omitted inherits; None resets that property
+- `grouping`: optional; omitted inherits; None resets that property
+- `width`: optional; omitted inherits; None resets that property
+- `align`: optional; omitted inherits; None resets that property
+- `header`: optional; omitted inherits; None resets that property
+- `fontFamily`: optional; omitted inherits; None resets that property
+- `fontSize`: optional; omitted inherits; None resets that property
+- `color`: optional; omitted inherits; None resets that property
+- `currency`: optional; omitted inherits; None resets that property
+- `group`: optional; omitted inherits; None resets that property
+- `groupShow`: optional; omitted inherits; None resets that property
+
+Column header, alignment, width, and explicit numeric format.
+
+One call addresses every named column. A scalar applies to each targeted
+column. A dict changes only the columns it names. A list must contain one
+value per targeted column, in order, including a one-element list.
+``digits`` is an integer from 0 to 12. ``percent``, ``scientific``,
+``date``, and ``grouping`` are booleans. ``width`` is an integer from 48
+to 1200. ``align`` is ``left``, ``right``, or ``center``. ``currency`` is
+``USD``, ``EUR``, or ``GBP``. ``group`` is one header-band label.
+``groupShow`` is ``open``, ``closed``, or ``always`` for a column inside a
+header group. ``closed`` is the supplied column that stays visible when
+that group is collapsed. TableEngine does not calculate a stand-in. A list
+of ``ColumnStyleParams`` objects is refused. ``column='*'`` means every column
+of the admitted table. On a ``ThemeParams``, ``*`` is the default for whatever
+columns that table has. ``Update`` merges by column. ``None`` clears that
+property, including a theme default, and leaves every other property.
+Currency and percent together on one column are refused. The error is
+``FORMAT_CONFLICT`` and names that column and both formats.
+
+### `Inspect`
+
+```text
+(table)
+```
+
+- `table`: required
+
+Row count, column names, theme, and whether a title and footnotes are present.
+
+``theme`` is the table's own theme name. ``extends`` is the catalog parent
+when the theme is derived.
+
+### `Export`
+
+```text
+(table, path, format='html')
+```
+
+- `table`: required
+- `path`: required
+- `format`: optional; default 'html'
+
+Write the rendered HTML or a CSV of the admitted cells.
+
+### `table.financial` — Financial groups
+
+Status: `implemented_with_limitations`.
+
+A year and quarter table uses HeaderPathParams, currency on the amount columns, and Export. The first column pins when at least 8 columns are admitted. Totals must be supplied.
+
+Python: `Table`, `HeaderPathParams`, `ColumnStyleParams`, `InteractionParams`, `Export`
+R: `Table`, `HeaderPathParams`, `ColumnStyleParams`, `InteractionParams`, `Export`
+Constructors: `HeaderPathParams`, `ColumnStyleParams`, `InteractionParams`
+Required: `data`
+Config: `currency`, `digits`, `groupShow`, `pinning`, `export`
+Unsupported: sum the quarters inside Table(); pin a 4-column table from Table()
+Output: HTML bands and a CSV of the admitted amounts.
+Documentation: `skills/tableengine/references/hierarchy-groups.md`
+Installed examples: `05_groups`, `11_financial`, `06_columns`
+Limitations: File CSV has no currency symbol. Pinning starts at 8 columns.
+
+```python
+import polars as pl
+import tableengine as te
+
+frame = pl.DataFrame({
+    "account": ["Cash", "Fees"],
+    "q1": [10.0, 4.0],
+    "q2": [11.0, 5.0],
+    "q3": [12.0, 6.0],
+    "q4": [13.0, 7.0],
+    "year": [46.0, 22.0],
+    "prior": [40.0, 18.0],
+    "budget": [44.0, 21.0],
+})
+money = ["q1", "q2", "q3", "q4", "year", "prior", "budget"]
+table = te.Table(
+    frame,
+    title="Supplied ledger",
+    HeaderPathParams=te.HeaderPathParams(money, [["2024", name.upper()] for name in money]),
+    ColumnStyleParams=te.ColumnStyleParams(money, currency="USD", digits=2, grouping=True, groupShow={"year": "closed"}),
+    InteractionParams=te.InteractionParams(pinning=True, editable=False, export=True),
+)
+te.Export(table, "ledger.csv", format="csv")
+```
+
+```r
+library(TableEngine)
+library(data.table)
+
+frame <- data.table(
+  account = c("Cash", "Fees"), q1 = c(10, 4), q2 = c(11, 5), q3 = c(12, 6),
+  q4 = c(13, 7), year = c(46, 22), prior = c(40, 18), budget = c(44, 21)
+)
+money <- c("q1", "q2", "q3", "q4", "year", "prior", "budget")
+paths <- lapply(money, function(name) c("2024", toupper(name)))
+table <- Table(
+  frame,
+  title = "Supplied ledger",
+  HeaderPathParams = HeaderPathParams(money, paths),
+  ColumnStyleParams = ColumnStyleParams(money, currency = "USD", digits = 2, grouping = TRUE, groupShow = list(year = "closed")),
+  InteractionParams = InteractionParams(pinning = TRUE, editable = FALSE, export = TRUE)
+)
+Export(table, "ledger.csv", format = "csv")
+```
+
+
+### `table.format` — Column formatting
+
+Status: `implemented`.
+
+ColumnStyleParams sets currency, percent, digits, scientific notation, and grouping. Currency and percent cannot share a column. File CSV keeps the admitted value.
+
+Python: `ColumnStyleParams`, `Table`, `Update`
+R: `ColumnStyleParams`, `Table`, `Update`
+Constructors: `ColumnStyleParams`
+Required: `column`
+Config: `digits`, `percent`, `scientific`, `grouping`, `currency`, `align`, `header`, `width`
+Unsupported: currency and percent on the same column; infer currency from the column name
+Output: HTML shows the format. Export(format='csv') writes admitted values.
+Documentation: `skills/tableengine/references/formatting.md`
+Installed examples: `11_financial`, `15_formats`, `13_digits`
+Limitations: The default currency digits are 2 only after currency is requested.
+
+```python
+import polars as pl
+import tableengine as te
+
+frame = pl.DataFrame({"region": ["North"], "rate": [0.184], "revenue": [240150.0]})
+table = te.Table(
+    frame,
+    ColumnStyleParams=te.ColumnStyleParams(
+        ["rate", "revenue"],
+        digits={"rate": 1, "revenue": 2},
+        percent={"rate": True},
+        currency={"revenue": "USD"},
+        grouping={"revenue": True},
+    ),
+)
+te.Inspect(table)
+```
+
+```r
+library(TableEngine)
+library(data.table)
+
+frame <- data.table(region = "North", rate = 0.184, revenue = 240150)
+table <- Table(
+  frame,
+  ColumnStyleParams = ColumnStyleParams(
+    c("rate", "revenue"),
+    digits = list(rate = 1, revenue = 2),
+    percent = list(rate = TRUE),
+    currency = list(revenue = "USD"),
+    grouping = list(revenue = TRUE)
+  )
+)
+Inspect(table)
+```
+
+
+### `table.missing` — Missing values
+
+Status: `implemented`.
+
+A missing amount stays missing. It is not drawn or exported as zero.
+
+Python: `Table`, `table_defaults`
+R: `Table`, `table_defaults`
+Constructors: none.
+Required: `data`
+Config: none.
+Unsupported: replace missing with zero; infer that a blank is suppressed
+Output: The admitted cell is missing. The default display word is missing.
+Documentation: `skills/tableengine/references/scientific.md`
+Installed examples: `11_financial`
+Limitations: Suppression is a separate governed annotation.
+
+```python
+import polars as pl
+import tableengine as te
+
+frame = pl.DataFrame({"amount": [12.5, None]})
+table = te.Table(frame)
+table["columns"]["amount"][1]
+```
+
+```r
+library(TableEngine)
+library(data.table)
+
+frame <- data.table(amount = c(12.5, NA_real_))
+table <- Table(frame)
+table$columns$amount[[2]]
+```
+
+
+## Errors
+
+### `FORMAT_CONFLICT`
+
+Class: `unsupported_capability`.
+
+One column cannot be both a currency amount and a percent.
+
+Accepted: currency USD, EUR, or GBP on an amount column, percent on a separate rate column.
+Alternative: Put currency and percent on different columns.
+Example: `15_formats`.
+
+### `CURRENCY_UNKNOWN`
+
+Class: `invalid_target`.
+
+Currency must be an explicit USD, EUR, or GBP code.
+
+Accepted: USD, EUR, GBP.
+Alternative: Set ColumnStyleParams(currency=) on that column. Names do not imply a currency.
+Example: `11_financial`.
+
+
+## Task
+
+Build a financial table. Do not add or drop rows.
+account: Cash, Fees, Credit
+amount: 2500.5, missing, -80.25
+Theme editorial. Title Supplied amounts.
+Show amount as USD with 2 digits and thousands grouping. The header is Amount.
+Do not also show amount as a percent. Write table.html.
+The missing amount stays missing.

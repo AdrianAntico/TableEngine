@@ -1,0 +1,9 @@
+{
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "ollama_version": "0.40.11",
+  "endpoint": "http://127.0.0.1:11435",
+  "model": "qwen2.5:14b",
+  "stage": "seed11",
+  "num_ctx": 32768,
+  "seed": 11
+}

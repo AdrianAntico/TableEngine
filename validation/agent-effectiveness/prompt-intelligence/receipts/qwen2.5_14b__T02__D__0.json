@@ -1,0 +1,68 @@
+{
+  "task_id": "T02",
+  "family": "financial",
+  "strategy": "D",
+  "model": "qwen2.5:14b",
+  "provider": "ollama",
+  "local_model": true,
+  "frontier": false,
+  "endpoint": "http://127.0.0.1:11435",
+  "repeat": 0,
+  "commit": "1ff879fa82b8e761da3e91f244d95cdc1005fe4a",
+  "rounds": 2,
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "prose_tool": 0,
+  "calls": [
+    "ColumnStyleParams",
+    "Table",
+    "Export"
+  ],
+  "initial_prompt_tokens": 21670,
+  "retrieval_tokens": 49,
+  "prompt_tokens_sum": 43520,
+  "generated_tokens_sum": 237,
+  "total_tokens": 43757,
+  "final_context_tokens": 21850,
+  "context_saturated": false,
+  "length_stop": false,
+  "wall_seconds": 9.53,
+  "model_failed": null,
+  "prompt_sha256": "fca8027ba488b989a3aad417692c74c49a9ba6ab1a9321771d6e1e9f748a0f12",
+  "evaluation": {
+    "success": true,
+    "used_tableengine": true,
+    "functional": true,
+    "provenance": "call",
+    "attribution": "success",
+    "reasons": [],
+    "payload_match": true
+  },
+  "success": true,
+  "used_tableengine": true,
+  "functional": true,
+  "attribution": "success",
+  "trace": [
+    {
+      "name": "run_python",
+      "invalid": null,
+      "ok": true
+    }
+  ],
+  "turns": [
+    {
+      "prompt_tokens": 21670,
+      "generated_tokens": 131,
+      "done_reason": "stop"
+    },
+    {
+      "prompt_tokens": 21850,
+      "generated_tokens": 106,
+      "done_reason": "stop"
+    }
+  ],
+  "final": "The financial table has been built according to the specifications and saved as `table.html`. The table includes the accounts \"Cash\", \"Fees\", and \"Credit\" with their respective amounts, showing the missing value as missing and the negative value as is. The theme is set to \"editorial\" with the title \"Supplied amounts\". The amount column is styled to display values in USD with 2 digits and thousands grouping, and the header is labeled as \"Amount\". No percent format is applied to the amount column.",
+  "code": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"Cash\", \"Fees\", \"Credit\"], \"amount\": [2500.5, None, -80.25]})\ntable = te.Table(frame, theme=\"editorial\", title=\"Supplied amounts\", ColumnStyleParams=te.ColumnStyleParams(\"amount\", currency=\"USD\", digits=2, grouping=True, header=\"Amount\"))\nte.Export(table, \"table.html\", format=\"html\")",
+  "stage": "pilot"
+}
