@@ -6,7 +6,9 @@
 
 `Export(table, path)` writes a standalone HTML document. `Export(table, path, format="csv")` writes admitted cells. `format` is `html` or `csv`.
 
-`Render(table, embed=True, id="ledger")` returns a fragment and does not inline AG Grid. The host loads `grid_assets()` once. A standalone `Render` inlines Community 36.3.0.
+`Render(table, embed=True, id="ledger")` returns a fragment and does not inline AG Grid. The host loads `grid_assets()` once. A standalone `Render` inlines Community 36.3.0. `id` belongs to `Render`. `Table()` does not take `id`.
+
+MCP: `save_table` writes the JSON, `open_table` reads it, and `embed_table` writes the fragment. `render_table` writes standalone HTML or CSV. The tool result is the path and Inspect. The document body is not returned. `embed_table` also returns `grid_assets` paths. `element_id` is the fragment id. Direct `Save`, `Open`, `Export`, and `Render` remain the in-process calls. `Update` stays in process; the MCP tools build a new table from the full specification.
 
 ```python
 import polars as pl

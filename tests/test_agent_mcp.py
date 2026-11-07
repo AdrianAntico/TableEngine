@@ -16,7 +16,8 @@ from tableengine.mcp_server import build_server
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = {
     "discover_capabilities", "get_parameters", "get_example", "validate_table",
-    "render_table", "inspect_table", "explain_error",
+    "render_table", "inspect_table", "save_table", "open_table", "embed_table",
+    "explain_error",
 }
 
 
@@ -84,6 +85,38 @@ def test_mcp_tools_resources_and_a_real_refusal(tmp_path):
             })
             assert outside.is_error is True
             assert "PATH_REFUSED" in outside.content[0].text
+            saved = _payload(await client.call_tool("save_table", {
+                "spec": {"columns": {"account": ["Cash", "Fees"], "amount": [12.5, None]}, "column_kinds": {"account": "character", "amount": "number"}, "theme": "journal"},
+                "filename": "kept.json",
+                "workspace": str(tmp_path),
+                "language": "python",
+            }))
+            assert saved["body_returned"] is False
+            assert "columns" not in saved
+            opened = _payload(await client.call_tool("open_table", {
+                "filename": "kept.json",
+                "workspace": str(tmp_path),
+                "language": "python",
+            }))
+            assert opened["kind"] == "table"
+            assert opened["inspect"]["values_digest"] == saved["inspect"]["values_digest"]
+            assert opened["preview"]["admitted_preview"][1]["amount"] is None
+            embedded = _payload(await client.call_tool("embed_table", {
+                "spec": {"columns": {"account": ["Cash"], "amount": [12.5]}},
+                "filename": "fragment.html",
+                "workspace": str(tmp_path),
+                "element_id": "ledger",
+                "language": "python",
+            }))
+            assert embedded["embed"] is True
+            assert embedded["standalone"] is False
+            assert embedded["id"] == "ledger"
+            assert embedded["body_returned"] is False
+            assert embedded["assets"]["enterprise"] is False
+            assert "TableEngineGrid" not in json.dumps(embedded)
+            fragment = Path(embedded["path"]).read_text(encoding="utf-8")
+            assert not fragment.startswith("<!DOCTYPE")
+            assert "ledger" in fragment
 
     asyncio.run(run())
 

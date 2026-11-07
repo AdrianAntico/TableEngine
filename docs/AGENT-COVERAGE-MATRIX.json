@@ -1,0 +1,1475 @@
+{
+  "contract": "tableengine.agent.coverage",
+  "package_version": "2.0.0",
+  "public_python": [
+    "TableError",
+    "cell",
+    "dataset",
+    "document",
+    "validate",
+    "preview",
+    "command",
+    "save_document",
+    "load_document",
+    "engine_capabilities",
+    "layout_options",
+    "source_field_options",
+    "discover",
+    "WindowSource",
+    "WindowSession",
+    "EditSession",
+    "studio",
+    "studio_capabilities",
+    "field",
+    "filter_spec",
+    "branch",
+    "header",
+    "header_group",
+    "column_state",
+    "sort_key",
+    "window_spec",
+    "action_spec",
+    "subtotal",
+    "recommend",
+    "propose",
+    "propose_branch",
+    "commit_proposal",
+    "style_options",
+    "table_style",
+    "cell_style",
+    "resolve_style",
+    "propose_style",
+    "style_table",
+    "clear_runtime_cache",
+    "runtime_cache_info",
+    "exploration_views",
+    "propose_view",
+    "view_plan",
+    "exploration_discover",
+    "Table",
+    "Update",
+    "Inspect",
+    "Render",
+    "ThemeParams",
+    "ChromeParams",
+    "Save",
+    "Open",
+    "Export",
+    "TitleStyleParams",
+    "TextStyleParams",
+    "ColumnStyleParams",
+    "HeaderPathParams",
+    "HeaderStyleParams",
+    "CellStyleParams",
+    "ConditionalStyleParams",
+    "FootnoteStyleParams",
+    "AnnotationStyleParams",
+    "UncertaintyStyleParams",
+    "HierarchyStyleParams",
+    "InteractionParams",
+    "Authoring",
+    "theme_names",
+    "theme_tokens",
+    "table_defaults",
+    "authoring_document",
+    "replace_authoring",
+    "project_authoring",
+    "values_digest",
+    "presentation_gallery",
+    "grid_assets",
+    "table_discover",
+    "agent_manifest",
+    "explain_agent_error",
+    "window_document",
+    "window_fetch",
+    "window_studio",
+    "annotate_source",
+    "suppressed",
+    "pivot_measure",
+    "pivot_contract",
+    "pivot_discover",
+    "propose_pivot",
+    "propose_pivot_view",
+    "construction_defaults",
+    "layout_default_status",
+    "portable_digest"
+  ],
+  "public_r": [
+    "cell",
+    "dataset",
+    "document",
+    "validate",
+    "command",
+    "preview",
+    "save_document",
+    "load_document",
+    "engine_capabilities",
+    "discover",
+    "window_source",
+    "window_session",
+    "edit_session",
+    "studio",
+    "studio_capabilities",
+    "window_document",
+    "window_fetch",
+    "window_studio",
+    "annotate_source",
+    "suppressed",
+    "recommend",
+    "propose",
+    "propose_branch",
+    "commit_proposal",
+    "style_options",
+    "table_style",
+    "cell_style",
+    "resolve_style",
+    "propose_style",
+    "style_table",
+    "pivot_measure",
+    "pivot_contract",
+    "pivot_discover",
+    "propose_pivot",
+    "propose_pivot_view",
+    "clear_runtime_cache",
+    "runtime_cache_info",
+    "exploration_views",
+    "propose_view",
+    "view_plan",
+    "exploration_discover",
+    "layout_options",
+    "source_field_options",
+    "construction_defaults",
+    "layout_default_status",
+    "portable_digest",
+    "field",
+    "filter_spec",
+    "branch",
+    "header",
+    "header_group",
+    "column_state",
+    "sort_key",
+    "window_spec",
+    "action_spec",
+    "subtotal",
+    "Table",
+    "Update",
+    "Inspect",
+    "Render",
+    "ThemeParams",
+    "ChromeParams",
+    "Save",
+    "Open",
+    "Export",
+    "TitleStyleParams",
+    "TextStyleParams",
+    "ColumnStyleParams",
+    "HeaderStyleParams",
+    "HeaderPathParams",
+    "CellStyleParams",
+    "ConditionalStyleParams",
+    "FootnoteStyleParams",
+    "AnnotationStyleParams",
+    "UncertaintyStyleParams",
+    "HierarchyStyleParams",
+    "InteractionParams",
+    "grid_assets",
+    "Authoring",
+    "theme_names",
+    "theme_tokens",
+    "table_defaults",
+    "authoring_document",
+    "replace_authoring",
+    "project_authoring",
+    "values_digest",
+    "presentation_gallery",
+    "table_discover",
+    "agent_manifest",
+    "explain_agent_error"
+  ],
+  "language_specific": {
+    "python_only": [
+      "TableError"
+    ],
+    "r_only": [],
+    "note": "R signals a refusal with stop(code). Python raises TableError. The code text is the same."
+  },
+  "spec_keys": [
+    "annotation",
+    "caption",
+    "cell_style",
+    "chrome",
+    "column_kinds",
+    "column_style",
+    "columns",
+    "conditional",
+    "density",
+    "footnote_style",
+    "footnotes",
+    "header_path",
+    "header_style",
+    "hierarchy",
+    "interaction",
+    "subtitle",
+    "text_style",
+    "theme",
+    "title",
+    "title_style",
+    "uncertainty"
+  ],
+  "mcp_tools": [
+    "discover_capabilities",
+    "embed_table",
+    "explain_error",
+    "get_example",
+    "get_parameters",
+    "inspect_table",
+    "open_table",
+    "render_table",
+    "save_table",
+    "validate_table"
+  ],
+  "totals": {
+    "capabilities": 29,
+    "covered": 29,
+    "mcp_tools": 10,
+    "public_python": 91,
+    "public_r": 90,
+    "direct_alternatives": 10
+  },
+  "capabilities": [
+    {
+      "capability_id": "table.construct",
+      "public_api": {
+        "python": [
+          "Table",
+          "Inspect",
+          "Render"
+        ],
+        "r": [
+          "Table",
+          "Inspect",
+          "Render"
+        ],
+        "constructors": []
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [
+        "validate_table",
+        "inspect_table",
+        "render_table"
+      ],
+      "mcp_alternative": "",
+      "skill": "skills/tableengine/references/getting-started.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/getting-started.md"
+      ],
+      "executable_example": [
+        "01_first_table"
+      ],
+      "deterministic_test": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "test_rendered_page_mounts",
+      "status": "covered",
+      "limitations": [
+        "Runner bounds are 32 columns, 200 rows, and 500 characters. Table() is not limited to those bounds. The headless dump did not click sort."
+      ]
+    },
+    {
+      "capability_id": "table.theme",
+      "public_api": {
+        "python": [
+          "Table",
+          "theme_names",
+          "theme_tokens",
+          "Update"
+        ],
+        "r": [
+          "Table",
+          "theme_names",
+          "theme_tokens",
+          "Update"
+        ],
+        "constructors": []
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [
+        "validate_table",
+        "render_table"
+      ],
+      "mcp_alternative": "",
+      "skill": "skills/tableengine/references/themes.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/themes.md"
+      ],
+      "executable_example": [
+        "12_theme"
+      ],
+      "deterministic_test": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "Shared renderer mount in test_rendered_page_mounts. This capability is not a separate click-through. The sort control was not clicked.",
+      "status": "covered",
+      "limitations": [
+        "style_table() theme is light or dark. That is the governed document record, not a Table() theme name.",
+        "theme is a specification field. light and dark are not Table themes."
+      ]
+    },
+    {
+      "capability_id": "table.theme_custom",
+      "public_api": {
+        "python": [
+          "ChromeParams",
+          "ThemeParams",
+          "Table"
+        ],
+        "r": [
+          "ChromeParams",
+          "ThemeParams",
+          "Table"
+        ],
+        "constructors": [
+          "ChromeParams",
+          "ThemeParams"
+        ]
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [
+        "validate_table",
+        "render_table"
+      ],
+      "mcp_alternative": "chrome is ChromeParams for one table. ThemeParams is a direct constructor. Save(ThemeParams) is a direct call; open_table reads the theme file.",
+      "skill": "skills/tableengine/references/themes.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/themes.md"
+      ],
+      "executable_example": [
+        "14_chrome"
+      ],
+      "deterministic_test": [
+        "tests/test_chrome.py",
+        "tests/testthat/test-chrome.R",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "Shared renderer mount in test_rendered_page_mounts. This capability is not a separate click-through. The sort control was not clicked.",
+      "status": "covered",
+      "limitations": [
+        "None resets a property to the theme. It does not paint transparent.",
+        "ThemeParams is not a specification field."
+      ]
+    },
+    {
+      "capability_id": "table.format",
+      "public_api": {
+        "python": [
+          "ColumnStyleParams",
+          "Table",
+          "Update"
+        ],
+        "r": [
+          "ColumnStyleParams",
+          "Table",
+          "Update"
+        ],
+        "constructors": [
+          "ColumnStyleParams"
+        ]
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [
+        "validate_table",
+        "render_table"
+      ],
+      "mcp_alternative": "",
+      "skill": "skills/tableengine/references/formatting.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/formatting.md"
+      ],
+      "executable_example": [
+        "11_financial",
+        "15_formats",
+        "13_digits"
+      ],
+      "deterministic_test": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "Shared renderer mount in test_rendered_page_mounts. This capability is not a separate click-through. The sort control was not clicked.",
+      "status": "covered",
+      "limitations": [
+        "The default currency digits are 2 only after currency is requested.",
+        "column_style is the specification field. Currency and percent on one column raise FORMAT_CONFLICT."
+      ]
+    },
+    {
+      "capability_id": "table.uncertainty",
+      "public_api": {
+        "python": [
+          "UncertaintyStyleParams",
+          "Table"
+        ],
+        "r": [
+          "UncertaintyStyleParams",
+          "Table"
+        ],
+        "constructors": [
+          "UncertaintyStyleParams"
+        ]
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [
+        "validate_table",
+        "render_table"
+      ],
+      "mcp_alternative": "",
+      "skill": "skills/tableengine/references/scientific.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/scientific.md"
+      ],
+      "executable_example": [
+        "09_scientific"
+      ],
+      "deterministic_test": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "Shared renderer mount in test_rendered_page_mounts. This capability is not a separate click-through. The sort control was not clicked.",
+      "status": "covered",
+      "limitations": [
+        "A missing estimate stays missing.",
+        "uncertainty names supplied columns. The runner does not estimate an interval."
+      ]
+    },
+    {
+      "capability_id": "table.exact",
+      "public_api": {
+        "python": [
+          "Table"
+        ],
+        "r": [
+          "Table"
+        ],
+        "constructors": []
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [
+        "validate_table",
+        "inspect_table"
+      ],
+      "mcp_alternative": "",
+      "skill": "skills/tableengine/references/scientific.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/scientific.md"
+      ],
+      "executable_example": [
+        "10_exact"
+      ],
+      "deterministic_test": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "not applicable",
+      "status": "covered",
+      "limitations": [
+        "R requires bit64 for integers outside the 32-bit range.",
+        "The agent JSON spec carries wide integers as digit strings.",
+        "An integer wider than 2^53 is a digit string with kind integer."
+      ]
+    },
+    {
+      "capability_id": "table.missing",
+      "public_api": {
+        "python": [
+          "Table",
+          "table_defaults"
+        ],
+        "r": [
+          "Table",
+          "table_defaults"
+        ],
+        "constructors": []
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [
+        "inspect_table"
+      ],
+      "mcp_alternative": "",
+      "skill": "skills/tableengine/references/scientific.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/scientific.md"
+      ],
+      "executable_example": [
+        "11_financial"
+      ],
+      "deterministic_test": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "not applicable",
+      "status": "covered",
+      "limitations": [
+        "Suppression is a separate governed annotation.",
+        "null is missing. It is not coerced to zero."
+      ]
+    },
+    {
+      "capability_id": "table.suppressed",
+      "public_api": {
+        "python": [
+          "Authoring",
+          "annotate_source",
+          "replace_authoring",
+          "project_authoring"
+        ],
+        "r": [
+          "Authoring",
+          "annotate_source",
+          "replace_authoring",
+          "project_authoring"
+        ],
+        "constructors": [
+          "Authoring"
+        ]
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [],
+      "mcp_alternative": "Direct Authoring, annotate_source, replace_authoring, and project_authoring. A null specification cell is missing, not suppressed.",
+      "skill": "skills/tableengine/references/scientific.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/scientific.md"
+      ],
+      "executable_example": [
+        "19_suppression"
+      ],
+      "deterministic_test": [
+        "tests/test_scientific_annotations.py",
+        "tests/testthat/test-table.R",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "not applicable",
+      "status": "covered",
+      "limitations": [
+        "Table() of a frame with NA admits missing, not suppressed.",
+        "Suppression is a governed annotation. The server does not evaluate that workflow."
+      ]
+    },
+    {
+      "capability_id": "table.hierarchy",
+      "public_api": {
+        "python": [
+          "HierarchyStyleParams",
+          "Table"
+        ],
+        "r": [
+          "HierarchyStyleParams",
+          "Table"
+        ],
+        "constructors": [
+          "HierarchyStyleParams"
+        ]
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [
+        "validate_table",
+        "render_table"
+      ],
+      "mcp_alternative": "",
+      "skill": "skills/tableengine/references/hierarchy-groups.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/hierarchy-groups.md"
+      ],
+      "executable_example": [
+        "04_hierarchy"
+      ],
+      "deterministic_test": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "Shared renderer mount in test_rendered_page_mounts. This capability is not a separate click-through. The sort control was not clicked.",
+      "status": "covered",
+      "limitations": [
+        "parent and id must be supplied together.",
+        "Hierarchy does not add a total or roll up children."
+      ]
+    },
+    {
+      "capability_id": "table.groups",
+      "public_api": {
+        "python": [
+          "HeaderPathParams",
+          "ColumnStyleParams",
+          "Table"
+        ],
+        "r": [
+          "HeaderPathParams",
+          "ColumnStyleParams",
+          "Table"
+        ],
+        "constructors": [
+          "HeaderPathParams",
+          "ColumnStyleParams"
+        ]
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [
+        "validate_table",
+        "render_table"
+      ],
+      "mcp_alternative": "",
+      "skill": "skills/tableengine/references/hierarchy-groups.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/hierarchy-groups.md"
+      ],
+      "executable_example": [
+        "05_groups"
+      ],
+      "deterministic_test": [
+        "tests/test_vector_style.py",
+        "tests/testthat/test-vector-style.R",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "Shared renderer mount in test_rendered_page_mounts. This capability is not a separate click-through. The sort control was not clicked.",
+      "status": "covered",
+      "limitations": [
+        "If any leaf is closed or always, other default leaves start as open.",
+        "header_path and column_style group are the specification fields."
+      ]
+    },
+    {
+      "capability_id": "table.pin",
+      "public_api": {
+        "python": [
+          "InteractionParams",
+          "Table"
+        ],
+        "r": [
+          "InteractionParams",
+          "Table"
+        ],
+        "constructors": [
+          "InteractionParams"
+        ]
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [
+        "validate_table",
+        "render_table"
+      ],
+      "mcp_alternative": "",
+      "skill": "skills/tableengine/references/interaction.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/interaction.md"
+      ],
+      "executable_example": [
+        "06_columns"
+      ],
+      "deterministic_test": [
+        "tests/test_table.py",
+        "checks/capture-readme.py",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "Shared renderer mount in test_rendered_page_mounts. This capability is not a separate click-through. The sort control was not clicked.",
+      "status": "covered",
+      "limitations": [
+        "A browser pin or hide is not stored by Save().",
+        "The first column pins only at 8 or more columns. There is no column-name pin argument."
+      ]
+    },
+    {
+      "capability_id": "table.wide",
+      "public_api": {
+        "python": [
+          "Table",
+          "InteractionParams"
+        ],
+        "r": [
+          "Table",
+          "InteractionParams"
+        ],
+        "constructors": [
+          "InteractionParams"
+        ]
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [
+        "validate_table",
+        "render_table"
+      ],
+      "mcp_alternative": "",
+      "skill": "skills/tableengine/references/interaction.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/interaction.md"
+      ],
+      "executable_example": [
+        "06_columns"
+      ],
+      "deterministic_test": [
+        "checks/capture-readme.py",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "Shared renderer mount in test_rendered_page_mounts. This capability is not a separate click-through. The sort control was not clicked.",
+      "status": "covered",
+      "limitations": [
+        "The jump field is a browser control. It does not reorder admitted columns.",
+        "The runner accepts at most 32 columns. Table() itself is not limited to that bound."
+      ]
+    },
+    {
+      "capability_id": "table.interaction",
+      "public_api": {
+        "python": [
+          "InteractionParams",
+          "Table"
+        ],
+        "r": [
+          "InteractionParams",
+          "Table"
+        ],
+        "constructors": [
+          "InteractionParams"
+        ]
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [
+        "validate_table",
+        "render_table"
+      ],
+      "mcp_alternative": "",
+      "skill": "skills/tableengine/references/interaction.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/interaction.md"
+      ],
+      "executable_example": [
+        "03_search"
+      ],
+      "deterministic_test": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "Shared renderer mount in test_rendered_page_mounts. This capability is not a separate click-through. The sort control was not clicked.",
+      "status": "covered",
+      "limitations": [
+        "editable never writes the admitted value back.",
+        "interaction is the specification field. Browser edits do not write admitted values back."
+      ]
+    },
+    {
+      "capability_id": "table.selection",
+      "public_api": {
+        "python": [
+          "InteractionParams",
+          "Table"
+        ],
+        "r": [
+          "InteractionParams",
+          "Table"
+        ],
+        "constructors": [
+          "InteractionParams"
+        ]
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [
+        "validate_table",
+        "render_table"
+      ],
+      "mcp_alternative": "",
+      "skill": "skills/tableengine/references/interaction.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/interaction.md"
+      ],
+      "executable_example": [
+        "03_search"
+      ],
+      "deterministic_test": [
+        "tests/test_table.py",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "Shared renderer mount in test_rendered_page_mounts. This capability is not a separate click-through. The sort control was not clicked.",
+      "status": "covered",
+      "limitations": [
+        "A selected-row file has to be filtered by the caller, or exported from the browser menu.",
+        "selection is false, true, single, multiple, or none."
+      ]
+    },
+    {
+      "capability_id": "table.visible_rows",
+      "public_api": {
+        "python": [
+          "InteractionParams",
+          "Table"
+        ],
+        "r": [
+          "InteractionParams",
+          "Table"
+        ],
+        "constructors": [
+          "InteractionParams"
+        ]
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [
+        "validate_table",
+        "render_table"
+      ],
+      "mcp_alternative": "",
+      "skill": "skills/tableengine/references/interaction.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/interaction.md"
+      ],
+      "executable_example": [
+        "07_visible_rows"
+      ],
+      "deterministic_test": [
+        "tests/test_table.py",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "Shared renderer mount in test_rendered_page_mounts. This capability is not a separate click-through. The sort control was not clicked.",
+      "status": "covered",
+      "limitations": [
+        "The visible-row selector is shown for larger tables, not for a one-row table.",
+        "visibleRows is auto, 10, 25, 50, or 100. It does not drop rows."
+      ]
+    },
+    {
+      "capability_id": "table.pagination",
+      "public_api": {
+        "python": [
+          "InteractionParams",
+          "Table"
+        ],
+        "r": [
+          "InteractionParams",
+          "Table"
+        ],
+        "constructors": [
+          "InteractionParams"
+        ]
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [
+        "validate_table",
+        "render_table"
+      ],
+      "mcp_alternative": "",
+      "skill": "skills/tableengine/references/interaction.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/interaction.md"
+      ],
+      "executable_example": [
+        "08_pagination"
+      ],
+      "deterministic_test": [
+        "tests/test_table.py",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "Shared renderer mount in test_rendered_page_mounts. This capability is not a separate click-through. The sort control was not clicked.",
+      "status": "covered",
+      "limitations": [
+        "A remote governed window is a different API. One page of it is not the whole source.",
+        "pageSize is 5 to 500 and applies only when pagination is true."
+      ]
+    },
+    {
+      "capability_id": "table.export",
+      "public_api": {
+        "python": [
+          "Export",
+          "Render"
+        ],
+        "r": [
+          "Export",
+          "Render"
+        ],
+        "constructors": []
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [
+        "render_table"
+      ],
+      "mcp_alternative": "",
+      "skill": "skills/tableengine/references/persistence.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/persistence.md"
+      ],
+      "executable_example": [
+        "11_financial",
+        "18_save"
+      ],
+      "deterministic_test": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "Shared renderer mount in test_rendered_page_mounts. This capability is not a separate click-through. The sort control was not clicked.",
+      "status": "covered",
+      "limitations": [
+        "Filter the frame yourself before Export() when the file should contain a subset.",
+        "render_table writes html or csv. CSV is admitted values, without a currency symbol."
+      ]
+    },
+    {
+      "capability_id": "table.update",
+      "public_api": {
+        "python": [
+          "Update",
+          "values_digest",
+          "Inspect"
+        ],
+        "r": [
+          "Update",
+          "values_digest",
+          "Inspect"
+        ],
+        "constructors": []
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [],
+      "mcp_alternative": "validate_table, render_table, save_table, and embed_table build a new table from the full specification. Update merges in process and stays a direct Python or R call.",
+      "skill": "skills/tableengine/references/persistence.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/persistence.md"
+      ],
+      "executable_example": [
+        "18_save"
+      ],
+      "deterministic_test": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "not applicable",
+      "status": "covered",
+      "limitations": [
+        "A table created with Authoring refuses Update(data=).",
+        "MCP does not merge onto an existing table object."
+      ]
+    },
+    {
+      "capability_id": "table.save",
+      "public_api": {
+        "python": [
+          "Save",
+          "Open",
+          "values_digest"
+        ],
+        "r": [
+          "Save",
+          "Open",
+          "values_digest"
+        ],
+        "constructors": []
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [
+        "save_table",
+        "open_table"
+      ],
+      "mcp_alternative": "",
+      "skill": "skills/tableengine/references/persistence.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/persistence.md"
+      ],
+      "executable_example": [
+        "18_save"
+      ],
+      "deterministic_test": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "not applicable",
+      "status": "covered",
+      "limitations": [
+        "The parent directory must already exist.",
+        "Browser sort, filter, scroll, and a browser-only pin are not stored. save_table writes a table from the specification."
+      ]
+    },
+    {
+      "capability_id": "table.embed",
+      "public_api": {
+        "python": [
+          "Render",
+          "grid_assets",
+          "Export"
+        ],
+        "r": [
+          "Render",
+          "grid_assets",
+          "Export"
+        ],
+        "constructors": []
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [
+        "embed_table"
+      ],
+      "mcp_alternative": "",
+      "skill": "skills/tableengine/references/persistence.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/persistence.md"
+      ],
+      "executable_example": [
+        "18_save"
+      ],
+      "deterministic_test": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "test_embed_fragment_mounts_with_grid_assets",
+      "status": "covered",
+      "limitations": [
+        "The host must include the files from grid_assets().",
+        "The fragment does not include AG Grid. embed_table returns grid_assets paths, not the source."
+      ]
+    },
+    {
+      "capability_id": "table.financial",
+      "public_api": {
+        "python": [
+          "Table",
+          "HeaderPathParams",
+          "ColumnStyleParams",
+          "InteractionParams",
+          "Export"
+        ],
+        "r": [
+          "Table",
+          "HeaderPathParams",
+          "ColumnStyleParams",
+          "InteractionParams",
+          "Export"
+        ],
+        "constructors": [
+          "HeaderPathParams",
+          "ColumnStyleParams",
+          "InteractionParams"
+        ]
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [
+        "validate_table",
+        "render_table"
+      ],
+      "mcp_alternative": "",
+      "skill": "skills/tableengine/references/hierarchy-groups.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/hierarchy-groups.md"
+      ],
+      "executable_example": [
+        "05_groups",
+        "11_financial",
+        "06_columns"
+      ],
+      "deterministic_test": [
+        "tests/test_table.py",
+        "tests/test_vector_style.py",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "Shared renderer mount in test_rendered_page_mounts. This capability is not a separate click-through. The sort control was not clicked.",
+      "status": "covered",
+      "limitations": [
+        "File CSV has no currency symbol.",
+        "Pinning starts at 8 columns.",
+        "Totals must be supplied. File CSV has no currency symbol."
+      ]
+    },
+    {
+      "capability_id": "table.refusal",
+      "public_api": {
+        "python": [
+          "ColumnStyleParams",
+          "Table",
+          "explain_agent_error"
+        ],
+        "r": [
+          "ColumnStyleParams",
+          "Table",
+          "explain_agent_error"
+        ],
+        "constructors": [
+          "ColumnStyleParams"
+        ]
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [
+        "validate_table",
+        "explain_error"
+      ],
+      "mcp_alternative": "",
+      "skill": "skills/tableengine/references/errors.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/errors.md"
+      ],
+      "executable_example": [
+        "15_formats"
+      ],
+      "deterministic_test": [
+        "tests/test_table.py",
+        "tests/test_agent_interface.py",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "not applicable",
+      "status": "covered",
+      "limitations": [
+        "A package refusal is the result. explain_error does not invent a code."
+      ]
+    },
+    {
+      "capability_id": "governed.discover",
+      "public_api": {
+        "python": [
+          "discover",
+          "recommend"
+        ],
+        "r": [
+          "discover",
+          "recommend"
+        ],
+        "constructors": []
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [
+        "discover_capabilities"
+      ],
+      "mcp_alternative": "discover() for a governed document is a direct call. discover_capabilities searches the interactive catalog.",
+      "skill": "skills/tableengine/references/governed.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/governed.md"
+      ],
+      "executable_example": [
+        "21_discover"
+      ],
+      "deterministic_test": [
+        "tests/test_discovery.py",
+        "tests/testthat/test-workflows.R",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "not applicable",
+      "status": "covered",
+      "limitations": [
+        "Flags are explicit. The function does not infer a statistical design.",
+        "The two discover functions are not interchangeable."
+      ]
+    },
+    {
+      "capability_id": "governed.proposal",
+      "public_api": {
+        "python": [
+          "propose",
+          "commit_proposal",
+          "dataset",
+          "document"
+        ],
+        "r": [
+          "propose",
+          "commit_proposal",
+          "dataset",
+          "document"
+        ],
+        "constructors": []
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [],
+      "mcp_alternative": "Direct propose and commit_proposal. The server does not evaluate caller code or approve a proposal.",
+      "skill": "skills/tableengine/references/governed.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/governed.md"
+      ],
+      "executable_example": [
+        "20_governed"
+      ],
+      "deterministic_test": [
+        "tests/test_core.py",
+        "tests/testthat/test-workflows.R",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "not applicable",
+      "status": "covered",
+      "limitations": [
+        "Read-only tools do not commit.",
+        "A stale revision is refused by the package."
+      ]
+    },
+    {
+      "capability_id": "governed.pivot",
+      "public_api": {
+        "python": [
+          "pivot_measure",
+          "propose_pivot",
+          "commit_proposal"
+        ],
+        "r": [
+          "pivot_measure",
+          "propose_pivot",
+          "commit_proposal"
+        ],
+        "constructors": []
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [],
+      "mcp_alternative": "Direct pivot_measure, propose_pivot, and commit_proposal. Table() does not pivot.",
+      "skill": "skills/tableengine/references/governed.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/governed.md"
+      ],
+      "executable_example": [
+        "20_governed"
+      ],
+      "deterministic_test": [
+        "tests/test_pivot_compute.py",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "not applicable",
+      "status": "covered",
+      "limitations": [
+        "Missingness must be explicit, such as exclude.",
+        "Authority and a missingness rule are required."
+      ]
+    },
+    {
+      "capability_id": "unsupported.aggregation",
+      "public_api": {
+        "python": [],
+        "r": [],
+        "constructors": []
+      },
+      "r_support": "boundary",
+      "python_support": "boundary",
+      "mcp": [
+        "explain_error"
+      ],
+      "mcp_alternative": "validate_table rejects an aggregate field as SPEC_FIELD. Table() does not sum, average, rank, or pivot.",
+      "skill": "skills/tableengine/references/boundaries.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/boundaries.md"
+      ],
+      "executable_example": [
+        "catalog snippet"
+      ],
+      "deterministic_test": [
+        "tests/test_agent_interface.py",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "not applicable",
+      "status": "covered",
+      "limitations": [
+        "This is a boundary, not an operation to implement."
+      ]
+    },
+    {
+      "capability_id": "host.shiny",
+      "public_api": {
+        "python": [],
+        "r": [],
+        "constructors": []
+      },
+      "r_support": "boundary",
+      "python_support": "boundary",
+      "mcp": [],
+      "mcp_alternative": "Documented boundary. ShinyCapabilities owns the host and has not moved onto this renderer.",
+      "skill": "skills/tableengine/references/boundaries.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/boundaries.md"
+      ],
+      "executable_example": [
+        "catalog snippet"
+      ],
+      "deterministic_test": [
+        "tests/test_table.py",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "not applicable",
+      "status": "covered",
+      "limitations": [
+        "Do not modify ShinyCapabilities while working on TableEngine.",
+        "Do not modify ShinyCapabilities from a TableEngine task."
+      ]
+    },
+    {
+      "capability_id": "host.report",
+      "public_api": {
+        "python": [],
+        "r": [],
+        "constructors": []
+      },
+      "r_support": "boundary",
+      "python_support": "boundary",
+      "mcp": [],
+      "mcp_alternative": "Documented boundary. ReportIntelligence owns placement. Render and Export produce the artifact a host can place.",
+      "skill": "skills/tableengine/references/boundaries.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/boundaries.md"
+      ],
+      "executable_example": [
+        "catalog snippet"
+      ],
+      "deterministic_test": [
+        "tests/test_table.py",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "not applicable",
+      "status": "covered",
+      "limitations": [
+        "Do not modify ReportIntelligence while working on TableEngine.",
+        "Do not modify ReportIntelligence from a TableEngine task."
+      ]
+    },
+    {
+      "capability_id": "upstream.charts",
+      "public_api": {
+        "python": [
+          "theme_names"
+        ],
+        "r": [
+          "theme_names"
+        ],
+        "constructors": []
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [],
+      "mcp_alternative": "Documented boundary. PlotEngine owns charts. theme_names() lists the pinned designs a table can use.",
+      "skill": "skills/tableengine/references/boundaries.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/boundaries.md"
+      ],
+      "executable_example": [
+        "12_theme"
+      ],
+      "deterministic_test": [
+        "tests/test_table.py",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "not applicable",
+      "status": "covered",
+      "limitations": [
+        "Do not modify PlotEngine while working on TableEngine.",
+        "Do not modify PlotEngine from a TableEngine task."
+      ]
+    }
+  ]
+}

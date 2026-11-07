@@ -320,8 +320,42 @@ explain_agent_error <- function(message) {
   )
 }
 
+.te_agent_spec_keys <- c(
+  "columns", "column_kinds", "theme", "title", "subtitle", "caption", "density",
+  "column_style", "interaction", "hierarchy", "uncertainty", "header_path",
+  "footnotes", "chrome", "title_style", "text_style", "header_style",
+  "cell_style", "conditional", "footnote_style", "annotation"
+)
+
+.te_agent_chars <- function(value) {
+  if (is.character(value)) return(unname(value))
+  if (is.list(value) && length(value) && all(vapply(value, function(item) is.character(item) && length(item) == 1L && !is.na(item), logical(1)))) {
+    return(unlist(value, use.names = FALSE))
+  }
+  value
+}
+
+.te_agent_numbers <- function(value) {
+  if (is.numeric(value)) return(unname(value))
+  if (is.list(value) && length(value) && all(vapply(value, function(item) is.numeric(item) && length(item) == 1L && !is.na(item), logical(1)))) {
+    return(unlist(value, use.names = FALSE))
+  }
+  value
+}
+
+.te_agent_style <- function(fun, value, allowed, code, required = character(), character_fields = character(), number_fields = character()) {
+  if (!is.list(value) || is.null(names(value))) stop(code, call. = FALSE)
+  if (length(setdiff(names(value), allowed)) || length(setdiff(required, names(value)))) stop(code, call. = FALSE)
+  for (field in character_fields) if (!is.null(value[[field]])) value[[field]] <- .te_agent_chars(value[[field]])
+  for (field in number_fields) if (!is.null(value[[field]])) value[[field]] <- .te_agent_numbers(value[[field]])
+  do.call(fun, value)
+}
+
 agent_table_from_spec <- function(spec) {
-  if (!is.list(spec) || is.null(spec$columns)) stop("TABLE_DATA", call. = FALSE)
+  if (!is.list(spec) || is.null(names(spec))) stop("TABLE_DATA", call. = FALSE)
+  unknown <- setdiff(names(spec), .te_agent_spec_keys)
+  if (length(unknown)) stop(paste0("SPEC_FIELD: ", paste(sort(unknown), collapse = ", ")), call. = FALSE)
+  if (is.null(spec$columns)) stop("TABLE_DATA", call. = FALSE)
   frame <- .te_agent_frame(spec)
   args <- list(frame)
   if (!is.null(spec$theme)) args$theme <- spec$theme
@@ -347,16 +381,48 @@ agent_table_from_spec <- function(spec) {
     if (!is.null(chrome$palette)) chrome$palette <- unlist(chrome$palette, use.names = FALSE)
     args$ChromeParams <- do.call(ChromeParams, chrome)
   }
+  if (!is.null(spec$title_style)) args$TitleStyleParams <- .te_agent_style(TitleStyleParams, spec$title_style, c("text", "subtext", "fontSize", "fontFamily", "fontWeight", "color", "backgroundColor", "show"), "SPEC_FIELD: title_style")
+  if (!is.null(spec$text_style)) args$TextStyleParams <- .te_agent_style(TextStyleParams, spec$text_style, c("fontFamily", "fontSize", "color"), "SPEC_FIELD: text_style")
+  if (!is.null(spec$header_style)) args$HeaderStyleParams <- .te_agent_style(HeaderStyleParams, spec$header_style, c("column", "fill", "color", "fontSize", "fontWeight", "align"), "SPEC_FIELD: header_style", character_fields = "column")
+  if (!is.null(spec$cell_style)) args$CellStyleParams <- .te_agent_style(CellStyleParams, spec$cell_style, c("row", "column", "fill", "color", "note"), "SPEC_FIELD: cell_style", c("row", "column"), character_fields = "column", number_fields = "row")
+  if (!is.null(spec$conditional)) args$ConditionalStyleParams <- .te_agent_style(ConditionalStyleParams, spec$conditional, c("column", "comparison", "value", "fill", "color", "clear"), "SPEC_FIELD: conditional", c("column", "comparison", "value"), character_fields = "column", number_fields = "value")
+  if (!is.null(spec$footnote_style)) args$FootnoteStyleParams <- .te_agent_style(FootnoteStyleParams, spec$footnote_style, c("text", "marker"), "SPEC_FIELD: footnote_style", "text", character_fields = c("text", "marker"))
+  if (!is.null(spec$annotation)) args$AnnotationStyleParams <- .te_agent_style(AnnotationStyleParams, spec$annotation, c("text", "column"), "SPEC_FIELD: annotation", "text", character_fields = "text")
   do.call(Table, args)
 }
 
-agent_apply <- function(spec, mode = "validate", output = NULL, format = "html") {
-  if (!mode %in% c("validate", "inspect", "render")) stop("SPEC_FIELD: mode", call. = FALSE)
+.te_agent_file <- function(output, info, extra = list()) {
+  c(list(ok = TRUE, language = "r", path = output, bytes = unname(file.info(output)$size), inspect = info, body_returned = FALSE), extra)
+}
+
+agent_apply <- function(spec, mode = "validate", output = NULL, format = "html", element_id = "te-grid") {
+  if (!mode %in% c("validate", "inspect", "render", "save", "open", "embed")) stop("SPEC_FIELD: mode", call. = FALSE)
+  if (identical(mode, "open")) {
+    if (is.null(output) || !nzchar(output)) stop("PATH_REFUSED", call. = FALSE)
+    opened <- Open(output)
+    if (is.list(opened) && identical(opened$constructor, "ThemeParams")) {
+      return(list(ok = TRUE, language = "r", path = output, kind = "theme", name = opened$name, extends = opened$extends, body_returned = FALSE))
+    }
+    return(list(ok = TRUE, language = "r", path = output, kind = "table", inspect = .te_agent_inspect(opened), preview = .te_agent_preview(opened), body_returned = FALSE))
+  }
   table <- agent_table_from_spec(spec)
   info <- .te_agent_inspect(table)
   if (identical(mode, "validate")) return(list(ok = TRUE, language = "r", inspect = info))
   if (identical(mode, "inspect")) return(list(ok = TRUE, language = "r", inspect = info, preview = .te_agent_preview(table)))
   if (is.null(output) || !nzchar(output)) stop("PATH_REFUSED", call. = FALSE)
-  Export(table, output, format = format)
-  list(ok = TRUE, language = "r", path = output, bytes = unname(file.info(output)$size), inspect = info, body_returned = FALSE)
+  if (identical(mode, "render")) {
+    Export(table, output, format = format)
+    return(.te_agent_file(output, info))
+  }
+  if (identical(mode, "save")) {
+    Save(table, output)
+    return(.te_agent_file(output, info))
+  }
+  if (!is.character(element_id) || length(element_id) != 1L || !grepl("^[A-Za-z][A-Za-z0-9_-]{0,63}$", element_id)) stop("SPEC_FIELD: element_id", call. = FALSE)
+  .ti_replace_file(output, Render(table, embed = TRUE, id = element_id))
+  assets <- grid_assets()
+  .te_agent_file(output, info, list(
+    embed = TRUE, id = element_id, standalone = FALSE,
+    assets = list(version = assets$version, license = assets$license, enterprise = isTRUE(assets$enterprise), script = assets$script, boot = assets$boot, style = assets$style)
+  ))
 }

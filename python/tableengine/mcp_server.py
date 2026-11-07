@@ -131,6 +131,34 @@ def build_server():
         except (TableError, OSError, TimeoutError) as error:
             refuse(error)
 
+    @mcp.tool(annotations=preview)
+    def save_table(spec: dict, filename: str, workspace: str, language: str = "python", overwrite: bool = False) -> dict:
+        """Write one canonical JSON file by calling Save. filename is a single .json name in the workspace. The response is the path and Inspect, not the document."""
+        try:
+            if len(json.dumps(spec)) > 256000:
+                raise TableError("SPEC_BOUND: specification")
+            return run_spec(spec, language, mode="save", workspace=workspace, filename=filename, overwrite=overwrite)
+        except (TableError, OSError, TimeoutError) as error:
+            refuse(error)
+
+    @mcp.tool(annotations=read_only)
+    def open_table(filename: str, workspace: str, language: str = "python") -> dict:
+        """Open one .json file inside the workspace by calling Open. Returns Inspect and at most five admitted values, or the theme name. The document body is not returned."""
+        try:
+            return run_spec({}, language, mode="open", workspace=workspace, filename=filename)
+        except (TableError, OSError, TimeoutError) as error:
+            refuse(error)
+
+    @mcp.tool(annotations=preview)
+    def embed_table(spec: dict, filename: str, workspace: str, element_id: str = "te-grid", language: str = "python", overwrite: bool = False) -> dict:
+        """Write one embed fragment by calling Render with embed true. filename is a single .html name. The response includes grid_assets paths, not the fragment and not the AG Grid source."""
+        try:
+            if len(json.dumps(spec)) > 256000:
+                raise TableError("SPEC_BOUND: specification")
+            return run_spec(spec, language, mode="embed", workspace=workspace, filename=filename, overwrite=overwrite, element_id=element_id)
+        except (TableError, OSError, TimeoutError) as error:
+            refuse(error)
+
     @mcp.tool(annotations=read_only)
     def explain_error(message: str) -> dict:
         """Map a real TableEngine error to guidance. Unknown codes stay unknown."""
@@ -181,7 +209,8 @@ def build_server():
         return (
             "Call discover_capabilities for the task, then get_parameters for each constructor. "
             "Use the caller's prepared data. Do not aggregate, infer currency, or estimate an interval. "
-            "validate_table before render_table. render_table writes only a named file in the workspace the user gave. "
+            "validate_table before render_table, save_table, or embed_table. "
+            "Those tools write only a named file in the workspace the user gave. "
             "Task: " + task
         )
 
@@ -206,7 +235,8 @@ def build_server():
     def prepare_embedded_table(host: str) -> str:
         """Prepare a fragment for a host that loads grid assets once."""
         return (
-            "Use Render with embed true and grid_assets. The fragment does not inline AG Grid. "
+            "Call embed_table. It writes Render with embed true and returns grid_assets paths. "
+            "The fragment does not inline AG Grid. The host loads those assets once. "
             "Do not modify the host package. Host: " + host
         )
 

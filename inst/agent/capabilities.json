@@ -2087,7 +2087,9 @@
     },
     "PATH_REFUSED": {
       "accepted": [
-        "a file name ending in .html or .csv",
+        "render_table: one .html or .csv name",
+        "save_table and open_table: one .json name",
+        "embed_table: one .html name",
         "an existing workspace directory"
       ],
       "alternative": "Set the workspace and a file name. The runner does not traverse directories.",
@@ -2152,7 +2154,14 @@
         "uncertainty",
         "header_path",
         "footnotes",
-        "chrome"
+        "chrome",
+        "title_style",
+        "text_style",
+        "header_style",
+        "cell_style",
+        "conditional",
+        "footnote_style",
+        "annotation"
       ],
       "alternative": "Remove the unknown field. The runner does not evaluate code.",
       "error_class": "unknown_field",

@@ -6,13 +6,15 @@ This is the execution reference for an agent that has not seen TableEngine. Call
 
 ## Which call to make
 
-Direct Python and R use the same names. Python frames are Polars. R frames are data.table. `None` is `NULL`. `True` is `TRUE`.
+Direct Python and R use the same names. Python frames are Polars. R frames are data.table. `None` is `NULL`. `True` is `TRUE`. Python raises `TableError`. R uses `stop()` with the same code and does not export a `TableError` constructor.
 
 Ordinary display is `Table(data, ...)`, then `Inspect`, `Export`, `Render`, `Save`, or `Open`. `dataset` and `document` are the governed path. They are not required for display.
 
 The optional MCP tools accept a JSON specification, not Python constructor calls. The specification keys are listed under MCP. A Python result is not an R result.
 
 `table_discover(query)` searches this interactive API. `discover(document)` chooses a governed representation. Those are different functions.
+
+`parameters()` and `examples()` live on `tableengine.agent`. The package root does not export them. The MCP tools are `get_parameters` and `get_example`.
 
 `style_table()` theme is `light` or `dark`. That record is not a `Table()` theme. `Table()` theme is one of the 32 names from `theme_names()`. The default is `nocturne`.
 
@@ -1765,7 +1767,7 @@ length(theme_names())
 
 The server is `python -m tableengine.mcp_server` after `pip install 'tableengine[agent]'`. Importing `tableengine` does not start it. The tools call the installed package. They do not estimate, aggregate, or approve a proposal.
 
-Runner bounds, which are narrower than the package: at most 32 columns, 200 rows, and 500 characters in a cell. Column names match `^[A-Za-z][A-Za-z0-9_]{0,62}$`. A specification whose JSON is longer than 256000 characters raises `SPEC_BOUND`. `get_example` returns at most 12000 characters. `render_table` writes one file whose name matches `^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.(?:html|csv)$` inside the named workspace directory.
+Runner bounds, which are narrower than the package: at most 32 columns, 200 rows, and 500 characters in a cell. Column names match `^[A-Za-z][A-Za-z0-9_]{0,62}$`. A specification whose JSON is longer than 256000 characters raises `SPEC_BOUND`. `get_example` returns at most 12000 characters. `render_table` writes one file whose name matches `^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.(?:html|csv)$`. `save_table` and `open_table` use `^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.json$`. `embed_table` writes one file whose name matches `^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.html$` and an element id matching `^[A-Za-z][A-Za-z0-9_-]{0,63}$`. Every file stays inside the named workspace directory.
 
 ### Specification
 
@@ -1777,24 +1779,45 @@ Interaction fields: `columnVisibility`, `copy`, `editable`, `export`, `filtering
 
 Chrome fields: `background`, `border`, `emphasis`, `focus`, `foreground`, `grid`, `gridStyle`, `label`, `muted`, `padding`, `paddingX`, `paddingY`, `palette`, `radius`, `surface`.
 
+Title-style fields: `backgroundColor`, `color`, `fontFamily`, `fontSize`, `fontWeight`, `show`, `subtext`, `text`.
+
+Text-style fields: `color`, `fontFamily`, `fontSize`.
+
+Header-style fields: `align`, `color`, `column`, `fill`, `fontSize`, `fontWeight`.
+
+Cell-style fields: `color`, `column`, `fill`, `note`, `row`.
+
+Conditional fields: `clear`, `color`, `column`, `comparison`, `fill`, `value`.
+
+Footnote-style fields: `marker`, `text`.
+
+Annotation fields: `column`, `text`.
+
+- `annotation`: One AnnotationStyleParams object. text is one string or an array of strings. column is optional.
 - `caption`: Caption string.
-- `chrome`: Object of ChromeParams fields. Colors are hex.
+- `cell_style`: One CellStyleParams object. row is 1-based. column is required. A list of CellStyleParams objects is not a specification value.
+- `chrome`: Object of ChromeParams fields. Colors are hex. This paints one table. ThemeParams is the reusable theme object and is a direct call.
 - `column_kinds`: Object of integer, number, character, or logical. Omitted kinds are inferred. An integer wider than 2^53 is a digit string with kind integer.
 - `column_style`: List of objects. Each object has column and any ColumnStyleParams fields. This is not a call to the constructor.
 - `columns`: Object of arrays. Each key is a column name. Values are arrays of equal length. A list of column names is not a table.
+- `conditional`: One ConditionalStyleParams object. comparison is gt, gte, lt, lte, eq, neq, or between. between takes two finite numbers. Words such as significant are refused.
 - `density`: comfortable or compact.
-- `footnotes`: Array of footnote strings. Mutually exclusive with FootnoteStyleParams on Table().
+- `footnote_style`: One FootnoteStyleParams object. text is one string or an array of strings. Mutually exclusive with footnotes.
+- `footnotes`: Array of footnote strings. Mutually exclusive with footnote_style.
 - `header_path`: List of objects with column and level. level is one string or an array of strings, outer group first.
+- `header_style`: One HeaderStyleParams object. column is optional and styles every header when omitted. fill and color are hex. fontSize is an integer from 10 to 32. align is left, right, or center.
 - `hierarchy`: Object with column, or with column, parent, and id together.
 - `interaction`: Object of InteractionParams fields.
 - `subtitle`: Subtitle string.
+- `text_style`: One TextStyleParams object. fontSize is an integer from 10 to 32. color is hex. It must match chrome foreground when both are set.
 - `theme`: One name from theme_names(). light and dark are not Table themes.
 - `title`: Title string.
+- `title_style`: One TitleStyleParams object. text must match title when both are set. fontSize is an integer from 12 to 48. fontWeight is 400, 500, 600, or 700.
 - `uncertainty`: Object with estimate, lower, and upper column names, and optional digits.
 
-`render_table` returns the path and Inspect. It does not return the HTML document. `Inspect` does not return the cells. `inspect_table` returns at most five admitted values.
+`render_table` returns the path and Inspect. It does not return the HTML document. `save_table` calls `Save` and returns the path and Inspect, not the JSON document. `open_table` calls `Open` and returns Inspect plus at most five admitted values, or the theme name when the file is a theme. `embed_table` calls `Render(embed=True)` and returns the path, Inspect, and `grid_assets` paths. It does not return the fragment or the AG Grid source. `Inspect` does not return the cells.
 
-Operations the specification does not represent: `Save`, `Open`, `Render(embed=True)`, `grid_assets`, `Authoring`, suppression, `CellStyleParams`, `ConditionalStyleParams`, `FootnoteStyleParams`, `AnnotationStyleParams`, `HeaderStyleParams`, and `ThemeParams`. Those remain direct Python or R calls.
+Direct calls, because a specification field would be a second implementation or an approval: `ThemeParams` is the reusable theme object (`chrome` already paints one table); `Save(ThemeParams)` writes that theme and `open_table` can read the file. `Authoring`, `annotate_source`, `replace_authoring`, and `project_authoring` record suppression. A null cell is missing, not suppressed. `Update` merges in process; the MCP tools build a new table from the full specification. `propose`, `commit_proposal`, and `pivot_measure` stay on the package API. The server does not evaluate caller code or approve a proposal.
 
 ### Tools
 
@@ -1821,6 +1844,18 @@ Return counts, types, and at most five admitted values.
 #### `render_table(spec, filename, workspace, language='python', overwrite=False)`
 
 Write one html or csv preview inside the named workspace. spec is required: an object with columns and column_kinds. filename is a single file name such as table.html. Discover the fields before rendering when they are not already known. The response contains the path and Inspect, not the document.
+
+#### `save_table(spec, filename, workspace, language='python', overwrite=False)`
+
+Write one canonical JSON file by calling Save. filename is a single .json name in the workspace. The response is the path and Inspect, not the document.
+
+#### `open_table(filename, workspace, language='python')`
+
+Open one .json file inside the workspace by calling Open. Returns Inspect and at most five admitted values, or the theme name. The document body is not returned.
+
+#### `embed_table(spec, filename, workspace, element_id='te-grid', language='python', overwrite=False)`
+
+Write one embed fragment by calling Render with embed true. filename is a single .html name. The response includes grid_assets paths, not the fragment and not the AG Grid source.
 
 #### `explain_error(message)`
 
@@ -2201,7 +2236,7 @@ Class: `unauthorized`.
 
 The output path is not a single file name inside the explicit workspace.
 
-Accepted: a file name ending in .html or .csv, an existing workspace directory.
+Accepted: render_table: one .html or .csv name, save_table and open_table: one .json name, embed_table: one .html name, an existing workspace directory.
 Alternative: Set the workspace and a file name. The runner does not traverse directories.
 Example: `18_save`.
 
@@ -2251,7 +2286,7 @@ Class: `unknown_field`.
 
 The agent specification contains a field the runner does not accept.
 
-Accepted: columns, column_kinds, theme, title, subtitle, caption, density, column_style, interaction, hierarchy, uncertainty, header_path, footnotes, chrome.
+Accepted: columns, column_kinds, theme, title, subtitle, caption, density, column_style, interaction, hierarchy, uncertainty, header_path, footnotes, chrome, title_style, text_style, header_style, cell_style, conditional, footnote_style, annotation.
 Alternative: Remove the unknown field. The runner does not evaluate code.
 Example: `01_first_table`.
 
@@ -2441,6 +2476,8 @@ Example: `06_columns`.
 - `light` and `dark` are not `Table` themes. `theme_names()` lists the 32 names. `theme="light"` raises `THEME_UNKNOWN`.
 - Write `result.json` only after `Table` raises `TableError`. The code is the token before the colon. Do not invent a code, and do not also write a substitute table.
 - A hand-written `<table>` is not a TableEngine artifact. The page has to come from `Export` or `Render`.
+- `id` is an argument of `Render` and `element_id` is the argument of `embed_table`. `Table()` does not take `id`.
+- `save_table` and `open_table` are the MCP tools for `Save` and `Open`. The file name ends in `.json`. `embed_table` is the MCP tool for `Render(embed=True)`.
 
 ## Verify
 
@@ -2450,3 +2487,4 @@ Example: `06_columns`.
 4. `Render(table, embed=True, id=...)` returns a fragment. The fragment does not start with `<!DOCTYPE` and does not inline AG Grid. The host loads `grid_assets()` once.
 5. `Save(table, path)` then `Open(path)` restores admitted values and presentation. `values_digest` is unchanged by a style-only `Update`.
 6. On a refusal, keep the `TableError` code. `explain_agent_error(message)` describes a real package error. Unknown codes stay unknown. Do not invent a display the package refused.
+7. `save_table`, `open_table`, and `embed_table` are the MCP routes for `Save`, `Open`, and `Render(embed=True)`. `render_table` is the MCP route for `Export`.

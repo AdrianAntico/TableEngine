@@ -6,6 +6,6 @@ ShinyCapabilities owns the interactive host. ReportIntelligence owns report plac
 
 AG Grid Community 36.3.0 is vendored. Enterprise row grouping, pivoting, Excel export, and the server-side row model are not included. Do not point the grid at a CDN.
 
-The agent runner used by MCP accepts 32 columns and 200 rows. `Table()` itself is not limited to that bound. The runner refuses a path that is not one `.html` or `.csv` file name in the explicit workspace, and it refuses to overwrite unless `overwrite` is true.
+The agent runner used by MCP accepts 32 columns and 200 rows. `Table()` itself is not limited to that bound. `render_table` writes one `.html` or `.csv` name. `save_table` and `open_table` use one `.json` name. `embed_table` writes one `.html` name. The file has to be inside the explicit workspace. An existing file is kept unless `overwrite` is true. `open_table` does not create a file.
 
 `production_SC_integration` is unsupported. A remote governed window is `window_fetch`, and one page of it is not the whole source.

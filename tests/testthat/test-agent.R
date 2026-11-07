@@ -90,3 +90,32 @@ test_that("the R runner admits a typed specification and refuses a mixed format"
     "FORMAT_CONFLICT"
   )
 })
+
+test_that("the R runner saves, opens, and embeds through the package", {
+  path <- file.path(tempdir(), "te-agent-kept.json")
+  fragment <- file.path(tempdir(), "te-agent-fragment.html")
+  on.exit(unlink(c(path, fragment)), add = TRUE)
+  spec <- list(
+    columns = list(account = list("Cash", "Fees"), amount = list(12.5, NULL)),
+    column_kinds = list(account = "character", amount = "number"),
+    theme = "journal",
+    conditional = list(column = "amount", comparison = "gt", value = 1, fill = "#FF6E76")
+  )
+  saved <- TableEngine:::agent_apply(spec, mode = "save", output = path)
+  expect_true(saved$ok)
+  expect_false(saved$body_returned)
+  expect_equal(saved$inspect$conditional_rules, 1)
+  opened <- TableEngine:::agent_apply(list(), mode = "open", output = path)
+  expect_identical(opened$kind, "table")
+  expect_identical(opened$inspect$values_digest, saved$inspect$values_digest)
+  expect_true(is.na(opened$preview$admitted_preview[[2]]$amount))
+  embedded <- TableEngine:::agent_apply(spec, mode = "embed", output = fragment, element_id = "ledger")
+  expect_true(embedded$embed)
+  expect_false(embedded$standalone)
+  expect_identical(embedded$id, "ledger")
+  expect_false(embedded$body_returned)
+  expect_false(is.null(embedded$assets$script))
+  body <- paste(readLines(fragment, warn = FALSE), collapse = "\n")
+  expect_false(startsWith(body, "<!DOCTYPE"))
+  expect_true(grepl("ledger", body, fixed = TRUE))
+})

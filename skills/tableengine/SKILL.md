@@ -9,9 +9,9 @@ Use the installed package. R code uses data.table. Python code uses Polars. Do n
 
 `table_discover("freeze the identifier column")` returns the public functions, constructors, constraints, and a short example. `discover()` is only for a governed document representation. `explain_agent_error()` explains a real package error. Unknown codes stay unknown.
 
-The optional MCP tools `discover_capabilities`, `get_parameters`, `get_example`, `validate_table`, `render_table`, `inspect_table`, and `explain_error` call the same package. They are not required. A Python result is not an R result.
+The optional MCP tools `discover_capabilities`, `get_parameters`, `get_example`, `validate_table`, `inspect_table`, `render_table`, `save_table`, `open_table`, `embed_table`, and `explain_error` call the same package. They are not required. A Python result is not an R result. `save_table` calls `Save`. `open_table` calls `Open`. `embed_table` calls `Render` with embed true. `render_table` calls `Export`.
 
-When this repository is checked out, `docs/TABLEENGINE-AGENT-CHEATSHEET.md` is the generated execution reference and `docs/AGENT-CAPABILITY-ROUTES.md` is the topic index. Read the topic that matches the request. This skill does not restate those signatures. `Save`, `Open`, and `Render(embed=True)` are direct calls; the MCP specification does not represent them.
+When this repository is checked out, `docs/TABLEENGINE-AGENT-CHEATSHEET.md` is the generated execution reference and `docs/AGENT-CAPABILITY-ROUTES.md` is the topic index. Read the topic that matches the request. This skill does not restate those signatures. `docs/AGENT-COVERAGE-MATRIX.json` records the execution route for every catalog capability.
 
 ## First call
 

@@ -56,7 +56,7 @@ TableEngine rule. `Table()` does not aggregate, infer currency, invent units, or
 
 Factory rule. Tools take typed data, not code. Output paths are one file name inside an explicit workspace. Overwrite is off unless requested. Results are size-bounded. Credentials are not copied into tool results. Read-only tools do not commit. A later write tool has to keep the package's revision, checksum, and identity checks.
 
-TableEngine rule. Proposal and commit are not MCP tools. `render_table` writes a preview file only. Browser editing is not a backend write. The server does not open a network connection.
+TableEngine rule. Proposal and commit are not MCP tools. `render_table`, `save_table`, and `embed_table` write one named file in the explicit workspace. `open_table` reads one named JSON file there. Browser editing is not a backend write. The server does not open a network connection.
 
 ## Trials and scoring
 

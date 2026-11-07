@@ -548,7 +548,7 @@ ERRORS = {
     "SPEC_FIELD": {
         "error_class": "unknown_field",
         "why": "The agent specification contains a field the runner does not accept.",
-        "accepted": ["columns", "column_kinds", "theme", "title", "subtitle", "caption", "density", "column_style", "interaction", "hierarchy", "uncertainty", "header_path", "footnotes", "chrome"],
+        "accepted": ["columns", "column_kinds", "theme", "title", "subtitle", "caption", "density", "column_style", "interaction", "hierarchy", "uncertainty", "header_path", "footnotes", "chrome", "title_style", "text_style", "header_style", "cell_style", "conditional", "footnote_style", "annotation"],
         "alternative": "Remove the unknown field. The runner does not evaluate code.",
         "example": "01_first_table",
     },
@@ -569,7 +569,7 @@ ERRORS = {
     "PATH_REFUSED": {
         "error_class": "unauthorized",
         "why": "The output path is not a single file name inside the explicit workspace.",
-        "accepted": ["a file name ending in .html or .csv", "an existing workspace directory"],
+        "accepted": ["render_table: one .html or .csv name", "save_table and open_table: one .json name", "embed_table: one .html name", "an existing workspace directory"],
         "alternative": "Set the workspace and a file name. The runner does not traverse directories.",
         "example": "18_save",
     },

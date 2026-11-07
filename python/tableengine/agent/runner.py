@@ -19,11 +19,15 @@ MAX_ROWS = 200
 MAX_CELL = 500
 _NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,62}$")
 _FILE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.(?:html|csv)$")
+_JSON = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.json$")
+_HTML = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.html$")
+_ELEMENT = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,63}$")
 _INTEGER = re.compile(r"-?(?:0|[1-9][0-9]*)$")
 _SPEC_KEYS = {
     "columns", "column_kinds", "theme", "title", "subtitle", "caption", "density",
     "column_style", "interaction", "hierarchy", "uncertainty", "header_path",
-    "footnotes", "chrome",
+    "footnotes", "chrome", "title_style", "text_style", "header_style",
+    "cell_style", "conditional", "footnote_style", "annotation",
 }
 _KIND = {"integer", "number", "character", "logical"}
 _STYLE_KEYS = {
@@ -39,6 +43,16 @@ _CHROME_KEYS = {
     "background", "surface", "foreground", "muted", "label", "border", "grid",
     "gridStyle", "radius", "padding", "paddingX", "paddingY", "emphasis", "focus", "palette",
 }
+_TITLE_STYLE_KEYS = {
+    "text", "subtext", "fontSize", "fontFamily", "fontWeight", "color", "backgroundColor", "show",
+}
+_TEXT_STYLE_KEYS = {"fontFamily", "fontSize", "color"}
+_HEADER_STYLE_KEYS = {"column", "fill", "color", "fontSize", "fontWeight", "align"}
+_CELL_STYLE_KEYS = {"row", "column", "fill", "color", "note"}
+_CONDITIONAL_KEYS = {"column", "comparison", "value", "fill", "color", "clear"}
+_FOOTNOTE_STYLE_KEYS = {"text", "marker"}
+_ANNOTATION_KEYS = {"text", "column"}
+_MODES = {"validate", "inspect", "render", "save", "open", "embed"}
 
 
 def _require_mapping(value, code: str) -> dict:
@@ -219,6 +233,54 @@ def _chrome(value):
     return ChromeParams(**value)
 
 
+def _constructor(value, allowed, code, required=()):
+    if not isinstance(value, dict) or set(value) - allowed or any(key not in value for key in required):
+        raise TableError(code)
+    return value
+
+
+def _title_style(value):
+    from tableengine import TitleStyleParams
+
+    return TitleStyleParams(**_constructor(value, _TITLE_STYLE_KEYS, "SPEC_FIELD: title_style"))
+
+
+def _text_style(value):
+    from tableengine import TextStyleParams
+
+    return TextStyleParams(**_constructor(value, _TEXT_STYLE_KEYS, "SPEC_FIELD: text_style"))
+
+
+def _header_style(value):
+    from tableengine import HeaderStyleParams
+
+    return HeaderStyleParams(**_constructor(value, _HEADER_STYLE_KEYS, "SPEC_FIELD: header_style"))
+
+
+def _cell_style(value):
+    from tableengine import CellStyleParams
+
+    return CellStyleParams(**_constructor(value, _CELL_STYLE_KEYS, "SPEC_FIELD: cell_style", ("row", "column")))
+
+
+def _conditional(value):
+    from tableengine import ConditionalStyleParams
+
+    return ConditionalStyleParams(**_constructor(value, _CONDITIONAL_KEYS, "SPEC_FIELD: conditional", ("column", "comparison", "value")))
+
+
+def _footnote_style(value):
+    from tableengine import FootnoteStyleParams
+
+    return FootnoteStyleParams(**_constructor(value, _FOOTNOTE_STYLE_KEYS, "SPEC_FIELD: footnote_style", ("text",)))
+
+
+def _annotation(value):
+    from tableengine import AnnotationStyleParams
+
+    return AnnotationStyleParams(**_constructor(value, _ANNOTATION_KEYS, "SPEC_FIELD: annotation", ("text",)))
+
+
 def apply_spec(spec: dict):
     """Build a Table from a typed specification. Raises TableError on refusal."""
     from tableengine import Table
@@ -244,6 +306,20 @@ def apply_spec(spec: dict):
         kwargs["footnotes"] = spec["footnotes"]
     if spec.get("chrome"):
         kwargs["ChromeParams"] = _chrome(spec["chrome"])
+    if spec.get("title_style"):
+        kwargs["TitleStyleParams"] = _title_style(spec["title_style"])
+    if spec.get("text_style"):
+        kwargs["TextStyleParams"] = _text_style(spec["text_style"])
+    if spec.get("header_style"):
+        kwargs["HeaderStyleParams"] = _header_style(spec["header_style"])
+    if spec.get("cell_style"):
+        kwargs["CellStyleParams"] = _cell_style(spec["cell_style"])
+    if spec.get("conditional"):
+        kwargs["ConditionalStyleParams"] = _conditional(spec["conditional"])
+    if spec.get("footnote_style"):
+        kwargs["FootnoteStyleParams"] = _footnote_style(spec["footnote_style"])
+    if spec.get("annotation"):
+        kwargs["AnnotationStyleParams"] = _annotation(spec["annotation"])
     return Table(_frame(spec), **kwargs)
 
 
@@ -287,8 +363,8 @@ def admitted_preview(table: dict, limit: int = 5) -> dict:
     }
 
 
-def resolve_output(workspace: str | Path, filename: str, overwrite: bool = False) -> Path:
-    if not isinstance(filename, str) or not _FILE.fullmatch(filename) or "/" in filename or "\\" in filename or ".." in filename:
+def _jail(workspace: str | Path, filename: str, pattern) -> Path:
+    if not isinstance(filename, str) or not pattern.fullmatch(filename) or "/" in filename or "\\" in filename or ".." in filename:
         raise TableError("PATH_REFUSED")
     root = Path(workspace).resolve()
     if not root.is_dir():
@@ -296,8 +372,22 @@ def resolve_output(workspace: str | Path, filename: str, overwrite: bool = False
     path = (root / filename).resolve()
     if path.parent != root:
         raise TableError("PATH_REFUSED")
+    return path
+
+
+def resolve_output(workspace: str | Path, filename: str, overwrite: bool = False, pattern=None) -> Path:
+    path = _jail(workspace, filename, _FILE if pattern is None else pattern)
     if path.exists() and (not overwrite or path.is_dir()):
         raise TableError("FILE_EXISTS" if path.is_file() else "PATH_REFUSED")
+    return path
+
+
+def resolve_input(workspace: str | Path, filename: str, pattern=None) -> Path:
+    path = _jail(workspace, filename, _JSON if pattern is None else pattern)
+    if path.is_dir():
+        raise TableError("PATH_REFUSED")
+    if not path.is_file():
+        raise TableError("TABLE_JSON")
     return path
 
 
@@ -345,11 +435,11 @@ def _r_message(stderr: str) -> str:
     return text[:500] if text else "LANGUAGE_UNAVAILABLE: R"
 
 
-def dispatch_r(spec: dict, mode: str = "validate", output: Path | None = None, format: str = "html") -> dict:
+def dispatch_r(spec: dict, mode: str = "validate", output: Path | None = None, format: str = "html", element_id: str = "") -> dict:
     """Call the installed R package with a typed specification. Never parses R code."""
     from importlib.resources import as_file, files
 
-    prepared = normalize_spec(spec)
+    prepared = {} if mode == "open" else normalize_spec(spec)
     script = files("tableengine.agent").joinpath("apply.R")
     with tempfile.TemporaryDirectory(prefix="te-agent-") as directory:
         spec_path = Path(directory) / "spec.json"
@@ -366,6 +456,7 @@ def dispatch_r(spec: dict, mode: str = "validate", output: Path | None = None, f
                     mode,
                     "" if output is None else str(output),
                     format,
+                    element_id,
                 ],
                 check=False,
                 capture_output=True,
@@ -377,36 +468,115 @@ def dispatch_r(spec: dict, mode: str = "validate", output: Path | None = None, f
         return json.loads(out_path.read_text(encoding="utf-8"))
 
 
-def run_spec(spec: dict, language: str, mode: str = "validate", workspace=None, filename: str | None = None, overwrite: bool = False) -> dict:
+def _file_result(path: Path, info: dict, extra: dict | None = None) -> dict:
+    payload = {
+        "ok": True,
+        "language": "python",
+        "path": str(path),
+        "bytes": path.stat().st_size,
+        "inspect": info,
+        "body_returned": False,
+    }
+    if extra:
+        payload.update(extra)
+    return payload
+
+
+def _asset_record() -> dict:
+    from tableengine import grid_assets
+
+    assets = grid_assets()
+    return {
+        "version": assets["version"],
+        "license": assets["license"],
+        "enterprise": assets["enterprise"],
+        "script": assets["script"],
+        "boot": assets["boot"],
+        "style": assets["style"],
+    }
+
+
+def _opened(path: Path) -> dict:
+    from tableengine import Open
+
+    opened = Open(path)
+    if isinstance(opened, dict) and opened.get("constructor") == "ThemeParams":
+        return {
+            "ok": True,
+            "language": "python",
+            "path": str(path),
+            "kind": "theme",
+            "name": opened.get("name"),
+            "extends": opened.get("extends"),
+            "body_returned": False,
+        }
+    return {
+        "ok": True,
+        "language": "python",
+        "path": str(path),
+        "kind": "table",
+        "inspect": public_inspect(opened),
+        "preview": admitted_preview(opened),
+        "body_returned": False,
+    }
+
+
+def _element(element_id: str) -> str:
+    if not isinstance(element_id, str) or not _ELEMENT.fullmatch(element_id):
+        raise TableError("SPEC_FIELD: element_id")
+    return element_id
+
+
+def run_spec(spec: dict, language: str, mode: str = "validate", workspace=None, filename: str | None = None, overwrite: bool = False, element_id: str = "te-grid") -> dict:
     """Dispatch a typed specification to the requested installed language."""
+    if language not in {"python", "r"}:
+        raise TableError("SPEC_FIELD: language")
+    if mode not in _MODES:
+        raise TableError("SPEC_FIELD: mode")
     if language == "python":
+        if mode == "open":
+            return _opened(resolve_input(workspace, filename or ""))
         table = apply_spec(normalize_spec(spec))
         info = public_inspect(table)
         if mode == "validate":
             return {"ok": True, "language": "python", "inspect": info}
         if mode == "inspect":
             return {"ok": True, "language": "python", "inspect": info, "preview": admitted_preview(table)}
-        if mode != "render":
-            raise TableError("SPEC_FIELD: mode")
-        path = resolve_output(workspace, filename or "", overwrite)
-        from tableengine import Export
-
-        Export(table, path, format="csv" if path.suffix == ".csv" else "html")
-        return {
-            "ok": True,
-            "language": "python",
-            "path": str(path),
-            "bytes": path.stat().st_size,
-            "inspect": info,
-            "body_returned": False,
-        }
-    if language == "r":
-        output = None
-        format = "html"
         if mode == "render":
-            output = resolve_output(workspace, filename or "", overwrite)
-            format = "csv" if output.suffix == ".csv" else "html"
-        elif mode not in {"validate", "inspect"}:
-            raise TableError("SPEC_FIELD: mode")
-        return dispatch_r(spec, mode, output, format)
-    raise TableError("SPEC_FIELD: language")
+            path = resolve_output(workspace, filename or "", overwrite)
+            from tableengine import Export
+
+            Export(table, path, format="csv" if path.suffix == ".csv" else "html")
+            return _file_result(path, info)
+        if mode == "save":
+            path = resolve_output(workspace, filename or "", overwrite, _JSON)
+            from tableengine import Save
+
+            Save(table, path)
+            return _file_result(path, info)
+        path = resolve_output(workspace, filename or "", overwrite, _HTML)
+        from tableengine import Render
+        from tableengine.table import _atomic_write
+
+        chosen = _element(element_id)
+        _atomic_write(path, Render(table, embed=True, id=chosen))
+        return _file_result(path, info, {
+            "embed": True,
+            "id": chosen,
+            "standalone": False,
+            "assets": _asset_record(),
+        })
+    output = None
+    format = "html"
+    chosen = ""
+    if mode == "open":
+        output = resolve_input(workspace, filename or "")
+    elif mode == "render":
+        output = resolve_output(workspace, filename or "", overwrite)
+        format = "csv" if output.suffix == ".csv" else "html"
+    elif mode == "save":
+        output = resolve_output(workspace, filename or "", overwrite, _JSON)
+    elif mode == "embed":
+        chosen = _element(element_id)
+        output = resolve_output(workspace, filename or "", overwrite, _HTML)
+    return dispatch_r(spec, mode, output, format, chosen)

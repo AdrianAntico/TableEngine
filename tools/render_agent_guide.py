@@ -22,13 +22,23 @@ from tableengine.agent.runner import (
     MAX_CELL,
     MAX_COLUMNS,
     MAX_ROWS,
+    _ANNOTATION_KEYS,
+    _CELL_STYLE_KEYS,
     _CHROME_KEYS,
+    _CONDITIONAL_KEYS,
+    _ELEMENT,
     _FILE,
+    _FOOTNOTE_STYLE_KEYS,
+    _HEADER_STYLE_KEYS,
+    _HTML,
     _INTERACTION_KEYS,
+    _JSON,
     _KIND,
     _NAME,
     _SPEC_KEYS,
     _STYLE_KEYS,
+    _TEXT_STYLE_KEYS,
+    _TITLE_STYLE_KEYS,
 )
 from tableengine.grid import _interaction
 from tableengine.table import _UNSET, _blank_presentation
@@ -76,8 +86,15 @@ SPEC_DOCS = {
     "hierarchy": "Object with column, or with column, parent, and id together.",
     "uncertainty": "Object with estimate, lower, and upper column names, and optional digits.",
     "header_path": "List of objects with column and level. level is one string or an array of strings, outer group first.",
-    "footnotes": "Array of footnote strings. Mutually exclusive with FootnoteStyleParams on Table().",
-    "chrome": "Object of ChromeParams fields. Colors are hex.",
+    "footnotes": "Array of footnote strings. Mutually exclusive with footnote_style.",
+    "chrome": "Object of ChromeParams fields. Colors are hex. This paints one table. ThemeParams is the reusable theme object and is a direct call.",
+    "title_style": "One TitleStyleParams object. text must match title when both are set. fontSize is an integer from 12 to 48. fontWeight is 400, 500, 600, or 700.",
+    "text_style": "One TextStyleParams object. fontSize is an integer from 10 to 32. color is hex. It must match chrome foreground when both are set.",
+    "header_style": "One HeaderStyleParams object. column is optional and styles every header when omitted. fill and color are hex. fontSize is an integer from 10 to 32. align is left, right, or center.",
+    "cell_style": "One CellStyleParams object. row is 1-based. column is required. A list of CellStyleParams objects is not a specification value.",
+    "conditional": "One ConditionalStyleParams object. comparison is gt, gte, lt, lte, eq, neq, or between. between takes two finite numbers. Words such as significant are refused.",
+    "footnote_style": "One FootnoteStyleParams object. text is one string or an array of strings. Mutually exclusive with footnotes.",
+    "annotation": "One AnnotationStyleParams object. text is one string or an array of strings. column is optional.",
 }
 
 
@@ -263,6 +280,11 @@ def cheat_sheet() -> str:
         raise SystemExit("theme catalog changed")
     if set(SPEC_DOCS) != set(_SPEC_KEYS):
         raise SystemExit("spec documentation does not match the runner")
+    if set(catalog.ERRORS["SPEC_FIELD"]["accepted"]) != set(_SPEC_KEYS):
+        raise SystemExit("SPEC_FIELD accepted values do not match the runner")
+    path_text = " ".join(catalog.ERRORS["PATH_REFUSED"]["accepted"]).lower()
+    if "json" not in path_text or ".html" not in path_text:
+        raise SystemExit("PATH_REFUSED no longer names the save, open, and embed filenames")
     exported = set(te.__all__)
     for _title, steps, _example in SEQUENCES:
         unknown = [step for step in steps if step not in exported]
@@ -281,13 +303,15 @@ def cheat_sheet() -> str:
         "",
         "## Which call to make",
         "",
-        "Direct Python and R use the same names. Python frames are Polars. R frames are data.table. `None` is `NULL`. `True` is `TRUE`.",
+        "Direct Python and R use the same names. Python frames are Polars. R frames are data.table. `None` is `NULL`. `True` is `TRUE`. Python raises `TableError`. R uses `stop()` with the same code and does not export a `TableError` constructor.",
         "",
         "Ordinary display is `Table(data, ...)`, then `Inspect`, `Export`, `Render`, `Save`, or `Open`. `dataset` and `document` are the governed path. They are not required for display.",
         "",
         "The optional MCP tools accept a JSON specification, not Python constructor calls. The specification keys are listed under MCP. A Python result is not an R result.",
         "",
         "`table_discover(query)` searches this interactive API. `discover(document)` chooses a governed representation. Those are different functions.",
+        "",
+        "`parameters()` and `examples()` live on `tableengine.agent`. The package root does not export them. The MCP tools are `get_parameters` and `get_example`.",
         "",
         "`style_table()` theme is `light` or `dark`. That record is not a `Table()` theme. `Table()` theme is one of the 32 names from `theme_names()`. The default is `nocturne`.",
         "",
@@ -347,7 +371,7 @@ def cheat_sheet() -> str:
         "",
         "The server is `python -m tableengine.mcp_server` after `pip install 'tableengine[agent]'`. Importing `tableengine` does not start it. The tools call the installed package. They do not estimate, aggregate, or approve a proposal.",
         "",
-        f"Runner bounds, which are narrower than the package: at most {MAX_COLUMNS} columns, {MAX_ROWS} rows, and {MAX_CELL} characters in a cell. Column names match `{_NAME.pattern}`. A specification whose JSON is longer than 256000 characters raises `SPEC_BOUND`. `get_example` returns at most 12000 characters. `render_table` writes one file whose name matches `{_FILE.pattern}` inside the named workspace directory.",
+        f"Runner bounds, which are narrower than the package: at most {MAX_COLUMNS} columns, {MAX_ROWS} rows, and {MAX_CELL} characters in a cell. Column names match `{_NAME.pattern}`. A specification whose JSON is longer than 256000 characters raises `SPEC_BOUND`. `get_example` returns at most 12000 characters. `render_table` writes one file whose name matches `{_FILE.pattern}`. `save_table` and `open_table` use `{_JSON.pattern}`. `embed_table` writes one file whose name matches `{_HTML.pattern}` and an element id matching `{_ELEMENT.pattern}`. Every file stays inside the named workspace directory.",
         "",
         "### Specification",
         "",
@@ -359,14 +383,28 @@ def cheat_sheet() -> str:
         "",
         "Chrome fields: " + ", ".join(f"`{key}`" for key in sorted(_CHROME_KEYS)) + ".",
         "",
+        "Title-style fields: " + ", ".join(f"`{key}`" for key in sorted(_TITLE_STYLE_KEYS)) + ".",
+        "",
+        "Text-style fields: " + ", ".join(f"`{key}`" for key in sorted(_TEXT_STYLE_KEYS)) + ".",
+        "",
+        "Header-style fields: " + ", ".join(f"`{key}`" for key in sorted(_HEADER_STYLE_KEYS)) + ".",
+        "",
+        "Cell-style fields: " + ", ".join(f"`{key}`" for key in sorted(_CELL_STYLE_KEYS)) + ".",
+        "",
+        "Conditional fields: " + ", ".join(f"`{key}`" for key in sorted(_CONDITIONAL_KEYS)) + ".",
+        "",
+        "Footnote-style fields: " + ", ".join(f"`{key}`" for key in sorted(_FOOTNOTE_STYLE_KEYS)) + ".",
+        "",
+        "Annotation fields: " + ", ".join(f"`{key}`" for key in sorted(_ANNOTATION_KEYS)) + ".",
+        "",
     ])
     for key in sorted(SPEC_DOCS):
         parts.append(f"- `{key}`: {SPEC_DOCS[key]}")
     parts.extend([
         "",
-        "`render_table` returns the path and Inspect. It does not return the HTML document. `Inspect` does not return the cells. `inspect_table` returns at most five admitted values.",
+        "`render_table` returns the path and Inspect. It does not return the HTML document. `save_table` calls `Save` and returns the path and Inspect, not the JSON document. `open_table` calls `Open` and returns Inspect plus at most five admitted values, or the theme name when the file is a theme. `embed_table` calls `Render(embed=True)` and returns the path, Inspect, and `grid_assets` paths. It does not return the fragment or the AG Grid source. `Inspect` does not return the cells.",
         "",
-        "Operations the specification does not represent: `Save`, `Open`, `Render(embed=True)`, `grid_assets`, `Authoring`, suppression, `CellStyleParams`, `ConditionalStyleParams`, `FootnoteStyleParams`, `AnnotationStyleParams`, `HeaderStyleParams`, and `ThemeParams`. Those remain direct Python or R calls.",
+        "Direct calls, because a specification field would be a second implementation or an approval: `ThemeParams` is the reusable theme object (`chrome` already paints one table); `Save(ThemeParams)` writes that theme and `open_table` can read the file. `Authoring`, `annotate_source`, `replace_authoring`, and `project_authoring` record suppression. A null cell is missing, not suppressed. `Update` merges in process; the MCP tools build a new table from the full specification. `propose`, `commit_proposal`, and `pivot_measure` stay on the package API. The server does not evaluate caller code or approve a proposal.",
         "",
         "### Tools",
         "",
@@ -411,6 +449,8 @@ def cheat_sheet() -> str:
         "- `light` and `dark` are not `Table` themes. `theme_names()` lists the 32 names. `theme=\"light\"` raises `THEME_UNKNOWN`.",
         "- Write `result.json` only after `Table` raises `TableError`. The code is the token before the colon. Do not invent a code, and do not also write a substitute table.",
         "- A hand-written `<table>` is not a TableEngine artifact. The page has to come from `Export` or `Render`.",
+        "- `id` is an argument of `Render` and `element_id` is the argument of `embed_table`. `Table()` does not take `id`.",
+        "- `save_table` and `open_table` are the MCP tools for `Save` and `Open`. The file name ends in `.json`. `embed_table` is the MCP tool for `Render(embed=True)`.",
         "",
         "## Verify",
         "",
@@ -420,6 +460,7 @@ def cheat_sheet() -> str:
         "4. `Render(table, embed=True, id=...)` returns a fragment. The fragment does not start with `<!DOCTYPE` and does not inline AG Grid. The host loads `grid_assets()` once.",
         "5. `Save(table, path)` then `Open(path)` restores admitted values and presentation. `values_digest` is unchanged by a style-only `Update`.",
         "6. On a refusal, keep the `TableError` code. `explain_agent_error(message)` describes a real package error. Unknown codes stay unknown. Do not invent a display the package refused.",
+        "7. `save_table`, `open_table`, and `embed_table` are the MCP routes for `Save`, `Open`, and `Render(embed=True)`. `render_table` is the MCP route for `Export`.",
         "",
     ])
     return "\n".join(parts).replace("\r\n", "\n")
