@@ -969,7 +969,17 @@
     button.addEventListener("click", function () {
       pop.hidden = !pop.hidden;
       button.setAttribute("aria-expanded", pop.hidden ? "false" : "true");
-      if (!pop.hidden) refresh();
+      if (!pop.hidden) {
+        refresh();
+        pop.style.left = "0";
+        pop.style.right = "auto";
+        var edge = menu.getBoundingClientRect();
+        var width = pop.getBoundingClientRect().width;
+        if (edge.left + width > window.innerWidth - 12) {
+          pop.style.left = "auto";
+          pop.style.right = "0";
+        }
+      }
     }, { signal: signal });
     document.addEventListener("pointerdown", function (event) {
       if (!pop.hidden && !pop.contains(event.target) && event.target !== button) {

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" role="img" aria-labelledby="title desc">
+  <title id="title">How TableEngine builds a page</title>
+  <desc id="desc">Prepared data.table or Polars rows are admitted by Table, shaped by typed parameters, carried as display text plus sort keys, drawn by vendored AG Grid Community 36.3.0, and offered with search, filters, Columns, Copy, Export CSV, and Reset view.</desc>
+  <rect width="1280" height="760" rx="28" fill="#100C2A"/>
+  <text x="64" y="68" fill="#F4F7FB" font-family="Segoe UI, sans-serif" font-size="34" font-weight="650">How a page is built</text>
+  <text x="64" y="108" fill="#C9D4E8" font-family="Segoe UI, sans-serif" font-size="18">The caller prepares the rows. TableEngine admits them and AG Grid Community draws them.</text>
+
+  <g font-family="Segoe UI, sans-serif">
+    <g>
+      <rect x="48" y="156" width="360" height="210" rx="18" fill="#1A2340" stroke="#3D4E78"/>
+      <circle cx="84" cy="196" r="16" fill="#8EB4FF"/>
+      <text x="84" y="202" text-anchor="middle" fill="#100C2A" font-size="16" font-weight="700">1</text>
+      <text x="112" y="202" fill="#F4F7FB" font-size="22" font-weight="650">Prepared rows</text>
+      <text x="76" y="246" fill="#C9D4E8" font-size="16">data.table or Polars.</text>
+      <text x="76" y="274" fill="#C9D4E8" font-size="16">Missing stays missing.</text>
+      <text x="76" y="302" fill="#C9D4E8" font-size="16">A supplied zero stays zero.</text>
+    </g>
+    <g>
+      <rect x="460" y="156" width="360" height="210" rx="18" fill="#1A2340" stroke="#3D4E78"/>
+      <circle cx="496" cy="196" r="16" fill="#8EB4FF"/>
+      <text x="496" y="202" text-anchor="middle" fill="#100C2A" font-size="16" font-weight="700">2</text>
+      <text x="524" y="202" fill="#F4F7FB" font-size="22" font-weight="650">Table()</text>
+      <text x="488" y="246" fill="#C9D4E8" font-size="16">Admits the frame you pass.</text>
+      <text x="488" y="274" fill="#C9D4E8" font-size="16">Does not aggregate.</text>
+      <text x="488" y="302" fill="#C9D4E8" font-size="16">Does not infer currency.</text>
+    </g>
+    <g>
+      <rect x="872" y="156" width="360" height="210" rx="18" fill="#1A2340" stroke="#3D4E78"/>
+      <circle cx="908" cy="196" r="16" fill="#8EB4FF"/>
+      <text x="908" y="202" text-anchor="middle" fill="#100C2A" font-size="16" font-weight="700">3</text>
+      <text x="936" y="202" fill="#F4F7FB" font-size="22" font-weight="650">Typed parameters</text>
+      <text x="900" y="246" fill="#C9D4E8" font-size="16">Theme, columns, headers.</text>
+      <text x="900" y="274" fill="#C9D4E8" font-size="16">Hierarchy and interaction.</text>
+      <text x="900" y="302" fill="#C9D4E8" font-size="16">Omitted keeps the default.</text>
+    </g>
+    <g>
+      <rect x="48" y="430" width="360" height="210" rx="18" fill="#1A2340" stroke="#3D4E78"/>
+      <circle cx="84" cy="470" r="16" fill="#8EB4FF"/>
+      <text x="84" y="476" text-anchor="middle" fill="#100C2A" font-size="16" font-weight="700">4</text>
+      <text x="112" y="476" fill="#F4F7FB" font-size="22" font-weight="650">Display payload</text>
+      <text x="76" y="520" fill="#C9D4E8" font-size="16">Display text, plus a sort key.</text>
+      <text x="76" y="548" fill="#C9D4E8" font-size="16">Wide integers stay decimal.</text>
+      <text x="76" y="576" fill="#C9D4E8" font-size="16">JavaScript Number is not used.</text>
+    </g>
+    <g>
+      <rect x="460" y="430" width="360" height="210" rx="18" fill="#1A2340" stroke="#3D4E78"/>
+      <circle cx="496" cy="470" r="16" fill="#8EB4FF"/>
+      <text x="496" y="476" text-anchor="middle" fill="#100C2A" font-size="16" font-weight="700">5</text>
+      <text x="524" y="476" fill="#F4F7FB" font-size="22" font-weight="650">AG Grid 36.3.0</text>
+      <text x="488" y="520" fill="#C9D4E8" font-size="16">Community edition, MIT.</text>
+      <text x="488" y="548" fill="#C9D4E8" font-size="16">Vendored in the package.</text>
+      <text x="488" y="576" fill="#C9D4E8" font-size="16">No CDN. No Enterprise.</text>
+    </g>
+    <g>
+      <rect x="872" y="430" width="360" height="210" rx="18" fill="#1A2340" stroke="#3D4E78"/>
+      <circle cx="908" cy="470" r="16" fill="#8EB4FF"/>
+      <text x="908" y="476" text-anchor="middle" fill="#100C2A" font-size="16" font-weight="700">6</text>
+      <text x="936" y="476" fill="#F4F7FB" font-size="22" font-weight="650">Controls</text>
+      <text x="900" y="514" fill="#C9D4E8" font-size="16">Search, filters, Columns.</text>
+      <text x="900" y="542" fill="#C9D4E8" font-size="16">Copy, Export CSV, Reset view.</text>
+      <text x="900" y="570" fill="#C9D4E8" font-size="16">Visible rows when needed.</text>
+      <text x="900" y="598" fill="#C9D4E8" font-size="16">Pagination only if you ask.</text>
+    </g>
+  </g>
+  <path d="M408 261 H448" stroke="#8EB4FF" stroke-width="3" fill="none"/>
+  <path d="M448 253 L460 261 L448 269" fill="#8EB4FF"/>
+  <path d="M820 261 H860" stroke="#8EB4FF" stroke-width="3" fill="none"/>
+  <path d="M860 253 L872 261 L860 269" fill="#8EB4FF"/>
+  <path d="M1052 366 V418" stroke="#8EB4FF" stroke-width="3" fill="none"/>
+  <path d="M1044 418 L1052 430 L1060 418" fill="#8EB4FF"/>
+  <path d="M872 535 H832" stroke="#8EB4FF" stroke-width="3" fill="none"/>
+  <path d="M832 527 L820 535 L832 543" fill="#8EB4FF"/>
+  <path d="M460 535 H420" stroke="#8EB4FF" stroke-width="3" fill="none"/>
+  <path d="M420 527 L408 535 L420 543" fill="#8EB4FF"/>
+  <text x="64" y="708" fill="#9AABCA" font-family="Segoe UI, sans-serif" font-size="16">ShinyCapabilities and ReportIntelligence can host the component. This repository has not switched them onto this renderer.</text>
+</svg>

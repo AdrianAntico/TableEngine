@@ -1,4 +1,5 @@
 .te-grid-host { width: 100%; margin-top: 14px; border: 1px solid var(--te-border); border-top: 3px solid var(--te-emphasis); border-radius: var(--te-radius); background: var(--te-surface); overflow: hidden; }
+.te-grid-host:has(.te-columns-pop:not([hidden])), .te-grid-host:has(.te-export-pop:not([hidden])) { overflow: visible; }
 .te-grid-host[data-layout="normal"] .te-grid { height: min(70vh, 720px); width: 100%; }
 .te-grid-host[data-layout="autoHeight"] .te-grid { width: 100%; }
 .te-grid-host[data-layout="autoHeight"] .ag-grid-scrolling-rows { min-height: 0 !important; }

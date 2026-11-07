@@ -1,0 +1,292 @@
+{
+  "renderer": "ag-grid-community",
+  "version": "36.3.0",
+  "browser": "msedge-headless",
+  "checks": [
+    {
+      "name": "default-toolbar",
+      "ok": true,
+      "detail": "Columns\nCopy\nExport CSV\nReset view"
+    },
+    {
+      "name": "default-hides-paging",
+      "ok": true,
+      "detail": "short default"
+    },
+    {
+      "name": "search-urgent",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "selection",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "export-menu",
+      "ok": true,
+      "detail": "Visible columns, current order. Numbers use the scientific values, not rounded display text. The current page is not the dataset. Character values that look like spreadsheet formulas get a leading apostrophe. Numbers, including negatives and signed zero, do not. |  | All admitted rows (5) | Filtered rows (5) | Selected rows (1)"
+    },
+    {
+      "name": "hierarchy-parent",
+      "ok": true,
+      "detail": "600"
+    },
+    {
+      "name": "groups-open",
+      "ok": true,
+      "detail": "account,jan,feb"
+    },
+    {
+      "name": "groups-collapsed",
+      "ok": true,
+      "detail": "account,quarter"
+    },
+    {
+      "name": "groups-reopened",
+      "ok": true,
+      "detail": "account,jan,feb"
+    },
+    {
+      "name": "wide-jump",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "visible-rows",
+      "ok": true,
+      "detail": "25"
+    },
+    {
+      "name": "pagination-status",
+      "ok": true,
+      "detail": "Page 1 of 3 \u00b7 12 rows after filter"
+    },
+    {
+      "name": "pagination-hides-visible-rows",
+      "ok": true,
+      "detail": "hidden"
+    },
+    {
+      "name": "scientific-interval",
+      "ok": true,
+      "detail": "Readmission | 0.184 (0.161, 0.209) | 0.161 | 0.209 | 240 | Follow-up kept"
+    },
+    {
+      "name": "financial-currency",
+      "ok": true,
+      "detail": "Cash $1,250,430.50 Fees  Credit -$18,640.00"
+    },
+    {
+      "name": "theme-studio",
+      "ok": true,
+      "detail": "studio"
+    },
+    {
+      "name": "theme-nocturne",
+      "ok": true,
+      "detail": "nocturne"
+    },
+    {
+      "name": "theme-editorial",
+      "ok": true,
+      "detail": "editorial"
+    },
+    {
+      "name": "theme-aurora",
+      "ok": true,
+      "detail": "aurora"
+    },
+    {
+      "name": "theme-copper",
+      "ok": true,
+      "detail": "copper"
+    },
+    {
+      "name": "theme-ink",
+      "ok": true,
+      "detail": "ink"
+    },
+    {
+      "name": "theme-laboratory",
+      "ok": true,
+      "detail": "laboratory"
+    },
+    {
+      "name": "theme-fieldnotes",
+      "ok": true,
+      "detail": "fieldnotes"
+    },
+    {
+      "name": "theme-blueprint",
+      "ok": true,
+      "detail": "blueprint"
+    },
+    {
+      "name": "theme-observatory",
+      "ok": true,
+      "detail": "observatory"
+    },
+    {
+      "name": "theme-clinical",
+      "ok": true,
+      "detail": "clinical"
+    },
+    {
+      "name": "theme-journal",
+      "ok": true,
+      "detail": "journal"
+    },
+    {
+      "name": "theme-gazette",
+      "ok": true,
+      "detail": "gazette"
+    },
+    {
+      "name": "theme-folio",
+      "ok": true,
+      "detail": "folio"
+    },
+    {
+      "name": "theme-atlas",
+      "ok": true,
+      "detail": "atlas"
+    },
+    {
+      "name": "theme-letterpress",
+      "ok": true,
+      "detail": "letterpress"
+    },
+    {
+      "name": "theme-contrast-light",
+      "ok": true,
+      "detail": "contrast-light"
+    },
+    {
+      "name": "theme-contrast-dark",
+      "ok": true,
+      "detail": "contrast-dark"
+    },
+    {
+      "name": "theme-signal",
+      "ok": true,
+      "detail": "signal"
+    },
+    {
+      "name": "theme-vellum",
+      "ok": true,
+      "detail": "vellum"
+    },
+    {
+      "name": "theme-swiss",
+      "ok": true,
+      "detail": "swiss"
+    },
+    {
+      "name": "theme-graphite",
+      "ok": true,
+      "detail": "graphite"
+    },
+    {
+      "name": "theme-silence",
+      "ok": true,
+      "detail": "silence"
+    },
+    {
+      "name": "theme-porcelain",
+      "ok": true,
+      "detail": "porcelain"
+    },
+    {
+      "name": "theme-linen",
+      "ok": true,
+      "detail": "linen"
+    },
+    {
+      "name": "theme-arctic",
+      "ok": true,
+      "detail": "arctic"
+    },
+    {
+      "name": "theme-slate",
+      "ok": true,
+      "detail": "slate"
+    },
+    {
+      "name": "theme-velvet",
+      "ok": true,
+      "detail": "velvet"
+    },
+    {
+      "name": "theme-ember",
+      "ok": true,
+      "detail": "ember"
+    },
+    {
+      "name": "theme-circuit",
+      "ok": true,
+      "detail": "circuit"
+    },
+    {
+      "name": "theme-bauhaus",
+      "ok": true,
+      "detail": "bauhaus"
+    },
+    {
+      "name": "theme-orchid",
+      "ok": true,
+      "detail": "orchid"
+    }
+  ],
+  "images": [
+    "columns.png",
+    "default.png",
+    "export-menu.png",
+    "financial.png",
+    "groups-collapsed.png",
+    "groups.png",
+    "hierarchy.png",
+    "narrow.png",
+    "pagination.png",
+    "scientific.png",
+    "search.png",
+    "selected.png",
+    "visible-rows.png",
+    "wide.png"
+  ],
+  "themes": [
+    "studio",
+    "nocturne",
+    "editorial",
+    "aurora",
+    "copper",
+    "ink",
+    "laboratory",
+    "fieldnotes",
+    "blueprint",
+    "observatory",
+    "clinical",
+    "journal",
+    "gazette",
+    "folio",
+    "atlas",
+    "letterpress",
+    "contrast-light",
+    "contrast-dark",
+    "signal",
+    "vellum",
+    "swiss",
+    "graphite",
+    "silence",
+    "porcelain",
+    "linen",
+    "arctic",
+    "slate",
+    "velvet",
+    "ember",
+    "circuit",
+    "bauhaus",
+    "orchid"
+  ]
+}
