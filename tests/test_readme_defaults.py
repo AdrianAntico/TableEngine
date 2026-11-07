@@ -42,7 +42,7 @@ def test_currency_and_percent_on_one_property_are_refused():
             pl.DataFrame({"amount": [1.0]}),
             ColumnStyleParams=te.ColumnStyleParams("amount", currency="USD", percent=True),
         )
-    assert str(caught.value) == "FORMAT_CONFLICT"
+    assert str(caught.value) == "FORMAT_CONFLICT: column amount cannot use currency and percent together"
 
 
 def test_interaction_overrides_are_written_into_the_page():

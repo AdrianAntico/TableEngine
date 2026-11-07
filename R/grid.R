@@ -376,6 +376,18 @@ grid_assets <- function() {
   )
 }
 
+.te_catalog_theme <- function(tokens) {
+  parent <- tokens$extends
+  if (is.character(parent) && length(parent) == 1L && !is.na(parent) && nzchar(parent)) parent else tokens$name
+}
+.te_data_theme <- function(tokens) {
+  attr <- paste0("data-theme=\"", .te_py_escape(tokens$name), "\"")
+  parent <- tokens$extends
+  if (is.character(parent) && length(parent) == 1L && !is.na(parent) && nzchar(parent)) {
+    attr <- paste0(attr, " data-extends=\"", .te_py_escape(parent), "\"")
+  }
+  attr
+}
 .te_render_grid <- function(table, embed=FALSE, id="te-grid") {
   if (!is.list(table) || !identical(table$constructor, "Table")) stop("UPDATE_OBJECT", call.=FALSE)
   if (!is.logical(embed) || length(embed) != 1L || is.na(embed)) stop("GRID_ID", call.=FALSE)
@@ -389,7 +401,7 @@ grid_assets <- function() {
   subtitle <- .te_visible_text(presentation, "subtitle", "subtext", layers)
   payload <- .te_grid_payload(table)
   payload$dark <- isTRUE(tokens$dark)
-  payload$theme <- tokens$name
+  payload$theme <- .te_catalog_theme(tokens)
   payload_json <- .te_grid_json(payload)
   dynamic <- .te_dynamic_css(table, payload)
   css <- .te_css(tokens, presentation$density)
@@ -422,7 +434,7 @@ grid_assets <- function() {
     "<div class=\"te-grid-host\" id=\"", id, "-host\" data-layout=\"", payload$layout, "\" ",
     "data-renderer=\"ag-grid-community\" data-ag-grid=\"", .te_ag_version, "\" data-dark=\"", if (isTRUE(payload$dark)) "true" else "false", "\" ",
     "data-density=\"", .te_py_escape(payload$density), "\" data-print=\"", payload$print, "\" ",
-    "data-rows=\"", payload$count, "\" data-cols=\"", length(payload$columns), "\" data-theme=\"", .te_py_escape(tokens$name), "\">"
+    "data-rows=\"", payload$count, "\" data-cols=\"", length(payload$columns), "\" ", .te_data_theme(tokens), ">"
   )
   body <- paste0(
     title_html, subtitle_html, palette_html, annotations, "\n", host, .te_toolbar(payload$interaction),
@@ -433,7 +445,7 @@ grid_assets <- function() {
   if (isTRUE(embed)) {
     lines <- c(
       "<style>", style, "</style>",
-      paste0("<section class=\"te-wrap\" data-theme=\"", .te_py_escape(tokens$name), "\" data-design-commit=\"", tokens$design_commit, "\" data-renderer=\"ag-grid-community\" data-ag-grid=\"", .te_ag_version, "\">"),
+      paste0("<section class=\"te-wrap\" ", .te_data_theme(tokens), " data-design-commit=\"", tokens$design_commit, "\" data-renderer=\"ag-grid-community\" data-ag-grid=\"", .te_ag_version, "\">"),
       body, "</section>", mount
     )
     return(paste0(paste(lines, collapse="\n"), "\n"))
@@ -448,7 +460,7 @@ grid_assets <- function() {
     "<style>", style, "</style>",
     "</head>",
     "<body>",
-    paste0("<main class=\"te-wrap\" data-theme=\"", .te_py_escape(tokens$name), "\" data-design-commit=\"", tokens$design_commit, "\" data-renderer=\"ag-grid-community\" data-ag-grid=\"", .te_ag_version, "\">"),
+    paste0("<main class=\"te-wrap\" ", .te_data_theme(tokens), " data-design-commit=\"", tokens$design_commit, "\" data-renderer=\"ag-grid-community\" data-ag-grid=\"", .te_ag_version, "\">"),
     body,
     "</main>",
     "<!-- AG Grid Community 36.3.0, MIT, Copyright 2015-2026 AG GRID LTD. TableEngine does not import Enterprise. -->",

@@ -118,6 +118,41 @@ test_that("save, open, and csv export preserve integers, missingness, and order"
   unlink(c(path, csv))
 })
 
+test_that("csv keeps signed zero, neighboring doubles, and wide integer text", {
+  below <- 1 - .Machine$double.eps / 2
+  up <- 1 + .Machine$double.eps
+  floats <- data.table::data.table(
+    case=c("neg0", "zero", "below", "one", "above", "missing"),
+    n=c(-0, 0, below, 1, up, NA_real_)
+  )
+  csv <- tempfile(fileext=".csv")
+  Export(Table(floats), csv, format="csv")
+  parsed <- utils::read.csv(csv, stringsAsFactors=FALSE)
+  bits <- function(value) {
+    if (is.na(value)) return("NA")
+    if (value == 0) return(if ((1 / value) < 0) "-0" else "0")
+    sprintf("%.17g", value)
+  }
+  expect_identical(bits(parsed$n[match("neg0", parsed$case)]), "-0")
+  expect_identical(bits(parsed$n[match("zero", parsed$case)]), "0")
+  expect_identical(bits(parsed$n[match("below", parsed$case)]), bits(below))
+  expect_identical(bits(parsed$n[match("above", parsed$case)]), bits(up))
+  expect_true(is.na(parsed$n[match("missing", parsed$case)]))
+  ordinary <- tempfile(fileext=".csv")
+  Export(Table(data.table::data.table(visits=1280L, rate=0.184, revenue=19.5)), ordinary, format="csv")
+  expect_identical(readLines(ordinary, warn=FALSE)[[2]], "1280,0.184,19.5")
+  if (requireNamespace("bit64", quietly=TRUE)) {
+    wide_values <- c("100", "99", "9223372036854775807", "-9223372036854775807", "9007199254740993", "-9007199254740993")
+    wide <- data.table::data.table(case=paste0("w", seq_along(wide_values)), n=bit64::as.integer64(wide_values))
+    wide_csv <- tempfile(fileext=".csv")
+    Export(Table(wide), wide_csv, format="csv")
+    text <- paste(readLines(wide_csv, warn=FALSE), collapse="\n")
+    for (value in wide_values) expect_true(grepl(value, text, fixed=TRUE))
+    unlink(wide_csv)
+  }
+  unlink(c(csv, ordinary))
+})
+
 test_that("authoring digest is stable across theme updates and suppressed cells stay distinct", {
   table <- Table(data.table::data.table(id="a1", amount=0L), theme="nocturne", Authoring=Authoring("observations", "id", "id", "Clinic owner r1", "A zero is not missing."))
   original <- portable_digest(authoring_document(table))

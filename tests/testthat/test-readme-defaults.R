@@ -32,7 +32,7 @@ test_that("layout follows row count and pagination", {
 test_that("currency and percent on one property are refused", {
   expect_error(
     Table(data.table::data.table(amount=1), ColumnStyleParams=ColumnStyleParams("amount", currency="USD", percent=TRUE)),
-    "FORMAT_CONFLICT", fixed=TRUE)
+    "FORMAT_CONFLICT: column amount cannot use currency and percent together", fixed=TRUE)
 })
 
 test_that("interaction overrides are written into the page", {

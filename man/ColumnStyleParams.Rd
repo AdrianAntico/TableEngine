@@ -33,6 +33,9 @@ follows whatever columns the table has. An unknown column raises
 column label. \code{fontSize} is an integer from 10 to 32. \code{NULL} clears one
 property. \code{\link[=Update]{Update()}} merges by column and does not restyle columns the
 new call omits.
+
+Currency and percent together on one column are refused. The message is
+\code{FORMAT_CONFLICT} and names that column and both formats.
 }
 \examples{
 ColumnStyleParams(column = c("visits", "rate"), digits = c(visits = 0L, rate = 1L), percent = c(rate = TRUE))

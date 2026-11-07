@@ -118,11 +118,30 @@ layout_options <- function() {
   paste0('{"id":',cells[[key]],',"values":{',body,'}}',collapse=",")
 }
 .ti_is_columnar <- function(rows) isTRUE(.Call("te_rows_is", rows))
+.ti_settled_chr <- function(x) {
+  if(!is.character(x)) return(x)
+  settled <- character(length(x))
+  if(length(x)) settled[] <- x
+  settled
+}
+.ti_settled_named <- function(x) {
+  if(!is.list(x)) return(.ti_settled_chr(x))
+  out <- vector("list", length(x))
+  if(length(x)) for(i in seq_along(x)) out[[i]] <- .ti_settled_chr(x[[i]])
+  nm <- names(x)
+  if(!is.null(nm)) {
+    fresh <- character(length(nm))
+    if(length(fresh)) fresh[] <- nm
+    names(out) <- fresh
+  }
+  out
+}
 .ti_column_fp <- function(rows) {
   cached=.Call("te_rows_column_fp", rows)
   if(is.character(cached)&&length(cached)==1L&&!is.na(cached)) return(cached)
   v=.Call("te_rows_vectors", rows)
-  fp=digest::digest(list(v$key,v$fields,v$id_type,v$id_raw,v$id_reason,v$types,v$raws,v$reasons),algo="xxhash64",serialize=TRUE)
+  # digest() serializes GROWABLE. A duplicated copy clears that flag, so hash fresh vectors.
+  fp=digest::digest(list(.ti_settled_chr(v$key),.ti_settled_chr(v$fields),.ti_settled_chr(v$id_type),.ti_settled_chr(v$id_raw),.ti_settled_chr(v$id_reason),.ti_settled_named(v$types),.ti_settled_named(v$raws),.ti_settled_named(v$reasons)),algo="xxhash64",serialize=TRUE)
   .Call("te_rows_set_column_fp", rows, fp)
   fp
 }

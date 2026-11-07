@@ -506,6 +506,9 @@ TextStyleParams <- function(fontFamily=.te_unset, fontSize=.te_unset, color=.te_
 #' property. [Update()] merges by column and does not restyle columns the
 #' new call omits.
 #'
+#' Currency and percent together on one column are refused. The message is
+#' `FORMAT_CONFLICT` and names that column and both formats.
+#'
 #' @param column Column names, or `"*"`.
 #' @param digits,percent,scientific,date,grouping,width,align,header,fontFamily,fontSize,color,currency,group Values for the selected columns. See the description for the accepted values.
 #' @return A column-style object.
@@ -1444,7 +1447,7 @@ ChromeParams <- function(background=.te_unset, surface=.te_unset, foreground=.te
 .te_refuse_formats <- function(presentation, order) {
   for (column in order) {
     style <- .te_effective_column(presentation, column)
-    if (isTRUE(style$percent) && !is.null(style$currency)) stop("FORMAT_CONFLICT", call.=FALSE)
+    if (isTRUE(style$percent) && !is.null(style$currency)) stop(sprintf("FORMAT_CONFLICT: column %s cannot use currency and percent together", column), call.=FALSE)
   }
 }
 # A list of 100,000 scalars makes jsonlite walk every cell. An AsIs atomic
@@ -1780,6 +1783,10 @@ project_authoring <- function(table) {
   tokens <- .te_paint(tokens, catalog, presentation$TextStyleParams, c("fontSize", "color", "fontFamily"), c("font_size", "foreground", "font_family"))
   tokens <- .te_paint_chrome(tokens, layers$chrome, FALSE)
   tokens <- .te_paint_chrome(tokens, presentation$ChromeParams, TRUE)
+  if (is.list(theme) && identical(theme$constructor, "ThemeParams")) {
+    tokens$name <- theme$name
+    tokens$extends <- theme$extends
+  }
   tokens
 }
 .te_paint_chrome <- function(tokens, chrome, block) {
@@ -1822,7 +1829,8 @@ project_authoring <- function(table) {
 }
 #' Theme, contrast, and counts for a table.
 #'
-#' The reported theme is the rendered theme name. Contrast is measured from
+#' The reported theme is the table's own theme name. When that theme extends
+#' a catalog parent, `extends` names the parent. Contrast is measured from
 #' the colors [Render()] uses, including chrome overrides.
 #'
 #' @param table A table from [Table()].
@@ -2018,10 +2026,29 @@ Open <- function(path) {
 }
 .te_csv_field <- function(value) {
   if (is.null(value)) return("")
-  text <- if (is.logical(value)) if (isTRUE(value)) "TRUE" else "FALSE" else as.character(value)
+  if (inherits(value, "integer64")) {
+    if (is.na(value)) return("")
+    text <- as.character(value)
+  } else if (is.double(value)) {
+    if (is.na(value)) return("")
+    if (!is.finite(value)) stop("NONFINITE", call.=FALSE)
+    if (value == 0) text <- if ((1 / value) < 0) "-0" else "0"
+    else {
+      text <- sprintf("%.17g", value)
+      short <- as.character(value)
+      if (!identical(short, text)) {
+        parsed <- suppressWarnings(as.numeric(short))
+        if (length(parsed) == 1L && !is.na(parsed) && identical(parsed, value)) text <- short
+      }
+    }
+  } else if (is.logical(value)) text <- if (isTRUE(value)) "TRUE" else "FALSE"
+  else text <- as.character(value)
   if (grepl("[\",\n]", text)) paste0("\"", gsub("\"", "\"\"", text, fixed=TRUE), "\"") else text
 }
 #' Write rendered HTML or a CSV of the admitted values.
+#'
+#' Finite binary64 is written so it round-trips. Signed zero stays signed.
+#' An exact integer wider than 32 bits stays a decimal string.
 #'
 #' @param table A table from [Table()].
 #' @param path File path. An existing file is replaced.

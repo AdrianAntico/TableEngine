@@ -382,9 +382,23 @@ def _dark(table) -> bool:
 
 
 def _theme_name(table) -> str:
+    """Catalog personality. A derived theme keeps its parent's spacing and header track."""
     from tableengine.table import _resolved_tokens
 
-    return _resolved_tokens(table["presentation"])["name"]
+    tokens = _resolved_tokens(table["presentation"])
+    parent = tokens.get("extends")
+    if isinstance(parent, str) and parent:
+        return parent
+    return tokens["name"]
+
+
+def _theme_attribute(tokens) -> str:
+    name = html.escape(str(tokens["name"]))
+    parent = tokens.get("extends")
+    attr = f'data-theme="{name}"'
+    if isinstance(parent, str) and parent:
+        attr += f' data-extends="{html.escape(parent)}"'
+    return attr
 
 
 def _css_bits(pairs) -> str:
@@ -477,7 +491,7 @@ def render_page(table, embed: bool = False, id: str = "te-grid") -> str:
     subtitle = _visible_text(presentation, "subtitle", "subtext", layers)
     payload = _payload(table)
     payload["dark"] = bool(tokens.get("dark"))
-    payload["theme"] = tokens["name"]
+    payload["theme"] = _theme_name(table)
     payload_json = _canonical_dumps(payload).replace("<", "\\u003c")
     dynamic = _dynamic_css(table, payload)
     css = _css(tokens, presentation["density"])
@@ -512,7 +526,7 @@ def render_page(table, embed: bool = False, id: str = "te-grid") -> str:
         f'<div class="te-grid-host" id="{id}-host" data-layout="{payload["layout"]}" '
         f'data-renderer="ag-grid-community" data-ag-grid="{_AG_VERSION}" data-dark="{str(payload["dark"]).lower()}" '
         f'data-density="{html.escape(str(payload["density"]))}" data-print="{payload["print"]}" '
-        f'data-rows="{payload["count"]}" data-cols="{len(payload["columns"])}" data-theme="{html.escape(tokens["name"])}">'
+        f'data-rows="{payload["count"]}" data-cols="{len(payload["columns"])}" {_theme_attribute(tokens)}>'
     )
     body = "".join((
         title_html, subtitle_html, palette_html, annotations, "\n", host, _toolbar(payload["interaction"]),
@@ -523,7 +537,7 @@ def render_page(table, embed: bool = False, id: str = "te-grid") -> str:
     if embed:
         lines = [
             "<style>", style, "</style>",
-            f'<section class="te-wrap" data-theme="{html.escape(tokens["name"])}" data-design-commit="{tokens["design_commit"]}" data-renderer="ag-grid-community" data-ag-grid="{_AG_VERSION}">',
+            f'<section class="te-wrap" {_theme_attribute(tokens)} data-design-commit="{tokens["design_commit"]}" data-renderer="ag-grid-community" data-ag-grid="{_AG_VERSION}">',
             body, "</section>", mount,
         ]
         return "\n".join(lines) + "\n"
@@ -539,7 +553,7 @@ def render_page(table, embed: bool = False, id: str = "te-grid") -> str:
         "<style>", style, "</style>",
         "</head>",
         "<body>",
-        f'<main class="te-wrap" data-theme="{html.escape(tokens["name"])}" data-design-commit="{tokens["design_commit"]}" data-renderer="ag-grid-community" data-ag-grid="{_AG_VERSION}">',
+        f'<main class="te-wrap" {_theme_attribute(tokens)} data-design-commit="{tokens["design_commit"]}" data-renderer="ag-grid-community" data-ag-grid="{_AG_VERSION}">',
         body,
         "</main>",
         "<!-- AG Grid Community 36.3.0, MIT, Copyright 2015-2026 AG GRID LTD. TableEngine does not import Enterprise. -->",

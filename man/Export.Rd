@@ -17,7 +17,8 @@ Export(table, path, format = "html")
 The path, invisibly.
 }
 \description{
-Write rendered HTML or a CSV of the admitted values.
+Finite binary64 is written so it round-trips. Signed zero stays signed.
+An exact integer wider than 32 bits stays a decimal string.
 }
 \seealso{
 \code{\link[=Render]{Render()}}, \code{\link[=Save]{Save()}}

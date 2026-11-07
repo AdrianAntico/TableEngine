@@ -363,6 +363,8 @@ def ColumnStyleParams(column, digits=_UNSET, percent=_UNSET, scientific=_UNSET, 
     of the admitted table. On a ``ThemeParams``, ``*`` is the default for whatever
     columns that table has. ``Update`` merges by column. ``None`` clears that
     property, including a theme default, and leaves every other property.
+    Currency and percent together on one column are refused. The error is
+    ``FORMAT_CONFLICT`` and names that column and both formats.
     """
     targets = _target_names(column)
     mapped = {}
@@ -1056,6 +1058,8 @@ def _column_type(dtype):
         return "datetime"
     if "String" in text or "Utf8" in text or "Categorical" in text:
         return "character"
+    if dtype.__class__.__name__ in {"Decimal", "Duration", "List", "Array", "Struct", "Object", "Binary", "Time"}:
+        raise TableError("UNSUPPORTED_TYPE: " + str(dtype))
     return "character"
 
 
@@ -1545,7 +1549,7 @@ def _refuse_formats(presentation, order):
     for column in order:
         style = _effective_column(presentation, column)
         if style.get("percent") is True and style.get("currency"):
-            raise TableError("FORMAT_CONFLICT")
+            raise TableError(f"FORMAT_CONFLICT: column {column} cannot use currency and percent together")
 
 
 def _finish(columns, types, order, suppressed, presentation, authoring, values_digest=None, native=None):
@@ -1897,11 +1901,18 @@ def _resolved_tokens(presentation):
     _paint_tokens(tokens, catalog, presentation.get("TextStyleParams") or {}, text_map)
     _paint_chrome(tokens, layers.get("chrome"), block=False)
     _paint_chrome(tokens, presentation.get("ChromeParams") or {}, block=True)
+    if isinstance(theme, dict) and theme.get("constructor") == "ThemeParams":
+        tokens["name"] = theme.get("name")
+        tokens["extends"] = theme.get("extends")
     return tokens
 
 
 def Inspect(table):
-    """Row count, column names, theme, and whether a title and footnotes are present."""
+    """Row count, column names, theme, and whether a title and footnotes are present.
+
+    ``theme`` is the table's own theme name. ``extends`` is the catalog parent
+    when the theme is derived.
+    """
     if not isinstance(table, dict) or table.get("constructor") != "Table":
         raise TableError("UPDATE_OBJECT")
     tokens = _resolved_tokens(table["presentation"])

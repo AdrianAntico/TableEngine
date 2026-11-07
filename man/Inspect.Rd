@@ -13,7 +13,8 @@ Inspect(table)
 A named list.
 }
 \description{
-The reported theme is the rendered theme name. Contrast is measured from
+The reported theme is the table's own theme name. When that theme extends
+a catalog parent, \code{extends} names the parent. Contrast is measured from
 the colors \code{\link[=Render]{Render()}} uses, including chrome overrides.
 }
 \seealso{
