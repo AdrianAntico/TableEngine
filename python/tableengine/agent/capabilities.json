@@ -1,0 +1,2196 @@
+{
+  "capabilities": [
+    {
+      "config": [
+        "theme",
+        "title",
+        "subtitle",
+        "caption",
+        "density"
+      ],
+      "constructors": [],
+      "description": "Table() admits a caller-prepared frame and renders it. It does not aggregate, pivot, or estimate.",
+      "documentation": "skills/tableengine/references/getting-started.md",
+      "examples": [
+        "01_first_table"
+      ],
+      "id": "table.construct",
+      "keywords": "Table data.table polars default nocturne construct admit frame",
+      "limitations": [],
+      "name": "Ordinary table",
+      "output": "A Table object. Inspect returns counts, names, and theme without cell values.",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"Cash\", \"Fees\"], \"amount\": [12.5, None]})\ntable = te.Table(frame)\nte.Inspect(table)\n",
+      "python_entry": [
+        "Table",
+        "Inspect",
+        "Render"
+      ],
+      "questions": [
+        "How do I create an ordinary interactive table?",
+        "How do I render a prepared frame?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(account = c(\"Cash\", \"Fees\"), amount = c(12.5, NA))\ntable <- Table(frame)\nInspect(table)\n",
+      "r_entry": [
+        "Table",
+        "Inspect",
+        "Render"
+      ],
+      "required": [
+        "data"
+      ],
+      "scientific_ownership": "caller-prepared frame",
+      "status": "implemented",
+      "unsupported": [
+        "automatic aggregation",
+        "infer a pivot",
+        "estimate an interval"
+      ],
+      "verification": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R"
+      ]
+    },
+    {
+      "config": [
+        "theme"
+      ],
+      "constructors": [],
+      "description": "theme= selects one of the 32 catalog names. The default is nocturne. light and dark are not table themes.",
+      "documentation": "skills/tableengine/references/themes.md",
+      "examples": [
+        "12_theme"
+      ],
+      "id": "table.theme",
+      "keywords": "theme theme_names nocturne journal ink catalog",
+      "limitations": [
+        "style_table() theme is light or dark. That is the governed document record, not a Table() theme name."
+      ],
+      "name": "Named theme",
+      "output": "Inspect(theme) is the selected catalog name.",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"Cash\"], \"amount\": [12.5]})\ntable = te.Table(frame, theme=\"journal\")\nte.Inspect(table)[\"theme\"]\n",
+      "python_entry": [
+        "Table",
+        "theme_names",
+        "theme_tokens",
+        "Update"
+      ],
+      "questions": [
+        "How do I choose a named theme?",
+        "How do I switch from nocturne to journal?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(account = \"Cash\", amount = 12.5)\ntable <- Table(frame, theme = \"journal\")\nInspect(table)$theme\n",
+      "r_entry": [
+        "Table",
+        "theme_names",
+        "theme_tokens",
+        "Update"
+      ],
+      "required": [
+        "data"
+      ],
+      "scientific_ownership": "PlotEngine designs pinned in TableEngine; color does not encode a statistical claim",
+      "status": "implemented",
+      "unsupported": [
+        "light",
+        "dark",
+        "a theme name that is not in theme_names()"
+      ],
+      "verification": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R"
+      ]
+    },
+    {
+      "config": [
+        "background",
+        "surface",
+        "foreground",
+        "grid",
+        "gridStyle",
+        "radius",
+        "padding",
+        "palette"
+      ],
+      "constructors": [
+        "ChromeParams",
+        "ThemeParams"
+      ],
+      "description": "ChromeParams paints background, surface, grid, radius, padding, and palette. ThemeParams stores a reusable theme that extends a catalog parent.",
+      "documentation": "skills/tableengine/references/themes.md",
+      "examples": [
+        "14_chrome"
+      ],
+      "id": "table.theme_custom",
+      "keywords": "ChromeParams ThemeParams background palette radius padding gridStyle custom",
+      "limitations": [
+        "None resets a property to the theme. It does not paint transparent."
+      ],
+      "name": "Custom theme",
+      "output": "A Table whose rendered chrome uses the supplied hex values.",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"Cash\"], \"amount\": [19.5]})\ntable = te.Table(\n    frame,\n    theme=\"journal\",\n    ChromeParams=te.ChromeParams(background=\"#102030\", gridStyle=\"dashed\", radius=12),\n)\nte.Inspect(table)[\"background\"]\n",
+      "python_entry": [
+        "ChromeParams",
+        "ThemeParams",
+        "Table"
+      ],
+      "questions": [
+        "How do I customize a theme?",
+        "How do I change the background and grid?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(account = \"Cash\", amount = 19.5)\ntable <- Table(\n  frame,\n  theme = \"journal\",\n  ChromeParams = ChromeParams(background = \"#102030\", gridStyle = \"dashed\", radius = 12)\n)\nInspect(table)$background\n",
+      "r_entry": [
+        "ChromeParams",
+        "ThemeParams",
+        "Table"
+      ],
+      "required": [
+        "data"
+      ],
+      "scientific_ownership": "visual chrome only; it does not change admitted values",
+      "status": "implemented",
+      "unsupported": [
+        "a color name instead of hex",
+        "transparent via None"
+      ],
+      "verification": [
+        "tests/test_chrome.py",
+        "tests/testthat/test-chrome.R"
+      ]
+    },
+    {
+      "config": [
+        "digits",
+        "percent",
+        "scientific",
+        "grouping",
+        "currency",
+        "align",
+        "header",
+        "width"
+      ],
+      "constructors": [
+        "ColumnStyleParams"
+      ],
+      "description": "ColumnStyleParams sets currency, percent, digits, scientific notation, and grouping. Currency and percent cannot share a column. File CSV keeps the admitted value.",
+      "documentation": "skills/tableengine/references/formatting.md",
+      "examples": [
+        "11_financial",
+        "15_formats",
+        "13_digits"
+      ],
+      "id": "table.format",
+      "keywords": "currency percent digits scientific grouping USD EUR GBP ColumnStyleParams format",
+      "limitations": [
+        "The default currency digits are 2 only after currency is requested."
+      ],
+      "name": "Column formatting",
+      "output": "HTML shows the format. Export(format='csv') writes admitted values.",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"region\": [\"North\"], \"rate\": [0.184], \"revenue\": [240150.0]})\ntable = te.Table(\n    frame,\n    ColumnStyleParams=te.ColumnStyleParams(\n        [\"rate\", \"revenue\"],\n        digits={\"rate\": 1, \"revenue\": 2},\n        percent={\"rate\": True},\n        currency={\"revenue\": \"USD\"},\n        grouping={\"revenue\": True},\n    ),\n)\nte.Inspect(table)\n",
+      "python_entry": [
+        "ColumnStyleParams",
+        "Table",
+        "Update"
+      ],
+      "questions": [
+        "How do I format currency and percent?",
+        "How do I set digits and grouping?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(region = \"North\", rate = 0.184, revenue = 240150)\ntable <- Table(\n  frame,\n  ColumnStyleParams = ColumnStyleParams(\n    c(\"rate\", \"revenue\"),\n    digits = list(rate = 1, revenue = 2),\n    percent = list(rate = TRUE),\n    currency = list(revenue = \"USD\"),\n    grouping = list(revenue = TRUE)\n  )\n)\nInspect(table)\n",
+      "r_entry": [
+        "ColumnStyleParams",
+        "Table",
+        "Update"
+      ],
+      "required": [
+        "column"
+      ],
+      "scientific_ownership": "caller-requested format; display text is not a new measurement",
+      "status": "implemented",
+      "unsupported": [
+        "currency and percent on the same column",
+        "infer currency from the column name"
+      ],
+      "verification": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R"
+      ]
+    },
+    {
+      "config": [
+        "digits"
+      ],
+      "constructors": [
+        "UncertaintyStyleParams"
+      ],
+      "description": "UncertaintyStyleParams draws a supplied estimate and its lower and upper columns. The bounds are not estimated.",
+      "documentation": "skills/tableengine/references/scientific.md",
+      "examples": [
+        "09_scientific"
+      ],
+      "id": "table.uncertainty",
+      "keywords": "uncertainty estimate lower upper interval supplied digits UncertaintyStyleParams",
+      "limitations": [
+        "A missing estimate stays missing."
+      ],
+      "name": "Supplied interval",
+      "output": "The estimate cell is drawn as estimate (lower, upper). The bound columns stay visible.",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\n    \"endpoint\": [\"Readmission\"],\n    \"estimate\": [0.184],\n    \"lower\": [0.161],\n    \"upper\": [0.209],\n})\ntable = te.Table(frame, UncertaintyStyleParams=te.UncertaintyStyleParams(\"estimate\", \"lower\", \"upper\", digits=3))\nte.Inspect(table)\n",
+      "python_entry": [
+        "UncertaintyStyleParams",
+        "Table"
+      ],
+      "questions": [
+        "How do I display an estimate and a supplied interval?",
+        "How do I show a supplied lower and upper bound?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(endpoint = \"Readmission\", estimate = 0.184, lower = 0.161, upper = 0.209)\ntable <- Table(frame, UncertaintyStyleParams = UncertaintyStyleParams(\"estimate\", \"lower\", \"upper\", digits = 3))\nInspect(table)\n",
+      "r_entry": [
+        "UncertaintyStyleParams",
+        "Table"
+      ],
+      "required": [
+        "estimate",
+        "lower",
+        "upper"
+      ],
+      "scientific_ownership": "caller-supplied estimate and bounds",
+      "status": "implemented",
+      "unsupported": [
+        "estimate an interval",
+        "treat a missing estimate as zero"
+      ],
+      "verification": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R"
+      ]
+    },
+    {
+      "config": [],
+      "constructors": [],
+      "description": "Integers wider than 2^53 keep their exact digits. R needs bit64 for values outside 32-bit integers.",
+      "documentation": "skills/tableengine/references/scientific.md",
+      "examples": [
+        "10_exact"
+      ],
+      "id": "table.exact",
+      "keywords": "integer exact bit64 precision wide digits",
+      "limitations": [
+        "R requires bit64 for integers outside the 32-bit range.",
+        "The agent JSON spec carries wide integers as digit strings."
+      ],
+      "name": "Exact integers",
+      "output": "The admitted integer equals the supplied integer.",
+      "python": "import polars as pl\nimport tableengine as te\n\nexact = te.Table(pl.DataFrame({\"n\": [9007199254740993, 0, None]}))\nexact[\"columns\"][\"n\"][0]\n",
+      "python_entry": [
+        "Table"
+      ],
+      "questions": [
+        "How do I keep a wide integer exact?",
+        "How do I avoid rounding 9007199254740993?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nif (requireNamespace(\"bit64\", quietly = TRUE)) {\n  exact <- Table(data.table(n = bit64::as.integer64(c(\"9007199254740993\", \"0\"))))\n  Inspect(exact)\n}\n",
+      "r_entry": [
+        "Table"
+      ],
+      "required": [
+        "data"
+      ],
+      "scientific_ownership": "exact integer admission",
+      "status": "implemented_with_limitations",
+      "unsupported": [
+        "pass a wide integer through a JSON number",
+        "store the value as a binary64 float"
+      ],
+      "verification": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R"
+      ]
+    },
+    {
+      "config": [],
+      "constructors": [],
+      "description": "A missing amount stays missing. It is not drawn or exported as zero.",
+      "documentation": "skills/tableengine/references/scientific.md",
+      "examples": [
+        "11_financial"
+      ],
+      "id": "table.missing",
+      "keywords": "missing null NA empty not zero",
+      "limitations": [
+        "Suppression is a separate governed annotation."
+      ],
+      "name": "Missing values",
+      "output": "The admitted cell is missing. The default display word is missing.",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"amount\": [12.5, None]})\ntable = te.Table(frame)\ntable[\"columns\"][\"amount\"][1]\n",
+      "python_entry": [
+        "Table",
+        "table_defaults"
+      ],
+      "questions": [
+        "How are missing values displayed?",
+        "Is a missing amount zero?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(amount = c(12.5, NA_real_))\ntable <- Table(frame)\ntable$columns$amount[[2]]\n",
+      "r_entry": [
+        "Table",
+        "table_defaults"
+      ],
+      "required": [
+        "data"
+      ],
+      "scientific_ownership": "caller-supplied missingness",
+      "status": "implemented",
+      "unsupported": [
+        "replace missing with zero",
+        "infer that a blank is suppressed"
+      ],
+      "verification": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R"
+      ]
+    },
+    {
+      "config": [
+        "field",
+        "row_id"
+      ],
+      "constructors": [
+        "Authoring"
+      ],
+      "description": "Suppression is an owner annotation on a governed document. It is not an ordinary empty cell and it is not zero.",
+      "documentation": "skills/tableengine/references/scientific.md",
+      "examples": [
+        "19_suppression"
+      ],
+      "id": "table.suppressed",
+      "keywords": "suppressed annotate_source reason withheld authoring project_authoring",
+      "limitations": [
+        "Table() of a frame with NA admits missing, not suppressed."
+      ],
+      "name": "Suppressed values",
+      "output": "The projected table marks that cell suppressed.",
+      "python": "import polars as pl\nimport tableengine as te\n\nsmall = te.Table(\n    pl.DataFrame({\"id\": [\"north-1\", \"north-2\"], \"amount\": [5, 0]}),\n    Authoring=te.Authoring(\"observations\", \"id\", [\"id\"], [\"Clinic owner\"], [\"Supplied counts.\"]),\n)\nsource = te.annotate_source(\n    te.authoring_document(small)[\"sources\"][0],\n    suppressions=[{\"field\": \"amount\", \"row_id\": te.cell(\"north-2\"), \"reason\": \"small cell\"}],\n)\ndocument = te.authoring_document(small)\ndocument[\"sources\"][0] = source\nshown = te.project_authoring(te.replace_authoring(small, document))\nte.Inspect(shown)\n",
+      "python_entry": [
+        "Authoring",
+        "annotate_source",
+        "replace_authoring",
+        "project_authoring"
+      ],
+      "questions": [
+        "How do I show a suppressed value?",
+        "How do I keep a withheld amount distinct from missing?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nsmall <- Table(\n  data.table(id = c(\"north-1\", \"north-2\"), amount = c(5, 0)),\n  Authoring = Authoring(\"observations\", \"id\", \"id\", \"Clinic owner\", \"Supplied counts.\")\n)\nsource <- annotate_source(\n  authoring_document(small)$sources[[1]],\n  suppressions = list(list(field = \"amount\", row_id = cell(\"north-2\"), reason = \"small cell\"))\n)\ndocument <- authoring_document(small)\ndocument$sources[[1]] <- source\nshown <- project_authoring(replace_authoring(small, document))\nInspect(shown)\n",
+      "r_entry": [
+        "Authoring",
+        "annotate_source",
+        "replace_authoring",
+        "project_authoring"
+      ],
+      "required": [
+        "id",
+        "key",
+        "grain",
+        "lineage",
+        "qualifications",
+        "reason"
+      ],
+      "scientific_ownership": "owner-supplied suppression reason",
+      "status": "advanced_workflow",
+      "unsupported": [
+        "treat suppressed as an ordinary blank",
+        "infer suppression"
+      ],
+      "verification": [
+        "tests/test_scientific_annotations.py",
+        "tests/testthat/test-table.R"
+      ]
+    },
+    {
+      "config": [
+        "parent",
+        "id"
+      ],
+      "constructors": [
+        "HierarchyStyleParams"
+      ],
+      "description": "HierarchyStyleParams indents a supplied depth column, or a supplied parent and id. Parents are not rolled up.",
+      "documentation": "skills/tableengine/references/hierarchy-groups.md",
+      "examples": [
+        "04_hierarchy"
+      ],
+      "id": "table.hierarchy",
+      "keywords": "hierarchy depth parent id indent tree HierarchyStyleParams",
+      "limitations": [
+        "parent and id must be supplied together."
+      ],
+      "name": "Hierarchy",
+      "output": "The same rows, indented. The row count does not grow.",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"All\", \"North\"], \"depth\": [0, 1], \"visits\": [45870, 21680]})\ntable = te.Table(frame, HierarchyStyleParams=te.HierarchyStyleParams(\"depth\"))\nte.Inspect(table)[\"nrow\"]\n",
+      "python_entry": [
+        "HierarchyStyleParams",
+        "Table"
+      ],
+      "questions": [
+        "How do I indent a supplied hierarchy?",
+        "How do I show a tree without aggregating it?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(account = c(\"All\", \"North\"), depth = c(0L, 1L), visits = c(45870, 21680))\ntable <- Table(frame, HierarchyStyleParams = HierarchyStyleParams(\"depth\"))\nInspect(table)$nrow\n",
+      "r_entry": [
+        "HierarchyStyleParams",
+        "Table"
+      ],
+      "required": [
+        "column"
+      ],
+      "scientific_ownership": "caller-supplied tree and values",
+      "status": "implemented",
+      "unsupported": [
+        "automatic aggregation of children",
+        "invent a total row"
+      ],
+      "verification": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R"
+      ]
+    },
+    {
+      "config": [
+        "group",
+        "groupShow"
+      ],
+      "constructors": [
+        "HeaderPathParams",
+        "ColumnStyleParams"
+      ],
+      "description": "HeaderPathParams builds year and quarter bands. groupShow closed keeps a supplied column visible when the group is collapsed.",
+      "documentation": "skills/tableengine/references/hierarchy-groups.md",
+      "examples": [
+        "05_groups"
+      ],
+      "id": "table.groups",
+      "keywords": "group header groupShow closed open always collapse quarterly HeaderPathParams",
+      "limitations": [
+        "If any leaf is closed or always, other default leaves start as open."
+      ],
+      "name": "Collapsible column groups",
+      "output": "Header bands. A closed column remains when the group is collapsed.",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"Cash\"], \"jan\": [10.0], \"feb\": [12.0], \"quarter\": [22.0]})\ntable = te.Table(\n    frame,\n    HeaderPathParams=te.HeaderPathParams([\"jan\", \"feb\", \"quarter\"], [[\"2024\", \"Q1\"], [\"2024\", \"Q1\"], [\"2024\", \"Q1\"]]),\n    ColumnStyleParams=te.ColumnStyleParams([\"jan\", \"feb\", \"quarter\"], groupShow={\"quarter\": \"closed\"}),\n)\nte.Inspect(table)[\"ncol\"]\n",
+      "python_entry": [
+        "HeaderPathParams",
+        "ColumnStyleParams",
+        "Table"
+      ],
+      "questions": [
+        "How do I collapse quarterly columns?",
+        "How do I build a year and quarter header?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(account = \"Cash\", jan = 10, feb = 12, quarter = 22)\ntable <- Table(\n  frame,\n  HeaderPathParams = HeaderPathParams(c(\"jan\", \"feb\", \"quarter\"), list(c(\"2024\", \"Q1\"), c(\"2024\", \"Q1\"), c(\"2024\", \"Q1\"))),\n  ColumnStyleParams = ColumnStyleParams(c(\"jan\", \"feb\", \"quarter\"), groupShow = list(quarter = \"closed\"))\n)\nInspect(table)$ncol\n",
+      "r_entry": [
+        "HeaderPathParams",
+        "ColumnStyleParams",
+        "Table"
+      ],
+      "required": [
+        "column",
+        "level"
+      ],
+      "scientific_ownership": "caller-supplied columns, including any total that stays visible",
+      "status": "implemented",
+      "unsupported": [
+        "calculate the quarter total",
+        "invent the value shown when a group is collapsed"
+      ],
+      "verification": [
+        "tests/test_vector_style.py",
+        "tests/testthat/test-vector-style.R"
+      ]
+    },
+    {
+      "config": [
+        "pinning",
+        "columnVisibility"
+      ],
+      "constructors": [
+        "InteractionParams"
+      ],
+      "description": "Pinning and the Columns menu are on by default. The first column is pinned when the table has at least 8 columns.",
+      "documentation": "skills/tableengine/references/interaction.md",
+      "examples": [
+        "06_columns"
+      ],
+      "id": "table.pin",
+      "keywords": "freeze pin pinning identifier columnVisibility hide columns",
+      "limitations": [
+        "A browser pin or hide is not stored by Save()."
+      ],
+      "name": "Pin and column visibility",
+      "output": "A wide table pins its first column. The Columns menu can hide columns in the browser.",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({name: [1] for name in [\"account\", \"q1\", \"q2\", \"q3\", \"q4\", \"year\", \"prior\", \"budget\"]})\nframe = frame.with_columns(pl.lit(\"Cash\").alias(\"account\"))\ntable = te.Table(frame, InteractionParams=te.InteractionParams(pinning=True, columnVisibility=True))\nte.Inspect(table)[\"ncol\"]\n",
+      "python_entry": [
+        "InteractionParams",
+        "Table"
+      ],
+      "questions": [
+        "How do I freeze the identifier column?",
+        "How do I hide a column?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(account = \"Cash\", q1 = 1, q2 = 1, q3 = 1, q4 = 1, year = 1, prior = 1, budget = 1)\ntable <- Table(frame, InteractionParams = InteractionParams(pinning = TRUE, columnVisibility = TRUE))\nInspect(table)$ncol\n",
+      "r_entry": [
+        "InteractionParams",
+        "Table"
+      ],
+      "required": [],
+      "scientific_ownership": "presentation only",
+      "status": "implemented_with_limitations",
+      "unsupported": [
+        "pin an arbitrary column from Table()",
+        "pin the first column when fewer than 8 columns are admitted"
+      ],
+      "verification": [
+        "tests/test_table.py",
+        "checks/capture-readme.py"
+      ]
+    },
+    {
+      "config": [
+        "pinning"
+      ],
+      "constructors": [
+        "InteractionParams"
+      ],
+      "description": "A table with at least 8 columns shows the column jump control and can pin the first column.",
+      "documentation": "skills/tableengine/references/interaction.md",
+      "examples": [
+        "06_columns"
+      ],
+      "id": "table.wide",
+      "keywords": "wide jump navigation scroll columns eight",
+      "limitations": [
+        "The jump field is a browser control. It does not reorder admitted columns."
+      ],
+      "name": "Wide-table navigation",
+      "output": "The grid payload includes the jump control when ncol is at least 8.",
+      "python": "import polars as pl\nimport tableengine as te\n\nnames = [\"account\", \"c1\", \"c2\", \"c3\", \"c4\", \"c5\", \"c6\", \"c7\"]\nframe = pl.DataFrame({name: [\"Cash\"] if name == \"account\" else [1.0] for name in names})\ntable = te.Table(frame)\nte.Inspect(table)[\"ncol\"]\n",
+      "python_entry": [
+        "Table",
+        "InteractionParams"
+      ],
+      "questions": [
+        "How do I create a wide table?",
+        "How do I jump to a column?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(account = \"Cash\", c1 = 1, c2 = 1, c3 = 1, c4 = 1, c5 = 1, c6 = 1, c7 = 1)\ntable <- Table(frame)\nInspect(table)$ncol\n",
+      "r_entry": [
+        "Table",
+        "InteractionParams"
+      ],
+      "required": [
+        "data"
+      ],
+      "scientific_ownership": "presentation only",
+      "status": "implemented",
+      "unsupported": [
+        "a jump control on a table with fewer than 8 columns"
+      ],
+      "verification": [
+        "checks/capture-readme.py"
+      ]
+    },
+    {
+      "config": [
+        "sorting",
+        "filtering",
+        "search",
+        "editable",
+        "keyboard",
+        "wrapping",
+        "copy"
+      ],
+      "constructors": [
+        "InteractionParams"
+      ],
+      "description": "Sorting, filtering, and search are on by default. editable is off. None or NULL resets one switch.",
+      "documentation": "skills/tableengine/references/interaction.md",
+      "examples": [
+        "03_search"
+      ],
+      "id": "table.interaction",
+      "keywords": "sorting filtering search editable disable editing InteractionParams",
+      "limitations": [
+        "editable never writes the admitted value back."
+      ],
+      "name": "Sort, filter, and edit switch",
+      "output": "The resolved interaction record stores the requested switches.",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"Cash\"], \"amount\": [12.5]})\ntable = te.Table(frame, InteractionParams=te.InteractionParams(editable=False, filtering=True))\nte.Inspect(table)\n",
+      "python_entry": [
+        "InteractionParams",
+        "Table"
+      ],
+      "questions": [
+        "How do I disable editing?",
+        "How do I turn sorting or filtering off?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(account = \"Cash\", amount = 12.5)\ntable <- Table(frame, InteractionParams = InteractionParams(editable = FALSE, filtering = TRUE))\nInspect(table)\n",
+      "r_entry": [
+        "InteractionParams",
+        "Table"
+      ],
+      "required": [],
+      "scientific_ownership": "interaction only; edits do not change the admitted frame",
+      "status": "implemented",
+      "unsupported": [
+        "browser editing that writes admitted values",
+        "a permanent clear that blocks a later theme"
+      ],
+      "verification": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R"
+      ]
+    },
+    {
+      "config": [
+        "selection"
+      ],
+      "constructors": [
+        "InteractionParams"
+      ],
+      "description": "The default selection is a single row. multiple and none are explicit. The browser selection is not returned to Export().",
+      "documentation": "skills/tableengine/references/interaction.md",
+      "examples": [
+        "03_search"
+      ],
+      "id": "table.selection",
+      "keywords": "selection single multiple none selected rows",
+      "limitations": [
+        "A selected-row file has to be filtered by the caller, or exported from the browser menu."
+      ],
+      "name": "Selection",
+      "output": "The interaction selection mode is stored on the table.",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"Cash\", \"Fees\"], \"amount\": [12.5, 4.0]})\ntable = te.Table(frame, InteractionParams=te.InteractionParams(selection=\"multiple\"))\nte.Inspect(table)\n",
+      "python_entry": [
+        "InteractionParams",
+        "Table"
+      ],
+      "questions": [
+        "How do I select several rows?",
+        "How do I turn selection off?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(account = c(\"Cash\", \"Fees\"), amount = c(12.5, 4))\ntable <- Table(frame, InteractionParams = InteractionParams(selection = \"multiple\"))\nInspect(table)\n",
+      "r_entry": [
+        "InteractionParams",
+        "Table"
+      ],
+      "required": [],
+      "scientific_ownership": "presentation only",
+      "status": "implemented",
+      "unsupported": [
+        "Export() of only the browser selection"
+      ],
+      "verification": [
+        "tests/test_table.py"
+      ]
+    },
+    {
+      "config": [
+        "visibleRows"
+      ],
+      "constructors": [
+        "InteractionParams"
+      ],
+      "description": "visibleRows is auto, 10, 25, 50, or 100. It sizes the window. It does not drop rows.",
+      "documentation": "skills/tableengine/references/interaction.md",
+      "examples": [
+        "07_visible_rows"
+      ],
+      "id": "table.visible_rows",
+      "keywords": "visibleRows window 10 25 50 100 scroll",
+      "limitations": [
+        "The visible-row selector is shown for larger tables, not for a one-row table."
+      ],
+      "name": "Visible rows",
+      "output": "All admitted rows remain. The window height changes.",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"region\": [\"North\"] * 30, \"visits\": list(range(30))})\ntable = te.Table(frame, InteractionParams=te.InteractionParams(visibleRows=25))\nte.Inspect(table)[\"nrow\"]\n",
+      "python_entry": [
+        "InteractionParams",
+        "Table"
+      ],
+      "questions": [
+        "How do I show 25 rows at a time?",
+        "How do I change the visible row window?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(region = rep(\"North\", 30), visits = 0:29)\ntable <- Table(frame, InteractionParams = InteractionParams(visibleRows = 25))\nInspect(table)$nrow\n",
+      "r_entry": [
+        "InteractionParams",
+        "Table"
+      ],
+      "required": [],
+      "scientific_ownership": "presentation only",
+      "status": "implemented",
+      "unsupported": [
+        "delete rows to fit the window"
+      ],
+      "verification": [
+        "tests/test_table.py"
+      ]
+    },
+    {
+      "config": [
+        "pagination",
+        "pageSize"
+      ],
+      "constructors": [
+        "InteractionParams"
+      ],
+      "description": "Pagination is off by default. pageSize is an integer from 5 to 500 and applies when pagination is on.",
+      "documentation": "skills/tableengine/references/interaction.md",
+      "examples": [
+        "08_pagination"
+      ],
+      "id": "table.pagination",
+      "keywords": "pagination pageSize page paging",
+      "limitations": [
+        "A remote governed window is a different API. One page of it is not the whole source."
+      ],
+      "name": "Pagination",
+      "output": "The page window changes. nrow stays the admitted count.",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"region\": [\"North\", \"South\", \"West\"] * 4, \"visits\": list(range(12))})\ntable = te.Table(frame, InteractionParams=te.InteractionParams(pagination=True, pageSize=5))\nte.Inspect(table)[\"nrow\"]\n",
+      "python_entry": [
+        "InteractionParams",
+        "Table"
+      ],
+      "questions": [
+        "How do I page through rows?",
+        "How do I show 5 rows per page?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(region = rep(c(\"North\", \"South\", \"West\"), 4), visits = 0:11)\ntable <- Table(frame, InteractionParams = InteractionParams(pagination = TRUE, pageSize = 5))\nInspect(table)$nrow\n",
+      "r_entry": [
+        "InteractionParams",
+        "Table"
+      ],
+      "required": [],
+      "scientific_ownership": "presentation only; admitted rows are unchanged",
+      "status": "implemented",
+      "unsupported": [
+        "treat one page as the full dataset"
+      ],
+      "verification": [
+        "tests/test_table.py"
+      ]
+    },
+    {
+      "config": [
+        "format"
+      ],
+      "constructors": [],
+      "description": "Export writes HTML or a CSV of admitted cells. The browser Export menu can scope to selected or filtered rows. The file function cannot see that selection.",
+      "documentation": "skills/tableengine/references/persistence.md",
+      "examples": [
+        "11_financial",
+        "18_save"
+      ],
+      "id": "table.export",
+      "keywords": "export csv html selected selection download",
+      "limitations": [
+        "Filter the frame yourself before Export() when the file should contain a subset."
+      ],
+      "name": "CSV and HTML export",
+      "output": "A local HTML document or a CSV of admitted cells.",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"Cash\", \"Fees\"], \"amount\": [12.5, None]})\ntable = te.Table(frame, ColumnStyleParams=te.ColumnStyleParams(\"amount\", currency=\"USD\", digits=2))\nte.Export(table, \"amounts.csv\", format=\"csv\")\n",
+      "python_entry": [
+        "Export",
+        "Render"
+      ],
+      "questions": [
+        "How do I export a CSV?",
+        "How do I export selected observations?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(account = c(\"Cash\", \"Fees\"), amount = c(12.5, NA_real_))\ntable <- Table(frame, ColumnStyleParams = ColumnStyleParams(\"amount\", currency = \"USD\", digits = 2))\nExport(table, \"amounts.csv\", format = \"csv\")\n",
+      "r_entry": [
+        "Export",
+        "Render"
+      ],
+      "required": [
+        "table",
+        "path"
+      ],
+      "scientific_ownership": "admitted values, not formatted display text",
+      "status": "implemented_with_limitations",
+      "unsupported": [
+        "Excel",
+        "Export() limited to the browser selection",
+        "currency symbols in the CSV"
+      ],
+      "verification": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R"
+      ]
+    },
+    {
+      "config": [
+        "data",
+        "theme",
+        "density",
+        "ColumnStyleParams",
+        "InteractionParams"
+      ],
+      "constructors": [],
+      "description": "Update changes presentation or replaces the frame. A style-only change keeps values_digest. Omitted arguments stay. None resets one property.",
+      "documentation": "skills/tableengine/references/persistence.md",
+      "examples": [
+        "18_save"
+      ],
+      "id": "table.update",
+      "keywords": "Update theme density values_digest replace",
+      "limitations": [
+        "A table created with Authoring refuses Update(data=)."
+      ],
+      "name": "Update",
+      "output": "A new Table. The previous object is unchanged.",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"Cash\"], \"amount\": [12.5]})\ntable = te.Table(frame)\nrestyled = te.Update(table, theme=\"journal\", density=\"compact\")\nte.values_digest(restyled) == te.values_digest(table)\n",
+      "python_entry": [
+        "Update",
+        "values_digest",
+        "Inspect"
+      ],
+      "questions": [
+        "How do I update a table?",
+        "How do I change the theme without replacing the data?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(account = \"Cash\", amount = 12.5)\ntable <- Table(frame)\nrestyled <- Update(table, theme = \"journal\", density = \"compact\")\nidentical(values_digest(restyled), values_digest(table))\n",
+      "r_entry": [
+        "Update",
+        "values_digest",
+        "Inspect"
+      ],
+      "required": [
+        "table"
+      ],
+      "scientific_ownership": "style updates do not change admitted values",
+      "status": "implemented",
+      "unsupported": [
+        "Update(theme=None)",
+        "a data replacement that silently keeps a governed authoring frame"
+      ],
+      "verification": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R"
+      ]
+    },
+    {
+      "config": [],
+      "constructors": [],
+      "description": "Save writes canonical JSON for the table and its presentation. Open restores admitted values. Browser-only view state is not included.",
+      "documentation": "skills/tableengine/references/persistence.md",
+      "examples": [
+        "18_save"
+      ],
+      "id": "table.save",
+      "keywords": "Save Open preserve persistence json view customized",
+      "limitations": [
+        "The parent directory must already exist."
+      ],
+      "name": "Save and Open",
+      "output": "A JSON file. Open returns a Table with the same values_digest.",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"Cash\"], \"amount\": [12.5]})\ntable = te.Update(te.Table(frame), theme=\"journal\")\nte.Save(table, \"kept.json\")\nopened = te.Open(\"kept.json\")\nte.values_digest(opened) == te.values_digest(table)\n",
+      "python_entry": [
+        "Save",
+        "Open",
+        "values_digest"
+      ],
+      "questions": [
+        "How do I preserve a customized view?",
+        "How do I save a table and open it?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(account = \"Cash\", amount = 12.5)\ntable <- Update(Table(frame), theme = \"journal\")\nSave(table, \"kept.json\")\nopened <- Open(\"kept.json\")\nidentical(values_digest(opened), values_digest(table))\n",
+      "r_entry": [
+        "Save",
+        "Open",
+        "values_digest"
+      ],
+      "required": [
+        "table",
+        "path"
+      ],
+      "scientific_ownership": "admitted values and the presentation record",
+      "status": "implemented_with_limitations",
+      "unsupported": [
+        "persist browser sort, filter, scroll, or a pin made only in the browser"
+      ],
+      "verification": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R"
+      ]
+    },
+    {
+      "config": [
+        "embed",
+        "id"
+      ],
+      "constructors": [],
+      "description": "Render(embed=TRUE) returns a fragment. The host loads grid_assets once. A standalone Render inlines AG Grid.",
+      "documentation": "skills/tableengine/references/persistence.md",
+      "examples": [
+        "18_save"
+      ],
+      "id": "table.embed",
+      "keywords": "embed Render fragment grid_assets host",
+      "limitations": [
+        "The host must include the files from grid_assets()."
+      ],
+      "name": "Embedded HTML",
+      "output": "A fragment without a DOCTYPE when embed is true.",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"Cash\"], \"amount\": [12.5]})\nfragment = te.Render(te.Table(frame), embed=True, id=\"ledger\")\nfragment.startswith(\"<!DOCTYPE\")\n",
+      "python_entry": [
+        "Render",
+        "grid_assets",
+        "Export"
+      ],
+      "questions": [
+        "How do I embed a table in another page?",
+        "How do I get a fragment instead of a full document?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(account = \"Cash\", amount = 12.5)\nfragment <- Render(Table(frame), embed = TRUE, id = \"ledger\")\nstartsWith(fragment, \"<!DOCTYPE\")\n",
+      "r_entry": [
+        "Render",
+        "grid_assets",
+        "Export"
+      ],
+      "required": [
+        "table"
+      ],
+      "scientific_ownership": "the same admitted table",
+      "status": "implemented",
+      "unsupported": [
+        "a second copy of AG Grid inside the fragment"
+      ],
+      "verification": [
+        "tests/test_table.py",
+        "tests/testthat/test-table.R"
+      ]
+    },
+    {
+      "config": [
+        "currency",
+        "digits",
+        "groupShow",
+        "pinning",
+        "export"
+      ],
+      "constructors": [
+        "HeaderPathParams",
+        "ColumnStyleParams",
+        "InteractionParams"
+      ],
+      "description": "A year and quarter table uses HeaderPathParams, currency on the amount columns, and Export. The first column pins when at least 8 columns are admitted. Totals must be supplied.",
+      "documentation": "skills/tableengine/references/hierarchy-groups.md",
+      "examples": [
+        "05_groups",
+        "11_financial",
+        "06_columns"
+      ],
+      "id": "table.financial",
+      "keywords": "financial year quarter currency pin export csv account groups",
+      "limitations": [
+        "File CSV has no currency symbol.",
+        "Pinning starts at 8 columns."
+      ],
+      "name": "Financial groups",
+      "output": "HTML bands and a CSV of the admitted amounts.",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\n    \"account\": [\"Cash\", \"Fees\"],\n    \"q1\": [10.0, 4.0],\n    \"q2\": [11.0, 5.0],\n    \"q3\": [12.0, 6.0],\n    \"q4\": [13.0, 7.0],\n    \"year\": [46.0, 22.0],\n    \"prior\": [40.0, 18.0],\n    \"budget\": [44.0, 21.0],\n})\nmoney = [\"q1\", \"q2\", \"q3\", \"q4\", \"year\", \"prior\", \"budget\"]\ntable = te.Table(\n    frame,\n    title=\"Supplied ledger\",\n    HeaderPathParams=te.HeaderPathParams(money, [[\"2024\", name.upper()] for name in money]),\n    ColumnStyleParams=te.ColumnStyleParams(money, currency=\"USD\", digits=2, grouping=True, groupShow={\"year\": \"closed\"}),\n    InteractionParams=te.InteractionParams(pinning=True, editable=False, export=True),\n)\nte.Export(table, \"ledger.csv\", format=\"csv\")\n",
+      "python_entry": [
+        "Table",
+        "HeaderPathParams",
+        "ColumnStyleParams",
+        "InteractionParams",
+        "Export"
+      ],
+      "questions": [
+        "How do I create a financial table with year and quarter groups, a pinned account column, currency, and CSV export?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(\n  account = c(\"Cash\", \"Fees\"), q1 = c(10, 4), q2 = c(11, 5), q3 = c(12, 6),\n  q4 = c(13, 7), year = c(46, 22), prior = c(40, 18), budget = c(44, 21)\n)\nmoney <- c(\"q1\", \"q2\", \"q3\", \"q4\", \"year\", \"prior\", \"budget\")\npaths <- lapply(money, function(name) c(\"2024\", toupper(name)))\ntable <- Table(\n  frame,\n  title = \"Supplied ledger\",\n  HeaderPathParams = HeaderPathParams(money, paths),\n  ColumnStyleParams = ColumnStyleParams(money, currency = \"USD\", digits = 2, grouping = TRUE, groupShow = list(year = \"closed\")),\n  InteractionParams = InteractionParams(pinning = TRUE, editable = FALSE, export = TRUE)\n)\nExport(table, \"ledger.csv\", format = \"csv\")\n",
+      "r_entry": [
+        "Table",
+        "HeaderPathParams",
+        "ColumnStyleParams",
+        "InteractionParams",
+        "Export"
+      ],
+      "required": [
+        "data"
+      ],
+      "scientific_ownership": "caller-prepared amounts and supplied quarter or year figures",
+      "status": "implemented_with_limitations",
+      "unsupported": [
+        "sum the quarters inside Table()",
+        "pin a 4-column table from Table()"
+      ],
+      "verification": [
+        "tests/test_table.py",
+        "tests/test_vector_style.py"
+      ]
+    },
+    {
+      "config": [],
+      "constructors": [
+        "ColumnStyleParams"
+      ],
+      "description": "Wrong formats, inferred currency, estimated intervals, and invented units are refused. A refusal is the successful outcome.",
+      "documentation": "skills/tableengine/references/errors.md",
+      "examples": [
+        "15_formats"
+      ],
+      "id": "table.refusal",
+      "keywords": "refuse refusal FORMAT_CONFLICT infer invent unsupported conflict",
+      "limitations": [],
+      "name": "Scientific refusal",
+      "output": "A TableError whose code explain_agent_error can describe.",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"amount\": [12.5]})\ntry:\n    te.Table(frame, ColumnStyleParams=te.ColumnStyleParams(\"amount\", currency=\"USD\", percent=True))\nexcept te.TableError as error:\n    te.explain_agent_error(str(error))[\"code\"]\n",
+      "python_entry": [
+        "ColumnStyleParams",
+        "Table",
+        "explain_agent_error"
+      ],
+      "questions": [
+        "How do I know a request was refused?",
+        "Why were currency and percent rejected?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(amount = 12.5)\ntryCatch(\n  Table(frame, ColumnStyleParams = ColumnStyleParams(\"amount\", currency = \"USD\", percent = TRUE)),\n  error = function(error) explain_agent_error(conditionMessage(error))$code\n)\n",
+      "r_entry": [
+        "ColumnStyleParams",
+        "Table",
+        "explain_agent_error"
+      ],
+      "required": [],
+      "scientific_ownership": "TableEngine refuses rather than fabricating a value",
+      "status": "implemented",
+      "unsupported": [
+        "turn a refusal into an empty successful table"
+      ],
+      "verification": [
+        "tests/test_table.py",
+        "tests/test_agent_interface.py"
+      ]
+    },
+    {
+      "config": [
+        "compare",
+        "rows",
+        "parent_field"
+      ],
+      "constructors": [],
+      "description": "discover() suggests a governed document representation. It does not search the interactive table API. table_discover() does that.",
+      "documentation": "skills/tableengine/references/governed.md",
+      "examples": [
+        "21_discover"
+      ],
+      "id": "governed.discover",
+      "keywords": "discover representation compare hierarchy records document",
+      "limitations": [
+        "Flags are explicit. The function does not infer a statistical design."
+      ],
+      "name": "Governed representation",
+      "output": "A representation suggestion for a governed document.",
+      "python": "import tableengine as te\n\nte.discover.__name__\n",
+      "python_entry": [
+        "discover",
+        "recommend"
+      ],
+      "questions": [
+        "Which governed representation should I use?",
+        "How do I choose records, hierarchy, or a comparison?"
+      ],
+      "r": "library(TableEngine)\n\nidentical(formals(discover)$compare, FALSE)\n",
+      "r_entry": [
+        "discover",
+        "recommend"
+      ],
+      "required": [
+        "document"
+      ],
+      "scientific_ownership": "representation advice; it does not calculate a measure",
+      "status": "implemented",
+      "unsupported": [
+        "use discover() as the interactive-table search"
+      ],
+      "verification": [
+        "tests/test_discovery.py",
+        "tests/testthat/test-workflows.R"
+      ]
+    },
+    {
+      "config": [
+        "changes",
+        "mode",
+        "column_state"
+      ],
+      "constructors": [],
+      "description": "propose records a change against expected_revision. commit_proposal applies that proposal. A stale revision is refused. Nothing is approved silently.",
+      "documentation": "skills/tableengine/references/governed.md",
+      "examples": [
+        "20_governed"
+      ],
+      "id": "governed.proposal",
+      "keywords": "propose commit_proposal revision expected_revision stale authorization",
+      "limitations": [
+        "Read-only tools do not commit."
+      ],
+      "name": "Proposal and commit",
+      "output": "A proposal, then a new document revision after commit.",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"id\": [\"a1\"], \"amount\": [1]})\nsource = te.dataset(frame, id=\"observations\", key=\"id\", grain=[\"id\"], lineage=[\"Owner\"], qualifications=[\"Supplied.\"])\ndocument = te.document([source], id=\"clinic\")\nproposal = te.propose(document, expected_revision=0, operation_id=\"keep\", mode=\"records\")\ncommitted = te.commit_proposal(document, proposal)\ncommitted[\"revision\"]\n",
+      "python_entry": [
+        "propose",
+        "commit_proposal",
+        "dataset",
+        "document"
+      ],
+      "questions": [
+        "How do I propose a governed change without losing the revision?",
+        "How do I commit a proposal?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(id = \"a1\", amount = 1)\nsource <- dataset(frame, id = \"observations\", key = \"id\", grain = \"id\", lineage = \"Owner\", qualifications = \"Supplied.\")\ndocument <- document(list(source), id = \"clinic\")\nproposal <- propose(document, expected_revision = 0L, operation_id = \"keep\", mode = \"records\")\ncommitted <- commit_proposal(document, proposal)\ncommitted$revision\n",
+      "r_entry": [
+        "propose",
+        "commit_proposal",
+        "dataset",
+        "document"
+      ],
+      "required": [
+        "expected_revision",
+        "operation_id"
+      ],
+      "scientific_ownership": "the caller states the change; commit checks the revision",
+      "status": "advanced_workflow",
+      "unsupported": [
+        "commit without a proposal",
+        "reuse a stale expected_revision",
+        "silent approval"
+      ],
+      "verification": [
+        "tests/test_core.py",
+        "tests/testthat/test-workflows.R"
+      ]
+    },
+    {
+      "config": [
+        "numerator",
+        "denominator",
+        "weight"
+      ],
+      "constructors": [],
+      "description": "pivot_measure requires an authority statement and a missingness rule. Table() does not pivot or sum on its own.",
+      "documentation": "skills/tableengine/references/governed.md",
+      "examples": [
+        "20_governed"
+      ],
+      "id": "governed.pivot",
+      "keywords": "pivot_measure authority missing sum propose_pivot reduction",
+      "limitations": [
+        "Missingness must be explicit, such as exclude."
+      ],
+      "name": "Authorized pivot",
+      "output": "A pivot measure the caller can propose.",
+      "python": "import tableengine as te\n\nte.pivot_measure(\"amount\", \"sum\", authority=\"Owner authorized an additive sum\", missing=\"exclude\")[\"method\"]\n",
+      "python_entry": [
+        "pivot_measure",
+        "propose_pivot",
+        "commit_proposal"
+      ],
+      "questions": [
+        "How do I pivot when an owner authorized the reduction?",
+        "Who calculates a sum?"
+      ],
+      "r": "library(TableEngine)\n\npivot_measure(\"amount\", \"sum\", authority = \"Owner authorized an additive sum\", missing = \"exclude\")$method\n",
+      "r_entry": [
+        "pivot_measure",
+        "propose_pivot",
+        "commit_proposal"
+      ],
+      "required": [
+        "field",
+        "method",
+        "authority",
+        "missing"
+      ],
+      "scientific_ownership": "explicit authority for the reduction; upstream packages own scientific estimates",
+      "status": "advanced_workflow",
+      "unsupported": [
+        "an unauthorized sum",
+        "a pivot inferred from column names"
+      ],
+      "verification": [
+        "tests/test_pivot_compute.py"
+      ]
+    },
+    {
+      "config": [],
+      "constructors": [],
+      "description": "Table() does not sum, average, rank, or pivot. An authorized reduction belongs to pivot_measure.",
+      "documentation": "skills/tableengine/references/boundaries.md",
+      "examples": [],
+      "id": "unsupported.aggregation",
+      "keywords": "aggregate aggregation sum average rank pivot unsupported",
+      "limitations": [],
+      "name": "Aggregation is not part of Table()",
+      "output": "No value is invented. The request is refused or redirected.",
+      "python": "import tableengine as te\n\n\"aggregation authority\" in te.table_defaults()[\"never_inferred\"]\n",
+      "python_entry": [],
+      "questions": [
+        "Will Table() total these rows for me?",
+        "Can the grid aggregate a column?"
+      ],
+      "r": "library(TableEngine)\n\n\"aggregation authority\" %in% table_defaults()$never_inferred\n",
+      "r_entry": [],
+      "required": [],
+      "scientific_ownership": "upstream analytical package, or an explicit pivot_measure authority",
+      "status": "unsupported",
+      "unsupported": [
+        "Table() aggregation",
+        "AG Grid Enterprise row grouping and pivoting"
+      ],
+      "verification": [
+        "tests/test_agent_interface.py"
+      ]
+    },
+    {
+      "config": [],
+      "constructors": [],
+      "description": "ShinyCapabilities can host an interactive surface. It has not been switched onto this renderer. production_SC_integration is unsupported.",
+      "documentation": "skills/tableengine/references/boundaries.md",
+      "examples": [],
+      "id": "host.shiny",
+      "keywords": "ShinyCapabilities host shiny production_SC_integration",
+      "limitations": [
+        "Do not modify ShinyCapabilities while working on TableEngine."
+      ],
+      "name": "Shiny host",
+      "output": "None in this package.",
+      "python": "import tableengine as te\n\nte.engine_capabilities()[\"ownership\"][\"interactive_ui\"]\n",
+      "python_entry": [],
+      "questions": [
+        "Does TableEngine include the Shiny application?",
+        "Who owns the interactive host UI?"
+      ],
+      "r": "library(TableEngine)\n\nengine_capabilities()$ownership$interactive_ui\n",
+      "r_entry": [],
+      "required": [],
+      "scientific_ownership": "ShinyCapabilities owns the interactive host",
+      "status": "host_owned",
+      "unsupported": [
+        "production_SC_integration",
+        "editing ShinyCapabilities from a TableEngine task"
+      ],
+      "verification": [
+        "tests/test_table.py"
+      ]
+    },
+    {
+      "config": [],
+      "constructors": [],
+      "description": "ReportIntelligence can place a table in a report. Report publishing is not a TableEngine dependency.",
+      "documentation": "skills/tableengine/references/boundaries.md",
+      "examples": [],
+      "id": "host.report",
+      "keywords": "ReportIntelligence report placement publishing host",
+      "limitations": [
+        "Do not modify ReportIntelligence while working on TableEngine."
+      ],
+      "name": "Report placement",
+      "output": "Render and Export produce the table artifact a host can place.",
+      "python": "import tableengine as te\n\nte.engine_capabilities()[\"ownership\"][\"placement_export\"]\n",
+      "python_entry": [],
+      "questions": [
+        "Who places the table in a report?",
+        "Does TableEngine publish the report?"
+      ],
+      "r": "library(TableEngine)\n\nengine_capabilities()$ownership$placement_export\n",
+      "r_entry": [],
+      "required": [],
+      "scientific_ownership": "ReportIntelligence owns placement and publishing",
+      "status": "host_owned",
+      "unsupported": [
+        "report publishing inside TableEngine"
+      ],
+      "verification": [
+        "tests/test_table.py"
+      ]
+    },
+    {
+      "config": [],
+      "constructors": [],
+      "description": "PlotEngine owns charts. TableEngine draws tables. The 32 theme names come from the pinned PlotEngine catalog.",
+      "documentation": "skills/tableengine/references/boundaries.md",
+      "examples": [
+        "12_theme"
+      ],
+      "id": "upstream.charts",
+      "keywords": "PlotEngine chart graph theme catalog upstream",
+      "limitations": [
+        "Do not modify PlotEngine while working on TableEngine."
+      ],
+      "name": "Charts",
+      "output": "theme_names() lists the pinned designs a table can use.",
+      "python": "import tableengine as te\n\nlen(te.theme_names())\n",
+      "python_entry": [
+        "theme_names"
+      ],
+      "questions": [
+        "Will TableEngine draw a chart?",
+        "Who owns the theme designs?"
+      ],
+      "r": "library(TableEngine)\n\nlength(theme_names())\n",
+      "r_entry": [
+        "theme_names"
+      ],
+      "required": [],
+      "scientific_ownership": "PlotEngine owns charts and the design catalog",
+      "status": "upstream_owned",
+      "unsupported": [
+        "draw a chart",
+        "edit PlotEngine from a TableEngine task"
+      ],
+      "verification": [
+        "tests/test_table.py"
+      ]
+    }
+  ],
+  "contract": "tableengine.agent.capabilities",
+  "contract_version": 1,
+  "defaults": {
+    "chart_grid_translation": "A table always draws a 1px separator in the theme grid color. chart_grid records whether the chart itself showed that line.",
+    "currency_digits": 2,
+    "density": "comfortable",
+    "design_commit": "a44d2988333ed5a86762453b75086a9eb6221be2",
+    "design_sha256": "bc6244635defa88eea3d2211d92e3f1ed13251b6f1ffef61999c389b2d8a45a6",
+    "missing_display": "missing",
+    "never_inferred": [
+      "aggregation authority",
+      "currency conversion",
+      "favorable outcome",
+      "significance",
+      "suppression",
+      "thresholds",
+      "uncertainty intervals",
+      "units"
+    ],
+    "numeric_align": "right",
+    "suppressed_display": "suppressed",
+    "text_align": "left",
+    "theme": "nocturne"
+  },
+  "errors": {
+    "AG_GRID_ASSET": {
+      "accepted": [
+        "the shipped Community 36.3.0 asset"
+      ],
+      "alternative": "Reinstall the package. Do not point the grid at a CDN.",
+      "error_class": "missing_dependency",
+      "example": "21_discover",
+      "why": "The vendored AG Grid Community file is missing or was changed."
+    },
+    "ALIGN": {
+      "accepted": [
+        "left",
+        "right",
+        "center"
+      ],
+      "alternative": "The default is right for numbers and left for text.",
+      "error_class": "invalid_target",
+      "example": "13_digits",
+      "why": "align must be left, right, or center."
+    },
+    "AUTHORING_REQUIRED": {
+      "accepted": [
+        "Authoring(id, key, grain, lineage, qualifications)"
+      ],
+      "alternative": "Ordinary Table() does not require authoring. Add it only for a governed document.",
+      "error_class": "unauthorized",
+      "example": "20_governed",
+      "why": "A governed document needs an id, a key, and a document id."
+    },
+    "CELL_ROW": {
+      "accepted": [
+        "an integer of 1 or more"
+      ],
+      "alternative": "Use CellStyleParams(row, column).",
+      "error_class": "invalid_target",
+      "example": "16_cells",
+      "why": "A cell row is a 1-based integer."
+    },
+    "CHROME_CONFLICT": {
+      "accepted": [
+        "padding agreeing with paddingX and paddingY",
+        "emphasis equal to the first palette color when both are set"
+      ],
+      "alternative": "Set the related chrome fields together.",
+      "error_class": "invalid_target",
+      "example": "14_chrome",
+      "why": "Padding axes disagree, or the palette and emphasis were only partly supplied."
+    },
+    "CHROME_VALUE": {
+      "accepted": [
+        "an integer in that range"
+      ],
+      "alternative": "Use ChromeParams.",
+      "error_class": "wrong_type",
+      "example": "14_chrome",
+      "why": "Radius is 0 to 48. Padding is 0 to 64."
+    },
+    "COLOR_VALUE": {
+      "accepted": [
+        "#RGB",
+        "#RRGGBB"
+      ],
+      "alternative": "Pass a hex color. A color name is not accepted.",
+      "error_class": "invalid_target",
+      "example": "14_chrome",
+      "why": "A color must be a #RGB or #RRGGBB hex string."
+    },
+    "COLUMN_UNKNOWN": {
+      "accepted": [
+        "a column name on the admitted table",
+        "* for every column on a theme default"
+      ],
+      "alternative": "Use the frame's column names.",
+      "error_class": "invalid_target",
+      "example": "15_formats",
+      "why": "A column target is missing or is not a non-empty name."
+    },
+    "CONDITIONAL_AUTHORITY": {
+      "accepted": [
+        "gt",
+        "gte",
+        "lt",
+        "lte",
+        "eq",
+        "neq",
+        "between"
+      ],
+      "alternative": "Pass the numeric comparison the owner already decided.",
+      "error_class": "scientific_ambiguity",
+      "example": "16_cells",
+      "why": "Words such as significant or threshold are not a comparison."
+    },
+    "CONDITIONAL_COMPARISON": {
+      "accepted": [
+        "gt",
+        "gte",
+        "lt",
+        "lte",
+        "eq",
+        "neq",
+        "between"
+      ],
+      "alternative": "between takes two finite numbers.",
+      "error_class": "invalid_target",
+      "example": "16_cells",
+      "why": "The comparison must be an explicit operator and a finite value."
+    },
+    "CURRENCY_UNKNOWN": {
+      "accepted": [
+        "USD",
+        "EUR",
+        "GBP"
+      ],
+      "alternative": "Set ColumnStyleParams(currency=) on that column. Names do not imply a currency.",
+      "error_class": "invalid_target",
+      "example": "11_financial",
+      "why": "Currency must be an explicit USD, EUR, or GBP code."
+    },
+    "DENSITY": {
+      "accepted": [
+        "comfortable",
+        "compact"
+      ],
+      "alternative": "The governed document density spacious is not an HTML density.",
+      "error_class": "invalid_target",
+      "example": "12_theme",
+      "why": "HTML density is comfortable or compact."
+    },
+    "DESIGN_PIN": {
+      "accepted": [
+        "the shipped catalog bytes"
+      ],
+      "alternative": "Do not edit the theme catalog or personalityOf by hand.",
+      "error_class": "rendering_failure",
+      "example": "12_theme",
+      "why": "The vendored theme catalog does not match the pinned design."
+    },
+    "DIGITS": {
+      "accepted": [
+        "0",
+        "1",
+        "2",
+        "12"
+      ],
+      "alternative": "Pass an integer. TableEngine does not choose scientific rounding.",
+      "error_class": "wrong_type",
+      "example": "13_digits",
+      "why": "digits must be an integer from 0 to 12."
+    },
+    "EXAMPLE_UNKNOWN": {
+      "accepted": [
+        "an id such as 11_financial"
+      ],
+      "alternative": "Call discover_capabilities and use the example id it returns.",
+      "error_class": "invalid_target",
+      "example": "21_discover",
+      "why": "The example id is not in the packaged example index."
+    },
+    "EXPORT_FORMAT": {
+      "accepted": [
+        "html",
+        "csv"
+      ],
+      "alternative": "Excel export is an AG Grid Enterprise feature and is not included.",
+      "error_class": "unsupported_capability",
+      "example": "18_save",
+      "why": "Export writes html or csv."
+    },
+    "FIELD_UNCERTAINTY": {
+      "accepted": [
+        "the field() uncertainty argument"
+      ],
+      "alternative": "Do not ask TableEngine to estimate the interval.",
+      "error_class": "scientific_ambiguity",
+      "example": "09_scientific",
+      "why": "Field uncertainty metadata must be the caller's statement."
+    },
+    "FIELD_UNIT": {
+      "accepted": [
+        "field(unit=, definition=)"
+      ],
+      "alternative": "TableEngine does not invent a unit from the column name.",
+      "error_class": "scientific_ambiguity",
+      "example": "20_governed",
+      "why": "A field unit has to be supplied explicitly."
+    },
+    "FILE_EXISTS": {
+      "accepted": [
+        "a new file name",
+        "overwrite true when the caller has authority to replace that preview"
+      ],
+      "alternative": "Choose another file name.",
+      "error_class": "unauthorized",
+      "example": "18_save",
+      "why": "The output file already exists and overwrite was not requested."
+    },
+    "FONT_FAMILY": {
+      "accepted": [
+        "a short family name using letters, digits, spaces, commas, and hyphens"
+      ],
+      "alternative": "Use a catalog theme when the face should follow that design.",
+      "error_class": "invalid_target",
+      "example": "14_chrome",
+      "why": "fontFamily must match the constructor's family pattern."
+    },
+    "FONT_SIZE": {
+      "accepted": [
+        "10",
+        "16",
+        "32"
+      ],
+      "alternative": "Set the size on the style constructor that owns that text.",
+      "error_class": "wrong_type",
+      "example": "14_chrome",
+      "why": "fontSize must be an integer from 10 to 32."
+    },
+    "FONT_WEIGHT": {
+      "accepted": [
+        "400",
+        "500",
+        "600",
+        "700"
+      ],
+      "alternative": "Use one of those weights.",
+      "error_class": "invalid_target",
+      "example": "14_chrome",
+      "why": "fontWeight must be 400, 500, 600, or 700."
+    },
+    "FOOTNOTE_CONFLICT": {
+      "accepted": [
+        "footnotes as a list of strings",
+        "FootnoteStyleParams"
+      ],
+      "alternative": "Use one of the two.",
+      "error_class": "unsupported_capability",
+      "example": "02_titled",
+      "why": "footnotes= and FootnoteStyleParams= cannot both be set."
+    },
+    "FOOTNOTE_TEXT": {
+      "accepted": [
+        "one string",
+        "one string per note"
+      ],
+      "alternative": "Pass the note text. A marker is optional.",
+      "error_class": "wrong_type",
+      "example": "02_titled",
+      "why": "A footnote needs non-empty text."
+    },
+    "FORMAT_CONFLICT": {
+      "accepted": [
+        "currency USD, EUR, or GBP on an amount column",
+        "percent on a separate rate column"
+      ],
+      "alternative": "Put currency and percent on different columns.",
+      "error_class": "unsupported_capability",
+      "example": "15_formats",
+      "why": "One column cannot be both a currency amount and a percent."
+    },
+    "FORMAT_FLAG": {
+      "accepted": [
+        "TRUE",
+        "FALSE"
+      ],
+      "alternative": "Use a logical value. A number is not a flag.",
+      "error_class": "wrong_type",
+      "example": "15_formats",
+      "why": "A format switch must be TRUE or FALSE."
+    },
+    "GRID_STYLE": {
+      "accepted": [
+        "solid",
+        "dashed",
+        "dotted",
+        "none"
+      ],
+      "alternative": "none still leaves the table's one-pixel separator where the product draws it.",
+      "error_class": "invalid_target",
+      "example": "14_chrome",
+      "why": "gridStyle must be solid, dashed, dotted, or none."
+    },
+    "GROUP_SHOW": {
+      "accepted": [
+        "open",
+        "closed",
+        "always"
+      ],
+      "alternative": "closed stays visible when the header group is collapsed. TableEngine does not invent the collapsed value.",
+      "error_class": "invalid_target",
+      "example": "05_groups",
+      "why": "groupShow must be open, closed, or always."
+    },
+    "HEADER_GROUP": {
+      "accepted": [
+        "one string",
+        "a list of strings, outer group first"
+      ],
+      "alternative": "Use HeaderPathParams or ColumnStyleParams(group=).",
+      "error_class": "invalid_target",
+      "example": "05_groups",
+      "why": "A header path needs a non-empty label."
+    },
+    "HIERARCHY_COLUMN": {
+      "accepted": [
+        "HierarchyStyleParams(depth_column)",
+        "HierarchyStyleParams(depth, parent=, id=)"
+      ],
+      "alternative": "Supply the tree. The table does not roll children up.",
+      "error_class": "invalid_target",
+      "example": "04_hierarchy",
+      "why": "Hierarchy needs a depth column, or both a parent column and an id column."
+    },
+    "INTEGER_RANGE": {
+      "accepted": [
+        "an exact integer",
+        "a digit string for a wide integer"
+      ],
+      "alternative": "In R, use bit64::as.integer64 for values outside 32-bit integers.",
+      "error_class": "scientific_ambiguity",
+      "example": "10_exact",
+      "why": "The value is not an exact integer TableEngine can admit."
+    },
+    "LANGUAGE_UNAVAILABLE": {
+      "accepted": [
+        "an installed R TableEngine library",
+        "bit64 when an integer does not fit in 32 bits"
+      ],
+      "alternative": "Install the missing language package. A Python result is not a substitute for an R result.",
+      "error_class": "missing_dependency",
+      "example": "10_exact",
+      "why": "That language's installed package could not be called."
+    },
+    "NONFINITE": {
+      "accepted": [
+        "a finite number",
+        "a missing value"
+      ],
+      "alternative": "Replace a non-finite value with a missing value or omit the row in the caller.",
+      "error_class": "scientific_ambiguity",
+      "example": "09_scientific",
+      "why": "NaN and infinity are not admitted as numbers."
+    },
+    "PAGE_SIZE": {
+      "accepted": [
+        "5",
+        "50",
+        "500"
+      ],
+      "alternative": "InteractionParams(pagination=True, pageSize=5).",
+      "error_class": "wrong_type",
+      "example": "08_pagination",
+      "why": "pageSize must be an integer from 5 to 500, and it applies only when pagination is on."
+    },
+    "PALETTE_VALUE": {
+      "accepted": [
+        "a list of one to eight #RRGGBB colors"
+      ],
+      "alternative": "Use ChromeParams(palette=).",
+      "error_class": "wrong_type",
+      "example": "14_chrome",
+      "why": "palette must be one to eight hex colors."
+    },
+    "PATH_REFUSED": {
+      "accepted": [
+        "a file name ending in .html or .csv",
+        "an existing workspace directory"
+      ],
+      "alternative": "Set the workspace and a file name. The runner does not traverse directories.",
+      "error_class": "unauthorized",
+      "example": "18_save",
+      "why": "The output path is not a single file name inside the explicit workspace."
+    },
+    "POLARS_REQUIRED": {
+      "accepted": [
+        "a polars.DataFrame"
+      ],
+      "alternative": "Build the frame with Polars before dataset().",
+      "error_class": "wrong_type",
+      "example": "20_governed",
+      "why": "That governed source expects a Polars frame."
+    },
+    "SAVE_DIRECTORY": {
+      "accepted": [
+        "a file path in an existing directory"
+      ],
+      "alternative": "Create the directory first. The agent runner also refuses a path outside its workspace.",
+      "error_class": "invalid_target",
+      "example": "18_save",
+      "why": "The output directory must already exist and the path must not be a directory."
+    },
+    "SELECTION": {
+      "accepted": [
+        "single",
+        "multiple",
+        "none",
+        "True",
+        "False"
+      ],
+      "alternative": "True means single. False means none.",
+      "error_class": "invalid_target",
+      "example": "03_search",
+      "why": "selection must be single, multiple, none, True, or False."
+    },
+    "SPEC_BOUND": {
+      "accepted": [
+        "32 columns",
+        "200 rows",
+        "500 characters in one cell"
+      ],
+      "alternative": "Call Table() directly for a larger frame. The package itself is not limited to this agent bound.",
+      "error_class": "unsupported_capability",
+      "example": "06_columns",
+      "why": "The agent runner accepts at most 32 columns and 200 rows."
+    },
+    "SPEC_FIELD": {
+      "accepted": [
+        "columns",
+        "column_kinds",
+        "theme",
+        "title",
+        "subtitle",
+        "caption",
+        "density",
+        "column_style",
+        "interaction",
+        "hierarchy",
+        "uncertainty",
+        "header_path",
+        "footnotes",
+        "chrome"
+      ],
+      "alternative": "Remove the unknown field. The runner does not evaluate code.",
+      "error_class": "unknown_field",
+      "example": "01_first_table",
+      "why": "The agent specification contains a field the runner does not accept."
+    },
+    "STALE_REVISION": {
+      "accepted": [
+        "the current document revision"
+      ],
+      "alternative": "Read the document revision and propose again. Do not reuse a stale proposal.",
+      "error_class": "unauthorized",
+      "example": "20_governed",
+      "why": "expected_revision does not match the document revision."
+    },
+    "STYLE_OBJECT": {
+      "accepted": [
+        "ColumnStyleParams()",
+        "one constructor object"
+      ],
+      "alternative": "A list of ColumnStyleParams objects is refused. One call can name every column.",
+      "error_class": "wrong_type",
+      "example": "15_formats",
+      "why": "The style argument is not an object from the matching constructor."
+    },
+    "TABLE_COLUMNS": {
+      "accepted": [
+        "unique column names"
+      ],
+      "alternative": "Rename the frame before admission.",
+      "error_class": "invalid_target",
+      "example": "01_first_table",
+      "why": "Column names must be unique."
+    },
+    "TABLE_DATA": {
+      "accepted": [
+        "a non-empty frame",
+        "a column dictionary"
+      ],
+      "alternative": "Prepare the frame before calling Table().",
+      "error_class": "wrong_type",
+      "example": "01_first_table",
+      "why": "Table expects a Polars frame in Python or a data.table in R, or a column dictionary."
+    },
+    "TARGET_DUPLICATE": {
+      "accepted": [
+        "unique targets"
+      ],
+      "alternative": "Name each target once.",
+      "error_class": "invalid_target",
+      "example": "16_cells",
+      "why": "The same column or cell was named twice."
+    },
+    "TARGET_LENGTH": {
+      "accepted": [
+        "one scalar",
+        "one value per target"
+      ],
+      "alternative": "Use a named list or dictionary to set only some columns.",
+      "error_class": "wrong_type",
+      "example": "15_formats",
+      "why": "A list of values must have one entry per targeted column or note."
+    },
+    "TARGET_NAMES": {
+      "accepted": [
+        "the shape documented on the constructor"
+      ],
+      "alternative": "Use a scalar or a positional list.",
+      "error_class": "wrong_type",
+      "example": "05_groups",
+      "why": "That argument does not accept a named mapping."
+    },
+    "TARGET_UNKNOWN": {
+      "accepted": [
+        "names included in column="
+      ],
+      "alternative": "Name only columns the call targets.",
+      "error_class": "unknown_field",
+      "example": "15_formats",
+      "why": "A named style target is not in the column list for that call."
+    },
+    "TARGET_VALUE": {
+      "accepted": [
+        "the constructor's documented type"
+      ],
+      "alternative": "Inspect the constructor parameters.",
+      "error_class": "wrong_type",
+      "example": "13_digits",
+      "why": "The value is not a legal scalar for that property."
+    },
+    "THEME_UNKNOWN": {
+      "accepted": [
+        "a name from theme_names()",
+        "nocturne is the default"
+      ],
+      "alternative": "Use theme_names() or ThemeParams(extends=a catalog name).",
+      "error_class": "invalid_target",
+      "example": "12_theme",
+      "why": "The theme name is not one of the 32 catalog names from theme_names()."
+    },
+    "TITLE_CONFLICT": {
+      "accepted": [
+        "the same title text when both are set"
+      ],
+      "alternative": "Set the title in one place.",
+      "error_class": "invalid_target",
+      "example": "02_titled",
+      "why": "title= and TitleStyleParams(text=) disagree."
+    },
+    "UNCERTAINTY_COLUMN": {
+      "accepted": [
+        "three existing column names"
+      ],
+      "alternative": "Supply the interval. TableEngine does not estimate it.",
+      "error_class": "invalid_target",
+      "example": "09_scientific",
+      "why": "An interval needs the estimate, lower, and upper column names."
+    },
+    "UNSUPPORTED_TYPE": {
+      "accepted": [
+        "logical",
+        "integer",
+        "number",
+        "character",
+        "date",
+        "datetime"
+      ],
+      "alternative": "Convert the column to a supported type in the caller.",
+      "error_class": "unsupported_capability",
+      "example": "10_exact",
+      "why": "Decimal, Duration, List, Array, Struct, Object, Binary, and Time columns are refused before conversion."
+    },
+    "UPDATE_OBJECT": {
+      "accepted": [
+        "the object returned by Table() or Open()"
+      ],
+      "alternative": "Call Table() first.",
+      "error_class": "wrong_type",
+      "example": "18_save",
+      "why": "Update, Inspect, Save, and Render expect a Table object."
+    },
+    "VISIBLE_ROWS": {
+      "accepted": [
+        "auto",
+        "10",
+        "25",
+        "50",
+        "100"
+      ],
+      "alternative": "Use pagination and pageSize to page through rows.",
+      "error_class": "invalid_target",
+      "example": "07_visible_rows",
+      "why": "visibleRows sizes the scrolling window. It does not drop rows."
+    },
+    "WIDTH": {
+      "accepted": [
+        "48",
+        "160",
+        "1200"
+      ],
+      "alternative": "Set ColumnStyleParams(width=) in that range.",
+      "error_class": "wrong_type",
+      "example": "06_columns",
+      "why": "width must be an integer from 48 to 1200."
+    }
+  },
+  "generated_from": "python/tableengine/agent/catalog.py",
+  "id_prefixes": [
+    "table",
+    "governed",
+    "host",
+    "upstream",
+    "unsupported"
+  ],
+  "interaction_defaults": {
+    "columnVisibility": true,
+    "copy": true,
+    "editable": false,
+    "export": true,
+    "filtering": true,
+    "keyboard": true,
+    "pageSize": 50,
+    "pagination": false,
+    "pinning": true,
+    "reordering": true,
+    "resizing": true,
+    "search": true,
+    "selection": "single",
+    "sorting": true,
+    "visibleRows": "auto",
+    "wrapping": true
+  },
+  "limitations": [
+    "The first column is pinned only when the table has at least 8 columns and pinning is on.",
+    "File Export writes admitted values. It does not write display currency, and it does not receive the browser selection.",
+    "Save stores the table and its presentation. It does not store browser sort, filter, scroll, or a pin made only in the browser.",
+    "AG Grid Community 36.3.0 is vendored. Enterprise row grouping, pivoting, and Excel export are not included.",
+    "R integers wider than 32 bits need the bit64 package.",
+    "JSON numbers above 2^53 must be sent to the agent runner as digit strings with column_kinds integer."
+  ],
+  "package_version": "2.0.0",
+  "scientific": [
+    "Missing is not zero.",
+    "Suppressed is not an ordinary empty value. The owner supplies the reason.",
+    "Wide integers keep their exact decimal representation.",
+    "Numeric precision is the caller's digits, not a guessed rounding.",
+    "Units are not invented.",
+    "Currency is not inferred from a field name.",
+    "Uncertainty is not estimated. Display only a supplied interval.",
+    "Hierarchy does not aggregate children.",
+    "A visualized summary must be supplied or explicitly authorized.",
+    "A remote page is not the whole dataset.",
+    "Browser editing does not write admitted values back."
+  ],
+  "stopwords": [
+    "how",
+    "do",
+    "the",
+    "to",
+    "of",
+    "and",
+    "or",
+    "for",
+    "with",
+    "from",
+    "on",
+    "in",
+    "it",
+    "is",
+    "are",
+    "can",
+    "what",
+    "when",
+    "where",
+    "who",
+    "which",
+    "this",
+    "that",
+    "my",
+    "me",
+    "an",
+    "be",
+    "by",
+    "if",
+    "at",
+    "as",
+    "will"
+  ],
+  "synonyms": {
+    "collapse": [
+      "groupshow",
+      "closed"
+    ],
+    "collapsed": [
+      "groupshow",
+      "closed"
+    ],
+    "collapsible": [
+      "groupshow",
+      "closed"
+    ],
+    "csv": [
+      "export"
+    ],
+    "currency": [
+      "currency"
+    ],
+    "editable": [
+      "editable"
+    ],
+    "editing": [
+      "editable"
+    ],
+    "embed": [
+      "embed"
+    ],
+    "fragment": [
+      "embed"
+    ],
+    "freeze": [
+      "pin",
+      "pinning"
+    ],
+    "frozen": [
+      "pin",
+      "pinning"
+    ],
+    "hierarchy": [
+      "hierarchy"
+    ],
+    "indent": [
+      "hierarchy"
+    ],
+    "interval": [
+      "uncertainty"
+    ],
+    "intervals": [
+      "uncertainty"
+    ],
+    "pagination": [
+      "pagination"
+    ],
+    "paging": [
+      "pagination"
+    ],
+    "palette": [
+      "theme"
+    ],
+    "percent": [
+      "percent"
+    ],
+    "percentage": [
+      "percent"
+    ],
+    "persist": [
+      "save"
+    ],
+    "pinned": [
+      "pin",
+      "pinning"
+    ],
+    "preserve": [
+      "save"
+    ],
+    "quarter": [
+      "group",
+      "header"
+    ],
+    "quarterly": [
+      "group",
+      "header"
+    ],
+    "quarters": [
+      "group",
+      "header"
+    ],
+    "stick": [
+      "pin",
+      "pinning"
+    ],
+    "stuck": [
+      "pin",
+      "pinning"
+    ],
+    "suppressed": [
+      "suppressed"
+    ],
+    "withheld": [
+      "suppressed"
+    ]
+  },
+  "themes": [
+    "studio",
+    "nocturne",
+    "editorial",
+    "aurora",
+    "copper",
+    "ink",
+    "laboratory",
+    "fieldnotes",
+    "blueprint",
+    "observatory",
+    "clinical",
+    "journal",
+    "gazette",
+    "folio",
+    "atlas",
+    "letterpress",
+    "contrast-light",
+    "contrast-dark",
+    "signal",
+    "vellum",
+    "swiss",
+    "graphite",
+    "silence",
+    "porcelain",
+    "linen",
+    "arctic",
+    "slate",
+    "velvet",
+    "ember",
+    "circuit",
+    "bauhaus",
+    "orchid"
+  ]
+}

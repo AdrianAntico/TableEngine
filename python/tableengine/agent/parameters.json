@@ -1,0 +1,1065 @@
+{
+  "constructors": {
+    "AnnotationStyleParams": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "text",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "column",
+          "omitted": true,
+          "required": false
+        }
+      ],
+      "summary": "One or more annotations. ``text`` is one string or one string per note."
+    },
+    "Authoring": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "id",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "key",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "grain",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "lineage",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "qualifications",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": "complete",
+          "name": "coverage",
+          "omitted": false,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "field",
+          "omitted": false,
+          "required": false
+        },
+        {
+          "default": "table",
+          "name": "document_id",
+          "omitted": false,
+          "required": false
+        }
+      ],
+      "summary": "Governed document stored beside the table. It does not choose aggregates."
+    },
+    "CellStyleParams": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "row",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "column",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "fill",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "color",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "note",
+          "omitted": true,
+          "required": false
+        }
+      ],
+      "summary": "Cell fill, color, or note. ``row`` is 1-based."
+    },
+    "ChromeParams": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "background",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "surface",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "foreground",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "muted",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "label",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "border",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "grid",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "gridStyle",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "radius",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "padding",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "paddingX",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "paddingY",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "emphasis",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "focus",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "palette",
+          "omitted": true,
+          "required": false
+        }
+      ],
+      "summary": "Table chrome. Every argument is painted by ``Render``."
+    },
+    "ColumnStyleParams": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "column",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "digits",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "percent",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "scientific",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "date",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "grouping",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "width",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "align",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "header",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "fontFamily",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "fontSize",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "color",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "currency",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "group",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "groupShow",
+          "omitted": true,
+          "required": false
+        }
+      ],
+      "summary": "Column header, alignment, width, and explicit numeric format."
+    },
+    "ConditionalStyleParams": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "column",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "comparison",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "value",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "fill",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "color",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": false,
+          "name": "clear",
+          "omitted": false,
+          "required": false
+        }
+      ],
+      "summary": "Mark cells by an explicit comparison. The comparison does not infer a threshold."
+    },
+    "Export": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "table",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "path",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": "html",
+          "name": "format",
+          "omitted": false,
+          "required": false
+        }
+      ],
+      "summary": "Write the rendered HTML or a CSV of the admitted cells."
+    },
+    "FootnoteStyleParams": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "text",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "marker",
+          "omitted": true,
+          "required": false
+        }
+      ],
+      "summary": "One or more footnotes. ``text`` is one string or one string per note."
+    },
+    "HeaderPathParams": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "column",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "level",
+          "omitted": false,
+          "required": true
+        }
+      ],
+      "summary": "`level` as a string or list of strings is one path for every targeted column."
+    },
+    "HeaderStyleParams": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "column",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "fill",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "color",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "fontSize",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "fontWeight",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "align",
+          "omitted": true,
+          "required": false
+        }
+      ],
+      "summary": "Header fill, type, and alignment. An omitted column styles every header."
+    },
+    "HierarchyStyleParams": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "column",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "parent",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "id",
+          "omitted": true,
+          "required": false
+        }
+      ],
+      "summary": "Indent supplied hierarchy. ``column`` is a depth column unless ``parent`` and ``id`` are both set."
+    },
+    "Inspect": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "table",
+          "omitted": false,
+          "required": true
+        }
+      ],
+      "summary": "Row count, column names, theme, and whether a title and footnotes are present."
+    },
+    "InteractionParams": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "sorting",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "filtering",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "search",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "selection",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "resizing",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "reordering",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "pinning",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "columnVisibility",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "pagination",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "pageSize",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "keyboard",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "wrapping",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "copy",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "editable",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "export",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "visibleRows",
+          "omitted": true,
+          "required": false
+        }
+      ],
+      "summary": "Override one interaction default. Omitted arguments keep the default."
+    },
+    "Open": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "path",
+          "omitted": false,
+          "required": true
+        }
+      ],
+      "summary": "Read a table or theme written by Save. Binary64 values and exact integers are restored."
+    },
+    "Render": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "table",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": false,
+          "name": "embed",
+          "omitted": false,
+          "required": false
+        },
+        {
+          "default": "te-grid",
+          "name": "id",
+          "omitted": false,
+          "required": false
+        }
+      ],
+      "summary": "Standalone HTML, or an embeddable fragment when ``embed`` is true."
+    },
+    "Save": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "table",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "path",
+          "omitted": false,
+          "required": true
+        }
+      ],
+      "summary": "Write canonical JSON for a table or a theme. Finite numbers and large integers stay exact."
+    },
+    "Table": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "data",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "theme",
+          "omitted": false,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "ThemeParams",
+          "omitted": false,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "title",
+          "omitted": false,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "subtitle",
+          "omitted": false,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "caption",
+          "omitted": false,
+          "required": false
+        },
+        {
+          "default": "comfortable",
+          "name": "density",
+          "omitted": false,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "footnotes",
+          "omitted": false,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "ChromeParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "TitleStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "TextStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "ColumnStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "HeaderPathParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "HeaderStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "CellStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "ConditionalStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "FootnoteStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "AnnotationStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "UncertaintyStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "HierarchyStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "InteractionParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "Authoring",
+          "omitted": false,
+          "required": false
+        }
+      ],
+      "summary": "Admit a Polars frame or column dict."
+    },
+    "TextStyleParams": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "fontFamily",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "fontSize",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "color",
+          "omitted": true,
+          "required": false
+        }
+      ],
+      "summary": "Body text family, size, and color."
+    },
+    "ThemeParams": {
+      "parameters": [
+        {
+          "default": "nocturne",
+          "name": "name",
+          "omitted": false,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "extends",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "ChromeParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "TitleStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "TextStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "ColumnStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "HeaderStyleParams",
+          "omitted": true,
+          "required": false
+        }
+      ],
+      "summary": "A reusable theme. ``name`` is the theme's own name."
+    },
+    "TitleStyleParams": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "text",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "subtext",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "fontSize",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "fontFamily",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "fontWeight",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "color",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "backgroundColor",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "show",
+          "omitted": true,
+          "required": false
+        }
+      ],
+      "summary": "Title and subtitle text, type, and color."
+    },
+    "UncertaintyStyleParams": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "estimate",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "lower",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "upper",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "digits",
+          "omitted": true,
+          "required": false
+        }
+      ],
+      "summary": "Show one supplied interval beside its estimate. Bounds are not inferred."
+    },
+    "Update": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "table",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "data",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "theme",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "ThemeParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "title",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "subtitle",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "caption",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "density",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "ChromeParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "TitleStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "TextStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "ColumnStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "HeaderPathParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "HeaderStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "CellStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "ConditionalStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "FootnoteStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "AnnotationStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "UncertaintyStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "HierarchyStyleParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "InteractionParams",
+          "omitted": true,
+          "required": false
+        }
+      ],
+      "summary": "Change presentation or replace the admitted frame."
+    },
+    "table_defaults": {
+      "parameters": [],
+      "summary": "Administrative defaults. Scientific decisions are listed and never inferred."
+    },
+    "theme_names": {
+      "parameters": [],
+      "summary": "The 32 maintained PlotEngine theme names, in catalog order."
+    },
+    "theme_tokens": {
+      "parameters": [
+        {
+          "default": "nocturne",
+          "name": "name",
+          "omitted": false,
+          "required": false
+        }
+      ],
+      "summary": "Table translation of one pinned PlotEngine theme. Colors are copied, not invented."
+    }
+  },
+  "contract": "tableengine.agent.parameters",
+  "package_version": "2.0.0"
+}

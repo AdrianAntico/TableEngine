@@ -15,6 +15,9 @@ ti_validate_pivot_view <- function(view,l) {
 propose_pivot_view <- function(document,expected_revision,operation_id,collapsed=NULL,row_order=NULL,columns=NULL){view=document$layout$pivot_view;if(is.null(view))view=list();for(k in c('collapsed','row_order','columns'))if(!is.null(get(k)))view[k]=list(get(k));propose(document,expected_revision,operation_id,changes=list(pivot_view=view))}
 pivot_measure <- function(field,method,authority,missing,numerator=NULL,denominator=NULL,weight=NULL) {
   if (!(is.character(field) && length(field) > 1L)) {
+    if (!is.character(authority) || length(authority) != 1L || is.na(authority) || !nzchar(trimws(authority))) stop("PIVOT_AUTHORITY_REQUIRED", call.=FALSE)
+    if (!is.character(missing) || length(missing) != 1L || is.na(missing) || !missing %in% c("propagate", "exclude")) stop("PIVOT_MISSING_POLICY", call.=FALSE)
+    if (!is.character(method) || length(method) != 1L || is.na(method)) stop("PIVOT_MEASURE_CONTRACT", call.=FALSE)
     m=list(field=field,method=method,authority=authority,missing=missing)
     for(k in c('numerator','denominator','weight'))if(!is.null(get(k)))m[[k]]=get(k)
     return(m)

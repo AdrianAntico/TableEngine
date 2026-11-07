@@ -32,5 +32,7 @@ __all__ += ["exploration_views", "propose_view", "view_plan", "exploration_disco
 
 from .table import Table, Update, Inspect, Render, ThemeParams, ChromeParams, Save, Open, Export, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams, Authoring, theme_names, theme_tokens, table_defaults, authoring_document, replace_authoring, project_authoring, values_digest, presentation_gallery
 from .grid import grid_assets
+from .agent import table_discover, agent_manifest, explain_agent_error
 __all__ += ["Table", "Update", "Inspect", "Render", "ThemeParams", "ChromeParams", "Save", "Open", "Export", "TitleStyleParams", "TextStyleParams", "ColumnStyleParams", "HeaderPathParams", "HeaderStyleParams", "CellStyleParams", "ConditionalStyleParams", "FootnoteStyleParams", "AnnotationStyleParams", "UncertaintyStyleParams", "HierarchyStyleParams", "InteractionParams", "Authoring", "theme_names", "theme_tokens", "table_defaults", "authoring_document", "replace_authoring", "project_authoring", "values_digest", "presentation_gallery", "grid_assets"]
+__all__ += ["table_discover", "agent_manifest", "explain_agent_error"]
 __all__ += ["window_document", "window_fetch", "window_studio", "annotate_source", "suppressed", "pivot_measure", "pivot_contract", "pivot_discover", "propose_pivot", "propose_pivot_view", "construction_defaults", "layout_default_status", "portable_digest"]

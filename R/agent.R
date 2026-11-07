@@ -1,0 +1,311 @@
+.te_agent_cache <- new.env(parent = emptyenv())
+
+.te_agent_json <- function(name) {
+  path <- system.file("agent", name, package = "TableEngine")
+  if (!nzchar(path)) stop("LANGUAGE_UNAVAILABLE: agent metadata", call. = FALSE)
+  jsonlite::fromJSON(path, simplifyVector = FALSE)
+}
+
+#' Machine-readable TableEngine capabilities.
+#'
+#' The manifest is generated from the maintained catalog and the installed
+#' constructors. `discover()` is unchanged and still advises a governed
+#' representation. `table_discover()` searches this manifest.
+#'
+#' @return The capability manifest.
+#' @seealso [table_discover()], [explain_agent_error()]
+agent_manifest <- function() {
+  if (is.null(.te_agent_cache$manifest)) .te_agent_cache$manifest <- .te_agent_json("capabilities.json")
+  .te_agent_cache$manifest
+}
+
+.te_agent_tokens <- function(text) {
+  if (is.null(text) || !length(text)) return(character())
+  parts <- unlist(strsplit(tolower(paste(text, collapse = " ")), "[^a-z0-9]+", perl = TRUE), use.names = FALSE)
+  parts[nchar(parts) > 1L]
+}
+
+.te_agent_query_tokens <- function(query, synonyms, stopwords) {
+  seen <- character()
+  for (token in .te_agent_tokens(query)) {
+    if (token %in% stopwords) next
+    if (!token %in% seen) seen <- c(seen, token)
+    extra <- synonyms[[token]]
+    if (!is.null(extra)) for (item in extra) if (!item %in% stopwords && !item %in% seen) seen <- c(seen, item)
+  }
+  seen
+}
+
+.te_agent_phrase <- function(text) paste(.te_agent_tokens(text), collapse = " ")
+
+.te_agent_score <- function(capability, query, generic) {
+  blob <- .te_agent_tokens(c(
+    gsub(".", " ", capability$id, fixed = TRUE),
+    capability$name,
+    capability$description,
+    unlist(capability$questions, use.names = FALSE),
+    capability$keywords
+  ))
+  identity <- setdiff(.te_agent_tokens(gsub(".", " ", capability$id, fixed = TRUE)), generic)
+  score <- 0L
+  for (token in query) if (token %in% blob) score <- score + if (token %in% identity) 2L else 1L
+  score
+}
+
+.te_agent_match <- function(capability, score) {
+  list(
+    id = capability$id,
+    name = capability$name,
+    status = capability$status,
+    score = score,
+    description = capability$description,
+    r_entry = unlist(capability$r_entry, use.names = FALSE),
+    python_entry = unlist(capability$python_entry, use.names = FALSE),
+    constructors = unlist(capability$constructors, use.names = FALSE),
+    required = unlist(capability$required, use.names = FALSE),
+    unsupported = unlist(capability$unsupported, use.names = FALSE),
+    limitations = unlist(capability$limitations, use.names = FALSE),
+    scientific_ownership = capability$scientific_ownership,
+    examples = unlist(capability$examples, use.names = FALSE),
+    documentation = capability$documentation
+  )
+}
+
+#' Search the interactive table API.
+#'
+#' Token overlap against the generated manifest. There is no model call.
+#' `discover()` remains the governed-representation function.
+#'
+#' @param query A task sentence, such as `"freeze the identifier column"`.
+#' @param limit Maximum matches, from 1 to 20.
+#' @return Matches and the top example.
+#' @seealso [agent_manifest()], [discover()]
+table_discover <- function(query, limit = 5L) {
+  if (!is.character(query) || length(query) != 1L || !nzchar(trimws(query))) stop("SPEC_FIELD: query", call. = FALSE)
+  if (!is.numeric(limit) || length(limit) != 1L || is.na(limit) || limit < 1L || limit > 20L) stop("SPEC_BOUND: limit", call. = FALSE)
+  manifest <- agent_manifest()
+  generic <- unlist(manifest$id_prefixes, use.names = FALSE)
+  qtokens <- .te_agent_query_tokens(query, manifest$synonyms, unlist(manifest$stopwords, use.names = FALSE))
+  scored <- list()
+  phrase <- .te_agent_phrase(query)
+  for (capability in manifest$capabilities) {
+    score <- .te_agent_score(capability, qtokens, generic)
+    questions <- unlist(capability$questions, use.names = FALSE)
+    if (nzchar(phrase) && length(questions) && any(vapply(questions, function(item) identical(.te_agent_phrase(item), phrase), logical(1)))) score <- score + 100L
+    if (score > 0L) scored[[length(scored) + 1L]] <- list(score = score, id = capability$id, capability = capability)
+  }
+  if (!length(scored)) return(list(query = query, matches = list(), example = NULL))
+  scores <- vapply(scored, function(item) item$score, 0)
+  ids <- vapply(scored, function(item) item$id, "")
+  scored <- scored[order(-scores, ids)]
+  chosen <- scored[seq_len(min(as.integer(limit), length(scored)))]
+  top <- chosen[[1]]$capability
+  list(
+    query = query,
+    matches = lapply(chosen, function(item) .te_agent_match(item$capability, item$score)),
+    example = list(id = top$id, python = top$python, r = top$r)
+  )
+}
+
+.te_agent_code <- function(message) {
+  text <- trimws(if (is.null(message)) "" else as.character(message))
+  if (grepl(":", text, fixed = TRUE)) {
+    head <- trimws(sub(":.*", "", text))
+    if (grepl("^[A-Z][A-Z0-9_]*$", head)) return(head)
+  }
+  if (grepl("^[A-Z][A-Z0-9_]*$", text)) return(text)
+  text
+}
+
+#' Explain a TableEngine error code.
+#'
+#' Known codes return the maintained guidance. An unknown code is reported as
+#' unknown. The package message stays authoritative.
+#'
+#' @param message A `TableError` message or a bare code.
+#' @return Guidance for an agent.
+#' @seealso [table_discover()]
+explain_agent_error <- function(message) {
+  text <- trimws(if (is.null(message)) "" else as.character(message))
+  code <- .te_agent_code(text)
+  entry <- agent_manifest()$errors[[code]]
+  if (is.null(entry)) {
+    return(list(
+      known = FALSE,
+      code = if (nzchar(code)) code else NULL,
+      error_class = "unknown",
+      package_message = text,
+      why = "This code is not in the agent error index. The package message is authoritative.",
+      accepted = list(),
+      alternative = NULL,
+      example = NULL
+    ))
+  }
+  list(
+    known = TRUE,
+    code = code,
+    package_message = text,
+    error_class = entry$error_class,
+    why = entry$why,
+    accepted = unlist(entry$accepted, use.names = FALSE),
+    alternative = entry$alternative,
+    example = entry$example
+  )
+}
+
+.te_agent_integer <- function(values) {
+  text <- vapply(values, function(value) {
+    if (is.null(value)) return(NA_character_)
+    if (is.character(value)) {
+      if (!grepl("^-?(?:0|[1-9][0-9]*)$", value, perl = TRUE)) stop("INTEGER_RANGE", call. = FALSE)
+      return(value)
+    }
+    if (is.logical(value) || !is.numeric(value) || length(value) != 1L || is.na(value) || value != trunc(value)) stop("INTEGER_RANGE", call. = FALSE)
+    format(value, scientific = FALSE, trim = TRUE)
+  }, "")
+  plain <- text[!is.na(text)]
+  digits <- nchar(sub("^-", "", plain))
+  wide <- length(plain) && (any(digits > 10L) || any(digits == 10L & abs(as.numeric(plain[digits == 10L])) > .Machine$integer.max))
+  if (isTRUE(wide)) {
+    if (!requireNamespace("bit64", quietly = TRUE)) stop("LANGUAGE_UNAVAILABLE: bit64", call. = FALSE)
+    return(bit64::as.integer64(text))
+  }
+  as.integer(text)
+}
+
+.te_agent_column <- function(values, kind) {
+  if (identical(kind, "integer")) return(.te_agent_integer(values))
+  if (identical(kind, "number")) {
+    return(vapply(values, function(value) {
+      if (is.null(value)) return(NA_real_)
+      if (is.logical(value) || !(is.numeric(value) || is.character(value))) stop("NONFINITE", call. = FALSE)
+      as.numeric(value)
+    }, 0))
+  }
+  if (identical(kind, "logical")) {
+    return(vapply(values, function(value) {
+      if (is.null(value)) return(NA)
+      if (!is.logical(value) || length(value) != 1L) stop("FORMAT_FLAG", call. = FALSE)
+      value
+    }, TRUE))
+  }
+  if (identical(kind, "character")) {
+    return(vapply(values, function(value) {
+      if (is.null(value)) return(NA_character_)
+      if (!is.character(value)) stop("TARGET_VALUE", call. = FALSE)
+      value
+    }, ""))
+  }
+  stop("UNSUPPORTED_TYPE", call. = FALSE)
+}
+
+.te_agent_frame <- function(spec) {
+  kinds <- spec$column_kinds
+  if (is.null(kinds)) kinds <- list()
+  built <- list()
+  for (name in names(spec$columns)) {
+    kind <- kinds[[name]]
+    if (is.null(kind)) kind <- "number"
+    built[[name]] <- .te_agent_column(spec$columns[[name]], kind)
+  }
+  data.table::as.data.table(built)
+}
+
+.te_agent_column_style <- function(items) {
+  columns <- vapply(items, function(item) item$column, "")
+  args <- list(column = unname(columns))
+  fields <- c("digits", "percent", "scientific", "date", "grouping", "width", "align", "header", "fontFamily", "fontSize", "color", "currency", "group", "groupShow")
+  for (field in fields) {
+    present <- list()
+    for (item in items) if (field %in% names(item)) present[[item$column]] <- item[[field]]
+    if (length(present)) args[[field]] <- present
+  }
+  do.call(ColumnStyleParams, args)
+}
+
+.te_agent_inspect <- function(table) {
+  info <- Inspect(table)
+  list(
+    nrow = info$nrow,
+    ncol = info$ncol,
+    columns = I(as.character(info$columns)),
+    theme = info$theme,
+    extends = info$extends,
+    density = info$density,
+    authoring = isTRUE(info$authoring),
+    values_digest = info$values_digest,
+    conditional_rules = info$conditional_rules,
+    types = table$types
+  )
+}
+
+.te_agent_preview <- function(table, limit = 5L) {
+  order <- as.character(table$order)
+  nrow <- length(table$columns[[order[[1]]]])
+  take <- min(as.integer(limit), nrow)
+  rows <- list()
+  if (take > 0L) {
+    for (index in seq_len(take)) {
+      row <- list()
+      for (column in order) {
+        value <- table$columns[[column]][[index]]
+        if (is.null(value) || (length(value) == 1L && is.na(value))) {
+          row[[column]] <- NA
+        } else if (inherits(value, "integer64")) {
+          row[[column]] <- format(value, scientific = FALSE, trim = TRUE)
+        } else {
+          row[[column]] <- value
+        }
+      }
+      rows[[index]] <- row
+    }
+  }
+  list(
+    admitted_preview = I(rows),
+    preview_note = "Admitted values, not formatted display text.",
+    preview_rows = take,
+    nrow = nrow,
+    truncated = nrow > take
+  )
+}
+
+agent_table_from_spec <- function(spec) {
+  if (!is.list(spec) || is.null(spec$columns)) stop("TABLE_DATA", call. = FALSE)
+  frame <- .te_agent_frame(spec)
+  args <- list(frame)
+  if (!is.null(spec$theme)) args$theme <- spec$theme
+  for (key in c("title", "subtitle", "caption", "density")) if (!is.null(spec[[key]])) args[[key]] <- spec[[key]]
+  if (!is.null(spec$column_style)) args$ColumnStyleParams <- .te_agent_column_style(spec$column_style)
+  if (!is.null(spec$interaction)) args$InteractionParams <- do.call(InteractionParams, spec$interaction)
+  if (!is.null(spec$hierarchy)) {
+    if (is.null(spec$hierarchy$parent)) args$HierarchyStyleParams <- HierarchyStyleParams(spec$hierarchy$column)
+    else args$HierarchyStyleParams <- HierarchyStyleParams(spec$hierarchy$column, parent = spec$hierarchy$parent, id = spec$hierarchy$id)
+  }
+  if (!is.null(spec$uncertainty)) {
+    if (is.null(spec$uncertainty$digits)) args$UncertaintyStyleParams <- UncertaintyStyleParams(spec$uncertainty$estimate, spec$uncertainty$lower, spec$uncertainty$upper)
+    else args$UncertaintyStyleParams <- UncertaintyStyleParams(spec$uncertainty$estimate, spec$uncertainty$lower, spec$uncertainty$upper, digits = spec$uncertainty$digits)
+  }
+  if (!is.null(spec$header_path)) {
+    columns <- vapply(spec$header_path, function(item) item$column, "")
+    levels <- lapply(spec$header_path, function(item) if (is.character(item$level)) item$level else unlist(item$level, use.names = FALSE))
+    args$HeaderPathParams <- HeaderPathParams(unname(columns), levels)
+  }
+  if (!is.null(spec$footnotes)) args$footnotes <- unlist(spec$footnotes, use.names = FALSE)
+  if (!is.null(spec$chrome)) {
+    chrome <- spec$chrome
+    if (!is.null(chrome$palette)) chrome$palette <- unlist(chrome$palette, use.names = FALSE)
+    args$ChromeParams <- do.call(ChromeParams, chrome)
+  }
+  do.call(Table, args)
+}
+
+agent_apply <- function(spec, mode = "validate", output = NULL, format = "html") {
+  if (!mode %in% c("validate", "inspect", "render")) stop("SPEC_FIELD: mode", call. = FALSE)
+  table <- agent_table_from_spec(spec)
+  info <- .te_agent_inspect(table)
+  if (identical(mode, "validate")) return(list(ok = TRUE, language = "r", inspect = info))
+  if (identical(mode, "inspect")) return(list(ok = TRUE, language = "r", inspect = info, preview = .te_agent_preview(table)))
+  if (is.null(output) || !nzchar(output)) stop("PATH_REFUSED", call. = FALSE)
+  Export(table, output, format = format)
+  list(ok = TRUE, language = "r", path = output, bytes = unname(file.info(output)$size), inspect = info, body_returned = FALSE)
+}

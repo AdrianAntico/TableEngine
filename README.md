@@ -1455,6 +1455,8 @@ Independent Product-Ready 10 qualification of this renderer is still pending. Ea
 
 Ordinary parameters use simple names: `theme = "nocturne"`. Structured configuration uses a PascalCase argument that matches its constructor: `ColumnStyleParams = ColumnStyleParams(...)`. In R, `?Table` opens the installed help. In Python, the same names have signatures and docstrings. The naming record is [API Design 2.0](docs/API-DESIGN-2.0.md) and [SIGNATURES.md](SIGNATURES.md).
 
+Agents changing this repository read `AGENTS.md`. Agents using the package read `skills/tableengine/SKILL.md`. `table_discover()` searches the interactive table. `discover()` still chooses a governed representation. The optional local MCP server is not required to install or call `Table()`.
+
 | You want | Call |
 | --- | --- |
 | A page, a fragment, or the vendored files | `Table`, `Render`, `Export`, `grid_assets` |
@@ -1531,6 +1533,7 @@ Both refuse an existing output directory. Optional Studio capture is [docs/REPRO
 
 | Question | Start |
 | --- | --- |
+| How an agent finds a table call | [Agent interface](docs/AGENT-INTERFACE-CONTRACT.md) |
 | Which picture uses which call | [Coverage matrix](docs/COVERAGE.md) |
 | Why the constructors are named Params | [API Design 2.0](docs/API-DESIGN-2.0.md) |
 | What the grid host must call | [Grid contract](docs/GRID-CONTRACT.md) |

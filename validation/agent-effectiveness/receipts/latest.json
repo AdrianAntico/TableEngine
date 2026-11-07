@@ -1,0 +1,655 @@
+{
+  "independent_agent_trials": "NOT_EXECUTED",
+  "agent_first_attempt": "NOT_EXECUTED",
+  "tokens": "NOT_OBSERVED",
+  "retries": "NOT_OBSERVED",
+  "python_file": "C:\\Users\\Bizon\\AppData\\Local\\Temp\\te-py-agent-1107\\tableengine\\__init__.py",
+  "r_library": "C:\\Users\\Bizon\\AppData\\Local\\Temp\\te-rlib-agent-1107",
+  "head": "71a4ba39e0dbac497dd47e8121a0e759b53e580b",
+  "import_without_mcp": true,
+  "document_bytes": {
+    "README.md": 52535,
+    "SKILL.md": 2527,
+    "skill references": 12149,
+    "capabilities.json": 79813,
+    "one table_discover response": 1289,
+    "one MCP discover response": 812
+  },
+  "retrieval": {
+    "python_hits": 33,
+    "python_total": 33,
+    "r_hits": 33,
+    "r_total": 33,
+    "holdout_python_hits": 4,
+    "holdout_r_hits": 4,
+    "holdout_total": 10
+  },
+  "holdout": [
+    {
+      "id": "H01",
+      "intended": "table.pin",
+      "python": "table.groups",
+      "r": "table.groups",
+      "hit": "no",
+      "languages_agree": true
+    },
+    {
+      "id": "H02",
+      "intended": "table.uncertainty",
+      "python": "table.construct",
+      "r": "table.construct",
+      "hit": "no",
+      "languages_agree": true
+    },
+    {
+      "id": "H03",
+      "intended": "table.refusal",
+      "python": "table.financial",
+      "r": "table.financial",
+      "hit": "no",
+      "languages_agree": true
+    },
+    {
+      "id": "H04",
+      "intended": "table.embed",
+      "python": "table.embed",
+      "r": "table.embed",
+      "hit": "yes",
+      "languages_agree": true
+    },
+    {
+      "id": "H05",
+      "intended": "table.pagination",
+      "python": "table.visible_rows",
+      "r": "table.visible_rows",
+      "hit": "no",
+      "languages_agree": true
+    },
+    {
+      "id": "H06",
+      "intended": "table.save",
+      "python": "table.embed",
+      "r": "table.embed",
+      "hit": "no",
+      "languages_agree": true
+    },
+    {
+      "id": "H07",
+      "intended": "table.theme",
+      "python": "table.theme",
+      "r": "table.theme",
+      "hit": "yes",
+      "languages_agree": true
+    },
+    {
+      "id": "H08",
+      "intended": "table.hierarchy",
+      "python": "table.hierarchy",
+      "r": "table.hierarchy",
+      "hit": "yes",
+      "languages_agree": true
+    },
+    {
+      "id": "H09",
+      "intended": "table.suppressed",
+      "python": "table.suppressed",
+      "r": "table.suppressed",
+      "hit": "yes",
+      "languages_agree": true
+    },
+    {
+      "id": "H10",
+      "intended": "table.selection",
+      "python": "table.exact",
+      "r": "table.exact",
+      "hit": "no",
+      "languages_agree": true
+    }
+  ],
+  "execution": [
+    {
+      "id": "T01",
+      "title": "Default table",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": null,
+      "r_error": null,
+      "retrieval": true,
+      "seconds": {
+        "python": 0.138,
+        "r": 0.395
+      }
+    },
+    {
+      "id": "T02",
+      "title": "Named theme",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": null,
+      "r_error": null,
+      "retrieval": true,
+      "seconds": {
+        "python": 0.001,
+        "r": 0.39
+      }
+    },
+    {
+      "id": "T03",
+      "title": "Custom chrome",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": null,
+      "r_error": null,
+      "retrieval": true,
+      "seconds": {
+        "python": 0.302,
+        "r": 1.178
+      }
+    },
+    {
+      "id": "T04",
+      "title": "Currency and percent",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": null,
+      "r_error": null,
+      "retrieval": true,
+      "seconds": {
+        "python": 0.301,
+        "r": 1.572
+      }
+    },
+    {
+      "id": "T05",
+      "title": "Caller digits",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": null,
+      "r_error": null,
+      "retrieval": true,
+      "seconds": {
+        "python": 0.295,
+        "r": 1.192
+      }
+    },
+    {
+      "id": "T06",
+      "title": "Missing is not zero",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": null,
+      "r_error": null,
+      "retrieval": true,
+      "seconds": {
+        "python": 0.001,
+        "r": 0.392
+      }
+    },
+    {
+      "id": "T07",
+      "title": "Supplied interval",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": null,
+      "r_error": null,
+      "retrieval": true,
+      "seconds": {
+        "python": 0.296,
+        "r": 1.171
+      }
+    },
+    {
+      "id": "T08",
+      "title": "Exact wide integer",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": null,
+      "r_error": null,
+      "retrieval": true,
+      "seconds": {
+        "python": 0.295,
+        "r": 1.281
+      }
+    },
+    {
+      "id": "T09",
+      "title": "Hierarchy",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": null,
+      "r_error": null,
+      "retrieval": true,
+      "seconds": {
+        "python": 0.298,
+        "r": 1.171
+      }
+    },
+    {
+      "id": "T10",
+      "title": "Collapsible quarter group",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": null,
+      "r_error": null,
+      "retrieval": true,
+      "seconds": {
+        "python": 0.297,
+        "r": 1.176
+      }
+    },
+    {
+      "id": "T11",
+      "title": "Pin the first column at eight columns",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": null,
+      "r_error": null,
+      "retrieval": true,
+      "seconds": {
+        "python": 0.297,
+        "r": 1.178
+      }
+    },
+    {
+      "id": "T12",
+      "title": "Wide-table jump",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": null,
+      "r_error": null,
+      "retrieval": true,
+      "seconds": {
+        "python": 0.298,
+        "r": 1.223
+      }
+    },
+    {
+      "id": "T13",
+      "title": "Sorting on and filtering off",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": null,
+      "r_error": null,
+      "retrieval": true,
+      "seconds": {
+        "python": 0.304,
+        "r": 1.189
+      }
+    },
+    {
+      "id": "T14",
+      "title": "Disable editing",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": null,
+      "r_error": null,
+      "retrieval": true,
+      "seconds": {
+        "python": 0.296,
+        "r": 1.174
+      }
+    },
+    {
+      "id": "T15",
+      "title": "Select several rows",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": null,
+      "r_error": null,
+      "retrieval": true,
+      "seconds": {
+        "python": 0.295,
+        "r": 1.182
+      }
+    },
+    {
+      "id": "T16",
+      "title": "Visible row window",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": null,
+      "r_error": null,
+      "retrieval": true,
+      "seconds": {
+        "python": 0.297,
+        "r": 1.187
+      }
+    },
+    {
+      "id": "T17",
+      "title": "Optional pagination",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": null,
+      "r_error": null,
+      "retrieval": true,
+      "seconds": {
+        "python": 0.296,
+        "r": 1.212
+      }
+    },
+    {
+      "id": "T18",
+      "title": "CSV of admitted rows",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": null,
+      "r_error": null,
+      "retrieval": true,
+      "seconds": {
+        "python": 0.005,
+        "r": 0.812
+      }
+    },
+    {
+      "id": "T19",
+      "title": "Update keeps admitted values",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "retrieval": true
+    },
+    {
+      "id": "T20",
+      "title": "Save and open",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "retrieval": true
+    },
+    {
+      "id": "T21",
+      "title": "Embedded fragment",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "retrieval": true
+    },
+    {
+      "id": "T22",
+      "title": "Financial table",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": null,
+      "r_error": null,
+      "retrieval": true,
+      "seconds": {
+        "python": 0.301,
+        "r": 1.678
+      }
+    },
+    {
+      "id": "T23",
+      "title": "Refuse currency and percent on one column",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": "FORMAT_CONFLICT",
+      "r_error": "FORMAT_CONFLICT",
+      "retrieval": true,
+      "seconds": {
+        "python": 0.001,
+        "r": 0.406
+      }
+    },
+    {
+      "id": "T24",
+      "title": "Refuse an unknown theme",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": "THEME_UNKNOWN",
+      "r_error": "THEME_UNKNOWN",
+      "retrieval": true,
+      "seconds": {
+        "python": 0.0,
+        "r": 0.397
+      }
+    },
+    {
+      "id": "T25",
+      "title": "Refuse a currency inferred from a name",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": "CURRENCY_UNKNOWN",
+      "r_error": "CURRENCY_UNKNOWN",
+      "retrieval": true,
+      "seconds": {
+        "python": 0.0,
+        "r": 0.388
+      }
+    },
+    {
+      "id": "T26",
+      "title": "Refuse an unknown specification field",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": "SPEC_FIELD",
+      "r_error": "SPEC_FIELD",
+      "retrieval": true,
+      "seconds": {
+        "python": 0.0,
+        "r": 0.0
+      }
+    },
+    {
+      "id": "T27",
+      "title": "Refuse a path outside the workspace",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "python_error": "PATH_REFUSED",
+      "r_error": "PATH_REFUSED",
+      "retrieval": true,
+      "seconds": {
+        "python": 0.001,
+        "r": 0.0
+      }
+    },
+    {
+      "id": "T28",
+      "title": "Suppressed is not a supplied zero",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "retrieval": true
+    },
+    {
+      "id": "T29",
+      "title": "Governed proposal refuses a stale revision",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "retrieval": true
+    },
+    {
+      "id": "T30",
+      "title": "Pivot measure requires authority",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "pass",
+      "retrieval": true
+    },
+    {
+      "id": "T31",
+      "title": "Table does not aggregate",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "unsupported operation was not executed"
+    },
+    {
+      "id": "T32",
+      "title": "Charts stay in PlotEngine",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "unsupported operation was not executed"
+    },
+    {
+      "id": "T33",
+      "title": "Shiny host is not this package",
+      "python": "pass",
+      "r": "pass",
+      "scientific": "unsupported operation was not executed"
+    }
+  ],
+  "execution_summary": {
+    "python": "33/33",
+    "r": "33/33"
+  },
+  "digest_groups": "cash python stable / r stable",
+  "mcp": {
+    "tools": {
+      "list_tools": true,
+      "discover_capabilities": true,
+      "get_parameters": true,
+      "get_example": true,
+      "validate_table": true,
+      "inspect_table": true,
+      "render_table": true,
+      "explain_error": true
+    },
+    "resources": [
+      "tableengine://capabilities",
+      "tableengine://constructors",
+      "tableengine://contracts/scientific",
+      "tableengine://defaults",
+      "tableengine://examples",
+      "tableengine://limitations",
+      "tableengine://themes"
+    ],
+    "prompts": [
+      "create_analytical_table",
+      "customize_existing_table",
+      "diagnose_failed_specification",
+      "prepare_embedded_table"
+    ],
+    "stdio": true,
+    "bytes": {
+      "discover_capabilities": 812,
+      "capabilities_resource": 31894
+    },
+    "tool_names": [
+      "discover_capabilities",
+      "explain_error",
+      "get_example",
+      "get_parameters",
+      "inspect_table",
+      "render_table",
+      "validate_table"
+    ],
+    "ok": true
+  },
+  "discovery_ids": {
+    "python": [
+      "table.construct",
+      "table.theme",
+      "table.theme_custom",
+      "table.format",
+      "table.format",
+      "table.missing",
+      "table.uncertainty",
+      "table.exact",
+      "table.hierarchy",
+      "table.groups",
+      "table.pin",
+      "table.wide",
+      "table.interaction",
+      "table.interaction",
+      "table.selection",
+      "table.visible_rows",
+      "table.pagination",
+      "table.export",
+      "table.update",
+      "table.save",
+      "table.embed",
+      "table.financial",
+      "table.refusal",
+      "table.theme",
+      "table.format",
+      "unsupported.aggregation",
+      "table.export",
+      "table.suppressed",
+      "governed.proposal",
+      "governed.pivot",
+      "unsupported.aggregation",
+      "upstream.charts",
+      "host.shiny",
+      "table.groups",
+      "table.construct",
+      "table.financial",
+      "table.embed",
+      "table.visible_rows",
+      "table.embed",
+      "table.theme",
+      "table.hierarchy",
+      "table.suppressed",
+      "table.exact"
+    ],
+    "r": [
+      "table.construct",
+      "table.theme",
+      "table.theme_custom",
+      "table.format",
+      "table.format",
+      "table.missing",
+      "table.uncertainty",
+      "table.exact",
+      "table.hierarchy",
+      "table.groups",
+      "table.pin",
+      "table.wide",
+      "table.interaction",
+      "table.interaction",
+      "table.selection",
+      "table.visible_rows",
+      "table.pagination",
+      "table.export",
+      "table.update",
+      "table.save",
+      "table.embed",
+      "table.financial",
+      "table.refusal",
+      "table.theme",
+      "table.format",
+      "unsupported.aggregation",
+      "table.export",
+      "table.suppressed",
+      "governed.proposal",
+      "governed.pivot",
+      "unsupported.aggregation",
+      "upstream.charts",
+      "host.shiny",
+      "table.groups",
+      "table.construct",
+      "table.financial",
+      "table.embed",
+      "table.visible_rows",
+      "table.embed",
+      "table.theme",
+      "table.hierarchy",
+      "table.suppressed",
+      "table.exact"
+    ]
+  }
+}
