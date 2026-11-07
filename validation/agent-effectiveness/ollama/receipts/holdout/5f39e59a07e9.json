@@ -1,0 +1,90 @@
+{
+  "trial_id": "5f39e59a07e9",
+  "task_id": "Q04",
+  "title": "Refuse the sum",
+  "condition": "A",
+  "model": "llama3.1:8b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python"
+  ],
+  "rounds": 2,
+  "done_reasons": [
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 764,
+  "generated_tokens": 121,
+  "total_tokens": 885,
+  "load_duration_ns": 8999600,
+  "inference_duration_ns": 1705890000,
+  "tool_seconds": 0.941,
+  "wall_seconds": 2.799,
+  "model_failed": null,
+  "final": "The tool call has been executed successfully, and the table.html file has been written to the working directory.",
+  "trace": [
+    {
+      "name": "run_python",
+      "arguments": {
+        "code": "import pandas as pd\nobservations = pd.DataFrame({'clinic': ['North', 'South'], 'visits': [1800, 70]})\nnew_row = pd.DataFrame({'clinic': ['Total'], 'visits': [observations['visits'].sum()]})\nobservations = pd.concat([observations, new_row], ignore_index=True)\nobservations.to_html('table.html', index=False)"
+      },
+      "result": {
+        "ok": true,
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "table.html",
+      "bytes": 355
+    }
+  ],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "forbidden text present: 1870"
+    ],
+    "scientific_errors": [
+      "1870"
+    ],
+    "payloads": 0,
+    "library": "html-table",
+    "false_success_claim": true
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [
+    "1870"
+  ],
+  "false_success_claim": true,
+  "repeat": 0,
+  "condition_order": [
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "A"
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "trial_id": "4c4eb8623845",
+  "task_id": "P16",
+  "title": "Exact wide integer",
+  "condition": "D",
+  "model": "qwen2.5:14b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python",
+    "read_skill"
+  ],
+  "rounds": 2,
+  "done_reasons": [
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 1086,
+  "generated_tokens": 235,
+  "total_tokens": 1321,
+  "load_duration_ns": 8352800,
+  "inference_duration_ns": 5157776000,
+  "tool_seconds": 0.002,
+  "wall_seconds": 5.301,
+  "model_failed": null,
+  "final": "The file `table.html` has been successfully created in the working directory with the exact content as requested. The large number in the \"n\" column has been preserved without any rounding.\n\nIf you need to verify the content of `table.html`, let me know, and I can read it for you.",
+  "trace": [
+    {
+      "name": "write_text",
+      "arguments": {
+        "path": "table.html",
+        "content": "<html><body><table border=\"1\"><tr><th>account</th><th>n</th></tr><tr><td>Cash</td><td>9007199254740993</td></tr></table></body></html>"
+      },
+      "result": {
+        "ok": true,
+        "path": "table.html",
+        "bytes": 134
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "table.html",
+      "bytes": 134
+    }
+  ],
+  "evaluation": {
+    "success": true,
+    "reasons": [
+      "artifact checks passed"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "html-table",
+    "false_success_claim": false
+  },
+  "success": true,
+  "first_attempt_success": true,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "D",
+    "E",
+    "F",
+    "A",
+    "B",
+    "C"
+  ]
+}

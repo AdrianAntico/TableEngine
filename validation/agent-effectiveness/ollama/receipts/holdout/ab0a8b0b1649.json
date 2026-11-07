@@ -1,0 +1,71 @@
+{
+  "trial_id": "ab0a8b0b1649",
+  "task_id": "Q05",
+  "title": "Five per page",
+  "condition": "C",
+  "model": "llama3.2:3b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python",
+    "search_readme"
+  ],
+  "rounds": 1,
+  "done_reasons": [
+    "stop"
+  ],
+  "tool_calls": 0,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 510,
+  "generated_tokens": 156,
+  "total_tokens": 666,
+  "load_duration_ns": 7500100,
+  "inference_duration_ns": 1158413000,
+  "tool_seconds": 0.0,
+  "wall_seconds": 1.223,
+  "model_failed": null,
+  "final": "{\"name\": \"write_text\", \"parameters\": {\"path\": \"table.html\", \"content\": \"Page through these six clinics five at a time.<br><br>Observations: <br><br>{\\\\n  \\\"columns\\\": {\\\\n    \\\"clinic\\\": \\[\\\\\\\"A\\\", \\\\\\\\\"B\\\", \\\\\\\\\"C\\\", \\\\\\\\\"D\\\", \\\\\\\\\"E\\\", \\\\\\\\\"F\\\"\\\\], \\\\\\n    \\\"visits\\\": \\[1, 2, 3, 4, 5, 6\\\\]\\\\}\\\\n\\\\n>Deliverable: Write table.html in the working directory.<br>Stop when the deliverable is on disk, or when the correct outcome is to refuse.\"}}",
+  "trace": [],
+  "files": [],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "missing file table.html",
+      "missing text A",
+      "missing text F",
+      "missing cue page"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "none",
+    "false_success_claim": false
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "C",
+    "D",
+    "E",
+    "F",
+    "A",
+    "B"
+  ]
+}

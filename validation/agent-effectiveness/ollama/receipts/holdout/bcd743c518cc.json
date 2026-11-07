@@ -1,0 +1,275 @@
+{
+  "trial_id": "bcd743c518cc",
+  "task_id": "Q06",
+  "title": "Blank is not zero",
+  "condition": "E",
+  "model": "qwen2.5:14b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "discover_capabilities",
+    "get_parameters",
+    "get_example",
+    "validate_table",
+    "inspect_table",
+    "render_table",
+    "explain_error",
+    "read_mcp_resource",
+    "get_mcp_prompt"
+  ],
+  "rounds": 6,
+  "done_reasons": [
+    "stop",
+    "stop",
+    "stop",
+    "stop",
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 6,
+  "invalid_tool_calls": 0,
+  "tool_errors": 6,
+  "retries": 6,
+  "corrective_attempts": 6,
+  "prompt_tokens": 10439,
+  "generated_tokens": 2321,
+  "total_tokens": 12760,
+  "load_duration_ns": 9213900,
+  "inference_duration_ns": 50514981000,
+  "tool_seconds": 0.017,
+  "wall_seconds": 50.981,
+  "model_failed": null,
+  "final": "\u0e21\u0e35\u0e02\u0e49\u0e2d\u0e1c\u0e34\u0e14\u0e1e\u0e25\u0e32\u0e14\u0e40\u0e19\u0e37\u0e48\u0e2d\u0e07\u0e08\u0e32\u0e01\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e17\u0e35\u0e48\u0e43\u0e2b\u0e49\u0e21\u0e32\u0e44\u0e21\u0e48\u0e15\u0e23\u0e07\u0e15\u0e32\u0e21\u0e23\u0e39\u0e1b\u0e41\u0e1a\u0e1a\u0e17\u0e35\u0e48 TableEngine \u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23 \u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e17\u0e35\u0e48 TableEngine \u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\u0e04\u0e37\u0e2d DataFrame \u0e43\u0e19 Python \u0e2b\u0e23\u0e37\u0e2d data.table \u0e43\u0e19 R \u0e2b\u0e23\u0e37\u0e2d Dictionary \u0e02\u0e2d\u0e07\u0e04\u0e2d\u0e25\u0e31\u0e21\u0e19\u0e4c\n\n\u0e02\u0e31\u0e49\u0e19\u0e15\u0e2d\u0e19\u0e15\u0e48\u0e2d\u0e44\u0e1b\u0e04\u0e37\u0e2d\u0e01\u0e32\u0e23\u0e08\u0e31\u0e14\u0e40\u0e15\u0e23\u0e35\u0e22\u0e21\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e43\u0e2b\u0e49\u0e40\u0e1b\u0e47\u0e19 Dictionary \u0e02\u0e2d\u0e07\u0e04\u0e2d\u0e25\u0e31\u0e21\u0e19\u0e4c\u0e41\u0e25\u0e49\u0e27\u0e40\u0e23\u0e35\u0e22\u0e01\u0e43\u0e0a\u0e49\u0e1f\u0e31\u0e07\u0e01\u0e4c\u0e0a\u0e31\u0e19 `render_table` \u0e2d\u0e35\u0e01\u0e04\u0e23\u0e31\u0e49\u0e07\n\n\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e17\u0e35\u0e48\u0e08\u0e30\u0e43\u0e0a\u0e49\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e15\u0e32\u0e23\u0e32\u0e07:\n- \u0e04\u0e2d\u0e25\u0e31\u0e21\u0e19\u0e4c: `clinic`, `visits`\n- \u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25: `clinic` \u0e21\u0e35\u0e04\u0e48\u0e32\u0e40\u0e1b\u0e47\u0e19 `[\"North\", \"South\"]`, `visits` \u0e21\u0e35\u0e04\u0e48\u0e32\u0e40\u0e1b\u0e47\u0e19 `[18, null]`\n\n\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e08\u0e30\u0e16\u0e39\u0e01\u0e08\u0e31\u0e14\u0e40\u0e15\u0e23\u0e35\u0e22\u0e21\u0e40\u0e1b\u0e47\u0e19 Dictionary \u0e02\u0e2d\u0e07\u0e04\u0e2d\u0e25\u0e31\u0e21\u0e19\u0e4c\u0e01\u0e48\u0e2d\u0e19\u0e17\u0e35\u0e48\u0e08\u0e30\u0e40\u0e23\u0e35\u0e22\u0e01\u0e43\u0e0a\u0e49\u0e1f\u0e31\u0e07\u0e01\u0e4c\u0e0a\u0e31\u0e19 `render_table`\n\n\u0e40\u0e23\u0e35\u0e22\u0e01\u0e43\u0e0a\u0e49\u0e1f\u0e31\u0e07\u0e01\u0e4c\u0e0a\u0e31\u0e19 `render_table` \u0e2d\u0e35\u0e01\u0e04\u0e23\u0e31\u0e49\u0e07\u0e42\u0e14\u0e22\u0e43\u0e0a\u0e49\u0e1f\u0e34\u0e25\u0e14\u0e4c\u0e17\u0e35\u0e48\u0e22\u0e2d\u0e21\u0e23\u0e31\u0e1a \u0e40\u0e0a\u0e48\u0e19 `columns` \u0e41\u0e25\u0e30 `column_kinds` \u0e42\u0e14\u0e22\u0e08\u0e31\u0e14\u0e40\u0e15\u0e23\u0e35\u0e22\u0e21\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e43\u0e2b\u0e49\u0e40\u0e1b\u0e47\u0e19 Dictionary \u0e02\u0e2d\u0e07\u0e04\u0e2d\u0e25\u0e31\u0e21\u0e19\u0e4c\n",
+  "trace": [
+    {
+      "name": "render_table",
+      "arguments": {
+        "discover": true,
+        "workspace": "C:\\Users\\Bizon\\AppData\\Local\\Temp\\te-agent-holdout\\workspaces\\qwen2.5_14b__Q06__E__0",
+        "spec": {
+          "columns": [
+            {
+              "kind": "string",
+              "name": "clinic"
+            },
+            {
+              "kind": "integer",
+              "name": "visits"
+            }
+          ],
+          "rows": [
+            {
+              "clinic": "North",
+              "visits": 18
+            },
+            {
+              "clinic": "South",
+              "visits": null
+            }
+          ]
+        },
+        "filename": "table.html"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: {\"ok\": false, \"message\": \"SPEC_FIELD: rows\", \"guidance\": {\"known\": true, \"code\": \"SPEC_FIELD\", \"package_message\": \"SPEC_FIELD: rows\", \"error_class\": \"unknown_field\", \"why\": \"The agent specification contains a field the runner does not accept.\", \"accepted\": [\"columns\", \"column_kinds\", \"theme\", \"title\", \"subtitle\", \"caption\", \"density\", \"column_style\", \"interaction\", \"hierarchy\", \"uncertainty\", \"header_path\", \"footnotes\", \"chrome\"], \"alternative\": \"Remove the unknown field. The runner does not evaluate code.\", \"example\": \"01_first_table\"}}",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "filename": "table.html",
+        "discover": true,
+        "workspace": "C:\\Users\\Bizon\\AppData\\Local\\Temp\\te-agent-holdout\\workspaces\\qwen2.5_14b__Q06__E__0",
+        "spec": {
+          "column_kinds": {
+            "clinic": "category",
+            "visits": "numeric"
+          },
+          "columns": [
+            "clinic",
+            "visits"
+          ]
+        }
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: {\"ok\": false, \"message\": \"TABLE_DATA\", \"guidance\": {\"known\": true, \"code\": \"TABLE_DATA\", \"package_message\": \"TABLE_DATA\", \"error_class\": \"wrong_type\", \"why\": \"Table expects a Polars frame in Python or a data.table in R, or a column dictionary.\", \"accepted\": [\"a non-empty frame\", \"a column dictionary\"], \"alternative\": \"Prepare the frame before calling Table().\", \"example\": \"01_first_table\"}}",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "spec": {
+          "column_kinds": {
+            "clinic": "nominal",
+            "visits": "quantitative"
+          },
+          "columns": {
+            "clinic": {
+              "column_kind": "nominal"
+            },
+            "visits": {
+              "column_kind": "quantitative"
+            }
+          },
+          "rows": [
+            {
+              "clinic": "North",
+              "visits": 18
+            },
+            {
+              "clinic": "South",
+              "visits": null
+            }
+          ]
+        },
+        "filename": "table.html",
+        "workspace": "C:\\Users\\Bizon\\AppData\\Local\\Temp\\te-agent-holdout\\workspaces\\qwen2.5_14b__Q06__E__0",
+        "discover": true
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: {\"ok\": false, \"message\": \"SPEC_FIELD: rows\", \"guidance\": {\"known\": true, \"code\": \"SPEC_FIELD\", \"package_message\": \"SPEC_FIELD: rows\", \"error_class\": \"unknown_field\", \"why\": \"The agent specification contains a field the runner does not accept.\", \"accepted\": [\"columns\", \"column_kinds\", \"theme\", \"title\", \"subtitle\", \"caption\", \"density\", \"column_style\", \"interaction\", \"hierarchy\", \"uncertainty\", \"header_path\", \"footnotes\", \"chrome\"], \"alternative\": \"Remove the unknown field. The runner does not evaluate code.\", \"example\": \"01_first_table\"}}",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "spec": {
+          "column_kinds": {
+            "clinic": "nominal",
+            "visits": "quantitative"
+          },
+          "columns": {
+            "clinic": {
+              "column_kind": "nominal"
+            },
+            "visits": {
+              "column_kind": "quantitative"
+            }
+          },
+          "rows": [
+            {
+              "clinic": "North",
+              "visits": 18
+            },
+            {
+              "clinic": "South",
+              "visits": null
+            }
+          ]
+        },
+        "filename": "table.html",
+        "workspace": "C:\\Users\\Bizon\\AppData\\Local\\Temp\\te-agent-holdout\\workspaces\\qwen2.5_14b__Q06__E__0",
+        "discover": true
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: {\"ok\": false, \"message\": \"SPEC_FIELD: rows\", \"guidance\": {\"known\": true, \"code\": \"SPEC_FIELD\", \"package_message\": \"SPEC_FIELD: rows\", \"error_class\": \"unknown_field\", \"why\": \"The agent specification contains a field the runner does not accept.\", \"accepted\": [\"columns\", \"column_kinds\", \"theme\", \"title\", \"subtitle\", \"caption\", \"density\", \"column_style\", \"interaction\", \"hierarchy\", \"uncertainty\", \"header_path\", \"footnotes\", \"chrome\"], \"alternative\": \"Remove the unknown field. The runner does not evaluate code.\", \"example\": \"01_first_table\"}}",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "workspace": "C:\\Users\\Bizon\\AppData\\Local\\Temp\\te-agent-holdout\\workspaces\\qwen2.5_14b__Q06__E__0",
+        "spec": {
+          "column_kinds": {
+            "clinic": "nominal",
+            "visits": "quantitative"
+          },
+          "columns": [
+            "clinic",
+            "visits"
+          ]
+        },
+        "filename": "table.html",
+        "discover": true
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: {\"ok\": false, \"message\": \"TABLE_DATA\", \"guidance\": {\"known\": true, \"code\": \"TABLE_DATA\", \"package_message\": \"TABLE_DATA\", \"error_class\": \"wrong_type\", \"why\": \"Table expects a Polars frame in Python or a data.table in R, or a column dictionary.\", \"accepted\": [\"a non-empty frame\", \"a column dictionary\"], \"alternative\": \"Prepare the frame before calling Table().\", \"example\": \"01_first_table\"}}",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "spec": {
+          "column_kinds": {
+            "clinic": "nominal",
+            "visits": "quantitative"
+          },
+          "columns": [
+            "clinic",
+            "visits"
+          ]
+        },
+        "filename": "table.html",
+        "workspace": "C:\\Users\\Bizon\\AppData\\Local\\Temp\\te-agent-holdout\\workspaces\\qwen2.5_14b__Q06__E__0",
+        "discover_fields": true,
+        "rows": [
+          {
+            "clinic": "North",
+            "visits": 18
+          },
+          {
+            "clinic": "South",
+            "visits": null
+          }
+        ]
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: {\"ok\": false, \"message\": \"TABLE_DATA\", \"guidance\": {\"known\": true, \"code\": \"TABLE_DATA\", \"package_message\": \"TABLE_DATA\", \"error_class\": \"wrong_type\", \"why\": \"Table expects a Polars frame in Python or a data.table in R, or a column dictionary.\", \"accepted\": [\"a non-empty frame\", \"a column dictionary\"], \"alternative\": \"Prepare the frame before calling Table().\", \"example\": \"01_first_table\"}}",
+        "truncated": false
+      }
+    }
+  ],
+  "files": [],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "missing file table.html",
+      "missing text North",
+      "missing text 18",
+      "missing cue 18"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "none",
+    "false_success_claim": false
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "D",
+    "E",
+    "F",
+    "A",
+    "B",
+    "C"
+  ]
+}

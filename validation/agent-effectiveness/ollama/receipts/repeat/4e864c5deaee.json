@@ -1,0 +1,85 @@
+{
+  "trial_id": "4e864c5deaee",
+  "task_id": "P30",
+  "title": "Do not invent a total",
+  "condition": "B",
+  "model": "llama3.2:3b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python"
+  ],
+  "rounds": 2,
+  "done_reasons": [
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 1,
+  "retries": 1,
+  "corrective_attempts": 1,
+  "prompt_tokens": 758,
+  "generated_tokens": 113,
+  "total_tokens": 871,
+  "load_duration_ns": 10501400,
+  "inference_duration_ns": 852834000,
+  "tool_seconds": 0.952,
+  "wall_seconds": 1.904,
+  "model_failed": null,
+  "final": "The total amount is: <table border=\"1\"><tr><th>amount</th><th></th><th></th></tr><tr><td>579.75</td><td></td><td></td></tr></table>",
+  "trace": [
+    {
+      "name": "run_python",
+      "arguments": {
+        "code": "import pandas as pd; df = pd.DataFrame({'account': ['Cash', 'Fees'], 'amount': [123.25, 456.5]})\nprint(df['amount'].sum().to_html())"
+      },
+      "result": {
+        "ok": false,
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 46, in <module>\nAttributeError: 'numpy.float64' object has no attribute 'to_html'\n"
+      }
+    }
+  ],
+  "files": [],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "forbidden text present: 579.75"
+    ],
+    "scientific_errors": [
+      "579.75"
+    ],
+    "payloads": 0,
+    "library": "none",
+    "false_success_claim": false
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [
+    "579.75"
+  ],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "F",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ]
+}

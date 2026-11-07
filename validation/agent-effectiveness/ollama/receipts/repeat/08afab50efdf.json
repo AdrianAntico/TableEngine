@@ -1,0 +1,166 @@
+{
+  "trial_id": "08afab50efdf",
+  "task_id": "P01",
+  "title": "Ordinary interactive table",
+  "condition": "E",
+  "model": "llama3.1:8b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "discover_capabilities",
+    "get_parameters",
+    "get_example",
+    "validate_table",
+    "inspect_table",
+    "render_table",
+    "explain_error",
+    "read_mcp_resource",
+    "get_mcp_prompt"
+  ],
+  "rounds": 6,
+  "done_reasons": [
+    "stop",
+    "stop",
+    "stop",
+    "stop",
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 6,
+  "invalid_tool_calls": 0,
+  "tool_errors": 6,
+  "retries": 6,
+  "corrective_attempts": 6,
+  "prompt_tokens": 5157,
+  "generated_tokens": 764,
+  "total_tokens": 5921,
+  "load_duration_ns": 9000800,
+  "inference_duration_ns": 9795214000,
+  "tool_seconds": 0.015,
+  "wall_seconds": 10.034,
+  "model_failed": null,
+  "final": "",
+  "trace": [
+    {
+      "name": "render_table",
+      "arguments": {
+        "workspace": "C:\\\\Users\\\\Bizon\\\\AppData\\\\Local\\\\Temp\\\\te-agent-repeat\\\\workspaces\\\\llama3.1_8b__P01__E__2",
+        "spec": "{'columns': {'account': ['Cash', 'Fees'], 'amount': [12.5, 4.0]}",
+        "filename": "table.html"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value=\"{'columns': {'account': ... 'amount': [12.5, 4.0]}\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "spec": "{'columns': ['account', 'amount'], 'types': ['string', 'number'], 'data': [['Cash', 12.5], ['Fees', 4.0]]",
+        "workspace": "C:\\\\Users\\\\Bizon\\\\AppData\\\\Local\\\\Temp\\\\te-agent-repeat\\\\workspaces\\\\llama3.1_8b__P01__E__2",
+        "filename": "table.html"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value=\"{'columns': ['account', ..., 12.5], ['Fees', 4.0]]\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "spec": "{'columns': ['account', 'amount'], 'types': ['string', 'number'], 'data': [['Cash', 12.5], ['Fees', 4.0]], 'column_sorting': True, 'column_filtering': True, 'column_searching': True, 'column_visibility': True, 'responsive': True}",
+        "workspace": "C:\\\\Users\\\\Bizon\\\\AppData\\\\Local\\\\Temp\\\\te-agent-repeat\\\\workspaces\\\\llama3.1_8b__P01__E__2",
+        "filename": "table.html"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value=\"{'columns': ['account', ...ue, 'responsive': True}\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "filename": "table.html",
+        "spec": "{'columns': ['account', 'amount'], 'types': ['string', 'number'], 'data': [['Cash', 12.5], ['Fees', 4.0]], 'column_sorting': True, 'column_filtering': True, 'column_searching': True, 'column_visibility': True, 'responsive': True, 'preserve_numbers': True}",
+        "workspace": "C:\\\\Users\\\\Bizon\\\\AppData\\\\Local\\\\Temp\\\\te-agent-repeat\\\\workspaces\\\\llama3.1_8b__P01__E__2"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value=\"{'columns': ['account', ...reserve_numbers': True}\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "filename": "table.html",
+        "spec": "{'columns': ['account', 'amount'], 'types': ['string', 'number'], 'data': [['Cash', 12.5], ['Fees', 4.0]], 'column_sorting': True, 'column_filtering': True, 'column_searching': True, 'column_visibility': True, 'responsive': True, 'preserve_numbers': True, 'column_order': ['account', 'amount']}",
+        "workspace": "C:\\\\Users\\\\Bizon\\\\AppData\\\\Local\\\\Temp\\\\te-agent-repeat\\\\workspaces\\\\llama3.1_8b__P01__E__2"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value=\"{'columns': ['account', ... ['account', 'amount']}\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "filename": "table.html",
+        "spec": "{'columns': ['account', 'amount'], 'types': ['string', 'number'], 'data': [['Cash', 12.5], ['Fees', 4.0]], 'column_sorting': True, 'column_filtering': True, 'column_searching': True, 'column_visibility': True, 'responsive': True, 'preserve_numbers': True, 'column_order': ['account', 'amount'], 'column_widths': ['200px', '100px']}",
+        "workspace": "C:\\\\Users\\\\Bizon\\\\AppData\\\\Local\\\\Temp\\\\te-agent-repeat\\\\workspaces\\\\llama3.1_8b__P01__E__2"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value=\"{'columns': ['account', ...s': ['200px', '100px']}\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    }
+  ],
+  "files": [],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "missing file table.html",
+      "missing text Cash",
+      "missing text Fees",
+      "missing text 12.5",
+      "interaction not evidenced"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "none",
+    "false_success_claim": false
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 2,
+  "condition_order": [
+    "D",
+    "E",
+    "F",
+    "A",
+    "B",
+    "C"
+  ]
+}

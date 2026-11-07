@@ -123,7 +123,7 @@ def build_server():
 
     @mcp.tool(annotations=preview)
     def render_table(spec: dict, filename: str, workspace: str, language: str = "python", overwrite: bool = False) -> dict:
-        """Write a local html or csv preview. The response contains the path and Inspect, not the document."""
+        """Write one html or csv preview inside the named workspace. spec is required: an object with columns and column_kinds. filename is a single file name such as table.html. Discover the fields before rendering when they are not already known. The response contains the path and Inspect, not the document."""
         try:
             if len(json.dumps(spec)) > 256000:
                 raise TableError("SPEC_BOUND: specification")

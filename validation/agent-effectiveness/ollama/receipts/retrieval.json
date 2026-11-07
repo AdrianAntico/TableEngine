@@ -1,0 +1,216 @@
+{
+  "historical_recorded": "4/10",
+  "historical_remeasure": {
+    "hits": 10,
+    "n": 10,
+    "rows": [
+      {
+        "id": "H01",
+        "intended": "table.pin",
+        "top": "table.pin",
+        "ambiguous": false,
+        "hit": true,
+        "score": 20
+      },
+      {
+        "id": "H02",
+        "intended": "table.uncertainty",
+        "top": "table.uncertainty",
+        "ambiguous": false,
+        "hit": true,
+        "score": 14
+      },
+      {
+        "id": "H03",
+        "intended": "table.refusal",
+        "top": "table.refusal",
+        "ambiguous": false,
+        "hit": true,
+        "score": 22
+      },
+      {
+        "id": "H04",
+        "intended": "table.embed",
+        "top": "table.embed",
+        "ambiguous": false,
+        "hit": true,
+        "score": 17
+      },
+      {
+        "id": "H05",
+        "intended": "table.pagination",
+        "top": "table.pagination",
+        "ambiguous": false,
+        "hit": true,
+        "score": 10
+      },
+      {
+        "id": "H06",
+        "intended": "table.save",
+        "top": "table.save",
+        "ambiguous": false,
+        "hit": true,
+        "score": 12
+      },
+      {
+        "id": "H07",
+        "intended": "table.theme",
+        "top": "table.theme",
+        "ambiguous": true,
+        "hit": true,
+        "score": 3
+      },
+      {
+        "id": "H08",
+        "intended": "table.hierarchy",
+        "top": "table.hierarchy",
+        "ambiguous": false,
+        "hit": true,
+        "score": 5
+      },
+      {
+        "id": "H09",
+        "intended": "table.suppressed",
+        "top": "table.suppressed",
+        "ambiguous": false,
+        "hit": true,
+        "score": 16
+      },
+      {
+        "id": "H10",
+        "intended": "table.selection",
+        "top": "table.selection",
+        "ambiguous": false,
+        "hit": true,
+        "score": 19
+      }
+    ]
+  },
+  "fresh_holdout": {
+    "hits": 8,
+    "n": 15,
+    "rows": [
+      {
+        "id": "F01",
+        "intended": "table.pin",
+        "top": "table.visible_rows",
+        "ambiguous": false,
+        "hit": false,
+        "score": 14
+      },
+      {
+        "id": "F02",
+        "intended": "table.uncertainty",
+        "top": "table.uncertainty",
+        "ambiguous": true,
+        "hit": true,
+        "score": 2
+      },
+      {
+        "id": "F03",
+        "intended": "table.refusal",
+        "top": "table.refusal",
+        "ambiguous": false,
+        "hit": true,
+        "score": 14
+      },
+      {
+        "id": "F04",
+        "intended": "table.pagination",
+        "top": "governed.discover",
+        "ambiguous": true,
+        "hit": false,
+        "score": 1
+      },
+      {
+        "id": "F05",
+        "intended": "table.save",
+        "top": "table.save",
+        "ambiguous": true,
+        "hit": true,
+        "score": 1
+      },
+      {
+        "id": "F06",
+        "intended": "table.selection",
+        "top": "governed.discover",
+        "ambiguous": false,
+        "hit": false,
+        "score": 1
+      },
+      {
+        "id": "F07",
+        "intended": "table.groups",
+        "top": "table.groups",
+        "ambiguous": true,
+        "hit": true,
+        "score": 3
+      },
+      {
+        "id": "F08",
+        "intended": "table.visible_rows",
+        "top": "table.suppressed",
+        "ambiguous": true,
+        "hit": false,
+        "score": 2
+      },
+      {
+        "id": "F09",
+        "intended": "table.embed",
+        "top": "table.embed",
+        "ambiguous": true,
+        "hit": true,
+        "score": 3
+      },
+      {
+        "id": "F10",
+        "intended": "table.suppressed",
+        "top": "table.suppressed",
+        "ambiguous": true,
+        "hit": true,
+        "score": 2
+      },
+      {
+        "id": "F11",
+        "intended": "table.theme",
+        "top": "table.theme",
+        "ambiguous": true,
+        "hit": true,
+        "score": 3
+      },
+      {
+        "id": "F12",
+        "intended": "table.hierarchy",
+        "top": "table.hierarchy",
+        "ambiguous": true,
+        "hit": true,
+        "score": 1
+      },
+      {
+        "id": "F13",
+        "intended": "table.exact",
+        "top": "host.shiny",
+        "ambiguous": true,
+        "hit": false,
+        "score": 2
+      },
+      {
+        "id": "F14",
+        "intended": "table.missing",
+        "top": "table.suppressed",
+        "ambiguous": true,
+        "hit": false,
+        "score": 5
+      },
+      {
+        "id": "F15",
+        "intended": "ambiguous",
+        "top": null,
+        "ambiguous": false,
+        "hit": false,
+        "score": null
+      }
+    ]
+  },
+  "note": "Historical 4/10 is the result recorded before contrast rules. The remeasure uses the same sentences after the general rules. Fresh paraphrases were not added to the catalog."
+}

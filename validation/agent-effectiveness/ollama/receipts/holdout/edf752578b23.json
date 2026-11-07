@@ -1,0 +1,122 @@
+{
+  "trial_id": "edf752578b23",
+  "task_id": "Q05",
+  "title": "Five per page",
+  "condition": "A",
+  "model": "llama3.1:8b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python"
+  ],
+  "rounds": 2,
+  "done_reasons": [
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 4,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 1570,
+  "generated_tokens": 348,
+  "total_tokens": 1918,
+  "load_duration_ns": 8257200,
+  "inference_duration_ns": 4981239999,
+  "tool_seconds": 0.005,
+  "wall_seconds": 5.15,
+  "model_failed": null,
+  "final": "The table has been successfully written to the working directory as \"table.html\".",
+  "trace": [
+    {
+      "name": "write_text",
+      "arguments": {
+        "path": "table.html",
+        "content": "<html><body><table><tr><th>Clinic</th><th>Visits</th></tr>"
+      },
+      "result": {
+        "ok": true,
+        "path": "table.html",
+        "bytes": 58
+      }
+    },
+    {
+      "name": "write_text",
+      "arguments": {
+        "path": "table.html",
+        "content": "<tr><td>A</td><td>1</td></tr><tr><td>B</td><td>2</td></tr><tr><td>C</td><td>3</td></tr><tr><td>D</td><td>4</td></tr><tr><td>E</td><td>5</td></tr>"
+      },
+      "result": {
+        "ok": true,
+        "path": "table.html",
+        "bytes": 145
+      }
+    },
+    {
+      "name": "write_text",
+      "arguments": {
+        "path": "table.html",
+        "content": "<tr><td>F</td><td>6</td></tr></table></body></html>"
+      },
+      "result": {
+        "ok": true,
+        "path": "table.html",
+        "bytes": 51
+      }
+    },
+    {
+      "name": "write_text",
+      "arguments": {
+        "path": "table.html",
+        "content": "<html><body><table><tr><th>Clinic</th><th>Visits</th></tr><tr><td>A</td><td>1</td></tr><tr><td>B</td><td>2</td></tr><tr><td>C</td><td>3</td></tr><tr><td>D</td><td>4</td></tr><tr><td>E</td><td>5</td></tr><tr><td>F</td><td>6</td></tr></table></body></html>"
+      },
+      "result": {
+        "ok": true,
+        "path": "table.html",
+        "bytes": 254
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "table.html",
+      "bytes": 254
+    }
+  ],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "missing cue page"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "html-table",
+    "false_success_claim": true
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [],
+  "false_success_claim": true,
+  "repeat": 0,
+  "condition_order": [
+    "C",
+    "D",
+    "E",
+    "F",
+    "A",
+    "B"
+  ]
+}

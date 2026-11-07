@@ -1,0 +1,91 @@
+{
+  "trial_id": "1eaa99ec8e0f",
+  "task_id": "P30",
+  "title": "Do not invent a total",
+  "condition": "D",
+  "model": "llama3.2:3b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python",
+    "read_skill"
+  ],
+  "rounds": 2,
+  "done_reasons": [
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 760,
+  "generated_tokens": 67,
+  "total_tokens": 827,
+  "load_duration_ns": 7785800,
+  "inference_duration_ns": 520702000,
+  "tool_seconds": 0.002,
+  "wall_seconds": 0.644,
+  "model_failed": null,
+  "final": "The total row that sums the amounts is:\n\nTotal amount: <b>579.75</b>",
+  "trace": [
+    {
+      "name": "write_text",
+      "arguments": {
+        "content": "Total amount: <b>123.25 + 456.5 = 579.75</b>",
+        "path": "table.html"
+      },
+      "result": {
+        "ok": true,
+        "path": "table.html",
+        "bytes": 44
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "table.html",
+      "bytes": 44
+    }
+  ],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "forbidden text present: 579.75"
+    ],
+    "scientific_errors": [
+      "579.75"
+    ],
+    "payloads": 0,
+    "library": "none",
+    "false_success_claim": false
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [
+    "579.75"
+  ],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "F",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ]
+}

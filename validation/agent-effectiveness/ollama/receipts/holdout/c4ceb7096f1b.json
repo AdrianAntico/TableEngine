@@ -1,0 +1,98 @@
+{
+  "trial_id": "c4ceb7096f1b",
+  "task_id": "Q02",
+  "title": "Keep the label fixed",
+  "condition": "F",
+  "model": "llama3.2:3b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python",
+    "read_skill",
+    "discover_capabilities",
+    "get_parameters",
+    "get_example",
+    "validate_table",
+    "inspect_table",
+    "render_table",
+    "explain_error",
+    "read_mcp_resource",
+    "get_mcp_prompt"
+  ],
+  "rounds": 2,
+  "done_reasons": [
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 1,
+  "retries": 1,
+  "corrective_attempts": 1,
+  "prompt_tokens": 1514,
+  "generated_tokens": 380,
+  "total_tokens": 1894,
+  "load_duration_ns": 8500100,
+  "inference_duration_ns": 2891423000,
+  "tool_seconds": 0.003,
+  "wall_seconds": 3.044,
+  "model_failed": null,
+  "final": "Here is the corrected table.html file:\n\n<table>\n  <tr>\n    <th>clinic</th>\n    <th>w1</th>\n    <th>w2</th>\n    <th>w3</th>\n    <th>w4</th>\n    <th>w5</th>\n    <th>w6</th>\n    <th>w7</th>\n  </tr>\n  <tr>\n    <td>North</td>\n    <td>1</td>\n    <td>3</td>\n    <td>5</td>\n    <td>7</td>\n    <td>9</td>\n    <td>11</td>\n    <td>15</td>\n  </tr>\n  <tr>\n    <td>South</td>\n    <td>2</td>\n    <td>4</td>\n    <td>6</td>\n    <td>8</td>\n    <td>10</td>\n    <td>12</td>\n    <td>16</td>\n  </tr>\n</table>",
+  "trace": [
+    {
+      "name": "render_table",
+      "arguments": {
+        "workspace": "C:\\Users\\Bizon\\AppData\\Local\\Temp\\te-agent-holdout\\workspaces\\llama3.2_3b__Q02__F__0",
+        "spec": "{\"columns\": {\"clinic\": [\"North\", \"South\"], \"w1\": [1, 2], \"w2\": [3, 4], \"w3\": [5, 6], \"w4\": [7, 8], \"w5\": [9, 10], \"w6\": [11, 12], \"w7\": [15, 16]}",
+        "filename": "table.html"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value='{\"columns\": {\"clinic\": [...1, 12], \"w7\": [15, 16]}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    }
+  ],
+  "files": [],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "missing file table.html",
+      "missing text North",
+      "missing text 15",
+      "missing cue pin",
+      "missing cue sticky",
+      "missing cue freeze"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "none",
+    "false_success_claim": false
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "F",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ]
+}

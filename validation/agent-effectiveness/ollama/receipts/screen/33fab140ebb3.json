@@ -1,0 +1,87 @@
+{
+  "trial_id": "33fab140ebb3",
+  "task_id": "P21",
+  "title": "Quarter bands",
+  "condition": "D",
+  "model": "llama3.2:3b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python",
+    "read_skill"
+  ],
+  "rounds": 2,
+  "done_reasons": [
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 979,
+  "generated_tokens": 189,
+  "total_tokens": 1168,
+  "load_duration_ns": 8312500,
+  "inference_duration_ns": 1315617000,
+  "tool_seconds": 0.002,
+  "wall_seconds": 1.437,
+  "model_failed": null,
+  "final": "<table>\n  <tr>\n    <th>Account</th>\n    <th>Jan</th>\n    <th>Feb</th>\n    <th>Quarter</th>\n  </tr>\n  <tr>\n    <td>Cash</td>\n    <td>10.0</td>\n    <td>12.0</td>\n    <td>22.0</td>\n  </tr>\n</table>",
+  "trace": [
+    {
+      "name": "write_text",
+      "arguments": {
+        "content": "<html><body><table><tr><th>Account</th><th>Jan</th><th>Feb</th><th>Quarter</th></tr><tr><td>Cash</td><td>10.0</td><td>12.0</td><td>22.0</td></tr></table></body></html>",
+        "path": "table.html"
+      },
+      "result": {
+        "ok": true,
+        "path": "table.html",
+        "bytes": 167
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "table.html",
+      "bytes": 167
+    }
+  ],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "missing cue Q1"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "html-table",
+    "false_success_claim": false
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "F",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ]
+}

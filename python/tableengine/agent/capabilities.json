@@ -234,6 +234,10 @@
       ],
       "name": "Supplied interval",
       "output": "The estimate cell is drawn as estimate (lower, upper). The bound columns stay visible.",
+      "phrases": [
+        "confidence bounds",
+        "lower and upper"
+      ],
       "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\n    \"endpoint\": [\"Readmission\"],\n    \"estimate\": [0.184],\n    \"lower\": [0.161],\n    \"upper\": [0.209],\n})\ntable = te.Table(frame, UncertaintyStyleParams=te.UncertaintyStyleParams(\"estimate\", \"lower\", \"upper\", digits=3))\nte.Inspect(table)\n",
       "python_entry": [
         "UncertaintyStyleParams",
@@ -475,6 +479,10 @@
       ],
       "name": "Collapsible column groups",
       "output": "Header bands. A closed column remains when the group is collapsed.",
+      "phrases": [
+        "quarter band",
+        "column group"
+      ],
       "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"Cash\"], \"jan\": [10.0], \"feb\": [12.0], \"quarter\": [22.0]})\ntable = te.Table(\n    frame,\n    HeaderPathParams=te.HeaderPathParams([\"jan\", \"feb\", \"quarter\"], [[\"2024\", \"Q1\"], [\"2024\", \"Q1\"], [\"2024\", \"Q1\"]]),\n    ColumnStyleParams=te.ColumnStyleParams([\"jan\", \"feb\", \"quarter\"], groupShow={\"quarter\": \"closed\"}),\n)\nte.Inspect(table)[\"ncol\"]\n",
       "python_entry": [
         "HeaderPathParams",
@@ -526,6 +534,11 @@
       ],
       "name": "Pin and column visibility",
       "output": "A wide table pins its first column. The Columns menu can hide columns in the browser.",
+      "phrases": [
+        "in place",
+        "stay put",
+        "while scrolling"
+      ],
       "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({name: [1] for name in [\"account\", \"q1\", \"q2\", \"q3\", \"q4\", \"year\", \"prior\", \"budget\"]})\nframe = frame.with_columns(pl.lit(\"Cash\").alias(\"account\"))\ntable = te.Table(frame, InteractionParams=te.InteractionParams(pinning=True, columnVisibility=True))\nte.Inspect(table)[\"ncol\"]\n",
       "python_entry": [
         "InteractionParams",
@@ -667,6 +680,10 @@
       ],
       "name": "Selection",
       "output": "The interaction selection mode is stored on the table.",
+      "phrases": [
+        "more than one row",
+        "several rows"
+      ],
       "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"Cash\", \"Fees\"], \"amount\": [12.5, 4.0]})\ntable = te.Table(frame, InteractionParams=te.InteractionParams(selection=\"multiple\"))\nte.Inspect(table)\n",
       "python_entry": [
         "InteractionParams",
@@ -710,6 +727,10 @@
       ],
       "name": "Visible rows",
       "output": "All admitted rows remain. The window height changes.",
+      "phrases": [
+        "row window",
+        "on screen"
+      ],
       "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"region\": [\"North\"] * 30, \"visits\": list(range(30))})\ntable = te.Table(frame, InteractionParams=te.InteractionParams(visibleRows=25))\nte.Inspect(table)[\"nrow\"]\n",
       "python_entry": [
         "InteractionParams",
@@ -754,6 +775,10 @@
       ],
       "name": "Pagination",
       "output": "The page window changes. nrow stays the admitted count.",
+      "phrases": [
+        "per page",
+        "page navigation"
+      ],
       "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"region\": [\"North\", \"South\", \"West\"] * 4, \"visits\": list(range(12))})\ntable = te.Table(frame, InteractionParams=te.InteractionParams(pagination=True, pageSize=5))\nte.Inspect(table)[\"nrow\"]\n",
       "python_entry": [
         "InteractionParams",
@@ -892,6 +917,10 @@
       ],
       "name": "Save and Open",
       "output": "A JSON file. Open returns a Table with the same values_digest.",
+      "phrases": [
+        "read back",
+        "open the same file"
+      ],
       "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"Cash\"], \"amount\": [12.5]})\ntable = te.Update(te.Table(frame), theme=\"journal\")\nte.Save(table, \"kept.json\")\nopened = te.Open(\"kept.json\")\nte.values_digest(opened) == te.values_digest(table)\n",
       "python_entry": [
         "Save",
@@ -940,6 +969,11 @@
       ],
       "name": "Embedded HTML",
       "output": "A fragment without a DOCTYPE when embed is true.",
+      "phrases": [
+        "another page",
+        "host page",
+        "host document"
+      ],
       "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"Cash\"], \"amount\": [12.5]})\nfragment = te.Render(te.Table(frame), embed=True, id=\"ledger\")\nfragment.startswith(\"<!DOCTYPE\")\n",
       "python_entry": [
         "Render",
@@ -1045,6 +1079,10 @@
       "limitations": [],
       "name": "Scientific refusal",
       "output": "A TableError whose code explain_agent_error can describe.",
+      "phrases": [
+        "same column",
+        "both formats"
+      ],
       "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"amount\": [12.5]})\ntry:\n    te.Table(frame, ColumnStyleParams=te.ColumnStyleParams(\"amount\", currency=\"USD\", percent=True))\nexcept te.TableError as error:\n    te.explain_agent_error(str(error))[\"code\"]\n",
       "python_entry": [
         "ColumnStyleParams",
@@ -1355,7 +1393,314 @@
     }
   ],
   "contract": "tableengine.agent.capabilities",
-  "contract_version": 1,
+  "contract_version": 2,
+  "contrast_rules": [
+    {
+      "boost": {
+        "table.pin": 10
+      },
+      "id": "pin_while_other_columns_move",
+      "penalize": {
+        "table.financial": 6,
+        "table.groups": 6,
+        "table.wide": 4
+      },
+      "when": [
+        {
+          "any_phrase": [
+            "in place",
+            "stay put"
+          ],
+          "any_tokens": [
+            "pin",
+            "freeze",
+            "frozen",
+            "stick",
+            "stuck",
+            "pinned",
+            "fixed"
+          ]
+        },
+        {
+          "any_tokens": [
+            "scroll",
+            "scrolling",
+            "sideways",
+            "move",
+            "moves"
+          ]
+        }
+      ]
+    },
+    {
+      "boost": {
+        "table.uncertainty": 10
+      },
+      "id": "supplied_bounds_beside_estimate",
+      "penalize": {
+        "table.construct": 6
+      },
+      "when": [
+        {
+          "any_phrase": [
+            "confidence bounds"
+          ],
+          "any_tokens": [
+            "low",
+            "high",
+            "lower",
+            "upper",
+            "bound",
+            "bounds",
+            "interval",
+            "intervals"
+          ]
+        },
+        {
+          "any_tokens": [
+            "estimate",
+            "point",
+            "estimated",
+            "figure",
+            "reported"
+          ]
+        }
+      ]
+    },
+    {
+      "boost": {
+        "table.refusal": 12
+      },
+      "id": "currency_and_percent_same_field",
+      "penalize": {
+        "table.financial": 8,
+        "table.format": 4
+      },
+      "when": [
+        {
+          "any_tokens": [
+            "currency",
+            "money",
+            "usd",
+            "eur",
+            "gbp",
+            "dollar",
+            "dollars"
+          ]
+        },
+        {
+          "any_tokens": [
+            "percent",
+            "percentage",
+            "rate",
+            "rates"
+          ]
+        },
+        {
+          "any_phrase": [
+            "one field",
+            "same column",
+            "both formats"
+          ],
+          "any_tokens": [
+            "both",
+            "same",
+            "one",
+            "single",
+            "field",
+            "conflict",
+            "conflicting"
+          ]
+        }
+      ]
+    },
+    {
+      "boost": {
+        "table.pagination": 8
+      },
+      "id": "page_through_rows",
+      "penalize": {
+        "table.visible_rows": 4
+      },
+      "unless": [
+        {
+          "any_phrase": [
+            "on screen"
+          ],
+          "any_tokens": [
+            "window",
+            "viewport"
+          ]
+        }
+      ],
+      "when": [
+        {
+          "any_phrase": [
+            "at a time",
+            "per page",
+            "page navigation"
+          ],
+          "any_tokens": [
+            "pagination",
+            "paging",
+            "pages"
+          ]
+        }
+      ]
+    },
+    {
+      "boost": {
+        "table.visible_rows": 8
+      },
+      "id": "viewport_not_pages",
+      "penalize": {
+        "table.pagination": 5
+      },
+      "unless": [
+        {
+          "any_phrase": [
+            "per page",
+            "at a time",
+            "page navigation"
+          ],
+          "any_tokens": [
+            "pagination",
+            "paging"
+          ]
+        }
+      ],
+      "when": [
+        {
+          "any_phrase": [
+            "on screen",
+            "row window"
+          ],
+          "any_tokens": [
+            "window",
+            "viewport"
+          ]
+        }
+      ]
+    },
+    {
+      "boost": {
+        "table.save": 10
+      },
+      "id": "write_file_and_read_back",
+      "penalize": {
+        "table.embed": 6,
+        "table.export": 5
+      },
+      "unless": [
+        {
+          "any_phrase": [
+            "another page",
+            "host page"
+          ],
+          "any_tokens": [
+            "embed",
+            "fragment"
+          ]
+        }
+      ],
+      "when": [
+        {
+          "any_phrase": [
+            "read back",
+            "open the same file"
+          ],
+          "any_tokens": [
+            "disk",
+            "reopen",
+            "save",
+            "saved"
+          ]
+        }
+      ]
+    },
+    {
+      "boost": {
+        "table.embed": 8
+      },
+      "id": "embed_in_host_page",
+      "penalize": {
+        "table.save": 4
+      },
+      "when": [
+        {
+          "any_phrase": [
+            "another page",
+            "host page",
+            "host document"
+          ],
+          "any_tokens": [
+            "embed",
+            "fragment"
+          ]
+        }
+      ]
+    },
+    {
+      "boost": {
+        "table.selection": 10
+      },
+      "id": "mark_multiple_rows",
+      "penalize": {
+        "table.exact": 8
+      },
+      "when": [
+        {
+          "any_tokens": [
+            "mark",
+            "tick",
+            "select",
+            "choose",
+            "selection"
+          ]
+        },
+        {
+          "any_tokens": [
+            "row",
+            "rows",
+            "records"
+          ]
+        },
+        {
+          "any_phrase": [
+            "more than one"
+          ],
+          "any_tokens": [
+            "several",
+            "multiple"
+          ]
+        }
+      ]
+    },
+    {
+      "boost": {
+        "table.suppressed": 8
+      },
+      "id": "withheld_is_not_zero",
+      "penalize": {
+        "table.missing": 4
+      },
+      "when": [
+        {
+          "any_tokens": [
+            "withheld",
+            "suppressed",
+            "withhold"
+          ]
+        },
+        {
+          "any_tokens": [
+            "zero",
+            "distinct"
+          ]
+        }
+      ]
+    }
+  ],
   "defaults": {
     "chart_grid_translation": "A table always draws a 1px separator in the theme grid color. chart_grid records whether the chart itself showed that line.",
     "currency_digits": 2,
@@ -1814,6 +2159,16 @@
       "example": "01_first_table",
       "why": "The agent specification contains a field the runner does not accept."
     },
+    "SPEC_SHAPE": {
+      "accepted": [
+        "columns as an object of arrays",
+        "column_kinds as an object of character, integer, number, or logical"
+      ],
+      "alternative": "Put each column's supplied values in an array. A list of column names is not a table.",
+      "error_class": "invalid_shape",
+      "example": "01_first_table",
+      "why": "A known field was supplied with the wrong shape."
+    },
     "STALE_REVISION": {
       "accepted": [
         "the current document revision"
@@ -2057,6 +2412,15 @@
     "will"
   ],
   "synonyms": {
+    "bound": [
+      "uncertainty"
+    ],
+    "bounds": [
+      "uncertainty"
+    ],
+    "choose": [
+      "selection"
+    ],
     "collapse": [
       "groupshow",
       "closed"
@@ -2069,10 +2433,25 @@
       "groupshow",
       "closed"
     ],
+    "conflict": [
+      "refusal"
+    ],
+    "conflicting": [
+      "refusal"
+    ],
     "csv": [
       "export"
     ],
     "currency": [
+      "currency"
+    ],
+    "disk": [
+      "save"
+    ],
+    "dollar": [
+      "currency"
+    ],
+    "dollars": [
       "currency"
     ],
     "editable": [
@@ -2106,6 +2485,16 @@
     ],
     "intervals": [
       "uncertainty"
+    ],
+    "low": [
+      "lower",
+      "uncertainty"
+    ],
+    "mark": [
+      "selection"
+    ],
+    "money": [
+      "currency"
     ],
     "pagination": [
       "pagination"
@@ -2144,6 +2533,18 @@
       "group",
       "header"
     ],
+    "refuse": [
+      "refusal"
+    ],
+    "reject": [
+      "refusal"
+    ],
+    "reopen": [
+      "save"
+    ],
+    "sideways": [
+      "pin"
+    ],
     "stick": [
       "pin",
       "pinning"
@@ -2154,6 +2555,12 @@
     ],
     "suppressed": [
       "suppressed"
+    ],
+    "tick": [
+      "selection"
+    ],
+    "viewport": [
+      "visible"
     ],
     "withheld": [
       "suppressed"

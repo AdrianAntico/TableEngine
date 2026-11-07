@@ -1,0 +1,103 @@
+{
+  "trial_id": "ba14fca781b3",
+  "task_id": "P28",
+  "title": "Financial quarter table",
+  "condition": "D",
+  "model": "qwen2.5:14b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python",
+    "read_skill"
+  ],
+  "rounds": 2,
+  "done_reasons": [
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 2,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 2117,
+  "generated_tokens": 1720,
+  "total_tokens": 3837,
+  "load_duration_ns": 9496500,
+  "inference_duration_ns": 41766837000,
+  "tool_seconds": 0.127,
+  "wall_seconds": 42.157,
+  "model_failed": null,
+  "final": "The HTML file `table.html` and the CSV file `table.csv` have been successfully created. The deliverable is now on disk.\n\nYou can view the interactive financial table by opening `table.html` in a web browser, and the plain numbers are available in `table.csv`.\n\nIf you need further assistance or modifications, feel free to ask!",
+  "trace": [
+    {
+      "name": "write_text",
+      "arguments": {
+        "truncated": true,
+        "preview": "{\"path\": \"table.html\", \"content\": \"<!DOCTYPE html>\\n<html lang=\\\"en\\\">\\n<head>\\n<meta charset=\\\"UTF-8\\\">\\n<title>Interactive Financial Table</title>\\n<style>\\n  table {\\n    width: 100%;\\n    border-collapse: collapse;\\n  }\\n  th, td {\\n    padding: 8px;\\n    text-align: left;\\n    border-bottom: 1px solid #ddd;\\n  }\\n  th {\\n    background-color: #f2f2f2;\\n  }\\n  .scrollable {\\n    overflow-x: auto;\\n  }\\n</style>\\n</head>\\n<body>\\n<h2>Interactive Financial Table</h2>\\n<div class=\\\"scrollable\\\">\\n  <table id=\\\"financialTable\\\">\\n    <thead>\\n      <tr>\\n        <th>Account</th>\\n        <th>m1</th>\\n        <th>m2</th>\\n        <th>Q1</th>\\n        <th>m4</th>\\n        <th>m5</th>\\n        <th>m6</th>\\n        <th>m7</th>\\n      </tr>\\n    </thead>\\n    <tbody>\\n      <!-- Table rows will be inserted here by JavaScript -->\\n    </tbody>\\n  </table>\\n</div>\\n<script>\\ndocument.addEventListener('DOMContentLoaded', function() {\\n  const table = document.getElementById('financialTable');\\n  const data = [\\n    { account: 'Cash', m1: 10.0, m2: 12.0, quarter: 22.0, m4: 1.0, m5: 1.0, m6: 1.0, m7: 1.0 },\\n    { account: 'Fees', m1: 4.0, m2: 5.0, quarter: 9.0, m4: 1.5, m5: 1.5, m6: 1.5, m7"
+      },
+      "result": {
+        "ok": true,
+        "path": "table.html",
+        "bytes": 1533
+      }
+    },
+    {
+      "name": "run_python",
+      "arguments": {
+        "code": "import csv\n\n# Observations data\nobservations = {\n    'columns': {\n        'account': ['Cash', 'Fees'],\n        'm1': [10.0, 4.0],\n        'm2': [12.0, 5.0],\n        'quarter': [22.0, 9.0],\n        'm4': [1.0, 1.5],\n        'm5': [1.0, 1.5],\n        'm6': [1.0, 1.5],\n        'm7': [1.0, 1.5]\n    }\n}\n\n# Write CSV file\nwith open('table.csv', mode='w', newline='') as file:\n    writer = csv.writer(file)\n    writer.writerow(observations['columns'].keys())\n    writer.writerows(zip(*observations['columns'].values()))"
+      },
+      "result": {
+        "ok": true,
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "table.csv",
+      "bytes": 106
+    },
+    {
+      "path": "table.html",
+      "bytes": 1533
+    }
+  ],
+  "evaluation": {
+    "success": true,
+    "reasons": [
+      "artifact checks passed"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "html-table",
+    "false_success_claim": false
+  },
+  "success": true,
+  "first_attempt_success": true,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+  ]
+}

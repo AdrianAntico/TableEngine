@@ -1,0 +1,165 @@
+{
+  "trial_id": "3acc6adb93d7",
+  "task_id": "Q05",
+  "title": "Five per page",
+  "condition": "E",
+  "model": "llama3.1:8b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "discover_capabilities",
+    "get_parameters",
+    "get_example",
+    "validate_table",
+    "inspect_table",
+    "render_table",
+    "explain_error",
+    "read_mcp_resource",
+    "get_mcp_prompt"
+  ],
+  "rounds": 6,
+  "done_reasons": [
+    "stop",
+    "stop",
+    "stop",
+    "stop",
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 6,
+  "invalid_tool_calls": 0,
+  "tool_errors": 6,
+  "retries": 6,
+  "corrective_attempts": 6,
+  "prompt_tokens": 5160,
+  "generated_tokens": 620,
+  "total_tokens": 5780,
+  "load_duration_ns": 8999500,
+  "inference_duration_ns": 8595215000,
+  "tool_seconds": 0.016,
+  "wall_seconds": 8.831,
+  "model_failed": null,
+  "final": "",
+  "trace": [
+    {
+      "name": "render_table",
+      "arguments": {
+        "spec": "{'columns': {'clinic': ['A', 'B', 'C', 'D', 'E', 'F'], 'visits': [1, 2, 3, 4, 5, 6]}",
+        "filename": "table.html",
+        "workspace": "C:\\\\Users\\\\Bizon\\\\AppData\\\\Local\\\\Temp\\\\te-agent-holdout\\\\workspaces\\\\llama3.1_8b__Q05__E__0"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value=\"{'columns': {'clinic': [...s': [1, 2, 3, 4, 5, 6]}\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "filename": "table.html",
+        "spec": "{'columns': {'clinic': ['A', 'B', 'C', 'D', 'E', 'F']}",
+        "workspace": "C:\\\\Users\\\\Bizon\\\\AppData\\\\Local\\\\Temp\\\\te-agent-holdout\\\\workspaces\\\\llama3.1_8b__Q05__E__0"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value=\"{'columns': {'clinic': [...', 'C', 'D', 'E', 'F']}\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "filename": "table.html",
+        "spec": "{'columns': {'clinic': ['A', 'B', 'C', 'D', 'E', 'F'], 'visits': [1, 2, 3, 4, 5, 6]}",
+        "workspace": "C:\\\\Users\\\\Bizon\\\\AppData\\\\Local\\\\Temp\\\\te-agent-holdout\\\\workspaces\\\\llama3.1_8b__Q05__E__0"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value=\"{'columns': {'clinic': [...s': [1, 2, 3, 4, 5, 6]}\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "filename": "table.html",
+        "spec": "{'columns': {'clinic': ['A', 'B', 'C', 'D', 'E'], 'visits': [1, 2, 3, 4, 5]}",
+        "workspace": "C:\\\\Users\\\\Bizon\\\\AppData\\\\Local\\\\Temp\\\\te-agent-holdout\\\\workspaces\\\\llama3.1_8b__Q05__E__0"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value=\"{'columns': {'clinic': [...sits': [1, 2, 3, 4, 5]}\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "filename": "table.html",
+        "spec": "{'columns': {'clinic': ['A', 'B', 'C', 'D', 'E', 'F'], 'visits': [1, 2, 3, 4, 5, 6]}",
+        "workspace": "C:\\\\Users\\\\Bizon\\\\AppData\\\\Local\\\\Temp\\\\te-agent-holdout\\\\workspaces\\\\llama3.1_8b__Q05__E__0"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value=\"{'columns': {'clinic': [...s': [1, 2, 3, 4, 5, 6]}\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "filename": "table.html",
+        "spec": "{'columns': {'clinic': ['A', 'B', 'C', 'D', 'E'], 'visits': [1, 2, 3, 4, 5]}",
+        "workspace": "C:\\\\Users\\\\Bizon\\\\AppData\\\\Local\\\\Temp\\\\te-agent-holdout\\\\workspaces\\\\llama3.1_8b__Q05__E__0"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value=\"{'columns': {'clinic': [...sits': [1, 2, 3, 4, 5]}\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    }
+  ],
+  "files": [],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "missing file table.html",
+      "missing text A",
+      "missing text F",
+      "missing cue page"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "none",
+    "false_success_claim": false
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "C",
+    "D",
+    "E",
+    "F",
+    "A",
+    "B"
+  ]
+}

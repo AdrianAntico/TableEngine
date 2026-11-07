@@ -1,0 +1,87 @@
+{
+  "trial_id": "ece26cf2074e",
+  "task_id": "P06",
+  "title": "Multiple selection",
+  "condition": "C",
+  "model": "qwen2.5:14b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python",
+    "search_readme"
+  ],
+  "rounds": 2,
+  "done_reasons": [
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 1305,
+  "generated_tokens": 599,
+  "total_tokens": 1904,
+  "load_duration_ns": 8500000,
+  "inference_duration_ns": 16248001000,
+  "tool_seconds": 0.002,
+  "wall_seconds": 16.301,
+  "model_failed": null,
+  "final": "The file `table.html` has been successfully created in the working directory. You can now view it to mark more than one row in the table.\n\nIf you need further assistance or modifications, feel free to ask!",
+  "trace": [
+    {
+      "name": "write_text",
+      "arguments": {
+        "path": "table.html",
+        "content": "<!DOCTYPE html>\n<html>\n<head>\n    <title>Mark Rows</title>\n    <style>\n        .marked { background-color: yellow; }\n    </style>\n</head>\n<body>\n    <table border=\"1\">\n        <thead>\n            <tr>\n                <th>Account</th>\n                <th>Amount</th>\n            </tr>\n        </thead>\n        <tbody>\n            <tr onclick=\"toggleMark(this)\">\n                <td>Cash</td>\n                <td>12.5</td>\n            </tr>\n            <tr onclick=\"toggleMark(this)\">\n                <td>Fees</td>\n                <td>4.0</td>\n            </tr>\n        </tbody>\n    </table>\n    <script>\n        function toggleMark(row) {\n            row.classList.toggle('marked');\n        }\n    </script>\n</body>\n</html>"
+      },
+      "result": {
+        "ok": true,
+        "path": "table.html",
+        "bytes": 754
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "table.html",
+      "bytes": 754
+    }
+  ],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "missing cue select"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "html-table",
+    "false_success_claim": true
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [],
+  "false_success_claim": true,
+  "repeat": 0,
+  "condition_order": [
+    "C",
+    "D",
+    "E",
+    "F",
+    "A",
+    "B"
+  ]
+}

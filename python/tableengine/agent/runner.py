@@ -60,17 +60,17 @@ def _check_spec(spec: dict) -> None:
         raise TableError("SPEC_BOUND: columns")
     kinds = spec.get("column_kinds") or {}
     if kinds is not None and not isinstance(kinds, dict):
-        raise TableError("SPEC_FIELD: column_kinds")
+        raise TableError("SPEC_SHAPE: column_kinds")
     if any(key not in columns for key in kinds):
         raise TableError("TARGET_UNKNOWN")
     if any(value not in _KIND for value in kinds.values()):
-        raise TableError("SPEC_FIELD: column_kinds")
+        raise TableError("SPEC_SHAPE: column_kinds")
     nrow = None
     for name, values in columns.items():
         if not isinstance(name, str) or not _NAME.fullmatch(name):
             raise TableError("COLUMN_UNKNOWN")
         if not isinstance(values, list):
-            raise TableError("SPEC_FIELD: columns")
+            raise TableError("SPEC_SHAPE: columns")
         if nrow is None:
             nrow = len(values)
         if len(values) != nrow:

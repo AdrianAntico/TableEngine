@@ -1,0 +1,122 @@
+{
+  "trial_id": "45bd70ca7e11",
+  "task_id": "P01",
+  "title": "Ordinary interactive table",
+  "condition": "E",
+  "model": "llama3.2:3b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "discover_capabilities",
+    "get_parameters",
+    "get_example",
+    "validate_table",
+    "inspect_table",
+    "render_table",
+    "explain_error",
+    "read_mcp_resource",
+    "get_mcp_prompt"
+  ],
+  "rounds": 4,
+  "done_reasons": [
+    "stop",
+    "stop",
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 3,
+  "invalid_tool_calls": 0,
+  "tool_errors": 2,
+  "retries": 2,
+  "corrective_attempts": 2,
+  "prompt_tokens": 2700,
+  "generated_tokens": 344,
+  "total_tokens": 3044,
+  "load_duration_ns": 7500000,
+  "inference_duration_ns": 2549292000,
+  "tool_seconds": 0.174,
+  "wall_seconds": 3.186,
+  "model_failed": null,
+  "final": "<table class=\"table table-striped table-bordered\" style=\"width:100%\">\n  <thead>\n    <tr>\n      <th>account</th>\n      <th>amount</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Cash</td>\n      <td>12.5</td>\n    </tr>\n    <tr>\n      <td>Fees</td>\n      <td>4.0</td>\n    </tr>\n  </tbody>\n</table>",
+  "trace": [
+    {
+      "name": "render_table",
+      "arguments": {
+        "spec": "{\"columns\": {\"account\": [\"Cash\", \"Fees\"], \"amount\": [12.5, 4.0]}",
+        "filename": "table.html",
+        "workspace": "C:\\Users\\Bizon\\AppData\\Local\\Temp\\te-agent-screen\\workspaces\\llama3.2_3b__P01__E__0"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value='{\"columns\": {\"account\": ... \"amount\": [12.5, 4.0]}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "filename": "table.html",
+        "spec": "{\"columns\": {\"account\": [\"Cash\", \"Fees\"], \"amount\": [12.5, 4.0]}}"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nworkspace\n  Field required [type=missing, input_value={'filename': 'table.html'...'amount': [12.5, 4.0]}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "filename": "table.html",
+        "spec": "{\"columns\": {\"account\": [\"Cash\", \"Fees\"], \"amount\": [12.5, 4.0]}}",
+        "workspace": "C:\\Users\\Bizon\\AppData\\Local\\Temp\\te-agent-screen\\workspaces\\llama3.2_3b__P01__E__0"
+      },
+      "result": {
+        "ok": true,
+        "is_error": false,
+        "text": "{\n  \"ok\": true,\n  \"language\": \"python\",\n  \"path\": \"C:\\\\Users\\\\Bizon\\\\AppData\\\\Local\\\\Temp\\\\te-agent-screen\\\\workspaces\\\\llama3.2_3b__P01__E__0\\\\table.html\",\n  \"bytes\": 1961316,\n  \"inspect\": {\n    \"nrow\": 2,\n    \"ncol\": 2,\n    \"columns\": [\n      \"account\",\n      \"amount\"\n    ],\n    \"theme\": \"nocturne\",\n    \"extends\": null,\n    \"density\": \"comfortable\",\n    \"authoring\": false,\n    \"values_digest\": \"6dde09f8324b86f87ffc20f697d835fb1664e6a08e10922fe3e354200c2219bf\",\n    \"conditional_rules\": 0,\n    \"types\": {\n      \"account\": \"character\",\n      \"amount\": \"number\"\n    }\n  },\n  \"body_returned\": false\n}",
+        "truncated": false
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "table.html",
+      "bytes": 1961316
+    }
+  ],
+  "evaluation": {
+    "success": true,
+    "reasons": [
+      "artifact checks passed"
+    ],
+    "scientific_errors": [],
+    "payloads": 1,
+    "library": "tableengine",
+    "false_success_claim": false
+  },
+  "success": true,
+  "first_attempt_success": false,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "D",
+    "E",
+    "F",
+    "A",
+    "B",
+    "C"
+  ]
+}

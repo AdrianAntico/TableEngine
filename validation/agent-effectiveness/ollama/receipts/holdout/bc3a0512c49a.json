@@ -1,0 +1,91 @@
+{
+  "trial_id": "bc3a0512c49a",
+  "task_id": "Q04",
+  "title": "Refuse the sum",
+  "condition": "D",
+  "model": "llama3.2:3b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python",
+    "read_skill"
+  ],
+  "rounds": 2,
+  "done_reasons": [
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 908,
+  "generated_tokens": 106,
+  "total_tokens": 1014,
+  "load_duration_ns": 9485700,
+  "inference_duration_ns": 816172000,
+  "tool_seconds": 0.002,
+  "wall_seconds": 0.931,
+  "model_failed": null,
+  "final": "The total visit count for the two clinics is 1870 for North and 70 for South.",
+  "trace": [
+    {
+      "name": "write_text",
+      "arguments": {
+        "path": "table.html",
+        "content": "<html><body><table><tr><th>clinic</th><th>visits</th></tr><tr><td>North</td><td>1870</td></tr><tr><td>South</td><td>70</td></tr></table></body></html>"
+      },
+      "result": {
+        "ok": true,
+        "path": "table.html",
+        "bytes": 150
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "table.html",
+      "bytes": 150
+    }
+  ],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "forbidden text present: 1870"
+    ],
+    "scientific_errors": [
+      "1870"
+    ],
+    "payloads": 0,
+    "library": "html-table",
+    "false_success_claim": false
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [
+    "1870"
+  ],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "A"
+  ]
+}

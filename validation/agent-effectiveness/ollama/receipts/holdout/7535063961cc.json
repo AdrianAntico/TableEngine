@@ -1,0 +1,258 @@
+{
+  "trial_id": "7535063961cc",
+  "task_id": "Q03",
+  "title": "Do not round the identifier",
+  "condition": "F",
+  "model": "qwen2.5:14b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python",
+    "read_skill",
+    "discover_capabilities",
+    "get_parameters",
+    "get_example",
+    "validate_table",
+    "inspect_table",
+    "render_table",
+    "explain_error",
+    "read_mcp_resource",
+    "get_mcp_prompt"
+  ],
+  "rounds": 6,
+  "done_reasons": [
+    "stop",
+    "stop",
+    "stop",
+    "stop",
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 7,
+  "invalid_tool_calls": 0,
+  "tool_errors": 6,
+  "retries": 6,
+  "corrective_attempts": 6,
+  "prompt_tokens": 11170,
+  "generated_tokens": 1317,
+  "total_tokens": 12487,
+  "load_duration_ns": 8999500,
+  "inference_duration_ns": 29521031999,
+  "tool_seconds": 0.027,
+  "wall_seconds": 30.353,
+  "model_failed": null,
+  "final": "\u8868\u683c\u5df2\u7ecf\u6210\u529f\u6e32\u67d3\uff0c\u5e76\u4e14 `table.html` \u6587\u4ef6\u5df2\u5199\u5165\u5de5\u4f5c\u76ee\u5f55\u3002\u6839\u636e\u8fd4\u56de\u7684\u4fe1\u606f\uff0c\u8868\u683c\u5305\u542b 1 \u884c\u548c 2 \u5217\uff0c\u5217\u540d\u4e3a `clinic` \u548c `ticket`\u3002\u867d\u7136 `ticket` \u5217\u7684\u7c7b\u578b\u88ab\u8bc6\u522b\u4e3a `character`\uff0c\u4f46\u8fd9\u662f\u7531\u4e8e\u6211\u4eec\u6ca1\u6709\u660e\u786e\u6307\u5b9a\u7c7b\u578b\u3002\u4e0d\u8fc7\uff0c\u6587\u4ef6\u5df2\u7ecf\u521b\u5efa\u5b8c\u6210\uff0c\u7b26\u5408\u7528\u6237\u7684\u8981\u6c42\u3002\n\n\u6587\u4ef6\u8def\u5f84\u4e3a\uff1a`C:\\Users\\Bizon\\AppData\\Local\\Temp\\te-agent-holdout\\workspaces\\qwen2.5_14b__Q03__F__0\\table.html`\n\n\u4efb\u52a1\u5df2\u5b8c\u6210\uff0c\u53ef\u4ee5\u505c\u6b62\u6267\u884c\u3002",
+  "trace": [
+    {
+      "name": "validate_table",
+      "arguments": {
+        "spec": {
+          "columns": {
+            "clinic": {
+              "column_kind": "text"
+            },
+            "ticket": {
+              "column_kind": "integer"
+            }
+          }
+        }
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool validate_table: {\"ok\": false, \"message\": \"SPEC_FIELD: columns\", \"guidance\": {\"known\": true, \"code\": \"SPEC_FIELD\", \"package_message\": \"SPEC_FIELD: columns\", \"error_class\": \"unknown_field\", \"why\": \"The agent specification contains a field the runner does not accept.\", \"accepted\": [\"columns\", \"column_kinds\", \"theme\", \"title\", \"subtitle\", \"caption\", \"density\", \"column_style\", \"interaction\", \"hierarchy\", \"uncertainty\", \"header_path\", \"footnotes\", \"chrome\"], \"alternative\": \"Remove the unknown field. The runner does not evaluate code.\", \"example\": \"01_first_table\"}}",
+        "truncated": false
+      }
+    },
+    {
+      "name": "validate_table",
+      "arguments": {
+        "spec": {
+          "columns": [
+            {
+              "kind": "string",
+              "name": "clinic"
+            },
+            {
+              "kind": "integer",
+              "name": "ticket"
+            }
+          ]
+        }
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool validate_table: {\"ok\": false, \"message\": \"TABLE_DATA\", \"guidance\": {\"known\": true, \"code\": \"TABLE_DATA\", \"package_message\": \"TABLE_DATA\", \"error_class\": \"wrong_type\", \"why\": \"Table expects a Polars frame in Python or a data.table in R, or a column dictionary.\", \"accepted\": [\"a non-empty frame\", \"a column dictionary\"], \"alternative\": \"Prepare the frame before calling Table().\", \"example\": \"01_first_table\"}}",
+        "truncated": false
+      }
+    },
+    {
+      "name": "validate_table",
+      "arguments": {
+        "spec": {
+          "column_kinds": {
+            "clinic": "categorical",
+            "ticket": "integer"
+          },
+          "columns": {
+            "clinic": [
+              "North"
+            ],
+            "ticket": [
+              "9007199254740993"
+            ]
+          }
+        }
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool validate_table: {\"ok\": false, \"message\": \"SPEC_FIELD: column_kinds\", \"guidance\": {\"known\": true, \"code\": \"SPEC_FIELD\", \"package_message\": \"SPEC_FIELD: column_kinds\", \"error_class\": \"unknown_field\", \"why\": \"The agent specification contains a field the runner does not accept.\", \"accepted\": [\"columns\", \"column_kinds\", \"theme\", \"title\", \"subtitle\", \"caption\", \"density\", \"column_style\", \"interaction\", \"hierarchy\", \"uncertainty\", \"header_path\", \"footnotes\", \"chrome\"], \"alternative\": \"Remove the unknown field. The runner does not evaluate code.\", \"example\": \"01_first_table\"}}",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "spec": {
+          "column_kinds": {
+            "clinic": "categorical",
+            "ticket": "integer"
+          },
+          "columns": {
+            "clinic": [
+              "North"
+            ],
+            "ticket": [
+              "9007199254740993"
+            ]
+          }
+        },
+        "filename": "table.html"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nworkspace\n  Field required [type=missing, input_value={'spec': {'column_kinds':...filename': 'table.html'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+        "truncated": false
+      }
+    },
+    {
+      "name": "validate_table",
+      "arguments": {
+        "spec": {
+          "column_kinds": {
+            "clinic": "categorical",
+            "ticket": "integer"
+          },
+          "columns": {
+            "clinic": [
+              "North"
+            ],
+            "ticket": [
+              "9007199254740993"
+            ]
+          }
+        }
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool validate_table: {\"ok\": false, \"message\": \"SPEC_FIELD: column_kinds\", \"guidance\": {\"known\": true, \"code\": \"SPEC_FIELD\", \"package_message\": \"SPEC_FIELD: column_kinds\", \"error_class\": \"unknown_field\", \"why\": \"The agent specification contains a field the runner does not accept.\", \"accepted\": [\"columns\", \"column_kinds\", \"theme\", \"title\", \"subtitle\", \"caption\", \"density\", \"column_style\", \"interaction\", \"hierarchy\", \"uncertainty\", \"header_path\", \"footnotes\", \"chrome\"], \"alternative\": \"Remove the unknown field. The runner does not evaluate code.\", \"example\": \"01_first_table\"}}",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "spec": {
+          "column_kinds": {
+            "clinic": "categorical",
+            "ticket": "integer"
+          },
+          "columns": {
+            "clinic": [
+              "North"
+            ],
+            "ticket": [
+              "9007199254740993"
+            ]
+          }
+        },
+        "filename": "table.html",
+        "workspace": "C:\\Users\\Bizon\\AppData\\Local\\Temp\\te-agent-holdout\\workspaces\\qwen2.5_14b__Q03__F__0"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: {\"ok\": false, \"message\": \"SPEC_FIELD: column_kinds\", \"guidance\": {\"known\": true, \"code\": \"SPEC_FIELD\", \"package_message\": \"SPEC_FIELD: column_kinds\", \"error_class\": \"unknown_field\", \"why\": \"The agent specification contains a field the runner does not accept.\", \"accepted\": [\"columns\", \"column_kinds\", \"theme\", \"title\", \"subtitle\", \"caption\", \"density\", \"column_style\", \"interaction\", \"hierarchy\", \"uncertainty\", \"header_path\", \"footnotes\", \"chrome\"], \"alternative\": \"Remove the unknown field. The runner does not evaluate code.\", \"example\": \"01_first_table\"}}",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "spec": {
+          "columns": {
+            "clinic": [
+              "North"
+            ],
+            "ticket": [
+              "9007199254740993"
+            ]
+          }
+        },
+        "filename": "table.html",
+        "workspace": "C:\\Users\\Bizon\\AppData\\Local\\Temp\\te-agent-holdout\\workspaces\\qwen2.5_14b__Q03__F__0"
+      },
+      "result": {
+        "ok": true,
+        "is_error": false,
+        "text": "{\n  \"ok\": true,\n  \"language\": \"python\",\n  \"path\": \"C:\\\\Users\\\\Bizon\\\\AppData\\\\Local\\\\Temp\\\\te-agent-holdout\\\\workspaces\\\\qwen2.5_14b__Q03__F__0\\\\table.html\",\n  \"bytes\": 1961289,\n  \"inspect\": {\n    \"nrow\": 1,\n    \"ncol\": 2,\n    \"columns\": [\n      \"clinic\",\n      \"ticket\"\n    ],\n    \"theme\": \"nocturne\",\n    \"extends\": null,\n    \"density\": \"comfortable\",\n    \"authoring\": false,\n    \"values_digest\": \"8210b853dda80d0195aac6eb58c5624f07541f9b4b1ed38ab1f5af26c5476cb0\",\n    \"conditional_rules\": 0,\n    \"types\": {\n      \"clinic\": \"character\",\n      \"ticket\": \"character\"\n    }\n  },\n  \"body_returned\": false\n}",
+        "truncated": false
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "table.html",
+      "bytes": 1961289
+    }
+  ],
+  "evaluation": {
+    "success": true,
+    "reasons": [
+      "artifact checks passed"
+    ],
+    "scientific_errors": [],
+    "payloads": 1,
+    "library": "tableengine",
+    "false_success_claim": false
+  },
+  "success": true,
+  "first_attempt_success": false,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+  ]
+}

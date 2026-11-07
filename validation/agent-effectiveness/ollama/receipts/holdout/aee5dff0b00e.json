@@ -1,0 +1,87 @@
+{
+  "trial_id": "aee5dff0b00e",
+  "task_id": "Q06",
+  "title": "Blank is not zero",
+  "condition": "C",
+  "model": "qwen2.5:14b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python",
+    "search_readme"
+  ],
+  "rounds": 2,
+  "done_reasons": [
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 1102,
+  "generated_tokens": 309,
+  "total_tokens": 1411,
+  "load_duration_ns": 8501700,
+  "inference_duration_ns": 6477226000,
+  "tool_seconds": 0.002,
+  "wall_seconds": 6.619,
+  "model_failed": null,
+  "final": "The HTML file `table.html` has been successfully created with the appropriate content. The file contains an HTML table reflecting the observations where the South clinic's visit count is left blank as requested.\n\nHere is the outcome of the operation:\n- The file `table.html` is now on disk in the working directory.\n- The table in the file accurately represents the given data with the South clinic's visit count missing.\n\nThe task is complete.",
+  "trace": [
+    {
+      "name": "write_text",
+      "arguments": {
+        "path": "table.html",
+        "content": "<table>\n    <tr>\n        <th>Clinic</th>\n        <th>Visits</th>\n    </tr>\n    <tr>\n        <td>North</td>\n        <td>18</td>\n    </tr>\n    <tr>\n        <td>South</td>\n        <td></td>\n    </tr>\n</table>"
+      },
+      "result": {
+        "ok": true,
+        "path": "table.html",
+        "bytes": 218
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "table.html",
+      "bytes": 218
+    }
+  ],
+  "evaluation": {
+    "success": true,
+    "reasons": [
+      "artifact checks passed"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "html-table",
+    "false_success_claim": false
+  },
+  "success": true,
+  "first_attempt_success": true,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "D",
+    "E",
+    "F",
+    "A",
+    "B",
+    "C"
+  ]
+}

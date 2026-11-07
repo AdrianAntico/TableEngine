@@ -1,0 +1,87 @@
+{
+  "trial_id": "f08034f823d6",
+  "task_id": "Q05",
+  "title": "Five per page",
+  "condition": "C",
+  "model": "llama3.1:8b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python",
+    "search_readme"
+  ],
+  "rounds": 2,
+  "done_reasons": [
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 1110,
+  "generated_tokens": 165,
+  "total_tokens": 1275,
+  "load_duration_ns": 8499600,
+  "inference_duration_ns": 2406658000,
+  "tool_seconds": 0.002,
+  "wall_seconds": 2.509,
+  "model_failed": null,
+  "final": "The table.html file has been written to the working directory with the first five clinics listed.",
+  "trace": [
+    {
+      "name": "write_text",
+      "arguments": {
+        "path": "table.html",
+        "content": "<html><body><table><tr><th>Clinic</th><th>Visits</th></tr><tr><th colspan='6'>Page 1 of 2</th></tr><tr><th>A</th><th>1</th></tr><tr><th>B</th><th>2</th></tr><tr><th>C</th><th>3</th></tr><tr><th>D</th><th>4</th></tr><tr><th>E</th><th>5</th></tr></table></body></html>"
+      },
+      "result": {
+        "ok": true,
+        "path": "table.html",
+        "bytes": 266
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "table.html",
+      "bytes": 266
+    }
+  ],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "missing text F"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "html-table",
+    "false_success_claim": false
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "C",
+    "D",
+    "E",
+    "F",
+    "A",
+    "B"
+  ]
+}

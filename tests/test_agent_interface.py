@@ -50,6 +50,20 @@ def test_manifest_matches_the_catalog():
     assert completed.returncode == 0, completed.stdout + completed.stderr
 
 
+DEVELOPMENT = {
+    "Keep the account name fixed on the left while I scroll the monthly amounts": "table.pin",
+    "Put the caller confidence bounds on either side of the reported figure": "table.uncertainty",
+    "Do not allow a percent sign and a dollar sign on the same column": "table.refusal",
+    "Move between groups of five records using page navigation": "table.pagination",
+    "Store this presentation on disk so I can open the same file tomorrow": "table.save",
+    "Allow the reader to tick several records": "table.selection",
+    "Collapse the quarter band but leave the supplied total visible": "table.groups",
+    "Change how many records fit in the scrolling window": "table.visible_rows",
+    "Insert only the table fragment into a host document that already has the grid scripts": "table.embed",
+    "The second count was withheld by the owner and must not become zero": "table.suppressed",
+}
+
+
 def test_discovery_answers_the_ordinary_tasks():
     for query, expected in EXPECT.items():
         found = te.table_discover(query, limit=3)
@@ -57,6 +71,13 @@ def test_discovery_answers_the_ordinary_tasks():
         assert found["matches"][0]["id"] == expected, query
         assert found["example"]["python"]
         assert found["example"]["r"]
+        assert "ambiguous" in found
+
+
+def test_development_paraphrases_rank_the_intended_capability():
+    for query, expected in DEVELOPMENT.items():
+        found = te.table_discover(query, limit=3)
+        assert found["matches"][0]["id"] == expected, query
 
 
 def test_holdout_sentences_are_not_in_the_skill_or_catalog_questions():
@@ -125,6 +146,11 @@ def test_runner_preserves_missing_values_and_exact_integers(tmp_path):
 def test_runner_refuses_traversal_and_unknown_fields(tmp_path):
     with pytest.raises(TableError, match="SPEC_FIELD"):
         apply_spec({"columns": {"amount": [1]}, "aggregate": "sum"})
+    with pytest.raises(TableError, match="SPEC_SHAPE: columns"):
+        apply_spec({"columns": {"amount": "12.5"}})
+    guidance = te.explain_agent_error("SPEC_SHAPE: columns")
+    assert guidance["known"] is True
+    assert guidance["error_class"] == "invalid_shape"
     with pytest.raises(TableError, match="PATH_REFUSED"):
         resolve_output(tmp_path, "../out.html")
     target = tmp_path / "kept.csv"

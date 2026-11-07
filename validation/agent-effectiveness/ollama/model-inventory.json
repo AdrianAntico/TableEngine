@@ -1,0 +1,134 @@
+{
+  "endpoint": "http://127.0.0.1:11435",
+  "version": "0.40.11",
+  "models": [
+    {
+      "name": "llama3.2:3b",
+      "size": 2019393189,
+      "parameter_size": "3.2B",
+      "quantization": "Q4_K_M",
+      "family": "llama",
+      "tools_in_template": true
+    },
+    {
+      "name": "llama3.3:70b",
+      "size": 42520413916,
+      "parameter_size": "70.6B",
+      "quantization": "Q4_K_M",
+      "family": "llama",
+      "tools_in_template": true
+    },
+    {
+      "name": "deepseek-coder-v2:16b",
+      "size": 8905126121,
+      "parameter_size": "15.7B",
+      "quantization": "Q4_0",
+      "family": "deepseek2",
+      "tools_in_template": false
+    },
+    {
+      "name": "qwq:32b",
+      "size": 19851349657,
+      "parameter_size": "32.8B",
+      "quantization": "Q4_K_M",
+      "family": "qwen2",
+      "tools_in_template": false
+    },
+    {
+      "name": "llama3.1:8b",
+      "size": 4920753328,
+      "parameter_size": "8.0B",
+      "quantization": "Q4_K_M",
+      "family": "llama",
+      "tools_in_template": true
+    },
+    {
+      "name": "mistral-small:24b",
+      "size": 14333921662,
+      "parameter_size": "23.6B",
+      "quantization": "Q4_K_M",
+      "family": "llama",
+      "tools_in_template": true
+    },
+    {
+      "name": "phi4:14b",
+      "size": 9053116391,
+      "parameter_size": "14.7B",
+      "quantization": "Q4_K_M",
+      "family": "phi3",
+      "tools_in_template": false
+    },
+    {
+      "name": "deepseek-r1:32b",
+      "size": 19851337809,
+      "parameter_size": "32.8B",
+      "quantization": "Q4_K_M",
+      "family": "qwen2",
+      "tools_in_template": false
+    },
+    {
+      "name": "qwen2.5-coder:32b",
+      "size": 19851349898,
+      "parameter_size": "32.8B",
+      "quantization": "Q4_K_M",
+      "family": "qwen2",
+      "tools_in_template": true
+    },
+    {
+      "name": "qwen2.5:32b",
+      "size": 19851349669,
+      "parameter_size": "32.8B",
+      "quantization": "Q4_K_M",
+      "family": "qwen2",
+      "tools_in_template": true
+    },
+    {
+      "name": "gemma2:27b",
+      "size": 15628387458,
+      "parameter_size": "27.2B",
+      "quantization": "Q4_0",
+      "family": "gemma2",
+      "tools_in_template": false
+    },
+    {
+      "name": "deepseek-r1:14b",
+      "size": 8988112209,
+      "parameter_size": "14.8B",
+      "quantization": "Q4_K_M",
+      "family": "qwen2",
+      "tools_in_template": false
+    },
+    {
+      "name": "qwen2.5-coder:14b",
+      "size": 8988124298,
+      "parameter_size": "14.8B",
+      "quantization": "Q4_K_M",
+      "family": "qwen2",
+      "tools_in_template": true
+    },
+    {
+      "name": "qwen2.5:14b",
+      "size": 8988124069,
+      "parameter_size": "14.8B",
+      "quantization": "Q4_K_M",
+      "family": "qwen2",
+      "tools_in_template": true
+    },
+    {
+      "name": "llava:latest",
+      "size": 4733363377,
+      "parameter_size": "7B",
+      "quantization": "Q4_0",
+      "family": "llama",
+      "tools_in_template": false
+    },
+    {
+      "name": "mistral:latest",
+      "size": 4113301090,
+      "parameter_size": "7.2B",
+      "quantization": "Q4_0",
+      "family": "llama",
+      "tools_in_template": false
+    }
+  ]
+}

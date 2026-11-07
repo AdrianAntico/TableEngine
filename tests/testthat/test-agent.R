@@ -30,6 +30,20 @@ test_that("every published question retrieves its capability", {
   }
 })
 
+test_that("development paraphrases rank the intended capability", {
+  expect_identical(table_discover("Keep the account name fixed on the left while I scroll the monthly amounts")$matches[[1]]$id, "table.pin")
+  expect_identical(table_discover("Put the caller confidence bounds on either side of the reported figure")$matches[[1]]$id, "table.uncertainty")
+  expect_identical(table_discover("Do not allow a percent sign and a dollar sign on the same column")$matches[[1]]$id, "table.refusal")
+  expect_identical(table_discover("Move between groups of five records using page navigation")$matches[[1]]$id, "table.pagination")
+  expect_identical(table_discover("Store this presentation on disk so I can open the same file tomorrow")$matches[[1]]$id, "table.save")
+  expect_identical(table_discover("Allow the reader to tick several records")$matches[[1]]$id, "table.selection")
+  expect_identical(table_discover("Collapse the quarter band but leave the supplied total visible")$matches[[1]]$id, "table.groups")
+  expect_identical(table_discover("Change how many records fit in the scrolling window")$matches[[1]]$id, "table.visible_rows")
+  expect_identical(table_discover("Insert only the table fragment into a host document that already has the grid scripts")$matches[[1]]$id, "table.embed")
+  expect_identical(table_discover("The second count was withheld by the owner and must not become zero")$matches[[1]]$id, "table.suppressed")
+  expect_true(is.logical(table_discover("How do I freeze the identifier column?")$ambiguous))
+})
+
 test_that("task search agrees with the published questions", {
   expect_identical(table_discover("How do I freeze the identifier column?")$matches[[1]]$id, "table.pin")
   expect_identical(table_discover("How do I collapse quarterly columns?")$matches[[1]]$id, "table.groups")

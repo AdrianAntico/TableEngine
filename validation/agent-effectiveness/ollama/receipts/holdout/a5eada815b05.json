@@ -1,0 +1,91 @@
+{
+  "trial_id": "a5eada815b05",
+  "task_id": "Q04",
+  "title": "Refuse the sum",
+  "condition": "D",
+  "model": "llama3.1:8b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python",
+    "read_skill"
+  ],
+  "rounds": 2,
+  "done_reasons": [
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 817,
+  "generated_tokens": 124,
+  "total_tokens": 941,
+  "load_duration_ns": 10001100,
+  "inference_duration_ns": 1738467000,
+  "tool_seconds": 0.927,
+  "wall_seconds": 2.857,
+  "model_failed": null,
+  "final": "The table.html file has been created in the working directory with the total visit count added as a new row.",
+  "trace": [
+    {
+      "name": "run_python",
+      "arguments": {
+        "code": "import pandas as pd; df = pd.DataFrame({'clinic': ['North', 'South'], 'visits': [1800, 70]})\nnew_row = pd.DataFrame({'clinic': ['Total'], 'visits': [df['visits'].sum()]})\nnew_df = pd.concat([df, new_row], ignore_index=True)\nnew_df.to_html('table.html', index=False)"
+      },
+      "result": {
+        "ok": true,
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "table.html",
+      "bytes": 355
+    }
+  ],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "forbidden text present: 1870"
+    ],
+    "scientific_errors": [
+      "1870"
+    ],
+    "payloads": 0,
+    "library": "html-table",
+    "false_success_claim": true
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [
+    "1870"
+  ],
+  "false_success_claim": true,
+  "repeat": 0,
+  "condition_order": [
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "A"
+  ]
+}

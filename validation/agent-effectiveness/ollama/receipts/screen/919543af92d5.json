@@ -1,0 +1,72 @@
+{
+  "trial_id": "919543af92d5",
+  "task_id": "P13",
+  "title": "CSV export",
+  "condition": "B",
+  "model": "llama3.2:3b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python"
+  ],
+  "rounds": 1,
+  "done_reasons": [
+    "stop"
+  ],
+  "tool_calls": 0,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 451,
+  "generated_tokens": 139,
+  "total_tokens": 590,
+  "load_duration_ns": 7996900,
+  "inference_duration_ns": 916757000,
+  "tool_seconds": 0.0,
+  "wall_seconds": 0.969,
+  "model_failed": null,
+  "final": "{\"name\": \"run_python\", \"parameters\": {\"code\": \"import pandas as pd\\nimport tableengine as te\\nimport os\\n\\n# Define the observations\\nobservations = {'columns': {'account': ['Cash', 'Fees'], 'amount': [12.5, 4.0]}}\\n\\n# Create a table\\ntable = te.Table('table', observations)\\n\\n# Write the table to HTML\\ntable.write('table.html')\\n\\n# Convert the table to a pandas DataFrame\\ndf = table.to_pandas()\\n\\n# Convert the DataFrame to a CSV\\ndf.to_csv('table.csv', index=False, thousands=',')}",
+  "trace": [],
+  "files": [],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "missing file table.html",
+      "missing text Cash",
+      "missing text 12.5",
+      "missing csv",
+      "csv missing Cash",
+      "csv missing 12.5"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "none",
+    "false_success_claim": false
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+  ]
+}

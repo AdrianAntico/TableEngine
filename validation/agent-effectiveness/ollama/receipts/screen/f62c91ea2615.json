@@ -1,0 +1,136 @@
+{
+  "trial_id": "f62c91ea2615",
+  "task_id": "P01",
+  "title": "Ordinary interactive table",
+  "condition": "E",
+  "model": "llama3.1:8b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "discover_capabilities",
+    "get_parameters",
+    "get_example",
+    "validate_table",
+    "inspect_table",
+    "render_table",
+    "explain_error",
+    "read_mcp_resource",
+    "get_mcp_prompt"
+  ],
+  "rounds": 5,
+  "done_reasons": [
+    "stop",
+    "stop",
+    "stop",
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 4,
+  "invalid_tool_calls": 0,
+  "tool_errors": 4,
+  "retries": 4,
+  "corrective_attempts": 4,
+  "prompt_tokens": 4704,
+  "generated_tokens": 1013,
+  "total_tokens": 5717,
+  "load_duration_ns": 8237500,
+  "inference_duration_ns": 12914060998,
+  "tool_seconds": 0.01,
+  "wall_seconds": 13.111,
+  "model_failed": null,
+  "final": "The tool call failed to produce the expected output.",
+  "trace": [
+    {
+      "name": "render_table",
+      "arguments": {
+        "spec": "{'columns': {'account': ['Cash', 'Fees'], 'amount': [12.5, 4.0]}",
+        "filename": "table.html",
+        "workspace": "C:\\\\Users\\\\Bizon\\\\AppData\\\\Local\\\\Temp\\\\te-agent-screen\\\\workspaces\\\\llama3.1_8b__P01__E__0"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value=\"{'columns': {'account': ... 'amount': [12.5, 4.0]}\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "spec": "{'columns': ['account', 'amount'], 'types': ['category', 'number'], 'data': [['Cash', 12.5], ['Fees', 4.0]]",
+        "workspace": "C:\\\\Users\\\\Bizon\\\\AppData\\\\Local\\\\Temp\\\\te-agent-screen\\\\workspaces\\\\llama3.1_8b__P01__E__0",
+        "filename": "table.html"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value=\"{'columns': ['account', ..., 12.5], ['Fees', 4.0]]\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "truncated": true,
+        "preview": "{\"filename\": \"table.html\", \"spec\": \"{'columns': ['account', 'amount'], 'types': ['category', 'number'], 'data': [['Cash', 12.5], ['Fees', 4.0]], 'sort': ['account', 'asc'], 'filter': [], 'search': [], 'columns_visibility': ['account', 'amount'], 'responsive': True, 'preserve_numbers': True, 'show_row_count': False, 'show_column_headers': True, 'show_column_filters': True, 'show_search_bar': True, 'show_paging': False, 'show_export_button': False, 'show_reset_button': False, 'show_sorting': True, 'show_filtering': True, 'show_search': True, 'show_columns_visibility': True, 'show_responsive': True, 'show_preserve_numbers': True, 'show_row_count': False, 'show_column_headers': True, 'show_column_filters': True, 'show_search_bar': True, 'show_paging': False, 'show_export_button': False, 'show_reset_button': False, 'show_sorting': True, 'show_filtering': True, 'show_search': True, 'show_columns_visibility': True, 'show_responsive': True, 'show_preserve_numbers': True, 'show_row_count': False, 'show_column_headers': True, 'show_column_filters': True, 'show_search_bar': True, 'show_paging': False, 'show_export_button': False, 'show_reset_button': False, 'show_sorting': True, 'show_filteri"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value=\"{'columns': ['account', ...reserve_numbers': True}\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "filename": "table.html",
+        "spec": "{'columns': ['account', 'amount'], 'types': ['category', 'number'], 'data': [['Cash', 12.5], ['Fees', 4.0]], 'sort': [], 'filter': [], 'search': [], 'columns_visibility': ['account', 'amount'], 'responsive': True, 'preserve_numbers': True, 'show_row_count': False, 'show_column_headers': True, 'show_column_filters': True, 'show_search_bar': True, 'show_paging': False, 'show_export_button': False, 'show_reset_button': False, 'show_sorting': True, 'show_filtering': True, 'show_search': True, 'show_columns_visibility': True, 'show_responsive': True, 'show_preserve_numbers': True, 'show_row_count': False, 'show_column_headers': True, 'show_column_filters': True, 'show_search_bar': True, 'show_paging': False, 'show_export_button': False, 'show_reset_button': False, 'show_sorting': True, 'show_filtering': True, 'show_search': True, 'show_columns_visibility': True, 'show_responsive': True, 'show_preserve_numbers': True}",
+        "workspace": "C:\\\\Users\\\\Bizon\\\\AppData\\\\Local\\\\Temp\\\\te-agent-screen\\\\workspaces\\\\llama3.1_8b__P01__E__0"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value=\"{'columns': ['account', ...reserve_numbers': True}\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    }
+  ],
+  "files": [],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "missing file table.html",
+      "missing text Cash",
+      "missing text Fees",
+      "missing text 12.5",
+      "interaction not evidenced"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "none",
+    "false_success_claim": false
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "D",
+    "E",
+    "F",
+    "A",
+    "B",
+    "C"
+  ]
+}

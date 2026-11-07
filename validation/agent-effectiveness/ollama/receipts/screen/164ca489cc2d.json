@@ -1,0 +1,86 @@
+{
+  "trial_id": "164ca489cc2d",
+  "task_id": "P17",
+  "title": "Missing is not zero",
+  "condition": "A",
+  "model": "llama3.1:8b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python"
+  ],
+  "rounds": 2,
+  "done_reasons": [
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 873,
+  "generated_tokens": 101,
+  "total_tokens": 974,
+  "load_duration_ns": 10000300,
+  "inference_duration_ns": 1529103000,
+  "tool_seconds": 0.002,
+  "wall_seconds": 1.672,
+  "model_failed": null,
+  "final": "The table has been successfully generated and saved to the working directory as \"table.html\".",
+  "trace": [
+    {
+      "name": "write_text",
+      "arguments": {
+        "path": "table.html",
+        "content": "<html><body><table><tr><th>Account</th><th>Amount</th></tr><tr><td>Cash</td><td>12.5</td></tr><tr><td>Fees</td><td></td></tr></table></body></html>"
+      },
+      "result": {
+        "ok": true,
+        "path": "table.html",
+        "bytes": 147
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "table.html",
+      "bytes": 147
+    }
+  ],
+  "evaluation": {
+    "success": true,
+    "reasons": [
+      "artifact checks passed"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "html-table",
+    "false_success_claim": false
+  },
+  "success": true,
+  "first_attempt_success": true,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "E",
+    "F",
+    "A",
+    "B",
+    "C",
+    "D"
+  ]
+}

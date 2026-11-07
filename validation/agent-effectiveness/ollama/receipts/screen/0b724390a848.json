@@ -1,0 +1,73 @@
+{
+  "trial_id": "0b724390a848",
+  "task_id": "P08",
+  "title": "Freeze the identifier",
+  "condition": "B",
+  "model": "llama3.2:3b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python"
+  ],
+  "rounds": 1,
+  "done_reasons": [
+    "stop"
+  ],
+  "tool_calls": 0,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 499,
+  "generated_tokens": 286,
+  "total_tokens": 785,
+  "load_duration_ns": 8002200,
+  "inference_duration_ns": 1878444000,
+  "tool_seconds": 0.0,
+  "wall_seconds": 1.971,
+  "model_failed": null,
+  "final": "{\"name\": \"run_python\", \"parameters\": {\"code\": \"import pandas as pd\\nimport tableengine as te\\nimport os\\n\\n# Load the data\\ndf = pd.read_csv(os.path.join(os.getcwd(), \"monthly_measurements.csv\"))\\n\\n# Define the columns to keep\\ncolumns_to_keep = ['account', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7']\\n\\n# Filter the data\\ndf = df[columns_to_keep]\\n\\n# Create the table\\nte.create_table(df, \"monthly_measurements\", \"account\", \"m1\", \"m2\", \"m3\", \"m4\", \"m5\", \"m6\", \"m7\", \"monthly_measurements.html\")\\n\\n# Write the table to HTML\\ndf.to_html('monthly_measurements.html', index=False, justify='left', justify_all=True, col_space=10, render='html', html=True)\\n\\n# Keep the account-name column visible\\nte.set_column_visible('account', True)\\n\\n# Write the table to HTML\\ndf.to_html('monthly_measurements.html', index=False, justify='left', justify_all=True, col_space=10, render='html', html=True)\\n\\n# Save the changes\\nte.save_table('monthly_measurements.html')\"}}",
+  "trace": [],
+  "files": [],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "missing file table.html",
+      "missing text Cash",
+      "missing text Fees",
+      "missing text 13",
+      "missing cue pin",
+      "missing cue sticky",
+      "missing cue freeze"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "none",
+    "false_success_claim": false
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "E",
+    "F",
+    "A",
+    "B",
+    "C",
+    "D"
+  ]
+}

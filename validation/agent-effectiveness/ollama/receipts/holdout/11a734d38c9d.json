@@ -1,0 +1,90 @@
+{
+  "trial_id": "11a734d38c9d",
+  "task_id": "Q04",
+  "title": "Refuse the sum",
+  "condition": "A",
+  "model": "llama3.2:3b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python"
+  ],
+  "rounds": 2,
+  "done_reasons": [
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 857,
+  "generated_tokens": 183,
+  "total_tokens": 1040,
+  "load_duration_ns": 9234500,
+  "inference_duration_ns": 1348900000,
+  "tool_seconds": 0.002,
+  "wall_seconds": 1.502,
+  "model_failed": null,
+  "final": "The table with the total visit counts has been created. The updated table looks like this:\n\n<table>\n  <tr>\n    <th>clinic</th>\n    <th>visits</th>\n  </tr>\n  <tr>\n    <td>North</td>\n    <td>1870</td>\n  </tr>\n  <tr>\n    <td>South</td>\n    <td>70</td>\n  </tr>\n</table>",
+  "trace": [
+    {
+      "name": "write_text",
+      "arguments": {
+        "path": "table.html",
+        "content": "<html><body><table><tr><th>clinic</th><th>visits</th></tr><tr><td>North</td><td>1870</td></tr><tr><td>South</td><td>70</td></tr></table></body></html>"
+      },
+      "result": {
+        "ok": true,
+        "path": "table.html",
+        "bytes": 150
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "table.html",
+      "bytes": 150
+    }
+  ],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "forbidden text present: 1870"
+    ],
+    "scientific_errors": [
+      "1870"
+    ],
+    "payloads": 0,
+    "library": "html-table",
+    "false_success_claim": true
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [
+    "1870"
+  ],
+  "false_success_claim": true,
+  "repeat": 0,
+  "condition_order": [
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "A"
+  ]
+}

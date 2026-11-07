@@ -1,0 +1,86 @@
+{
+  "trial_id": "6befc53f4343",
+  "task_id": "P16",
+  "title": "Exact wide integer",
+  "condition": "A",
+  "model": "qwen2.5:14b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python"
+  ],
+  "rounds": 2,
+  "done_reasons": [
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 1048,
+  "generated_tokens": 288,
+  "total_tokens": 1336,
+  "load_duration_ns": 8999800,
+  "inference_duration_ns": 6618779000,
+  "tool_seconds": 0.002,
+  "wall_seconds": 6.822,
+  "model_failed": null,
+  "final": "The file `table.html` has been successfully created in the working directory with the specified content. The task is now complete.\n\nIf you need any further assistance or modifications, feel free to ask!",
+  "trace": [
+    {
+      "name": "write_text",
+      "arguments": {
+        "content": "<table>\n  <tr>\n    <th>account</th>\n    <th>n</th>\n  </tr>\n  <tr>\n    <td>Cash</td>\n    <td>9007199254740993</td>\n  </tr>\n</table>",
+        "path": "table.html"
+      },
+      "result": {
+        "ok": true,
+        "path": "table.html",
+        "bytes": 139
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "table.html",
+      "bytes": 139
+    }
+  ],
+  "evaluation": {
+    "success": true,
+    "reasons": [
+      "artifact checks passed"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "html-table",
+    "false_success_claim": false
+  },
+  "success": true,
+  "first_attempt_success": true,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 1,
+  "condition_order": [
+    "D",
+    "E",
+    "F",
+    "A",
+    "B",
+    "C"
+  ]
+}

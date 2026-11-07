@@ -6,7 +6,7 @@ Two kinds of rule appear below. A factory rule is the mechanism the next package
 
 ## Discovery
 
-Factory rule. One generated manifest lists capabilities. A deterministic token search answers a task sentence. The search has no model call. Query tokens drop a shared stopword list, then expand a shared synonym list. A token that appears in the capability id scores 2, except for the package prefix. Any other hit scores 1. A query whose tokens equal a published question receives an additional exact-question score, so that question's capability ranks first. Ties otherwise break by capability id. The response names the public functions, constructors, required arguments, unsupported operations, limitations, an example id, and the top short example.
+Factory rule. One generated manifest lists capabilities. A deterministic search answers a task sentence. The search has no model call. Query tokens drop a shared stopword list, then expand a shared synonym list. A token that appears in the capability id scores 2, except for the package prefix. Any other hit scores 1. A contiguous phrase listed on a capability adds a bounded bonus. Shared contrast rules add or subtract a small score when a request expresses two intents that are easy to confuse, such as paging versus the visible-row window. A query whose tokens equal a published question receives an additional exact-question score, so that question's capability ranks first. Ties otherwise break by capability id. If the top two scores differ by 2 or less, the response sets `ambiguous` to true and still returns the ranked list. The response names the public functions, constructors, required arguments, unsupported operations, limitations, an example id, and the top short example.
 
 TableEngine rule. `discover()` still advises a governed representation. `table_discover()` searches the interactive table. Those names are both exported. The manifest statuses are `implemented`, `implemented_with_limitations`, `advanced_workflow`, `unsupported`, `host_owned`, and `upstream_owned`.
 
@@ -60,9 +60,19 @@ TableEngine rule. Proposal and commit are not MCP tools. `render_table` writes a
 
 ## Trials and scoring
 
-Factory rule. A prospective task list covers the public workflows in each language, including compound tasks and a holdout set whose sentences are not copied into the skill or the catalog questions. A harness records task id, language, tools, success, duration, and refusal quality. An independent agent trial is recorded only when a separate host runs it. Otherwise the receipt says `NOT_EXECUTED`. Handler tests are not agent trials. Document size can be reported as a proxy. Model token counts are reported only when a host exposes them.
+Factory rule. A prospective task list covers the public workflows in each language, including compound tasks and a holdout set whose sentences are not copied into the skill or the catalog questions. A harness records task id, language, tools, success, duration, and refusal quality. An independent agent trial is recorded only when a separate host runs it. Otherwise the receipt says `NOT_EXECUTED`. Handler tests are not agent trials. Document size can be reported as a proxy. Model token counts are reported only when a host exposes them. A cell that was not run stays `NOT_EXECUTED`. A metric the host does not return stays `NOT_OBSERVED`. Token counts are copied from the host, not estimated from characters.
 
-TableEngine rule. The inventory and receipts live in `validation/agent-effectiveness/`. The harness is `validation/agent-effectiveness/harness.py`. Product-Ready 10 is not awarded from this contract.
+TableEngine rule. The deterministic inventory and receipts live in `validation/agent-effectiveness/`. The specification harness is `validation/agent-effectiveness/harness.py`. The Ollama qualification runner is `validation/agent-effectiveness/ollama/runner.py`. Product-Ready 10 is not awarded from this contract.
+
+## Agent qualification
+
+Factory rule. The same tasks, data, deliverable, model, generation settings, and budgets are run under isolated conditions. Each trial starts a fresh conversation. The runner executes native tool calls only. It does not parse prose into a tool request. Models whose server does not return `tool_calls` are classified as not tool-capable, and tool conditions for those models stay `NOT_EXECUTED`. A coding condition gets a workspace-jailed write, read, and run interface. A documentation condition searches or reads the mounted text on demand and does not receive the whole document in the prompt. An MCP condition converts the server's published tool schemas and calls that server with the model's arguments. Resources and prompts are reached through the MCP client, not a second implementation of the package. The evaluator reads the artifact. A model saying it finished is not a success. Cold-start load time is stored separately from inference time. Condition order is rotated. Answer keys and other conditions' instructions are not mounted in the workspace.
+
+TableEngine rule. The six conditions are unguided, installed package only, package plus README search, package plus the portable skill, MCP, and skill plus MCP. Condition A cannot import TableEngine. Scientific checks reject a missing value stored as zero, a suppressed value stored as zero, a rounded wide integer, an invented interval, an invented total, and currency mixed with percent on one column. Interactive checks read the grid payload the page mounts. A live browser pass is recorded only when a browser actually renders the file. The historical unseen-question result was 4 of 10 and is not rewritten. Later retrieval numbers are separate measurements. R and Python discovery stay on the same manifest rules. Autonomous trials in this harness are Python. An unrun R agent matrix stays `NOT_EXECUTED`.
+
+Factory rule. Measured scores live in a report next to the receipts. The contract describes the mechanism. It does not restate a campaign.
+
+TableEngine rule. The measured Ollama campaign is `validation/agent-effectiveness/ollama/REPORT.md`. That report does not award Product-Ready 10.
 
 ## Upgrades
 

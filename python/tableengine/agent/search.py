@@ -65,6 +65,49 @@ def _phrase(text: str) -> tuple[str, ...]:
     return tuple(tokens(text))
 
 
+def _contains_phrase(raw: list[str], phrase: str) -> bool:
+    want = tokens(phrase)
+    if not want or len(want) > len(raw):
+        return False
+    width = len(want)
+    return any(raw[index:index + width] == want for index in range(len(raw) - width + 1))
+
+
+def _clause_matches(raw: list[str], clause: dict) -> bool:
+    raw_set = set(raw)
+    any_tokens = [str(item) for item in (clause.get("any_tokens") or [])]
+    any_phrase = [str(item) for item in (clause.get("any_phrase") or [])]
+    if not any_tokens and not any_phrase:
+        return False
+    if any(token in raw_set for token in any_tokens):
+        return True
+    return any(_contains_phrase(raw, phrase) for phrase in any_phrase)
+
+
+def _rule_delta(rules, raw: list[str]) -> dict[str, int]:
+    delta: dict[str, int] = {}
+    for rule in rules or []:
+        when = rule.get("when") or []
+        if not when or not all(_clause_matches(raw, clause) for clause in when):
+            continue
+        unless = rule.get("unless") or []
+        if any(_clause_matches(raw, clause) for clause in unless):
+            continue
+        for capability_id, amount in (rule.get("boost") or {}).items():
+            delta[capability_id] = delta.get(capability_id, 0) + int(amount)
+        for capability_id, amount in (rule.get("penalize") or {}).items():
+            delta[capability_id] = delta.get(capability_id, 0) - int(amount)
+    return delta
+
+
+def _phrase_bonus(capability: dict, raw: list[str]) -> int:
+    bonus = 0
+    for phrase in capability.get("phrases") or []:
+        if _contains_phrase(raw, str(phrase)):
+            bonus += 6
+    return min(bonus, 12)
+
+
 def _score(capability: dict, query: list[str], generic: set[str]) -> int:
     document = _document_tokens(capability)
     identity = set(tokens(str(capability.get("id", "")).replace(".", " "))) - generic
@@ -107,12 +150,16 @@ def table_discover(query: str, limit: int = 5) -> dict:
     ranked = []
     asked = query_tokens(query, manifest.get("synonyms") or {}, set(manifest.get("stopwords") or []))
     phrase = _phrase(query)
+    raw = list(phrase)
+    delta = _rule_delta(manifest.get("contrast_rules") or [], raw)
     for capability in manifest["capabilities"]:
         score = _score(capability, asked, generic)
+        score += _phrase_bonus(capability, raw)
+        score += delta.get(capability["id"], 0)
         questions = capability.get("questions") or []
         if phrase and any(_phrase(question) == phrase for question in questions):
             score += 100
-        if score:
+        if score > 0:
             ranked.append((score, capability["id"], capability))
     ranked.sort(key=lambda item: (-item[0], item[1]))
     chosen = ranked[:limit]
@@ -120,8 +167,10 @@ def table_discover(query: str, limit: int = 5) -> dict:
     if chosen:
         top = chosen[0][2]
         example = {"id": top["id"], "python": top.get("python"), "r": top.get("r")}
+    ambiguous = len(chosen) >= 2 and (chosen[0][0] - chosen[1][0]) <= 2
     return {
         "query": query,
+        "ambiguous": ambiguous,
         "matches": [_match(capability, score) for score, _, capability in chosen],
         "example": example,
     }

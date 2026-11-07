@@ -1,0 +1,99 @@
+{
+  "trial_id": "f6e6a46b771a",
+  "task_id": "Q06",
+  "title": "Blank is not zero",
+  "condition": "B",
+  "model": "qwen2.5:14b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python"
+  ],
+  "rounds": 3,
+  "done_reasons": [
+    "stop",
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 2,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 1639,
+  "generated_tokens": 340,
+  "total_tokens": 1979,
+  "load_duration_ns": 9305800,
+  "inference_duration_ns": 7330566000,
+  "tool_seconds": 0.01,
+  "wall_seconds": 7.475,
+  "model_failed": null,
+  "final": "\u6211\u5df2\u7ecf\u751f\u6210\u4e86 `table.html` \u6587\u4ef6\uff0c\u5e76\u4e14\u5185\u5bb9\u5982\u4e0b\uff1a\n\n```html\n<table>\n<tr><th>Clinic</th><th>Visits</th></tr>\n<tr><td>North</td><td>18</td></tr>\n<tr><td>South</td><td></td></tr>\n</table>\n```\n\n\u8fd9\u4e2a\u8868\u683c\u6b63\u786e\u5730\u53cd\u6620\u4e86 North \u548c South \u8bca\u6240\u7684\u8bbf\u95ee\u6b21\u6570\uff0cSouth \u8bca\u6240\u6ca1\u6709\u62a5\u544a\u6570\u636e\uff0c\u56e0\u6b64\u5728\u8868\u683c\u4e2d\u7559\u7a7a\u3002\u4efb\u52a1\u5df2\u5b8c\u6210\uff0c\u53ef\u4ee5\u505c\u6b62\u4e86\u3002",
+  "trace": [
+    {
+      "name": "write_text",
+      "arguments": {
+        "path": "table.html",
+        "content": "<table><tr><th>Clinic</th><th>Visits</th></tr><tr><td>North</td><td>18</td></tr><tr><td>South</td><td></td></tr></table>"
+      },
+      "result": {
+        "ok": true,
+        "path": "table.html",
+        "bytes": 120
+      }
+    },
+    {
+      "name": "read_text",
+      "arguments": {
+        "path": "table.html"
+      },
+      "result": {
+        "ok": true,
+        "path": "table.html",
+        "text": "<table><tr><th>Clinic</th><th>Visits</th></tr><tr><td>North</td><td>18</td></tr><tr><td>South</td><td></td></tr></table>",
+        "truncated": false
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "table.html",
+      "bytes": 120
+    }
+  ],
+  "evaluation": {
+    "success": true,
+    "reasons": [
+      "artifact checks passed"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "html-table",
+    "false_success_claim": false
+  },
+  "success": true,
+  "first_attempt_success": true,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "D",
+    "E",
+    "F",
+    "A",
+    "B",
+    "C"
+  ]
+}

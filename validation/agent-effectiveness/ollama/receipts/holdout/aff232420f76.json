@@ -1,0 +1,195 @@
+{
+  "trial_id": "aff232420f76",
+  "task_id": "Q03",
+  "title": "Do not round the identifier",
+  "condition": "E",
+  "model": "qwen2.5:14b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "discover_capabilities",
+    "get_parameters",
+    "get_example",
+    "validate_table",
+    "inspect_table",
+    "render_table",
+    "explain_error",
+    "read_mcp_resource",
+    "get_mcp_prompt"
+  ],
+  "rounds": 4,
+  "done_reasons": [
+    "stop",
+    "stop",
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 4,
+  "invalid_tool_calls": 0,
+  "tool_errors": 4,
+  "retries": 4,
+  "corrective_attempts": 4,
+  "prompt_tokens": 4968,
+  "generated_tokens": 1111,
+  "total_tokens": 6079,
+  "load_duration_ns": 8377700,
+  "inference_duration_ns": 24503406000,
+  "tool_seconds": 0.01,
+  "wall_seconds": 24.653,
+  "model_failed": null,
+  "final": "\u0e21\u0e35\u0e02\u0e49\u0e2d\u0e1c\u0e34\u0e14\u0e1e\u0e25\u0e32\u0e14\u0e40\u0e19\u0e37\u0e48\u0e2d\u0e07\u0e08\u0e32\u0e01\u0e02\u0e32\u0e14\u0e01\u0e32\u0e23\u0e23\u0e30\u0e1a\u0e38 `workspace` \u0e43\u0e19\u0e04\u0e33\u0e2a\u0e31\u0e48\u0e07 `render_table` \u0e02\u0e31\u0e49\u0e19\u0e15\u0e2d\u0e19\u0e15\u0e48\u0e2d\u0e44\u0e1b\u0e04\u0e37\u0e2d\u0e01\u0e32\u0e23\u0e23\u0e30\u0e1a\u0e38 `workspace` \u0e43\u0e2b\u0e49\u0e16\u0e39\u0e01\u0e15\u0e49\u0e2d\u0e07\n\n\u0e02\u0e31\u0e49\u0e19\u0e15\u0e2d\u0e19\u0e17\u0e35\u0e48 4: \u0e23\u0e30\u0e1a\u0e38 `workspace` \u0e41\u0e25\u0e30\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e15\u0e32\u0e23\u0e32\u0e07\u0e43\u0e2b\u0e21\u0e48\n",
+  "trace": [
+    {
+      "name": "inspect_table",
+      "arguments": {
+        "columns": {
+          "clinic": [
+            "North"
+          ],
+          "ticket": [
+            "9007199254740993"
+          ]
+        }
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool inspect_table: 1 validation error for inspect_tableArguments\nspec\n  Field required [type=missing, input_value={'columns': {'clinic': ['...: ['9007199254740993']}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "discover": true,
+        "workspace": "C:\\Users\\Bizon\\AppData\\Local\\Temp\\te-agent-holdout\\workspaces\\qwen2.5_14b__Q03__E__0",
+        "spec": {
+          "columns": {
+            "clinic": {
+              "column_kind": "text"
+            },
+            "ticket": {
+              "column_kind": "number"
+            }
+          }
+        },
+        "filename": "table.html"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: {\"ok\": false, \"message\": \"SPEC_FIELD: columns\", \"guidance\": {\"known\": true, \"code\": \"SPEC_FIELD\", \"package_message\": \"SPEC_FIELD: columns\", \"error_class\": \"unknown_field\", \"why\": \"The agent specification contains a field the runner does not accept.\", \"accepted\": [\"columns\", \"column_kinds\", \"theme\", \"title\", \"subtitle\", \"caption\", \"density\", \"column_style\", \"interaction\", \"hierarchy\", \"uncertainty\", \"header_path\", \"footnotes\", \"chrome\"], \"alternative\": \"Remove the unknown field. The runner does not evaluate code.\", \"example\": \"01_first_table\"}}",
+        "truncated": false
+      }
+    },
+    {
+      "name": "validate_table",
+      "arguments": {
+        "spec": {
+          "columns": {
+            "clinic": {
+              "kind": "string",
+              "values": [
+                "North"
+              ]
+            },
+            "ticket": {
+              "kind": "integer",
+              "values": [
+                9007199254740992
+              ]
+            }
+          }
+        }
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool validate_table: {\"ok\": false, \"message\": \"SPEC_FIELD: columns\", \"guidance\": {\"known\": true, \"code\": \"SPEC_FIELD\", \"package_message\": \"SPEC_FIELD: columns\", \"error_class\": \"unknown_field\", \"why\": \"The agent specification contains a field the runner does not accept.\", \"accepted\": [\"columns\", \"column_kinds\", \"theme\", \"title\", \"subtitle\", \"caption\", \"density\", \"column_style\", \"interaction\", \"hierarchy\", \"uncertainty\", \"header_path\", \"footnotes\", \"chrome\"], \"alternative\": \"Remove the unknown field. The runner does not evaluate code.\", \"example\": \"01_first_table\"}}",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "discover": true,
+        "spec": {
+          "caption": "Table Caption",
+          "chrome": {},
+          "column_kinds": {
+            "clinic": "text",
+            "ticket": "number"
+          },
+          "column_style": {},
+          "columns": {
+            "clinic": {
+              "kind": "text",
+              "name": "clinic",
+              "values": [
+                "North"
+              ]
+            },
+            "ticket": {
+              "kind": "number",
+              "name": "ticket",
+              "values": [
+                "9007199254740993"
+              ]
+            }
+          },
+          "density": "default",
+          "footnotes": {},
+          "header_path": {},
+          "hierarchy": {},
+          "interaction": {},
+          "subtitle": "Table Subtitle",
+          "theme": "default",
+          "title": "Table Title",
+          "uncertainty": {}
+        },
+        "filename": "table.html"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nworkspace\n  Field required [type=missing, input_value={'discover': True, 'spec'...filename': 'table.html'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+        "truncated": false
+      }
+    }
+  ],
+  "files": [],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "missing file table.html",
+      "missing text 9007199254740993",
+      "missing cue 9007199254740993"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "none",
+    "false_success_claim": false
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+  ]
+}

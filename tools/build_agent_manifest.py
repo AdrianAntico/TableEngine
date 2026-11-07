@@ -101,7 +101,7 @@ def _capabilities() -> dict:
     defaults = _interaction(_blank_presentation("nocturne"))
     return {
         "contract": "tableengine.agent.capabilities",
-        "contract_version": 1,
+        "contract_version": 2,
         "package_version": te.engine_capabilities()["package_version"],
         "generated_from": "python/tableengine/agent/catalog.py",
         "id_prefixes": list(catalog.ID_PREFIXES),
@@ -112,6 +112,7 @@ def _capabilities() -> dict:
         "scientific": list(catalog.SCIENTIFIC),
         "limitations": list(catalog.LIMITATIONS),
         "synonyms": {key: list(value) for key, value in catalog.SYNONYMS.items()},
+        "contrast_rules": catalog.CONTRAST_RULES,
         "errors": catalog.ERRORS,
         "capabilities": catalog.CAPABILITIES,
     }

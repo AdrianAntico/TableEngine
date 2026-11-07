@@ -38,6 +38,51 @@ agent_manifest <- function() {
 
 .te_agent_phrase <- function(text) paste(.te_agent_tokens(text), collapse = " ")
 
+.te_agent_contains_phrase <- function(raw, phrase) {
+  want <- .te_agent_tokens(phrase)
+  if (!length(want) || length(want) > length(raw)) return(FALSE)
+  width <- length(want)
+  for (index in seq_len(length(raw) - width + 1L)) {
+    if (identical(raw[index:(index + width - 1L)], want)) return(TRUE)
+  }
+  FALSE
+}
+
+.te_agent_clause <- function(raw, clause) {
+  any_tokens <- unlist(clause$any_tokens, use.names = FALSE)
+  any_phrase <- unlist(clause$any_phrase, use.names = FALSE)
+  if (is.null(any_tokens)) any_tokens <- character()
+  if (is.null(any_phrase)) any_phrase <- character()
+  if (!length(any_tokens) && !length(any_phrase)) return(FALSE)
+  if (length(any_tokens) && any(any_tokens %in% raw)) return(TRUE)
+  length(any_phrase) && any(vapply(any_phrase, function(item) .te_agent_contains_phrase(raw, item), logical(1)))
+}
+
+.te_agent_rule_delta <- function(rules, raw) {
+  delta <- list()
+  if (is.null(rules) || !length(rules)) return(delta)
+  for (rule in rules) {
+    when <- rule$when
+    if (is.null(when) || !length(when)) next
+    if (!all(vapply(when, function(clause) .te_agent_clause(raw, clause), logical(1)))) next
+    unless <- rule$unless
+    if (!is.null(unless) && length(unless) && any(vapply(unless, function(clause) .te_agent_clause(raw, clause), logical(1)))) next
+    boost <- rule$boost
+    if (!is.null(boost)) for (name in names(boost)) delta[[name]] <- (if (is.null(delta[[name]])) 0L else delta[[name]]) + as.integer(boost[[name]])
+    penalize <- rule$penalize
+    if (!is.null(penalize)) for (name in names(penalize)) delta[[name]] <- (if (is.null(delta[[name]])) 0L else delta[[name]]) - as.integer(penalize[[name]])
+  }
+  delta
+}
+
+.te_agent_phrase_bonus <- function(capability, raw) {
+  phrases <- unlist(capability$phrases, use.names = FALSE)
+  if (is.null(phrases) || !length(phrases)) return(0L)
+  bonus <- 0L
+  for (phrase in phrases) if (.te_agent_contains_phrase(raw, phrase)) bonus <- bonus + 6L
+  min(bonus, 12L)
+}
+
 .te_agent_score <- function(capability, query, generic) {
   blob <- .te_agent_tokens(c(
     gsub(".", " ", capability$id, fixed = TRUE),
@@ -88,20 +133,26 @@ table_discover <- function(query, limit = 5L) {
   qtokens <- .te_agent_query_tokens(query, manifest$synonyms, unlist(manifest$stopwords, use.names = FALSE))
   scored <- list()
   phrase <- .te_agent_phrase(query)
+  raw <- .te_agent_tokens(query)
+  delta <- .te_agent_rule_delta(manifest$contrast_rules, raw)
   for (capability in manifest$capabilities) {
     score <- .te_agent_score(capability, qtokens, generic)
+    score <- score + .te_agent_phrase_bonus(capability, raw)
+    if (!is.null(delta[[capability$id]])) score <- score + delta[[capability$id]]
     questions <- unlist(capability$questions, use.names = FALSE)
     if (nzchar(phrase) && length(questions) && any(vapply(questions, function(item) identical(.te_agent_phrase(item), phrase), logical(1)))) score <- score + 100L
     if (score > 0L) scored[[length(scored) + 1L]] <- list(score = score, id = capability$id, capability = capability)
   }
-  if (!length(scored)) return(list(query = query, matches = list(), example = NULL))
+  if (!length(scored)) return(list(query = query, ambiguous = FALSE, matches = list(), example = NULL))
   scores <- vapply(scored, function(item) item$score, 0)
   ids <- vapply(scored, function(item) item$id, "")
   scored <- scored[order(-scores, ids)]
   chosen <- scored[seq_len(min(as.integer(limit), length(scored)))]
   top <- chosen[[1]]$capability
+  ambiguous <- length(chosen) >= 2L && (chosen[[1]]$score - chosen[[2]]$score) <= 2L
   list(
     query = query,
+    ambiguous = ambiguous,
     matches = lapply(chosen, function(item) .te_agent_match(item$capability, item$score)),
     example = list(id = top$id, python = top$python, r = top$r)
   )

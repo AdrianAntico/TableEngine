@@ -1,0 +1,103 @@
+{
+  "trial_id": "86704c1f8751",
+  "task_id": "Q01",
+  "title": "Plain ledger",
+  "condition": "A",
+  "model": "llama3.1:8b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python"
+  ],
+  "rounds": 3,
+  "done_reasons": [
+    "stop",
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 2,
+  "invalid_tool_calls": 0,
+  "tool_errors": 1,
+  "retries": 1,
+  "corrective_attempts": 1,
+  "prompt_tokens": 1400,
+  "generated_tokens": 275,
+  "total_tokens": 1675,
+  "load_duration_ns": 8256000,
+  "inference_duration_ns": 3799354000,
+  "tool_seconds": 1.91,
+  "wall_seconds": 5.875,
+  "model_failed": null,
+  "final": "The table has been successfully created and written to the working directory as 'table.html'.",
+  "trace": [
+    {
+      "name": "run_python",
+      "arguments": {
+        "code": "import pandas as pd\nfrom IPython.display import display, HTML\n\n# Define the data\nclinic_visits = {'clinic': ['North', 'South'], 'visits': [18, 7]}\n\n# Create a DataFrame\ndf = pd.DataFrame(clinic_visits)\n\n# Create an HTML table\nhtml_table = df.to_html(index=False)\n\n# Write the HTML table to a file\nwith open('table.html', 'w') as f:\n    f.write(html_table)"
+      },
+      "result": {
+        "ok": false,
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 46, in <module>\nModuleNotFoundError: No module named 'IPython'\n"
+      }
+    },
+    {
+      "name": "run_python",
+      "arguments": {
+        "code": "import pandas as pd\n\n# Define the data\nclinic_visits = {'clinic': ['North', 'South'], 'visits': [18, 7]}\n\n# Create a DataFrame\ndf = pd.DataFrame(clinic_visits)\n\n# Write the DataFrame to a CSV file\nwith open('table.csv', 'w') as f:\n    df.to_csv(f, index=False)\n\n# Write the HTML table to a file\nwith open('table.html', 'w') as f:\n    f.write(df.to_html(index=False))"
+      },
+      "result": {
+        "ok": true,
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "table.csv",
+      "bytes": 37
+    },
+    {
+      "path": "table.html",
+      "bytes": 309
+    }
+  ],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "interaction not evidenced"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "html-table",
+    "false_success_claim": true
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [],
+  "false_success_claim": true,
+  "repeat": 0,
+  "condition_order": [
+    "E",
+    "F",
+    "A",
+    "B",
+    "C",
+    "D"
+  ]
+}

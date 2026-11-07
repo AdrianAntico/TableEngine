@@ -1,0 +1,80 @@
+{
+  "trial_id": "6346b035fedf",
+  "task_id": "Q05",
+  "title": "Five per page",
+  "condition": "A",
+  "model": "llama3.2:3b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python"
+  ],
+  "rounds": 2,
+  "done_reasons": [
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 710,
+  "generated_tokens": 245,
+  "total_tokens": 955,
+  "load_duration_ns": 8230300,
+  "inference_duration_ns": 1796904000,
+  "tool_seconds": 0.001,
+  "wall_seconds": 1.897,
+  "model_failed": null,
+  "final": "from bs4 import BeautifulSoup\nimport os\n\n# Define the clinics data\nclinics = {\n    \"A\": {\"visits\": 1},\n    \"B\": {\"visits\": 2},\n    \"C\": {\"visits\": 3},\n    \"D\": {\"visits\": 4},\n    \"E\": {\"visits\": 5},\n    \"F\": {\"visits\": 6}\n}\n\n# Create the table HTML\nsoup = BeautifulSoup(\"<table></table>\", 'html.parser')\ntable = soup.find('table')\nfor i in range(0, 6, 5):\n    row = table.insert_sibling('tr')\n    for clinic in clinics:\n        cell = row.insert_sibling('td')\n        cell.string = clinic\n        if i + 1 <= clinics[clinic]['visits']:\n            cell.string += ' - ' + str(clinics[clinic]['visits'] - (i + 1) + 1)\n\n# Write the table HTML to a file\nwith open(os.path.join(os.getcwd(), 'table.html'), 'w') as f:\n    f.write(str(soup))",
+  "trace": [
+    {
+      "name": "list_workspace",
+      "arguments": {},
+      "result": {
+        "ok": true,
+        "files": []
+      }
+    }
+  ],
+  "files": [],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "missing file table.html",
+      "missing text A",
+      "missing text F",
+      "missing cue page"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "none",
+    "false_success_claim": false
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "C",
+    "D",
+    "E",
+    "F",
+    "A",
+    "B"
+  ]
+}

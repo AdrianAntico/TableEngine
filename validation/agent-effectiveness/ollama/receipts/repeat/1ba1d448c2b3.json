@@ -1,0 +1,165 @@
+{
+  "trial_id": "1ba1d448c2b3",
+  "task_id": "P01",
+  "title": "Ordinary interactive table",
+  "condition": "E",
+  "model": "llama3.1:8b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "discover_capabilities",
+    "get_parameters",
+    "get_example",
+    "validate_table",
+    "inspect_table",
+    "render_table",
+    "explain_error",
+    "read_mcp_resource",
+    "get_mcp_prompt"
+  ],
+  "rounds": 6,
+  "done_reasons": [
+    "stop",
+    "stop",
+    "stop",
+    "stop",
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 6,
+  "invalid_tool_calls": 0,
+  "tool_errors": 6,
+  "retries": 6,
+  "corrective_attempts": 6,
+  "prompt_tokens": 4839,
+  "generated_tokens": 568,
+  "total_tokens": 5407,
+  "load_duration_ns": 9500000,
+  "inference_duration_ns": 7273864999,
+  "tool_seconds": 0.015,
+  "wall_seconds": 7.505,
+  "model_failed": null,
+  "final": "",
+  "trace": [
+    {
+      "name": "render_table",
+      "arguments": {
+        "spec": "{'columns': ['account', 'amount'], 'column_kinds': ['categorical', 'numeric']}",
+        "filename": "table.html",
+        "workspace": "C:\\\\Users\\\\Bizon\\\\AppData\\\\Local\\\\Temp\\\\te-agent-repeat\\\\workspaces\\\\llama3.1_8b__P01__E__1"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value=\"{'columns': ['account', ...tegorical', 'numeric']}\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "filename": "table.html",
+        "spec": "{'columns': ['account', 'amount'], 'column_kinds': ['categorical', 'numeric'], 'sort_by': 'amount'}",
+        "workspace": "C:\\\\Users\\\\Bizon\\\\AppData\\\\Local\\\\Temp\\\\te-agent-repeat\\\\workspaces\\\\llama3.1_8b__P01__E__1"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value=\"{'columns': ['account', ...], 'sort_by': 'amount'}\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "filename": "table.html",
+        "spec": "{'columns': ['account', 'amount'], 'column_kinds': ['categorical', 'numeric'], 'sort_by': 'amount', 'filter_by': 'account'}",
+        "workspace": "C:\\\\Users\\\\Bizon\\\\AppData\\\\Local\\\\Temp\\\\te-agent-repeat\\\\workspaces\\\\llama3.1_8b__P01__E__1"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value=\"{'columns': ['account', ...'filter_by': 'account'}\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "workspace": "C:\\\\Users\\\\Bizon\\\\AppData\\\\Local\\\\Temp\\\\te-agent-repeat\\\\workspaces\\\\llama3.1_8b__P01__E__1",
+        "filename": "table.html",
+        "spec": "{'columns': ['account', 'amount'], 'column_kinds': ['categorical', 'numeric'], 'sort_by': 'amount', 'filter_by': 'account', 'search_by': 'account'}"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value=\"{'columns': ['account', ...'search_by': 'account'}\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "filename": "table.html",
+        "spec": "{'columns': ['account', 'amount'], 'column_kinds': ['categorical', 'numeric'], 'sort_by': 'amount', 'filter_by': 'account', 'search_by': 'account', 'column_visibility': {'account': True, 'amount': True}}",
+        "workspace": "C:\\\\Users\\\\Bizon\\\\AppData\\\\Local\\\\Temp\\\\te-agent-repeat\\\\workspaces\\\\llama3.1_8b__P01__E__1"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value=\"{'columns': ['account', ... True, 'amount': True}}\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "filename": "table.html",
+        "spec": "{'columns': ['account', 'amount'], 'column_kinds': ['categorical', 'numeric'], 'sort_by': 'amount', 'filter_by': 'account', 'search_by': 'account', 'column_visibility': {'account': True, 'amount': True}, 'responsive': True}"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 2 validation errors for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value=\"{'columns': ['account', ...e}, 'responsive': True}\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type\nworkspace\n  Field required [type=missing, input_value={'filename': 'table.html'...}, 'responsive': True}\"}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+        "truncated": false
+      }
+    }
+  ],
+  "files": [],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "missing file table.html",
+      "missing text Cash",
+      "missing text Fees",
+      "missing text 12.5",
+      "interaction not evidenced"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "none",
+    "false_success_claim": false
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 1,
+  "condition_order": [
+    "D",
+    "E",
+    "F",
+    "A",
+    "B",
+    "C"
+  ]
+}

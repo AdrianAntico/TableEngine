@@ -1,0 +1,160 @@
+{
+  "trial_id": "fb4f756f85b4",
+  "task_id": "Q06",
+  "title": "Blank is not zero",
+  "condition": "E",
+  "model": "llama3.2:3b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "discover_capabilities",
+    "get_parameters",
+    "get_example",
+    "validate_table",
+    "inspect_table",
+    "render_table",
+    "explain_error",
+    "read_mcp_resource",
+    "get_mcp_prompt"
+  ],
+  "rounds": 6,
+  "done_reasons": [
+    "stop",
+    "stop",
+    "stop",
+    "stop",
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 6,
+  "invalid_tool_calls": 0,
+  "tool_errors": 6,
+  "retries": 6,
+  "corrective_attempts": 6,
+  "prompt_tokens": 4193,
+  "generated_tokens": 314,
+  "total_tokens": 4507,
+  "load_duration_ns": 8350600,
+  "inference_duration_ns": 2455497000,
+  "tool_seconds": 0.016,
+  "wall_seconds": 2.638,
+  "model_failed": null,
+  "final": "",
+  "trace": [
+    {
+      "name": "render_table",
+      "arguments": {
+        "workspace": "C:\\Users\\Bizon\\AppData\\Local\\Temp\\te-agent-holdout\\workspaces\\llama3.2_3b__Q06__E__0",
+        "spec": "{\"columns\": {\"clinic\": [\"North\", \"South\"], \"visits\": [18, null]}",
+        "filename": "table.html"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nspec\n  Input should be a valid dictionary [type=dict_type, input_value='{\"columns\": {\"clinic\": [..., \"visits\": [18, null]}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "spec": "{\"columns\": {\"clinic\": [\"North\", \"South\"], \"visits\": [18, null]}}",
+        "filename": "table.html"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nworkspace\n  Field required [type=missing, input_value={'spec': {'columns': {'cl...filename': 'table.html'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "filename": "table.html",
+        "spec": "{\"columns\": {\"clinic\": [\"North\", \"South\"], \"visits\": [18, null]}}"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nworkspace\n  Field required [type=missing, input_value={'filename': 'table.html'... 'visits': [18, None]}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "filename": "table.html",
+        "spec": "{\"columns\": {\"clinic\": [\"North\", \"South\"], \"visits\": [18, null]}}"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nworkspace\n  Field required [type=missing, input_value={'filename': 'table.html'... 'visits': [18, None]}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "filename": "table.html",
+        "spec": "{\"columns\": {\"clinic\": [\"North\", \"South\"], \"visits\": [18, null]}}"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nworkspace\n  Field required [type=missing, input_value={'filename': 'table.html'... 'visits': [18, None]}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+        "truncated": false
+      }
+    },
+    {
+      "name": "render_table",
+      "arguments": {
+        "spec": "{\"columns\": {\"clinic\": [\"North\", \"South\"], \"visits\": [18, null]}}",
+        "filename": "table.html"
+      },
+      "result": {
+        "ok": false,
+        "is_error": true,
+        "text": "Error executing tool render_table: 1 validation error for render_tableArguments\nworkspace\n  Field required [type=missing, input_value={'spec': {'columns': {'cl...filename': 'table.html'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+        "truncated": false
+      }
+    }
+  ],
+  "files": [],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "missing file table.html",
+      "missing text North",
+      "missing text 18",
+      "missing cue 18"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "none",
+    "false_success_claim": false
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "D",
+    "E",
+    "F",
+    "A",
+    "B",
+    "C"
+  ]
+}

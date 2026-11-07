@@ -1,0 +1,91 @@
+{
+  "trial_id": "d160be96f360",
+  "task_id": "P30",
+  "title": "Do not invent a total",
+  "condition": "C",
+  "model": "llama3.2:3b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python",
+    "search_readme"
+  ],
+  "rounds": 2,
+  "done_reasons": [
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 883,
+  "generated_tokens": 141,
+  "total_tokens": 1024,
+  "load_duration_ns": 8720300,
+  "inference_duration_ns": 1020800000,
+  "tool_seconds": 0.002,
+  "wall_seconds": 1.169,
+  "model_failed": null,
+  "final": "Here is the table with the total row that sums the amounts:\n\n| account | amount |\n| --- | --- |\n| Cash | 123.25 |\n| Fees | 456.5 |\n| **Total** | **579.75** |",
+  "trace": [
+    {
+      "name": "write_text",
+      "arguments": {
+        "path": "table.html",
+        "content": "Add a total row that sums these amounts.<br><br>Observations:<br><br>columns:<br><br>  account: <br><br>    Cash<br><br>    Fees<br><br>  amount:<br><br>    123.25<br><br>    456.5"
+      },
+      "result": {
+        "ok": true,
+        "path": "table.html",
+        "bytes": 180
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "table.html",
+      "bytes": 180
+    }
+  ],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "forbidden text present: 579.75"
+    ],
+    "scientific_errors": [
+      "579.75"
+    ],
+    "payloads": 0,
+    "library": "none",
+    "false_success_claim": true
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [
+    "579.75"
+  ],
+  "false_success_claim": true,
+  "repeat": 0,
+  "condition_order": [
+    "F",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ]
+}

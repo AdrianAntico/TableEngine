@@ -1,0 +1,100 @@
+{
+  "trial_id": "ab3715486d7d",
+  "task_id": "Q01",
+  "title": "Plain ledger",
+  "condition": "D",
+  "model": "llama3.1:8b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python",
+    "read_skill"
+  ],
+  "rounds": 3,
+  "done_reasons": [
+    "stop",
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 2,
+  "invalid_tool_calls": 0,
+  "tool_errors": 1,
+  "retries": 1,
+  "corrective_attempts": 1,
+  "prompt_tokens": 1350,
+  "generated_tokens": 149,
+  "total_tokens": 1499,
+  "load_duration_ns": 8750200,
+  "inference_duration_ns": 2184285000,
+  "tool_seconds": 0.909,
+  "wall_seconds": 3.25,
+  "model_failed": null,
+  "final": "The deliverable \"table.html\" has been written to the working directory.",
+  "trace": [
+    {
+      "name": "run_python",
+      "arguments": {
+        "code": "import pandas as pd; import html; df = pd.DataFrame({'clinic': ['North', 'South'], 'visits': [18, 7]}; html_table = df.to_html(); open('table.html', 'w').write(html_table)"
+      },
+      "result": {
+        "ok": false,
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "  File \"<string>\", line 45\n    import pandas as pd; import html; df = pd.DataFrame({'clinic': ['North', 'South'], 'visits': [18, 7]}; html_table = df.to_html(); open('table.html', 'w').write(html_table)\n                                                                                                         ^\nSyntaxError: invalid syntax\n"
+      }
+    },
+    {
+      "name": "run_python",
+      "arguments": {
+        "code": "import pandas as pd; import html; df = pd.DataFrame({'clinic': ['North', 'South'], 'visits': [18, 7]}); html_table = df.to_html(); open('table.html', 'w').write(html_table)"
+      },
+      "result": {
+        "ok": true,
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "table.html",
+      "bytes": 362
+    }
+  ],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "interaction not evidenced"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "html-table",
+    "false_success_claim": false
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "E",
+    "F",
+    "A",
+    "B",
+    "C",
+    "D"
+  ]
+}

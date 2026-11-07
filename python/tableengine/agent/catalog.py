@@ -42,7 +42,118 @@ SYNONYMS = {
     "palette": ("theme",),
     "persist": ("save",),
     "preserve": ("save",),
+    "mark": ("selection",),
+    "tick": ("selection",),
+    "choose": ("selection",),
+    "low": ("lower", "uncertainty"),
+    "bound": ("uncertainty",),
+    "bounds": ("uncertainty",),
+    "money": ("currency",),
+    "dollar": ("currency",),
+    "dollars": ("currency",),
+    "reject": ("refusal",),
+    "refuse": ("refusal",),
+    "conflict": ("refusal",),
+    "conflicting": ("refusal",),
+    "disk": ("save",),
+    "reopen": ("save",),
+    "viewport": ("visible",),
+    "sideways": ("pin",),
 }
+
+# Discriminative adjustments for requests that name two confusable intents.
+# Each clause matches if any listed token or contiguous phrase is present.
+# `unless` suppresses the rule. Amounts are small integer score deltas.
+CONTRAST_RULES = (
+    {
+        "id": "pin_while_other_columns_move",
+        "when": (
+            {"any_tokens": ["pin", "freeze", "frozen", "stick", "stuck", "pinned", "fixed"], "any_phrase": ["in place", "stay put"]},
+            {"any_tokens": ["scroll", "scrolling", "sideways", "move", "moves"]},
+        ),
+        "boost": {"table.pin": 10},
+        "penalize": {"table.groups": 6, "table.financial": 6, "table.wide": 4},
+    },
+    {
+        "id": "supplied_bounds_beside_estimate",
+        "when": (
+            {"any_tokens": ["low", "high", "lower", "upper", "bound", "bounds", "interval", "intervals"], "any_phrase": ["confidence bounds"]},
+            {"any_tokens": ["estimate", "point", "estimated", "figure", "reported"]},
+        ),
+        "boost": {"table.uncertainty": 10},
+        "penalize": {"table.construct": 6},
+    },
+    {
+        "id": "currency_and_percent_same_field",
+        "when": (
+            {"any_tokens": ["currency", "money", "usd", "eur", "gbp", "dollar", "dollars"]},
+            {"any_tokens": ["percent", "percentage", "rate", "rates"]},
+            {"any_tokens": ["both", "same", "one", "single", "field", "conflict", "conflicting"], "any_phrase": ["one field", "same column", "both formats"]},
+        ),
+        "boost": {"table.refusal": 12},
+        "penalize": {"table.financial": 8, "table.format": 4},
+    },
+    {
+        "id": "page_through_rows",
+        "when": (
+            {"any_tokens": ["pagination", "paging", "pages"], "any_phrase": ["at a time", "per page", "page navigation"]},
+        ),
+        "unless": (
+            {"any_tokens": ["window", "viewport"], "any_phrase": ["on screen"]},
+        ),
+        "boost": {"table.pagination": 8},
+        "penalize": {"table.visible_rows": 4},
+    },
+    {
+        "id": "viewport_not_pages",
+        "when": (
+            {"any_tokens": ["window", "viewport"], "any_phrase": ["on screen", "row window"]},
+        ),
+        "unless": (
+            {"any_tokens": ["pagination", "paging"], "any_phrase": ["per page", "at a time", "page navigation"]},
+        ),
+        "boost": {"table.visible_rows": 8},
+        "penalize": {"table.pagination": 5},
+    },
+    {
+        "id": "write_file_and_read_back",
+        "when": (
+            {"any_tokens": ["disk", "reopen", "save", "saved"], "any_phrase": ["read back", "open the same file"]},
+        ),
+        "unless": (
+            {"any_tokens": ["embed", "fragment"], "any_phrase": ["another page", "host page"]},
+        ),
+        "boost": {"table.save": 10},
+        "penalize": {"table.embed": 6, "table.export": 5},
+    },
+    {
+        "id": "embed_in_host_page",
+        "when": (
+            {"any_tokens": ["embed", "fragment"], "any_phrase": ["another page", "host page", "host document"]},
+        ),
+        "boost": {"table.embed": 8},
+        "penalize": {"table.save": 4},
+    },
+    {
+        "id": "mark_multiple_rows",
+        "when": (
+            {"any_tokens": ["mark", "tick", "select", "choose", "selection"]},
+            {"any_tokens": ["row", "rows", "records"]},
+            {"any_tokens": ["several", "multiple"], "any_phrase": ["more than one"]},
+        ),
+        "boost": {"table.selection": 10},
+        "penalize": {"table.exact": 8},
+    },
+    {
+        "id": "withheld_is_not_zero",
+        "when": (
+            {"any_tokens": ["withheld", "suppressed", "withhold"]},
+            {"any_tokens": ["zero", "distinct"]},
+        ),
+        "boost": {"table.suppressed": 8},
+        "penalize": {"table.missing": 4},
+    },
+)
 
 SCIENTIFIC = [
     "Missing is not zero.",
@@ -441,6 +552,13 @@ ERRORS = {
         "alternative": "Remove the unknown field. The runner does not evaluate code.",
         "example": "01_first_table",
     },
+    "SPEC_SHAPE": {
+        "error_class": "invalid_shape",
+        "why": "A known field was supplied with the wrong shape.",
+        "accepted": ["columns as an object of arrays", "column_kinds as an object of character, integer, number, or logical"],
+        "alternative": "Put each column's supplied values in an array. A list of column names is not a table.",
+        "example": "01_first_table",
+    },
     "SPEC_BOUND": {
         "error_class": "unsupported_capability",
         "why": "The agent runner accepts at most 32 columns and 200 rows.",
@@ -579,6 +697,7 @@ CAPABILITIES = [
         description="UncertaintyStyleParams draws a supplied estimate and its lower and upper columns. The bounds are not estimated.",
         questions=["How do I display an estimate and a supplied interval?", "How do I show a supplied lower and upper bound?"],
         keywords="uncertainty estimate lower upper interval supplied digits UncertaintyStyleParams",
+        phrases=["confidence bounds", "lower and upper"],
         r_entry=["UncertaintyStyleParams", "Table"],
         python_entry=["UncertaintyStyleParams", "Table"],
         constructors=["UncertaintyStyleParams"],
@@ -689,6 +808,7 @@ CAPABILITIES = [
         description="HeaderPathParams builds year and quarter bands. groupShow closed keeps a supplied column visible when the group is collapsed.",
         questions=["How do I collapse quarterly columns?", "How do I build a year and quarter header?"],
         keywords="group header groupShow closed open always collapse quarterly HeaderPathParams",
+        phrases=["quarter band", "column group"],
         r_entry=["HeaderPathParams", "ColumnStyleParams", "Table"],
         python_entry=["HeaderPathParams", "ColumnStyleParams", "Table"],
         constructors=["HeaderPathParams", "ColumnStyleParams"],
@@ -711,6 +831,7 @@ CAPABILITIES = [
         description="Pinning and the Columns menu are on by default. The first column is pinned when the table has at least 8 columns.",
         questions=["How do I freeze the identifier column?", "How do I hide a column?"],
         keywords="freeze pin pinning identifier columnVisibility hide columns",
+        phrases=["in place", "stay put", "while scrolling"],
         r_entry=["InteractionParams", "Table"],
         python_entry=["InteractionParams", "Table"],
         constructors=["InteractionParams"],
@@ -777,6 +898,7 @@ CAPABILITIES = [
         description="The default selection is a single row. multiple and none are explicit. The browser selection is not returned to Export().",
         questions=["How do I select several rows?", "How do I turn selection off?"],
         keywords="selection single multiple none selected rows",
+        phrases=["more than one row", "several rows"],
         r_entry=["InteractionParams", "Table"],
         python_entry=["InteractionParams", "Table"],
         constructors=["InteractionParams"],
@@ -799,6 +921,7 @@ CAPABILITIES = [
         description="visibleRows is auto, 10, 25, 50, or 100. It sizes the window. It does not drop rows.",
         questions=["How do I show 25 rows at a time?", "How do I change the visible row window?"],
         keywords="visibleRows window 10 25 50 100 scroll",
+        phrases=["row window", "on screen"],
         r_entry=["InteractionParams", "Table"],
         python_entry=["InteractionParams", "Table"],
         constructors=["InteractionParams"],
@@ -821,6 +944,7 @@ CAPABILITIES = [
         description="Pagination is off by default. pageSize is an integer from 5 to 500 and applies when pagination is on.",
         questions=["How do I page through rows?", "How do I show 5 rows per page?"],
         keywords="pagination pageSize page paging",
+        phrases=["per page", "page navigation"],
         r_entry=["InteractionParams", "Table"],
         python_entry=["InteractionParams", "Table"],
         constructors=["InteractionParams"],
@@ -887,6 +1011,7 @@ CAPABILITIES = [
         description="Save writes canonical JSON for the table and its presentation. Open restores admitted values. Browser-only view state is not included.",
         questions=["How do I preserve a customized view?", "How do I save a table and open it?"],
         keywords="Save Open preserve persistence json view customized",
+        phrases=["read back", "open the same file"],
         r_entry=["Save", "Open", "values_digest"],
         python_entry=["Save", "Open", "values_digest"],
         constructors=[],
@@ -909,6 +1034,7 @@ CAPABILITIES = [
         description="Render(embed=TRUE) returns a fragment. The host loads grid_assets once. A standalone Render inlines AG Grid.",
         questions=["How do I embed a table in another page?", "How do I get a fragment instead of a full document?"],
         keywords="embed Render fragment grid_assets host",
+        phrases=["another page", "host page", "host document"],
         r_entry=["Render", "grid_assets", "Export"],
         python_entry=["Render", "grid_assets", "Export"],
         constructors=[],
@@ -953,6 +1079,7 @@ CAPABILITIES = [
         description="Wrong formats, inferred currency, estimated intervals, and invented units are refused. A refusal is the successful outcome.",
         questions=["How do I know a request was refused?", "Why were currency and percent rejected?"],
         keywords="refuse refusal FORMAT_CONFLICT infer invent unsupported conflict",
+        phrases=["same column", "both formats"],
         r_entry=["ColumnStyleParams", "Table", "explain_agent_error"],
         python_entry=["ColumnStyleParams", "Table", "explain_agent_error"],
         constructors=["ColumnStyleParams"],

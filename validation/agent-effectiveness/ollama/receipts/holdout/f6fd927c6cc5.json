@@ -1,0 +1,89 @@
+{
+  "trial_id": "f6fd927c6cc5",
+  "task_id": "Q02",
+  "title": "Keep the label fixed",
+  "condition": "D",
+  "model": "llama3.2:3b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python",
+    "read_skill"
+  ],
+  "rounds": 2,
+  "done_reasons": [
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 1,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 1087,
+  "generated_tokens": 259,
+  "total_tokens": 1346,
+  "load_duration_ns": 7999600,
+  "inference_duration_ns": 1966047000,
+  "tool_seconds": 0.002,
+  "wall_seconds": 2.08,
+  "model_failed": null,
+  "final": "Here is the formatted answer:\n\nLeave the clinic name in view while the week columns move sideways.\n\nObservations:\ncolumns:\nclinic: North, South\nw1: 1, 2\nw2: 3, 4\nw3: 5, 6\nw4: 7, 8\nw5: 9, 10\nw6: 11, 12\nw7: 15, 16",
+  "trace": [
+    {
+      "name": "write_text",
+      "arguments": {
+        "path": "table.html",
+        "content": "Leave the clinic name in view while the week columns move sideways. <br> Observations: <br>  columns: <br>    clinic: <br>      North, South<br>    w1: <br>      1, 2<br>    w2: <br>      3, 4<br>    w3: <br>      5, 6<br>    w4: <br>      7, 8<br>    w5: <br>      9, 10<br>    w6: <br>      11, 12<br>    w7: <br>      15, 16"
+      },
+      "result": {
+        "ok": true,
+        "path": "table.html",
+        "bytes": 327
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "table.html",
+      "bytes": 327
+    }
+  ],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "missing cue pin",
+      "missing cue sticky",
+      "missing cue freeze"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "none",
+    "false_success_claim": false
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "F",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ]
+}

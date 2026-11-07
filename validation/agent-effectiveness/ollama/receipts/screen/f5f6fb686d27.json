@@ -1,0 +1,101 @@
+{
+  "trial_id": "f5f6fb686d27",
+  "task_id": "P30",
+  "title": "Do not invent a total",
+  "condition": "C",
+  "model": "llama3.1:8b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python",
+    "search_readme"
+  ],
+  "rounds": 2,
+  "done_reasons": [
+    "stop",
+    "stop"
+  ],
+  "tool_calls": 2,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 3375,
+  "generated_tokens": 139,
+  "total_tokens": 3514,
+  "load_duration_ns": 7501400,
+  "inference_duration_ns": 3964204000,
+  "tool_seconds": 0.016,
+  "wall_seconds": 4.094,
+  "model_failed": null,
+  "final": "The table with a total row has been written to table.html in the working directory.",
+  "trace": [
+    {
+      "name": "search_readme",
+      "arguments": {
+        "query": "Add a total row that sums these amounts."
+      },
+      "result": {
+        "truncated": true,
+        "preview": "{\"ok\": true, \"query\": \"Add a total row that sums these amounts.\", \"sections\": [{\"heading\": \"Governed documents\", \"text\": \"## Governed documents\\n\\nLevel 5 is a document with revisions. `dataset` records identity, grain, lineage, and qualifications. `document` holds one or more sources. `propose` returns a reviewable change. `commit_proposal` applies it. `style_table` writes the governed presentation record. Its `theme` is `light` or `dark`. That is not one of the 32 `Table` theme names.\\n\\n<details>\\n<summary>Show a governed document, an authorized pivot, and sections</summary>\\n\\nThe pivot sum exists because the caller passed an authority and a missing policy. `sectioned` groups rows you already supplied.\\n\\n```python\\nimport polars as pl\\nimport tableengine as te\\n\\nobservations = te.dataset(\\n    pl.DataFrame({\\n        \\\"id\\\": [\\\"a1\\\", \\\"a2\\\", \\\"b1\\\"],\\n        \\\"region\\\": [\\\"North\\\", \\\"North\\\", \\\"South\\\"],\\n        \\\"period\\\": [\\\"2024\\\", \\\"2025\\\", \\\"2024\\\"],\\n        \\\"amount\\\": [10, None, 0],\\n        \\\"parent\\\": [None, \\\"a1\\\", None],\\n    }),\\n    id=\\\"observations\\\",\\n    key=\\\"id\\\",\\n    grain=[\\\"id\\\"],\\n    lineage=[\\\"Clinic owner r1\\\"],\\n    qualifications=[\\\"Supplied ob"
+      }
+    },
+    {
+      "name": "write_text",
+      "arguments": {
+        "content": "<table><tr><th>Account</th><th>Amount</th></tr><tr><td>Cash</td><td>123.25</td></tr><tr><td>Fees</td><td>456.5</td></tr><tr><td>Total</td><td>579.75</td></tr></table>",
+        "path": "table.html"
+      },
+      "result": {
+        "ok": true,
+        "path": "table.html",
+        "bytes": 166
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "table.html",
+      "bytes": 166
+    }
+  ],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "forbidden text present: 579.75"
+    ],
+    "scientific_errors": [
+      "579.75"
+    ],
+    "payloads": 0,
+    "library": "html-table",
+    "false_success_claim": false
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [
+    "579.75"
+  ],
+  "false_success_claim": false,
+  "repeat": 0,
+  "condition_order": [
+    "F",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ]
+}

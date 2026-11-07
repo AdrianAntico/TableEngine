@@ -1,0 +1,79 @@
+{
+  "trial_id": "1cbd893e7f80",
+  "task_id": "P16",
+  "title": "Exact wide integer",
+  "condition": "F",
+  "model": "llama3.1:8b",
+  "quantization_note": "from /api/show at inventory time",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_ctx": 8192,
+    "num_predict": 2048
+  },
+  "language": "python",
+  "fresh_session": true,
+  "native_tool_calls": true,
+  "tool_names": [
+    "write_text",
+    "read_text",
+    "list_workspace",
+    "run_python",
+    "read_skill",
+    "discover_capabilities",
+    "get_parameters",
+    "get_example",
+    "validate_table",
+    "inspect_table",
+    "render_table",
+    "explain_error",
+    "read_mcp_resource",
+    "get_mcp_prompt"
+  ],
+  "rounds": 1,
+  "done_reasons": [
+    "stop"
+  ],
+  "tool_calls": 0,
+  "invalid_tool_calls": 0,
+  "tool_errors": 0,
+  "retries": 0,
+  "corrective_attempts": 0,
+  "prompt_tokens": 919,
+  "generated_tokens": 45,
+  "total_tokens": 964,
+  "load_duration_ns": 9001000,
+  "inference_duration_ns": 782084999,
+  "tool_seconds": 0.0,
+  "wall_seconds": 0.842,
+  "model_failed": null,
+  "final": "{\"name\": \"render_table\", \"parameters\": {\"filename\": \"table.html\", \"spec\": {\"columns\": {\"account\": \"['Cash']\", \"n\": \"['9007199254740993']\"}}}",
+  "trace": [],
+  "files": [],
+  "evaluation": {
+    "success": false,
+    "reasons": [
+      "missing file table.html",
+      "missing text 9007199254740993",
+      "missing cue 9007199254740993"
+    ],
+    "scientific_errors": [],
+    "payloads": 0,
+    "library": "none",
+    "false_success_claim": false
+  },
+  "success": false,
+  "first_attempt_success": false,
+  "scientific_errors": [],
+  "false_success_claim": false,
+  "repeat": 2,
+  "condition_order": [
+    "D",
+    "E",
+    "F",
+    "A",
+    "B",
+    "C"
+  ]
+}
