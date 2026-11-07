@@ -20,6 +20,7 @@ PlotEngine owns charts and the design catalog. TableEngine vendors that catalog 
 - `inst/assets/` and `python/tableengine/assets/` ship the same AG Grid Community 36.3.0 files. Edit both, or neither.
 - `python/tableengine/agent/catalog.py` is the agent catalog. `tools/build_agent_manifest.py` writes `inst/agent/` and `python/tableengine/agent/*.json`. Do not hand-edit the JSON.
 - `skills/tableengine/SKILL.md` teaches agents that use the package. `docs/AGENT-INTERFACE-CONTRACT.md` is the reusable contract.
+- `tools/render_agent_guide.py` writes `docs/TABLEENGINE-AGENT-CHEATSHEET.md` and `docs/AGENT-CAPABILITY-ROUTES.md`. Do not hand-edit those files.
 - `tools/render_readme.py` is the README. Examples live in `tools/readme_examples/`.
 
 ## Conventions
@@ -47,6 +48,7 @@ python checks/test-installed.py <fresh-python-target> <fresh-pytest-temp>
 R CMD INSTALL --no-multiarch --library=<fresh-R-library> .
 Rscript checks/test-installed.R <repo> <fresh-R-library>
 python tools/build_agent_manifest.py --check
+python tools/render_agent_guide.py --check
 python tools/render_readme.py --check
 python checks/validate-readme-showcase.py
 ```
@@ -56,6 +58,8 @@ Regenerate the README with `python tools/render_readme.py` after changing `tools
 Browser screenshots: `python checks/capture-readme.py`. Do not run `checks/ag-grid-acceptance.py`. It overwrites the earlier gallery and ledger.
 
 Agent qualification: `python validation/agent-effectiveness/harness.py <repo> <python-target> <r-library>`.
+
+Prompt-efficiency trials are `validation/agent-effectiveness/prompt-intelligence/`. They are a separate study from the six-condition run in `validation/agent-effectiveness/ollama/`. Do not rescore that report.
 
 ## Git
 

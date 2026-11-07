@@ -375,7 +375,7 @@ def render() -> str:
         "",
         "Ordinary parameters use simple names: `theme = \"nocturne\"`. Structured configuration uses a PascalCase argument that matches its constructor: `ColumnStyleParams = ColumnStyleParams(...)`. In R, `?Table` opens the installed help. In Python, the same names have signatures and docstrings. The naming record is [API Design 2.0](docs/API-DESIGN-2.0.md) and [SIGNATURES.md](SIGNATURES.md).",
         "",
-        "Agents changing this repository read `AGENTS.md`. Agents using the package read `skills/tableengine/SKILL.md`. `table_discover()` searches the interactive table. `discover()` still chooses a governed representation. The optional local MCP server is not required to install or call `Table()`.",
+        "Agents changing this repository read `AGENTS.md`. Agents using the package read `skills/tableengine/SKILL.md`. `table_discover()` searches the interactive table. `discover()` still chooses a governed representation. The generated execution reference is `docs/TABLEENGINE-AGENT-CHEATSHEET.md` and the topic index is `docs/AGENT-CAPABILITY-ROUTES.md`. The optional local MCP server is not required to install or call `Table()`.",
         "",
         "| You want | Call |",
         "| --- | --- |",

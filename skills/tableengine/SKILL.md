@@ -11,6 +11,8 @@ Use the installed package. R code uses data.table. Python code uses Polars. Do n
 
 The optional MCP tools `discover_capabilities`, `get_parameters`, `get_example`, `validate_table`, `render_table`, `inspect_table`, and `explain_error` call the same package. They are not required. A Python result is not an R result.
 
+When this repository is checked out, `docs/TABLEENGINE-AGENT-CHEATSHEET.md` is the generated execution reference and `docs/AGENT-CAPABILITY-ROUTES.md` is the topic index. Read the topic that matches the request. This skill does not restate those signatures. `Save`, `Open`, and `Render(embed=True)` are direct calls; the MCP specification does not represent them.
+
 ## First call
 
 1. Search the task with `table_discover()`.
