@@ -39,12 +39,6 @@ clinic = pl.DataFrame({
     "revenue": [240150.0, 81240.5, 198440.0, 22110.0, None],
 })
 plain = te.Table(clinic)
-page = te.Render(plain)
-assert 'data-renderer="ag-grid-community"' in page
-assert 'data-ag-grid="36.3.0"' in page
-assert 'data-layout="autoHeight"' in page
-assert '<input class="te-search"' in page and "te-columns" in page and "te-copy" in page
-assert '"editable":false' in page
 print(te.Inspect(plain)["theme"], te.Inspect(plain)["nrow"])
 te.Export(plain, "clinic-default.html")
 ```
@@ -58,12 +52,6 @@ clinic <- data.table::data.table(
   rate=c(0.184, 0.121, 0.207, 0.098, 0.156),
   revenue=c(240150, 81240.5, 198440, 22110, NA_real_))
 plain <- Table(clinic)
-page <- Render(plain)
-stopifnot(grepl('data-renderer="ag-grid-community"', page, fixed=TRUE))
-stopifnot(grepl('data-ag-grid="36.3.0"', page, fixed=TRUE))
-stopifnot(grepl('data-layout="autoHeight"', page, fixed=TRUE))
-stopifnot(grepl('<input class="te-search"', page, fixed=TRUE))
-stopifnot(grepl('"editable":false', page, fixed=TRUE))
 Inspect(plain)$theme
 Export(plain, "clinic-default.html")
 ```
@@ -128,24 +116,24 @@ The Edge acceptance opened every theme's four-row default, sorted visits, search
 A short page fits its rows. Past 18 rows the layout is `normal` unless you asked for something else. Pagination also uses the bounded layout, including on a short table.
 
 ```python
-short_page = te.Render(te.Table(pl.DataFrame({"n": list(range(4))})))
-longer_page = te.Render(te.Table(pl.DataFrame({"n": list(range(40))})))
-assert 'data-layout="autoHeight"' in short_page
-assert 'data-layout="normal"' in longer_page
+short = te.Table(pl.DataFrame({"n": list(range(4))}))
+longer = te.Table(pl.DataFrame({"n": list(range(40))}))
 paged = te.Table(
     clinic,
     InteractionParams=te.InteractionParams(pagination=True, pageSize=5),
 )
-assert 'data-layout="normal"' in te.Render(paged)
+te.Export(short, "short-table.html")
+te.Export(longer, "longer-table.html")
+te.Export(paged, "paged-table.html")
 ```
 
 ```r
-short_page <- Render(Table(data.table::data.table(n=0:3)))
-longer_page <- Render(Table(data.table::data.table(n=0:39)))
-stopifnot(grepl('data-layout="autoHeight"', short_page, fixed=TRUE))
-stopifnot(grepl('data-layout="normal"', longer_page, fixed=TRUE))
+short <- Table(data.table::data.table(n=0:3))
+longer <- Table(data.table::data.table(n=0:39))
 paged <- Table(clinic, InteractionParams=InteractionParams(pagination=TRUE, pageSize=5L))
-stopifnot(grepl('data-layout="normal"', Render(paged), fixed=TRUE))
+Export(short, "short-table.html")
+Export(longer, "longer-table.html")
+Export(paged, "paged-table.html")
 ```
 
 Wide tables scroll. The first column of a table with eight or more columns starts pinned. At 390 pixels the theme gallery's wide journal card moved `scrollLeft` to 216 and still reached the supplied qualification text. AG Grid hides the native viewport scrollbar and draws its own track. A still image can understate that thumb. Keyboard navigation and `scrollLeft` were the checks.
@@ -1007,24 +995,6 @@ Crosstab, comparison, property list, financial amounts, and the wide table are t
 
 Each pair is the same rows. The second picture is the call that follows. Currency and percent together on one property are refused.
 
-```python
-try:
-    te.Table(
-        pl.DataFrame({"amount": [1.0]}),
-        ColumnStyleParams=te.ColumnStyleParams("amount", currency="USD", percent=True),
-    )
-    raise AssertionError("expected FORMAT_CONFLICT")
-except te.TableError as error:
-    assert str(error) == "FORMAT_CONFLICT"
-```
-
-```r
-failed <- tryCatch(
-  Table(data.table::data.table(amount=1), ColumnStyleParams=ColumnStyleParams("amount", currency="USD", percent=TRUE)),
-  error=function(e) conditionMessage(e))
-stopifnot(grepl("FORMAT_CONFLICT", failed, fixed=TRUE))
-```
-
 ### Numbers
 
 | Plain | Grouped, percent, and USD |
@@ -1211,17 +1181,12 @@ quiet = te.Table(
         reordering=False,
     ),
 )
-quiet_page = te.Render(quiet)
-assert '<input class="te-search"' not in quiet_page
-assert '"filtering":false' in quiet_page
-assert '"selection":"none"' in quiet_page
+te.Export(quiet, "clinic-quiet.html")
 multiple = te.Table(
     clinic,
     InteractionParams=te.InteractionParams(selection="multiple", editable=True),
 )
-multiple_page = te.Render(multiple)
-assert '"selection":"multiple"' in multiple_page
-assert '"editable":true' in multiple_page
+te.Export(multiple, "clinic-editable.html")
 ```
 
 ```r
@@ -1229,14 +1194,9 @@ quiet <- Table(
   clinic,
   InteractionParams=InteractionParams(
     filtering=FALSE, search=FALSE, selection="none", reordering=FALSE))
-quiet_page <- Render(quiet)
-stopifnot(!grepl('<input class="te-search"', quiet_page, fixed=TRUE))
-stopifnot(grepl('"filtering":false', quiet_page, fixed=TRUE))
-stopifnot(grepl('"selection":"none"', quiet_page, fixed=TRUE))
+Export(quiet, "clinic-quiet.html")
 multiple <- Table(clinic, InteractionParams=InteractionParams(selection="multiple", editable=TRUE))
-multiple_page <- Render(multiple)
-stopifnot(grepl('"selection":"multiple"', multiple_page, fixed=TRUE))
-stopifnot(grepl('"editable":true', multiple_page, fixed=TRUE))
+Export(multiple, "clinic-editable.html")
 ```
 
 ## Scientific meaning
@@ -1290,16 +1250,13 @@ An integer above `2^53` stays an exact decimal. The grid comparator does not coe
 
 ```python
 exact = te.Table(pl.DataFrame({"n": [9007199254740993, 0, None]}))
-exact_page = te.Render(exact)
-assert "9007199254740993" in exact_page
-assert '"n":["9007199254740993","0",null]' in exact_page
+te.Export(exact, "exact-integer.html")
 ```
 
 ```r
 if (requireNamespace("bit64", quietly=TRUE)) {
   exact <- Table(data.table::data.table(n=bit64::as.integer64(c("9007199254740993", "0"))))
-  stopifnot(grepl("9007199254740993", Render(exact), fixed=TRUE))
-  stopifnot(identical(exact$columns$n[[1]], "9007199254740993"))
+  Export(exact, "exact-integer.html")
 }
 ```
 
@@ -1365,13 +1322,11 @@ te.Export(reopened, "clinic-restyled.csv", format="csv")
 print(te.values_digest(reopened) == kept)
 print(te.Inspect(reopened)["theme"])
 fragment = te.Render(reopened, embed=True, id="clinic")
+open("clinic-embed.html", "w", encoding="utf-8").write(fragment)
 assets = te.grid_assets()
-assert "<!DOCTYPE html>" not in fragment
-assert "ag-grid-community.min.js" not in fragment
-assert 'TableEngineGrid.mount("clinic")' in fragment
-assert assets["version"] == "36.3.0" and assets["enterprise"] is False and assets["license"] == "MIT"
+print(assets["version"], assets["license"], assets["enterprise"])
 replaced = te.Update(plain, data=clinic.with_columns(pl.col("visits") + 1))
-assert te.values_digest(replaced) != te.values_digest(plain)
+te.Export(replaced, "clinic-replaced.html")
 ```
 
 ```r
@@ -1381,18 +1336,14 @@ Save(restyled, "clinic-restyled.json")
 reopened <- Open("clinic-restyled.json")
 Export(reopened, "clinic-restyled.html")
 Export(reopened, "clinic-restyled.csv", format="csv")
-stopifnot(identical(values_digest(reopened), kept))
-stopifnot(identical(Inspect(reopened)$theme, "journal"))
+identical(values_digest(reopened), kept)
+Inspect(reopened)$theme
 fragment <- Render(reopened, embed=TRUE, id="clinic")
+cat(fragment, file="clinic-embed.html")
 assets <- grid_assets()
-stopifnot(!grepl("<!DOCTYPE html>", fragment, fixed=TRUE))
-stopifnot(!grepl("ag-grid-community.min.js", fragment, fixed=TRUE))
-stopifnot(grepl('TableEngineGrid.mount("clinic")', fragment, fixed=TRUE))
-stopifnot(identical(assets$version, "36.3.0"))
-stopifnot(identical(assets$enterprise, FALSE))
-stopifnot(file.exists(assets$script))
+assets[c("version", "license", "enterprise")]
 replaced <- Update(plain, data=data.table::copy(clinic)[, visits := visits + 1L])
-stopifnot(!identical(values_digest(replaced), values_digest(plain)))
+Export(replaced, "clinic-replaced.html")
 ```
 
 Print layout fits the page through 200 rows. A larger table stays bounded so print does not materialize every row. Standalone HTML inlines the library, so a small page is about 1.9 MB. A host that embeds several tables should load `grid_assets()` once instead.

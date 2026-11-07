@@ -56,13 +56,23 @@ def main() -> None:
     if len(te.theme_names()) != 32:
         raise SystemExit("theme count")
 
+    kinds = ("ordinary", "financial", "scientific", "wide", "narrow")
+    cards = []
+    for name in te.theme_names():
+        for kind in kinds:
+            relative = f"docs/images/ag-grid/{name}/{kind}.png"
+            if relative not in README or not (ROOT / relative).is_file():
+                cards.append(relative)
+    if cards:
+        raise SystemExit("theme showcase cards missing: " + ", ".join(cards[:12]))
+
     images = list((ROOT / "docs" / "images" / "showcase").glob("*.png"))
     if len(images) < 30:
         raise SystemExit(f"showcase images: {len(images)}")
     manifest = ROOT / "docs" / "images" / "showcase" / "manifest.json"
     if not manifest.is_file():
         raise SystemExit("showcase manifest missing")
-    print({"readme_themes": 32, "anchors": len(headings), "showcase_png": len(images)})
+    print({"readme_themes": 32, "theme_cards": len(te.theme_names()) * len(kinds), "anchors": len(headings), "showcase_png": len(images)})
 
 
 if __name__ == "__main__":
