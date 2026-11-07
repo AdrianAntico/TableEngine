@@ -1,0 +1,63 @@
+{
+  "nocturne-filters": {
+    "input": {
+      "x": 43,
+      "y": 149.1875,
+      "w": 199,
+      "h": 32,
+      "top": 149.1875,
+      "left": 43,
+      "right": 242,
+      "bottom": 181.1875
+    },
+    "cell": {
+      "x": 25,
+      "y": 148.1875,
+      "w": 263,
+      "h": 33,
+      "top": 148.1875,
+      "left": 25,
+      "right": 288,
+      "bottom": 181.1875
+    },
+    "padding": "0px 32px 0px 8px",
+    "button": null,
+    "gap": null,
+    "parentWeight": "400"
+  },
+  "hierarchy": {
+    "input": {
+      "x": 43,
+      "y": 150.75,
+      "w": 454.5,
+      "h": 34,
+      "top": 150.75,
+      "left": 43,
+      "right": 497.5,
+      "bottom": 184.75
+    },
+    "cell": {
+      "x": 25,
+      "y": 148.75,
+      "w": 520,
+      "h": 37,
+      "top": 148.75,
+      "left": 25,
+      "right": 545,
+      "bottom": 185.75
+    },
+    "padding": "0px 34px 0px 9px",
+    "button": {
+      "x": 55,
+      "y": 195.09375,
+      "w": 18.65625,
+      "h": 18.65625,
+      "top": 195.09375,
+      "left": 55,
+      "right": 73.65625,
+      "bottom": 213.75
+    },
+    "gap": 6,
+    "parentWeight": "400"
+  }
+}

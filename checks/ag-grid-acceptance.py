@@ -249,14 +249,14 @@ def main():
             page.locator("main.te-wrap").screenshot(path=str(GALLERY / "state-focus.png"))
             page.locator("button.te-columns").click()
             page.wait_for_selector(".te-columns-pop")
-            page.locator(".te-pin").nth(0).click()
+            page.locator("select.te-pin").nth(0).select_option("left")
             pinned = page.evaluate(
                 """() => document.querySelectorAll(
                   ".ag-pinned-left-header .ag-header-cell, .ag-cell.ag-cell-last-left-pinned, .ag-grid-pinned-left-cells .ag-cell"
                 ).length"""
             )
             record("pin", pinned >= 1, pinned=pinned)
-            page.locator(".te-columns-pop input").nth(1).uncheck()
+            page.locator("input.te-show").nth(1).uncheck()
             hidden = page.evaluate(
                 """() => document.querySelectorAll("[role='columnheader'][col-id='service']").length"""
             )

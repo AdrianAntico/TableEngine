@@ -343,7 +343,7 @@ test_that("headers, intervals, missing cells, and hierarchy stay visible", {
   expect_true(grepl("white-space: nowrap", html, fixed=TRUE))
   expect_true(grepl("border-bottom: 1px solid var(--te-emphasis)", html, fixed=TRUE))
   expect_true(grepl("border-top: 3px solid var(--te-emphasis)", html, fixed=TRUE))
-  expect_true(grepl("overflow-wrap: anywhere", html, fixed=TRUE))
+  expect_true(grepl("overflow-wrap: break-word", html, fixed=TRUE))
   expect_true(grepl(".te-mark { display: inline-block;", html, fixed=TRUE))
   expect_true(grepl('td.te-missing::after { content: ""; display: inline-block; width: 1em;', html, fixed=TRUE))
   tree <- Table(data.table::data.table(name=c("All", "North"), depth=c(0L, 1L), n=c(10L, 4L)), HierarchyStyleParams=HierarchyStyleParams("depth"))

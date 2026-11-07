@@ -31,7 +31,7 @@ def test_signatures_expose_the_constructor_that_the_parameter_names():
     assert "ColumnStyleParams" in update.parameters and "HeaderPathParams" in update.parameters
     assert list(inspect.signature(te.ColumnStyleParams).parameters) == [
         "column", "digits", "percent", "scientific", "date", "grouping", "width",
-        "align", "header", "fontFamily", "fontSize", "color", "currency", "group",
+        "align", "header", "fontFamily", "fontSize", "color", "currency", "group", "groupShow",
     ]
     assert list(inspect.signature(te.HeaderPathParams).parameters) == ["column", "level"]
     for name in ("ColumnStyleParams", "HeaderPathParams", "HeaderStyleParams", "CellStyleParams", "ConditionalStyleParams"):

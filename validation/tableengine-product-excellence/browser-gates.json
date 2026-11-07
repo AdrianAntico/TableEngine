@@ -1,0 +1,935 @@
+{
+  "renderer": "ag-grid-community",
+  "version": "36.3.0",
+  "browser": "msedge-headless",
+  "checks": 129,
+  "failed": 0,
+  "results": [
+    {
+      "name": "asset copies match tableengine-grid.js",
+      "ok": true,
+      "bytes": 63202
+    },
+    {
+      "name": "asset copies match tableengine-grid.css",
+      "ok": true,
+      "bytes": 8062
+    },
+    {
+      "name": "asset copies match ag-grid-community.min.js",
+      "ok": true,
+      "bytes": 1883721
+    },
+    {
+      "name": "ag grid sha256",
+      "ok": true,
+      "bytes": 1883583
+    },
+    {
+      "name": "clinic page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.416
+    },
+    {
+      "name": "default toolbar",
+      "ok": true,
+      "search": true,
+      "columns": true,
+      "copy": true,
+      "export": true,
+      "reset": true,
+      "visible": false,
+      "jump": false,
+      "page": false,
+      "layout": "autoHeight",
+      "rows": 5
+    },
+    {
+      "name": "short table is compact",
+      "ok": true,
+      "search": true,
+      "columns": true,
+      "copy": true,
+      "export": true,
+      "reset": true,
+      "visible": false,
+      "jump": false,
+      "page": false,
+      "layout": "autoHeight",
+      "rows": 5
+    },
+    {
+      "name": "filter clearance",
+      "ok": true,
+      "top": 10.5,
+      "bottom": 9.5,
+      "left": 6,
+      "right": 34,
+      "inputH": 32,
+      "cellH": 52
+    },
+    {
+      "name": "tree page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.38
+    },
+    {
+      "name": "parent row is distinct",
+      "ok": true,
+      "gap": 10,
+      "weight": "600",
+      "expanded": "true",
+      "level": null,
+      "rows": 5
+    },
+    {
+      "name": "collapse hides children",
+      "ok": true,
+      "rows": 1
+    },
+    {
+      "name": "arrow left collapses",
+      "ok": true
+    },
+    {
+      "name": "arrow right expands",
+      "ok": true
+    },
+    {
+      "name": "siblings sort under parents",
+      "ok": true,
+      "order": [
+        "All",
+        "South",
+        "North",
+        "Primary",
+        "Urgent"
+      ]
+    },
+    {
+      "name": "search keeps ancestors",
+      "ok": true,
+      "matched": [
+        "All",
+        "North",
+        "Urgent"
+      ]
+    },
+    {
+      "name": "collapsed match stays hidden",
+      "ok": true,
+      "shown": [
+        "+\nAll\n0\n10"
+      ]
+    },
+    {
+      "name": "groups page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.379
+    },
+    {
+      "name": "group starts expanded without the summary",
+      "ok": true,
+      "opened": [
+        "account",
+        "jan",
+        "feb"
+      ]
+    },
+    {
+      "name": "group collapse shows the supplied summary",
+      "ok": true,
+      "closed": [
+        "account",
+        "q1"
+      ]
+    },
+    {
+      "name": "space expands the group",
+      "ok": true,
+      "leaves": [
+        "account",
+        "jan",
+        "feb"
+      ]
+    },
+    {
+      "name": "arrow left collapses the group",
+      "ok": true,
+      "leaves": [
+        "account",
+        "q1"
+      ]
+    },
+    {
+      "name": "pins page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.373
+    },
+    {
+      "name": "pin limit keeps the body readable",
+      "ok": true,
+      "note": "Pin limit reached. Unpin a column so the table body stays readable.",
+      "pins": [
+        "c0:left",
+        "c1:left",
+        "c2:left"
+      ]
+    },
+    {
+      "name": "last data column stays visible",
+      "ok": true,
+      "note": "At least one data column stays visible.",
+      "visible": [
+        "c7"
+      ]
+    },
+    {
+      "name": "column search finds c7",
+      "ok": true,
+      "found": [
+        "c7"
+      ]
+    },
+    {
+      "name": "reset restores the original pins",
+      "ok": true,
+      "restored": [
+        "c0:left",
+        "c1:free",
+        "c2:free",
+        "c3:free",
+        "c4:free",
+        "c5:free",
+        "c6:free",
+        "c7:free"
+      ]
+    },
+    {
+      "name": "wide-tall page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.438
+    },
+    {
+      "name": "top scrollbar on a long wide table",
+      "ok": true,
+      "hidden": false,
+      "layout": "normal",
+      "margin": 0,
+      "offset": 1,
+      "sw": 2040,
+      "cw": 1152
+    },
+    {
+      "name": "top scrollbar tracks the grid",
+      "ok": true,
+      "bar": 140,
+      "center": 140
+    },
+    {
+      "name": "jump reaches m18",
+      "ok": true,
+      "left": 1081,
+      "right": 1177,
+      "viewL": 25,
+      "viewR": 1177
+    },
+    {
+      "name": "visible rows resizes the window",
+      "ok": true,
+      "height": 404,
+      "row": 30,
+      "rows": "40",
+      "displayed": 40,
+      "dom": 21
+    },
+    {
+      "name": "wide-short page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.391
+    },
+    {
+      "name": "short wide table has jump and no second scrollbar",
+      "ok": true,
+      "hidden": true,
+      "layout": "autoHeight",
+      "jump": true
+    },
+    {
+      "name": "paged page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.379
+    },
+    {
+      "name": "pagination sorts the whole table",
+      "ok": true,
+      "first": "1",
+      "status": "Page 1 of 6 \u00b7 30 rows after filter"
+    },
+    {
+      "name": "filter runs before paging",
+      "ok": true,
+      "status": "Page 1 of 3 \u00b7 12 rows after filter",
+      "rows": 12
+    },
+    {
+      "name": "page size follows the control",
+      "ok": true,
+      "size": 25
+    },
+    {
+      "name": "csv page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.363
+    },
+    {
+      "name": "csv keeps scientific values and formula text",
+      "ok": true,
+      "csv": "label,n,'=note\n'=cmd,9007199254740993,x\n,-2,y\nplain,,z"
+    },
+    {
+      "name": "csv selected scope",
+      "ok": true,
+      "csv": "label,n,'=note\nplain,,z"
+    },
+    {
+      "name": "scientific page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.378
+    },
+    {
+      "name": "scientific csv uses the sort token",
+      "ok": true,
+      "display": "0.184 (0.161, 0.209)",
+      "sort": "0.184",
+      "line": "Readmission,0.184,0.161,0.209,240"
+    },
+    {
+      "name": "embeds page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.389
+    },
+    {
+      "name": "two embeds stay independent",
+      "ok": true,
+      "alpha": "1",
+      "beta": "1",
+      "themes": [
+        "journal",
+        "nocturne"
+      ],
+      "instances": 2
+    },
+    {
+      "name": "update does not leak across embeds",
+      "ok": true,
+      "alpha": "CHANGED\n3",
+      "beta": "East\n4",
+      "selected": 1
+    },
+    {
+      "name": "combined page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.378
+    },
+    {
+      "name": "combined hierarchy and groups start together",
+      "ok": true,
+      "opened": [
+        "account",
+        "depth",
+        "jan",
+        "feb"
+      ],
+      "parent": "600"
+    },
+    {
+      "name": "combined collapse keeps the supplied quarter",
+      "ok": true,
+      "leaves": [
+        "account",
+        "depth",
+        "q1"
+      ]
+    },
+    {
+      "name": "combined search keeps the parent",
+      "ok": true,
+      "matched": [
+        "All",
+        "Fees"
+      ]
+    },
+    {
+      "name": "combined export follows the selection and the visible columns",
+      "ok": true,
+      "csv": "account,depth,q1\nAll,0,38\nFees,1,16"
+    },
+    {
+      "name": "combined update keeps the child and the selection",
+      "ok": true,
+      "shown": "\u2212\nBooks\n0\n38 Fees\n1\n16",
+      "selected": 1
+    },
+    {
+      "name": "thirty two themes",
+      "ok": true,
+      "count": 32
+    },
+    {
+      "name": "theme-studio page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.373
+    },
+    {
+      "name": "theme contrast studio",
+      "ok": true,
+      "cell": 13.2,
+      "header": 5.51,
+      "input": 13.2,
+      "theme": "studio"
+    },
+    {
+      "name": "theme-nocturne page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.367
+    },
+    {
+      "name": "theme contrast nocturne",
+      "ok": true,
+      "cell": 12.54,
+      "header": 9.94,
+      "input": 12.54,
+      "theme": "nocturne"
+    },
+    {
+      "name": "theme-editorial page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.383
+    },
+    {
+      "name": "theme contrast editorial",
+      "ok": true,
+      "cell": 13.37,
+      "header": 5.58,
+      "input": 13.37,
+      "theme": "editorial"
+    },
+    {
+      "name": "theme-aurora page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.38
+    },
+    {
+      "name": "theme contrast aurora",
+      "ok": true,
+      "cell": 15.2,
+      "header": 8.46,
+      "input": 15.2,
+      "theme": "aurora"
+    },
+    {
+      "name": "theme-copper page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.366
+    },
+    {
+      "name": "theme contrast copper",
+      "ok": true,
+      "cell": 14.06,
+      "header": 7.9,
+      "input": 14.06,
+      "theme": "copper"
+    },
+    {
+      "name": "theme-ink page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.37
+    },
+    {
+      "name": "theme contrast ink",
+      "ok": true,
+      "cell": 16.27,
+      "header": 6.5,
+      "input": 16.27,
+      "theme": "ink"
+    },
+    {
+      "name": "theme-laboratory page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.367
+    },
+    {
+      "name": "theme contrast laboratory",
+      "ok": true,
+      "cell": 14.67,
+      "header": 5.95,
+      "input": 14.67,
+      "theme": "laboratory"
+    },
+    {
+      "name": "theme-fieldnotes page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.384
+    },
+    {
+      "name": "theme contrast fieldnotes",
+      "ok": true,
+      "cell": 11.4,
+      "header": 4.98,
+      "input": 11.4,
+      "theme": "fieldnotes"
+    },
+    {
+      "name": "theme-blueprint page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.382
+    },
+    {
+      "name": "theme contrast blueprint",
+      "ok": true,
+      "cell": 12.18,
+      "header": 7.07,
+      "input": 12.18,
+      "theme": "blueprint"
+    },
+    {
+      "name": "theme-observatory page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.383
+    },
+    {
+      "name": "theme contrast observatory",
+      "ok": true,
+      "cell": 15.54,
+      "header": 8.48,
+      "input": 15.54,
+      "theme": "observatory"
+    },
+    {
+      "name": "theme-clinical page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.383
+    },
+    {
+      "name": "theme contrast clinical",
+      "ok": true,
+      "cell": 11.4,
+      "header": 5.01,
+      "input": 11.4,
+      "theme": "clinical"
+    },
+    {
+      "name": "theme-journal page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.369
+    },
+    {
+      "name": "theme contrast journal",
+      "ok": true,
+      "cell": 14.83,
+      "header": 5.98,
+      "input": 14.83,
+      "theme": "journal"
+    },
+    {
+      "name": "theme-gazette page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.368
+    },
+    {
+      "name": "theme contrast gazette",
+      "ok": true,
+      "cell": 13.05,
+      "header": 5.56,
+      "input": 13.05,
+      "theme": "gazette"
+    },
+    {
+      "name": "theme-folio page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.368
+    },
+    {
+      "name": "theme contrast folio",
+      "ok": true,
+      "cell": 11.46,
+      "header": 4.98,
+      "input": 11.46,
+      "theme": "folio"
+    },
+    {
+      "name": "theme-atlas page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.383
+    },
+    {
+      "name": "theme contrast atlas",
+      "ok": true,
+      "cell": 10.61,
+      "header": 4.78,
+      "input": 10.61,
+      "theme": "atlas"
+    },
+    {
+      "name": "theme-letterpress page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.368
+    },
+    {
+      "name": "theme contrast letterpress",
+      "ok": true,
+      "cell": 12.25,
+      "header": 5.31,
+      "input": 12.25,
+      "theme": "letterpress"
+    },
+    {
+      "name": "theme-contrast-light page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.381
+    },
+    {
+      "name": "theme contrast contrast-light",
+      "ok": true,
+      "cell": 21,
+      "header": 9.29,
+      "input": 21,
+      "theme": "contrast-light"
+    },
+    {
+      "name": "theme-contrast-dark page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.401
+    },
+    {
+      "name": "theme contrast contrast-dark",
+      "ok": true,
+      "cell": 21,
+      "header": 10.59,
+      "input": 21,
+      "theme": "contrast-dark"
+    },
+    {
+      "name": "theme-signal page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.394
+    },
+    {
+      "name": "theme contrast signal",
+      "ok": true,
+      "cell": 17.13,
+      "header": 9.31,
+      "input": 17.13,
+      "theme": "signal"
+    },
+    {
+      "name": "theme-vellum page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.378
+    },
+    {
+      "name": "theme contrast vellum",
+      "ok": true,
+      "cell": 12.56,
+      "header": 5.22,
+      "input": 12.56,
+      "theme": "vellum"
+    },
+    {
+      "name": "theme-swiss page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.381
+    },
+    {
+      "name": "theme contrast swiss",
+      "ok": true,
+      "cell": 16.1,
+      "header": 6.39,
+      "input": 16.1,
+      "theme": "swiss"
+    },
+    {
+      "name": "theme-graphite page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.381
+    },
+    {
+      "name": "theme contrast graphite",
+      "ok": true,
+      "cell": 10.82,
+      "header": 4.84,
+      "input": 10.82,
+      "theme": "graphite"
+    },
+    {
+      "name": "theme-silence page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.385
+    },
+    {
+      "name": "theme contrast silence",
+      "ok": true,
+      "cell": 15.56,
+      "header": 8.54,
+      "input": 15.56,
+      "theme": "silence"
+    },
+    {
+      "name": "theme-porcelain page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.381
+    },
+    {
+      "name": "theme contrast porcelain",
+      "ok": true,
+      "cell": 11.63,
+      "header": 5.01,
+      "input": 11.63,
+      "theme": "porcelain"
+    },
+    {
+      "name": "theme-linen page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.38
+    },
+    {
+      "name": "theme contrast linen",
+      "ok": true,
+      "cell": 10.83,
+      "header": 4.78,
+      "input": 10.83,
+      "theme": "linen"
+    },
+    {
+      "name": "theme-arctic page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.395
+    },
+    {
+      "name": "theme contrast arctic",
+      "ok": true,
+      "cell": 10.63,
+      "header": 4.78,
+      "input": 10.63,
+      "theme": "arctic"
+    },
+    {
+      "name": "theme-slate page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.402
+    },
+    {
+      "name": "theme contrast slate",
+      "ok": true,
+      "cell": 12.82,
+      "header": 7.39,
+      "input": 12.82,
+      "theme": "slate"
+    },
+    {
+      "name": "theme-velvet page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.382
+    },
+    {
+      "name": "theme contrast velvet",
+      "ok": true,
+      "cell": 14.01,
+      "header": 7.88,
+      "input": 14.01,
+      "theme": "velvet"
+    },
+    {
+      "name": "theme-ember page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.383
+    },
+    {
+      "name": "theme contrast ember",
+      "ok": true,
+      "cell": 14.66,
+      "header": 8.2,
+      "input": 14.66,
+      "theme": "ember"
+    },
+    {
+      "name": "theme-circuit page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.382
+    },
+    {
+      "name": "theme contrast circuit",
+      "ok": true,
+      "cell": 14.92,
+      "header": 8.38,
+      "input": 14.92,
+      "theme": "circuit"
+    },
+    {
+      "name": "theme-bauhaus page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.383
+    },
+    {
+      "name": "theme contrast bauhaus",
+      "ok": true,
+      "cell": 13.09,
+      "header": 5.49,
+      "input": 13.09,
+      "theme": "bauhaus"
+    },
+    {
+      "name": "theme-orchid page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.383
+    },
+    {
+      "name": "theme contrast orchid",
+      "ok": true,
+      "cell": 11.02,
+      "header": 4.92,
+      "input": 11.02,
+      "theme": "orchid"
+    },
+    {
+      "name": "narrow page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.373
+    },
+    {
+      "name": "narrow toolbar stays usable",
+      "ok": true,
+      "width": 366,
+      "client": 366,
+      "search": 350
+    },
+    {
+      "name": "long text wraps on word boundaries",
+      "ok": true,
+      "height": 81,
+      "line": 27,
+      "wrap": "break-word"
+    },
+    {
+      "name": "rows-50000 page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.559
+    },
+    {
+      "name": "virtualized 50000",
+      "ok": true,
+      "constructSeconds": 0.793,
+      "paintSeconds": 0.559,
+      "htmlBytes": 4906063,
+      "rows": "50000",
+      "dom": 26,
+      "layout": "normal",
+      "memory": 364000000
+    },
+    {
+      "name": "rows-100000 page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.77
+    },
+    {
+      "name": "virtualized 100000",
+      "ok": true,
+      "constructSeconds": 1.601,
+      "paintSeconds": 0.77,
+      "htmlBytes": 7906046,
+      "rows": "100000",
+      "dom": 26,
+      "layout": "normal",
+      "memory": 364000000
+    },
+    {
+      "name": "cols-200 page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.452
+    },
+    {
+      "name": "200 columns stay navigable",
+      "ok": true,
+      "constructSeconds": 0.05,
+      "paintSeconds": 0.452,
+      "htmlBytes": 2090079
+    },
+    {
+      "name": "deep-tree page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.381
+    },
+    {
+      "name": "deep tree collapses",
+      "ok": true,
+      "before": 28
+    },
+    {
+      "name": "updates page errors",
+      "ok": true,
+      "errors": [],
+      "seconds": 0.374
+    },
+    {
+      "name": "repeated updates stay responsive",
+      "ok": true,
+      "times": [
+        23,
+        7,
+        6,
+        5,
+        5
+      ],
+      "shown": "1004"
+    }
+  ]
+}

@@ -17,6 +17,7 @@ _ASSETS: dict[str, str] = {}
 _INTERACTION = (
     "sorting", "filtering", "search", "selection", "resizing", "reordering", "pinning",
     "columnVisibility", "pagination", "pageSize", "keyboard", "wrapping", "copy", "editable",
+    "export", "visibleRows",
 )
 
 
@@ -67,6 +68,8 @@ def _interaction(presentation: dict) -> dict:
         "wrapping": True,
         "copy": True,
         "editable": False,
+        "export": True,
+        "visibleRows": "auto",
     }
     for key in _INTERACTION:
         if key not in stored or stored[key] is None:
@@ -286,7 +289,10 @@ def _payload(table) -> dict:
         if rows:
             suppressed[column] = rows
         pin = "left" if index == 0 and len(order) >= 8 and interaction["pinning"] else None
-        columns.append({
+        group_show = style.get("groupShow")
+        if group_show not in ("open", "closed", "always"):
+            group_show = None
+        column_payload = {
             "align": style.get("align"),
             "field": f"c{index}",
             "header": label,
@@ -304,7 +310,10 @@ def _payload(table) -> dict:
             "path": path,
             "pin": pin,
             "width": width,
-        })
+        }
+        if group_show:
+            column_payload["groupShow"] = group_show
+        columns.append(column_payload)
         for rule in presentation.get("ConditionalStyleParams") or []:
             if rule.get("column") != column:
                 continue
@@ -332,7 +341,12 @@ def _payload(table) -> dict:
                 "row": row,
             })
     tree = _tree(table, order, count)
+    choice = interaction.get("visibleRows", "auto")
     if interaction["pagination"]:
+        layout = "normal"
+    elif isinstance(choice, int) and not isinstance(choice, bool) and count <= choice:
+        layout = "autoHeight"
+    elif isinstance(choice, int) and not isinstance(choice, bool) and count > choice:
         layout = "normal"
     else:
         layout = "autoHeight" if count <= 18 else "normal"
@@ -448,16 +462,50 @@ def _dynamic_css(table, payload) -> str:
     return "".join(parts)
 
 
-def _toolbar(interaction: dict) -> str:
+def _option(value, label, selected) -> str:
+    picked = " selected" if str(value) == str(selected) else ""
+    return f'<option value="{value}"{picked}>{label}</option>'
+
+
+def _toolbar(interaction: dict, count: int, ncols: int, grid_id: str) -> str:
     parts = []
     if interaction["search"]:
         parts.append('<input class="te-search" type="search" aria-label="Search" placeholder="Search">')
+    choice = interaction.get("visibleRows", "auto")
+    if not interaction["pagination"] and (count > 18 or str(choice) != "auto"):
+        selected = choice
+        options = "".join(
+            _option(value, label, selected)
+            for value, label in (("auto", "Auto"), ("10", "10"), ("25", "25"), ("50", "50"), ("100", "100"))
+        )
+        parts.append(
+            f'<label class="te-visible">Visible rows <select class="te-visible-rows" aria-label="Visible rows">{options}</select></label>'
+        )
+    if interaction["pagination"]:
+        current = int(interaction["pageSize"])
+        sizes = []
+        for size in (current, 10, 25, 50, 100):
+            if size not in sizes:
+                sizes.append(size)
+        options = "".join(_option(size, str(size), current) for size in sizes)
+        parts.append(
+            f'<label class="te-page">Rows per page <select class="te-page-size" aria-label="Rows per page">{options}</select></label>'
+            '<span class="te-page-status" aria-live="polite"></span>'
+        )
+    if ncols >= 8:
+        parts.append(
+            f'<label class="te-jump-label">Column <input class="te-jump" type="text" list="{grid_id}-jump" aria-label="Jump to column" placeholder="Jump to column"></label>'
+            f'<datalist id="{grid_id}-jump"></datalist>'
+        )
     if interaction["columnVisibility"] or interaction["pinning"]:
         parts.append('<button type="button" class="te-columns" aria-expanded="false" aria-haspopup="menu">Columns</button>')
     if interaction["copy"]:
         parts.append('<button type="button" class="te-copy">Copy</button>')
+    if interaction.get("export", True) is not False:
+        parts.append('<button type="button" class="te-export" aria-expanded="false" aria-haspopup="menu">Export CSV</button>')
     if not parts:
         return ""
+    parts.append('<button type="button" class="te-reset">Reset view</button>')
     return '<div class="te-toolbar">' + "".join(parts) + "</div>"
 
 
@@ -529,7 +577,9 @@ def render_page(table, embed: bool = False, id: str = "te-grid") -> str:
         f'data-rows="{payload["count"]}" data-cols="{len(payload["columns"])}" {_theme_attribute(tokens)}>'
     )
     body = "".join((
-        title_html, subtitle_html, palette_html, annotations, "\n", host, _toolbar(payload["interaction"]),
+        title_html, subtitle_html, palette_html, annotations, "\n", host,
+        _toolbar(payload["interaction"], payload["count"], len(payload["columns"]), id),
+        '<div class="te-hscroll" hidden><div class="te-hscroll-inner"></div></div>',
         f'<div id="{id}" class="te-grid" role="region" aria-label="{escaped_caption}"></div>',
         "</div>\n", footnote_html,
     ))

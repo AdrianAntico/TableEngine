@@ -45,7 +45,7 @@ te.Render(table, embed=True, id="clinic")
 
 `embed = TRUE` returns a `<style>` block, a `<section class="te-wrap">`, and a JSON payload. It does not include the AG Grid library. The host page loads `grid_assets()` once. Each table has its own id matching `^[A-Za-z][A-Za-z0-9_-]{0,63}$`. The mount call is `TableEngineGrid.mount("clinic")`.
 
-`TableEngineGrid.update(id, payload)` keeps the column state, the selection, and the first displayed row when the column ids are unchanged. A column-id change mounts again. The payload is the object stored in `<script type="application/json" id="{id}-payload">`. Its `contract` is `tableengine.grid` and its `version` is 1.
+`TableEngineGrid.update(id, payload)` keeps the column state, column-group open state, selection, quick-filter text, visible-row choice, pagination page, and the first displayed row when the column ids are unchanged. A column-id change mounts again. The payload is the object stored in `<script type="application/json" id="{id}-payload">`. Its `contract` is `tableengine.grid` and its `version` is 1. `TableEngineGrid.api(id)` returns the live grid API. `TableEngineGrid.lastCsv(id)` returns the last browser CSV.
 
 ## Payload rules
 
@@ -53,7 +53,7 @@ te.Render(table, embed=True, id="clinic")
 - Integers above `2^53` stay decimal strings. The grid comparator does not coerce them with `Number`.
 - `<` in the JSON is written as `\u003c` so a cell cannot close the payload script.
 - `aggregation` is `false`. The grid does not compute a subtotal, a mean, or an interval.
-- `layout` is `autoHeight` when the row count is 18 or fewer and pagination is off. Otherwise it is `normal`, with a bounded viewport.
+- `layout` is `autoHeight` when pagination is off and the row count fits the visible-row choice. `auto` fits 18 rows or fewer. A choice of 10, 25, 50, or 100 fits that many rows and does not drop observations. A larger count uses `normal`. A numeric choice then sizes the viewport to about that many rows. Pagination uses `normal`.
 - `print` is `fit` at 200 rows or fewer. Above that it is `bounded`, and the print path does not materialize the full table.
 - The first column is pinned only when the table has at least eight columns and pinning is on.
 
@@ -61,7 +61,7 @@ te.Render(table, embed=True, id="clinic")
 
 AG Grid Community does not include native row grouping, tree data, pivoting, the column menu, or the columns tool panel. TableEngine does not import Enterprise modules.
 
-Supplied hierarchy uses a Community external filter and an expand button. Collapsing a row removes the descendants and the auto-height body shrinks to the rows that remain. Prepared cross-tabs are rendered as the supplied columns. They are not pivoted in the browser. The column header is a TableEngine component: a click, Enter, or Space calls `progressSort`, and the header shows an arrow for the current direction. Pin and column visibility use the Columns button in the TableEngine toolbar. The menu opens inside the viewport. Copy writes selected rows as text. It is not the Enterprise clipboard module. A wide table keeps a horizontal scroll track. AG Grid hides the native viewport scrollbar and draws its own.
+Supplied hierarchy uses a Community external filter and an expand button. Collapsing a row removes the descendants and the auto-height body shrinks to the rows that remain. Parent rows stay the supplied records. Sorting reorders siblings under the same parent. A positive column filter or the quick filter keeps a row when it or a descendant matches. Collapse still hides those descendants until the parent is expanded. Prepared cross-tabs are rendered as the supplied columns. They are not pivoted in the browser. Header paths become Community column groups. `ColumnStyleParams(groupShow=)` is `open`, `closed`, or `always`. A group with no summary keeps one leaf visible when it collapses and does not invent a total. The column header is a TableEngine component: a click, Enter, or Space calls `progressSort`, and the header shows an arrow for the current direction. Group headers keep AG Grid's header. Enter, Space, ArrowLeft, and ArrowRight expand or collapse an expandable group. Pin and column visibility use the Columns button: search, show and hide, pin left or right, and restore. The menu opens inside the viewport. Copy writes selected rows as display text. It is not the Enterprise clipboard module. Export CSV in the toolbar writes admitted, filtered, or selected rows from the scientific sort tokens, for the visible columns in their current order. A page is not the dataset. Character values that look like spreadsheet formulas get a leading apostrophe in that browser file. The file `Export(..., format="csv")` path is unchanged and does not add that prefix. A wide virtualized table adds a top scrollbar aligned to the horizontal viewport. A short auto-height table keeps only AG Grid's own horizontal track, plus Jump to column when there are at least eight columns.
 
 Editing is off until `InteractionParams(editable = TRUE)`. An edit changes the browser cell text. It does not write back into the admitted scientific values.
 
@@ -76,3 +76,13 @@ The ShinyCapabilities Community adapter at the referenced integration can be ret
 5. Keep session transport and owner callbacks outside the grid.
 
 `engine_capabilities()$ownership$table_component` is `TableEngine`. `interactive_ui` remains `ShinyCapabilities`. `unsupported` still includes `production_SC_integration` until that host actually consumes this contract.
+
+## AG Grid Community upgrade
+
+The renderer is the vendored Community build. Ordinary pages do not call a CDN and do not load Enterprise. To take a later Community release:
+
+1. Replace both copies of `ag-grid-community.min.js`, under `inst/assets/` and `python/tableengine/assets/`, with the same MIT Community file. Record the version, byte length, and SHA-256 in `PROVENANCE.json`, the README, and this contract. Do not hand-edit the minified file.
+2. Keep `tableengine-grid.js` and `tableengine-grid.css` identical in both trees. `node --check` the boot script.
+3. Read the Community changelog for renamed options, DOM classes, and column-group behavior. The boot script is the only caller of the grid API. Re-check horizontal scrolling, column groups, floating filters, and pagination against the rendered page, not against an older class name.
+4. Run the installed R and Python suites, the documentation examples, and `validation/tableengine-product-excellence/browser_gates.py`. Theme colors stay the pinned catalog. Scientific sort tokens and file CSV stay in R and Python.
+5. Reject the upgrade when an Enterprise module would be required, when the two asset trees differ, or when a browser gate that previously passed now fails.

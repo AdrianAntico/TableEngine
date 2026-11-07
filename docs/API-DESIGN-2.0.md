@@ -68,7 +68,7 @@ When both are supplied, `theme` must be the object's `name` or its `extends` par
 | `ChromeParams()` | `ChromeParams=` | Background, surface, type colors, border, grid, radius, padding, palette |
 | `TitleStyleParams()` | `TitleStyleParams=` | Title and subtitle text, type, and color |
 | `TextStyleParams()` | `TextStyleParams=` | Body family, size, and color |
-| `ColumnStyleParams()` | `ColumnStyleParams=` | Alignment, width, format, color, and one header band |
+| `ColumnStyleParams()` | `ColumnStyleParams=` | Alignment, width, format, color, one header band, and `groupShow` (`open`, `closed`, or `always`) |
 | `HeaderPathParams()` | `HeaderPathParams=` | Header levels, outer group first |
 | `HeaderStyleParams()` | `HeaderStyleParams=` | Header fill, color, size, weight, and alignment |
 | `CellStyleParams()` | `CellStyleParams=` | One cell's fill, color, and note |
@@ -77,7 +77,7 @@ When both are supplied, `theme` must be the object's `name` or its `extends` par
 | `AnnotationStyleParams()` | `AnnotationStyleParams=` | A table note, or a numbered note on a column header |
 | `UncertaintyStyleParams()` | `UncertaintyStyleParams=` | A supplied estimate and its supplied bounds |
 | `HierarchyStyleParams()` | `HierarchyStyleParams=` | A supplied depth column, or a supplied parent and id |
-| `InteractionParams()` | `InteractionParams=` | Sort, filter, search, selection, resize, reorder, pin, visibility, pagination, keyboard, wrapping, copy, and edit |
+| `InteractionParams()` | `InteractionParams=` | Sort, filter, search, selection, resize, reorder, pin, visibility, pagination, keyboard, wrapping, copy, edit, CSV export, and the visible-row window (`auto`, 10, 25, 50, or 100) |
 
 `ThemeParams` accepts `ChromeParams`, `TitleStyleParams`, `TextStyleParams`, `ColumnStyleParams`, and `HeaderStyleParams`. The same name is used at every level.
 

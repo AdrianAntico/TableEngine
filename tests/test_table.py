@@ -366,7 +366,7 @@ def test_headers_intervals_missing_and_hierarchy_are_visible():
     assert "white-space: nowrap" in html
     assert "border-bottom: 1px solid var(--te-emphasis)" in html
     assert "border-top: 3px solid var(--te-emphasis)" in html
-    assert "overflow-wrap: anywhere" in html
+    assert "overflow-wrap: break-word" in html
     assert ".te-mark { display: inline-block;" in html
     assert 'td.te-missing::after { content: ""; display: inline-block; width: 1em;' in html
     tree = te.Table(

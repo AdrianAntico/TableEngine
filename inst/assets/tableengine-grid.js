@@ -178,6 +178,8 @@
     if (params.colDef.teTree && params.data) {
       root.classList.add("te-tree");
       if (params.data.depthClass) root.classList.add(params.data.depthClass);
+      var depth = Number(String(params.data.depthClass || "te-depth-0").replace("te-depth-", "")) || 0;
+      root.setAttribute("aria-level", String(depth + 1));
       if (params.data.canExpand) {
         var open = !!params.context.expanded[params.data.id];
         var button = document.createElement("button");
@@ -187,19 +189,40 @@
         button.setAttribute("aria-expanded", open ? "true" : "false");
         var label = cell && cell.t ? String(cell.t) : "row";
         button.setAttribute("aria-label", (open ? "Collapse " : "Expand ") + label);
+        var toggle = function (announceChange) {
+          params.context.expanded[params.data.id] = !params.context.expanded[params.data.id];
+          var nowOpen = !!params.context.expanded[params.data.id];
+          params.api.onFilterChanged();
+          params.api.refreshCells({ force: true });
+          if (announceChange) {
+            var host = params.eGridCell && params.eGridCell.closest(".te-grid-host");
+            announce(host, (nowOpen ? "Expanded " : "Collapsed ") + label);
+          }
+        };
         button.addEventListener("click", function (event) {
           event.preventDefault();
           event.stopPropagation();
-          params.context.expanded[params.data.id] = !params.context.expanded[params.data.id];
-          params.api.onFilterChanged();
-          params.api.refreshCells({ force: true });
+          toggle(true);
+        });
+        button.addEventListener("keydown", function (event) {
+          var nowOpen = !!params.context.expanded[params.data.id];
+          if (event.key === "ArrowLeft" && nowOpen) toggle(true);
+          else if (event.key === "ArrowRight" && !nowOpen) toggle(true);
+          else return;
+          event.preventDefault();
+          event.stopPropagation();
         });
         root.appendChild(button);
+      } else {
+        var spacer = document.createElement("span");
+        spacer.className = "te-expand-spacer";
+        spacer.setAttribute("aria-hidden", "true");
+        root.appendChild(spacer);
       }
     }
     if (!cell || cell.k === "m") {
       var missing = document.createElement("span");
-      missing.className = "te-missing";
+      missing.className = "te-missing te-cell-text";
       missing.setAttribute("data-missing", "true");
       missing.setAttribute("aria-label", "missing");
       root.appendChild(missing);
@@ -207,15 +230,16 @@
     }
     if (cell.k === "s") {
       var suppressed = document.createElement("span");
-      suppressed.className = "te-suppressed";
+      suppressed.className = "te-suppressed te-cell-text";
       suppressed.setAttribute("data-suppressed", "true");
       suppressed.textContent = "suppressed";
       root.appendChild(suppressed);
       return root;
     }
     var shown = document.createElement("span");
+    shown.className = "te-cell-text";
     if (cell.fill || cell.ink) {
-      shown.className = "te-mark";
+      shown.classList.add("te-mark");
       if (cell.fill) shown.style.background = cell.fill;
       if (cell.ink) shown.style.color = cell.ink;
     }
@@ -230,10 +254,44 @@
     return root;
   }
 
-  function leaf(column, index, payload) {
+  function cellText(cell) {
+    if (!cell || cell.k === "m") return "";
+    if (cell.k === "s") return "suppressed";
+    return cell.t == null ? "" : String(cell.t);
+  }
+
+  function matchesText(hay, needle, type) {
+    hay = String(hay || "").toLowerCase();
+    needle = String(needle || "").toLowerCase();
+    if (type === "blank") return hay === "";
+    if (type === "notBlank") return hay !== "";
+    if (type === "equals") return hay === needle;
+    if (type === "notEqual") return hay !== needle;
+    if (type === "startsWith") return hay.indexOf(needle) === 0;
+    if (type === "endsWith") return needle.length ? hay.slice(-needle.length) === needle : true;
+    if (type === "notContains") return hay.indexOf(needle) === -1;
+    return hay.indexOf(needle) !== -1;
+  }
+
+  function columnMatches(row, field, needle, type, children, byId, guard) {
+    if (!row) return false;
+    if (matchesText(cellText(row[field]), needle, type)) return true;
+    if (type === "notContains" || type === "notEqual" || type === "blank" || type === "notBlank") return false;
+    if (!children || guard > 64) return false;
+    var kids = children[row.id] || [];
+    for (var index = 0; index < kids.length; index++) {
+      if (columnMatches(byId[kids[index]], field, needle, type, children, byId, guard + 1)) return true;
+    }
+    return false;
+  }
+
+  function leaf(column, index, payload, holder) {
     var mode = column.mode;
     var numeric = column.numeric === true;
     var interaction = payload.interaction;
+    var tree = !!(payload.tree && payload.tree.field === column.field);
+    var minWidth = column.min;
+    if (tree && column.width == null) minWidth = Math.max(minWidth || 0, 220);
     var definition = {
       colId: column.id,
       field: column.field,
@@ -241,14 +299,26 @@
       sortable: interaction.sorting === true,
       filter: interaction.filtering === true ? "agTextColumnFilter" : false,
       floatingFilter: interaction.filtering === true,
+      filterParams: {
+        textMatcher: function (params) {
+          var type = params.filterOption || "contains";
+          var needle = params.filterText || "";
+          var row = params.data;
+          if (!row) return false;
+          var tree = holder.bridge && holder.bridge.tree;
+          if (!tree) return matchesText(cellText(row[column.field]), needle, type);
+          return columnMatches(row, column.field, needle, type, tree.children, tree.byId, 0);
+        }
+      },
       resizable: interaction.resizing === true,
       suppressMovable: interaction.reordering !== true,
-      minWidth: column.min,
+      minWidth: minWidth,
+      teTree: tree,
       maxWidth: column.max,
       headerClass: "te-head-" + index + (numeric ? " te-numeric" : ""),
       headerComponent: MarksHeader,
       teMarks: column.marks || [],
-      teTree: payload.tree && payload.tree.field === column.field,
+      teGroupShow: column.groupShow || "",
       wrapHeaderText: true,
       autoHeaderHeight: true,
       wrapText: interaction.wrapping === true && payload.layout === "autoHeight",
@@ -283,9 +353,9 @@
       },
       getQuickFilterText: function (params) {
         var cell = params.data && params.data[column.field];
-        if (!cell || cell.k === "m") return "";
-        if (cell.k === "s") return "suppressed";
-        return cell.t == null ? "" : String(cell.t);
+        var own = cellText(cell);
+        if (index === 0 && params.data && params.data.descendantText) return own + "\n" + params.data.descendantText;
+        return own;
       },
       tooltipValueGetter: function (params) {
         var cell = params.data && params.data[column.field];
@@ -300,20 +370,64 @@
     return definition;
   }
 
-  function columnTree(payload) {
+  function armGroups(nodes) {
+    nodes.forEach(function (node) {
+      if (!node.children) return;
+      armGroups(node.children);
+      var leaves = node.children.filter(function (child) { return !child.children; });
+      if (!leaves.length) return;
+      var explicitClosed = leaves.some(function (child) { return child.teGroupShow === "closed"; });
+      var explicitAlways = leaves.some(function (child) { return child.teGroupShow === "always"; });
+      leaves.forEach(function (child) {
+        if (child.teGroupShow === "open") child.columnGroupShow = "open";
+        else if (child.teGroupShow === "closed") child.columnGroupShow = "closed";
+        else if (child.teGroupShow === "always") delete child.columnGroupShow;
+      });
+      if (leaves.length < 2) {
+        delete leaves[0].columnGroupShow;
+        return;
+      }
+      if (explicitClosed || explicitAlways) {
+        leaves.forEach(function (child) {
+          if (!child.teGroupShow) child.columnGroupShow = "open";
+        });
+        return;
+      }
+      var assigned = false;
+      leaves.forEach(function (child) {
+        if (child.teGroupShow) return;
+        if (!assigned) {
+          delete child.columnGroupShow;
+          assigned = true;
+        } else child.columnGroupShow = "open";
+      });
+    });
+  }
+
+  function columnTree(payload, holder) {
     var root = [];
+    var serial = 0;
     payload.columns.forEach(function (column, index) {
       var cursor = root;
+      var trail = [];
       (column.path || []).forEach(function (label) {
+        trail.push(label);
         var last = cursor[cursor.length - 1];
         if (!last || last.headerName !== label || last.field) {
-          last = { headerName: label, marryChildren: true, children: [] };
+          last = {
+            headerName: label,
+            groupId: "g" + (serial++) + ":" + trail.join("/"),
+            marryChildren: true,
+            openByDefault: true,
+            children: []
+          };
           cursor.push(last);
         }
         cursor = last.children;
       });
-      cursor.push(leaf(column, index, payload));
+      cursor.push(leaf(column, index, payload, holder));
     });
+    armGroups(root);
     return root;
   }
 
@@ -339,9 +453,9 @@
     var rows = new Array(count);
     for (var index = 0; index < count; index++) {
       var rowNumber = index + 1;
-      var row = { id: payload.ids[index] };
+      var row = { id: payload.ids[index], order: index };
       if (tree) {
-        row.parent = tree.parent[index];
+        row.parent = tree.parent[index] || null;
         row.canExpand = tree.expand[index] === true;
         row.depthClass = "te-depth-" + tree.depth[index];
       }
@@ -372,6 +486,40 @@
     return rows;
   }
 
+  function indexTree(rows) {
+    var children = Object.create(null);
+    var byId = Object.create(null);
+    rows.forEach(function (row) {
+      byId[row.id] = row;
+      if (!row.parent) return;
+      if (!children[row.parent]) children[row.parent] = [];
+      children[row.parent].push(row.id);
+    });
+    function rowText(row) {
+      var parts = [];
+      Object.keys(row).forEach(function (key) {
+        if (key.charAt(0) !== "c") return;
+        var text = cellText(row[key]);
+        if (text) parts.push(text);
+      });
+      return parts.join(" ");
+    }
+    var memo = Object.create(null);
+    function descend(id, guard) {
+      if (memo[id] != null) return memo[id];
+      if (guard > 64) return "";
+      memo[id] = "";
+      var blob = (children[id] || []).map(function (kid) {
+        var row = byId[kid];
+        return row ? rowText(row) + " " + descend(kid, guard + 1) : "";
+      }).join(" ");
+      memo[id] = blob;
+      return blob;
+    }
+    rows.forEach(function (row) { row.descendantText = descend(row.id, 0); });
+    return { children: children, byId: byId };
+  }
+
   function themeFor(host, payload) {
     var ag = global.agGrid;
     var style = getComputedStyle(host);
@@ -400,15 +548,17 @@
       fontSize: fontSize,
       headerFontSize: Math.max(11, Math.round(fontSize * 0.92)),
       headerFontWeight: 600,
-      spacing: Math.round((payload.density === "compact" ? 4 : 8) * look.space),
+      spacing: Math.round((payload.density === "compact" ? 6 : 8) * look.space),
       wrapperBorderRadius: radius,
       borderRadius: Math.max(0, radius - 2),
-      cellHorizontalPadding: Math.max(8, Math.round(pad * 0.75))
+      cellHorizontalPadding: Math.max(12, Math.round(pad * 0.85))
     };
+    var headerHeight = Math.round(fontSize * 2.45 * look.space * dense);
     return {
       theme: ag.themeQuartz.withParams(params),
       rowHeight: Math.round(fontSize * 2.15 * look.space * dense),
-      headerHeight: Math.round(fontSize * 2.35 * look.space * dense)
+      headerHeight: headerHeight,
+      filterHeight: Math.max(52, Math.round(headerHeight * 1.15))
     };
   }
 
@@ -448,45 +598,299 @@
     area.remove();
   }
 
-  function columnMenu(api, button, payload) {
-    var menu = document.createElement("div");
-    menu.className = "te-columns-menu";
-    button.replaceWith(menu);
-    menu.appendChild(button);
-    var pop = document.createElement("div");
-    pop.className = "te-columns-pop";
-    pop.hidden = true;
-    pop.setAttribute("role", "menu");
-    pop.setAttribute("aria-label", "Columns");
-    menu.appendChild(pop);
+  function csvField(text) {
+    text = text == null ? "" : String(text);
+    if (/[",\n\r]/.test(text)) return '"' + text.replace(/"/g, '""') + '"';
+    return text;
+  }
+
+  function csvRaw(column, cell) {
+    if (!cell || cell.k === "m" || cell.k === "s") return "";
+    var raw = column.numeric && cell.s != null ? String(cell.s) : (cell.t == null ? "" : String(cell.t));
+    if (!column.numeric && /^[=+\-@\t\r]/.test(raw)) return "'" + raw;
+    return raw;
+  }
+
+  function visibleColumns(api, payload) {
+    var byId = Object.create(null);
+    payload.columns.forEach(function (column) { byId[column.id] = column; });
+    var columns = api.getAllDisplayedColumns ? api.getAllDisplayedColumns() : [];
+    var out = [];
+    (columns || []).forEach(function (col) {
+      var id = col.getColId ? col.getColId() : "";
+      if (byId[id]) out.push(byId[id]);
+    });
+    return out.length ? out : payload.columns.slice();
+  }
+
+  function rowBlob(row, columns) {
+    return columns.map(function (column) { return cellText(row[column.field]); }).join(" ");
+  }
+
+  function passesFilters(row, columns, model, quick, tree) {
+    if (quick) {
+      var terms = String(quick).toLowerCase().split(/\s+/).filter(Boolean);
+      var blob = (rowBlob(row, columns) + " " + (row.descendantText || "")).toLowerCase();
+      for (var index = 0; index < terms.length; index++) {
+        if (blob.indexOf(terms[index]) === -1) return false;
+      }
+    }
+    var ids = Object.keys(model || {});
+    for (var cursor = 0; cursor < ids.length; cursor++) {
+      var column = null;
+      for (var scan = 0; scan < columns.length; scan++) if (columns[scan].id === ids[cursor]) column = columns[scan];
+      if (!column) continue;
+      var spec = model[ids[cursor]] || {};
+      var type = spec.type || "contains";
+      var needle = spec.filter == null ? "" : String(spec.filter);
+      if (tree) {
+        if (!columnMatches(row, column.field, needle, type, tree.children, tree.byId, 0)) return false;
+      } else if (!matchesText(cellText(row[column.field]), needle, type)) return false;
+    }
+    return true;
+  }
+
+  function rowsForScope(api, payload, scope, quick) {
+    var columns = payload.columns;
+    var nodes = [];
+    api.forEachNode(function (node) { if (node.data) nodes.push(node); });
+    var rows = nodes.map(function (node) { return node.data; });
+    var tree = payload.tree ? indexTree(rows) : null;
+    var wanted = Object.create(null);
+    if (scope === "selected") {
+      nodes.forEach(function (node) { if (node.isSelected()) wanted[node.data.id] = true; });
+    } else if (scope === "filtered") {
+      var model = api.getFilterModel() || {};
+      rows.forEach(function (row) {
+        if (passesFilters(row, columns, model, quick, tree)) wanted[row.id] = true;
+      });
+    } else {
+      rows.forEach(function (row) { wanted[row.id] = true; });
+    }
+    if (tree) {
+      Object.keys(wanted).slice().forEach(function (id) {
+        var parent = tree.byId[id] && tree.byId[id].parent;
+        var guard = 0;
+        while (parent && tree.byId[parent] && guard++ < 64) {
+          wanted[parent] = true;
+          parent = tree.byId[parent].parent;
+        }
+      });
+    }
+    return rows.filter(function (row) { return wanted[row.id]; });
+  }
+
+  function buildCsv(columns, rows) {
+    var lines = [columns.map(function (column) {
+      var header = column.header == null ? column.id : String(column.header);
+      if (/^[=+\-@\t\r]/.test(header)) header = "'" + header;
+      return csvField(header);
+    }).join(",")];
+    rows.forEach(function (row) {
+      lines.push(columns.map(function (column) { return csvField(csvRaw(column, row[column.field])); }).join(","));
+    });
+    return lines.join("\n");
+  }
+
+  function downloadCsv(filename, text) {
+    var blob = new Blob([text], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.rel = "noopener";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+
+  function pinnedPixels(api) {
+    var total = 0;
+    var count = 0;
+    (api.getColumns() || []).forEach(function (col) {
+      var side = col.getPinned && col.getPinned();
+      if (side === "left" || side === "right") {
+        total += col.getActualWidth();
+        count += 1;
+      }
+    });
+    return { total: total, count: count };
+  }
+
+  function tryPin(api, host, id, side) {
+    var column = api.getColumn(id);
+    var previous = column && column.getPinned ? (column.getPinned() || null) : null;
+    api.setColumnsPinned([id], side);
+    if (!side) return { ok: true, previous: previous || "none" };
+    var grid = host.querySelector(".te-grid");
+    var width = grid ? grid.clientWidth : host.clientWidth;
+    var used = pinnedPixels(api);
+    if (used.count > 1 && used.total > Math.max(160, width * 0.62)) {
+      api.setColumnsPinned([id], previous);
+      return { ok: false, message: "Pin limit reached. Unpin a column so the table body stays readable.", previous: previous || "none" };
+    }
+    return { ok: true, previous: previous || "none" };
+  }
+
+  function tryHide(api, ids) {
+    var visible = (api.getColumns() || []).filter(function (col) { return col.isVisible(); }).map(function (col) { return col.getColId(); });
+    var hiding = ids.filter(function (id, index) { return visible.indexOf(id) !== -1 && ids.indexOf(id) === index; });
+    var remain = visible.filter(function (id) { return hiding.indexOf(id) === -1; });
+    if (remain.length >= 1) {
+      if (hiding.length) api.setColumnsVisible(hiding, false);
+      return { ok: true, message: "" };
+    }
+    if (visible.length <= 1) return { ok: false, message: "At least one data column stays visible." };
+    var keep = visible[0];
+    var reduced = hiding.filter(function (id) { return id !== keep; });
+    if (reduced.length) api.setColumnsVisible(reduced, false);
+    return { ok: false, message: "At least one data column stays visible." };
+  }
+
+  function columnMenu(api, button, payload, host, holder, signal) {
+    var menu = button.closest(".te-columns-menu");
+    var pop;
+    if (!menu) {
+      menu = document.createElement("div");
+      menu.className = "te-columns-menu";
+      button.replaceWith(menu);
+      menu.appendChild(button);
+      pop = document.createElement("div");
+      pop.className = "te-columns-pop";
+      pop.hidden = true;
+      pop.setAttribute("role", "menu");
+      pop.setAttribute("aria-label", "Columns");
+      menu.appendChild(pop);
+    } else pop = menu.querySelector(".te-columns-pop");
     function refresh() {
       pop.replaceChildren();
-      api.getColumns().forEach(function (column) {
-        var id = column.getColId();
+      var search = document.createElement("input");
+      search.type = "search";
+      search.className = "te-column-search";
+      search.setAttribute("aria-label", "Find a column");
+      search.placeholder = "Find a column";
+      pop.appendChild(search);
+      var note = document.createElement("div");
+      note.className = "te-column-note";
+      note.setAttribute("role", "status");
+      var actions = document.createElement("div");
+      actions.className = "te-columns-actions";
+      function action(label, run) {
+        var control = document.createElement("button");
+        control.type = "button";
+        control.textContent = label;
+        control.addEventListener("click", run);
+        actions.appendChild(control);
+        return control;
+      }
+      action("Show all", function () {
+        api.setColumnsVisible((api.getColumns() || []).map(function (col) { return col.getColId(); }), true);
+        note.textContent = "";
+        refresh();
+      });
+      action("Hide selected", function () {
+        var ids = [];
+        pop.querySelectorAll(".te-columns-line").forEach(function (line) {
+          var pick = line.querySelector(".te-pick");
+          if (pick && pick.checked) ids.push(line.dataset.id);
+        });
+        if (!ids.length) {
+          note.textContent = "Select columns to hide.";
+          return;
+        }
+        var result = tryHide(api, ids);
+        note.textContent = result.message || "";
+        refresh();
+      });
+      action("Restore", function () {
+        if (!holder.baseline) return;
+        api.applyColumnState({ state: holder.baseline.columns, applyOrder: true });
+        if (holder.baseline.groups && api.setColumnGroupState) api.setColumnGroupState(holder.baseline.groups);
+        note.textContent = "";
+        refresh();
+      });
+      pop.appendChild(actions);
+      pop.appendChild(note);
+      var lastGroup = "";
+      payload.columns.forEach(function (column) {
+        var group = (column.path || []).join(" / ");
+        if (group && group !== lastGroup) {
+          var heading = document.createElement("div");
+          heading.className = "te-columns-group";
+          heading.dataset.name = group.toLowerCase();
+          heading.textContent = group;
+          pop.appendChild(heading);
+          lastGroup = group;
+        }
+        var live = api.getColumn(column.id);
         var line = document.createElement("div");
         line.className = "te-columns-line";
+        line.dataset.id = column.id;
+        line.dataset.name = ((column.header || column.id) + " " + group).toLowerCase();
+        if (payload.interaction.columnVisibility === true) {
+          var pick = document.createElement("input");
+          pick.type = "checkbox";
+          pick.className = "te-pick";
+          pick.setAttribute("aria-label", "Select " + (column.header || column.id));
+          line.appendChild(pick);
+        }
         var label = document.createElement("label");
-        var input = document.createElement("input");
-        input.type = "checkbox";
-        input.checked = column.isVisible();
-        input.disabled = payload.interaction.columnVisibility !== true;
-        input.addEventListener("change", function () {
-          api.setColumnsVisible([id], input.checked);
+        var shown = document.createElement("input");
+        shown.type = "checkbox";
+        shown.className = "te-show";
+        shown.checked = !live || live.isVisible();
+        shown.disabled = payload.interaction.columnVisibility !== true;
+        shown.setAttribute("aria-label", "Show " + (column.header || column.id));
+        shown.addEventListener("change", function () {
+          if (shown.checked) {
+            api.setColumnsVisible([column.id], true);
+            note.textContent = "";
+          } else {
+            var result = tryHide(api, [column.id]);
+            if (!result.ok) shown.checked = true;
+            note.textContent = result.message || "";
+          }
         });
-        label.appendChild(input);
-        label.appendChild(document.createTextNode(column.getColDef().headerName || id));
+        label.appendChild(shown);
+        label.appendChild(document.createTextNode(column.header || column.id));
         line.appendChild(label);
         if (payload.interaction.pinning === true) {
-          ["left", null, "right"].forEach(function (side) {
-            var pin = document.createElement("button");
-            pin.type = "button";
-            pin.className = "te-pin";
-            pin.textContent = side || "none";
-            pin.addEventListener("click", function () { api.setColumnsPinned([id], side); });
-            line.appendChild(pin);
+          var pin = document.createElement("select");
+          pin.className = "te-pin";
+          pin.setAttribute("aria-label", "Pin " + (column.header || column.id));
+          [["none", "Unpin"], ["left", "Pin left"], ["right", "Pin right"]].forEach(function (pair) {
+            var option = document.createElement("option");
+            option.value = pair[0];
+            option.textContent = pair[1];
+            pin.appendChild(option);
           });
+          var current = live && live.getPinned ? live.getPinned() : null;
+          pin.value = current || "none";
+          pin.addEventListener("change", function () {
+            var result = tryPin(api, host, column.id, pin.value === "none" ? null : pin.value);
+            if (!result.ok) pin.value = result.previous === "left" || result.previous === "right" ? result.previous : "none";
+            note.textContent = result.ok ? "" : result.message;
+          });
+          line.appendChild(pin);
         }
         pop.appendChild(line);
+      });
+      search.addEventListener("input", function () {
+        var query = search.value.trim().toLowerCase();
+        var groups = pop.querySelectorAll(".te-columns-group");
+        pop.querySelectorAll(".te-columns-line").forEach(function (line) {
+          line.hidden = !!query && line.dataset.name.indexOf(query) === -1;
+        });
+        groups.forEach(function (heading) {
+          var sibling = heading.nextElementSibling;
+          var visible = false;
+          while (sibling && !sibling.classList.contains("te-columns-group")) {
+            if (sibling.classList.contains("te-columns-line") && !sibling.hidden) visible = true;
+            sibling = sibling.nextElementSibling;
+          }
+          heading.hidden = !!query && !visible;
+        });
       });
     }
     button.addEventListener("click", function () {
@@ -494,6 +898,8 @@
       button.setAttribute("aria-expanded", pop.hidden ? "false" : "true");
       if (!pop.hidden) {
         refresh();
+        var field = pop.querySelector(".te-column-search");
+        if (field) field.focus();
         pop.style.left = "0";
         pop.style.right = "auto";
         var edge = menu.getBoundingClientRect();
@@ -503,13 +909,285 @@
           pop.style.right = "0";
         }
       }
-    });
+    }, { signal: signal });
     document.addEventListener("pointerdown", function (event) {
       if (!pop.hidden && !pop.contains(event.target) && event.target !== button) {
         pop.hidden = true;
         button.setAttribute("aria-expanded", "false");
       }
+    }, { signal: signal });
+  }
+
+  function exportMenu(api, button, payload, host, holder, signal) {
+    var menu = button.closest(".te-export-menu");
+    var pop;
+    if (!menu) {
+      menu = document.createElement("div");
+      menu.className = "te-export-menu";
+      button.replaceWith(menu);
+      menu.appendChild(button);
+      pop = document.createElement("div");
+      pop.className = "te-export-pop";
+      pop.hidden = true;
+      pop.setAttribute("role", "menu");
+      pop.setAttribute("aria-label", "Export CSV");
+      menu.appendChild(pop);
+    } else pop = menu.querySelector(".te-export-pop");
+    function refresh() {
+      pop.replaceChildren();
+      var note = document.createElement("p");
+      note.textContent = "Visible columns, current order. Numbers use the scientific values, not rounded display text. The current page is not the dataset. Character values that look like spreadsheet formulas get a leading apostrophe. Numbers, including negatives and signed zero, do not.";
+      pop.appendChild(note);
+      var search = host.querySelector(".te-search");
+      var quick = search ? search.value : "";
+      var columns = visibleColumns(api, payload);
+      var scopes = [
+        ["all", "All admitted rows"],
+        ["filtered", "Filtered rows"],
+        ["selected", "Selected rows"]
+      ];
+      var actions = document.createElement("div");
+      actions.className = "te-export-actions";
+      scopes.forEach(function (pair) {
+        var rows = rowsForScope(api, payload, pair[0], quick);
+        var control = document.createElement("button");
+        control.type = "button";
+        control.className = "te-export-" + pair[0];
+        control.textContent = pair[1] + " (" + rows.length + ")";
+        control.disabled = rows.length === 0;
+        control.addEventListener("click", function () {
+          var text = buildCsv(columns, rows);
+          holder.lastCsv = text;
+          downloadCsv("table.csv", text);
+          pop.hidden = true;
+          button.setAttribute("aria-expanded", "false");
+        });
+        actions.appendChild(control);
+      });
+      pop.appendChild(actions);
+    }
+    button.addEventListener("click", function () {
+      pop.hidden = !pop.hidden;
+      button.setAttribute("aria-expanded", pop.hidden ? "false" : "true");
+      if (!pop.hidden) refresh();
+    }, { signal: signal });
+    document.addEventListener("pointerdown", function (event) {
+      if (!pop.hidden && !pop.contains(event.target) && event.target !== button) {
+        pop.hidden = true;
+        button.setAttribute("aria-expanded", "false");
+      }
+    }, { signal: signal });
+  }
+
+  function groupDepth(payload) {
+    var depth = 0;
+    (payload.columns || []).forEach(function (column) {
+      var size = (column.path || []).length;
+      if (size > depth) depth = size;
     });
+    return depth;
+  }
+
+  function applyViewport(host, api, payload, choice) {
+    var grid = host.querySelector(".te-grid");
+    if (!grid) return;
+    var look = themeFor(host, payload);
+    var filtering = payload.interaction.filtering === true;
+    var chrome = (groupDepth(payload) + 1) * look.headerHeight + (filtering ? look.filterHeight : 0) + 18;
+    var count = payload.count || 0;
+    var numeric = choice == null || choice === "auto" ? null : Number(choice);
+    if (payload.interaction.pagination === true) {
+      host.dataset.layout = "normal";
+      api.setGridOption("domLayout", "normal");
+      grid.style.height = "";
+      return;
+    }
+    if (numeric == null) {
+      var compact = count <= 18;
+      host.dataset.layout = compact ? "autoHeight" : "normal";
+      api.setGridOption("domLayout", compact ? "autoHeight" : "normal");
+      grid.style.height = "";
+      return;
+    }
+    if (!(count > numeric)) {
+      host.dataset.layout = "autoHeight";
+      api.setGridOption("domLayout", "autoHeight");
+      grid.style.height = "";
+      return;
+    }
+    host.dataset.layout = "normal";
+    api.setGridOption("domLayout", "normal");
+    grid.style.height = Math.round(chrome + numeric * look.rowHeight) + "px";
+  }
+
+  function bindTopScroll(host, grid, api, signal) {
+    var bar = host.querySelector(".te-hscroll");
+    if (!bar) return;
+    var inner = bar.querySelector(".te-hscroll-inner");
+    var locking = false;
+    function scroller() {
+      return grid.querySelector(".ag-body-horizontal-scroll-viewport");
+    }
+    function sync(fromBar) {
+      var center = scroller();
+      if (!center || locking) return;
+      var overflow = center.scrollWidth > center.clientWidth + 2 && host.dataset.layout === "normal";
+      bar.hidden = !overflow;
+      if (!overflow) {
+        bar.scrollLeft = 0;
+        return;
+      }
+      var hostBox = host.getBoundingClientRect();
+      var box = center.getBoundingClientRect();
+      var offset = Math.max(0, Math.round(box.left - hostBox.left - host.clientLeft));
+      bar.style.marginLeft = offset + "px";
+      bar.style.width = Math.max(0, Math.round(box.width)) + "px";
+      inner.style.width = center.scrollWidth + "px";
+      locking = true;
+      if (fromBar) center.scrollLeft = bar.scrollLeft;
+      else if (Math.abs(bar.scrollLeft - center.scrollLeft) > 1) bar.scrollLeft = center.scrollLeft;
+      locking = false;
+    }
+    var watch = null;
+    function attach() {
+      var center = scroller();
+      if (!center || center.dataset.teBound === "1") return;
+      center.dataset.teBound = "1";
+      center.addEventListener("scroll", function () { sync(false); }, { signal: signal });
+      if (watch) watch.disconnect();
+      sync(false);
+    }
+    bar.addEventListener("scroll", function () { sync(true); }, { signal: signal });
+    if (api.addEventListener) {
+      api.addEventListener("bodyScroll", function () { sync(false); });
+      api.addEventListener("columnResized", function () { sync(false); });
+      api.addEventListener("displayedColumnsChanged", function () { sync(false); });
+    }
+    if (global.ResizeObserver) {
+      var observer = new ResizeObserver(function () { sync(false); });
+      observer.observe(grid);
+      signal.addEventListener("abort", function () { observer.disconnect(); });
+    }
+    if (global.MutationObserver) {
+      watch = new MutationObserver(attach);
+      watch.observe(grid, { childList: true, subtree: true });
+      signal.addEventListener("abort", function () { watch.disconnect(); });
+    }
+    attach();
+    sync(false);
+    return function () { sync(false); };
+  }
+
+  function setGroupOpen(api, groupId, open) {
+    if (!api.getColumnGroupState || !api.setColumnGroupState) return false;
+    var found = false;
+    var state = api.getColumnGroupState().map(function (item) {
+      if (item.groupId === groupId) {
+        found = true;
+        return { groupId: item.groupId, open: open };
+      }
+      return { groupId: item.groupId, open: item.open };
+    });
+    if (!found) return false;
+    api.setColumnGroupState(state);
+    return true;
+  }
+
+  function bindGroupKeys(grid, api, host, signal) {
+    grid.addEventListener("keydown", function (event) {
+      var key = event.key;
+      if (key !== " " && key !== "ArrowLeft" && key !== "ArrowRight") return;
+      var header = event.target.closest ? event.target.closest(".ag-header-group-cell") : null;
+      if (!header || !grid.contains(header)) return;
+      if (!header.querySelector(".ag-header-expand-icon:not(.ag-hidden)")) return;
+      var groupId = (header.getAttribute("col-id") || "").replace(/_\d+$/, "");
+      var current = null;
+      (api.getColumnGroupState ? api.getColumnGroupState() : []).forEach(function (item) {
+        if (item.groupId === groupId) current = item;
+      });
+      if (!current) return;
+      var open = current.open !== false;
+      if (key === "ArrowRight") {
+        if (open) return;
+        open = true;
+      } else if (key === "ArrowLeft") {
+        if (!open) return;
+        open = false;
+      } else {
+        open = !open;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      if (!setGroupOpen(api, groupId, open)) return;
+      var label = header.querySelector(".ag-header-group-text");
+      announce(host, (open ? "Expanded " : "Collapsed ") + (label ? label.textContent : "column group"));
+    }, { signal: signal });
+  }
+
+  function bindJump(host, api, payload, signal) {
+    var input = host.querySelector(".te-jump");
+    if (!input) return;
+    var list = document.getElementById(input.getAttribute("list"));
+    if (list && !list.children.length) {
+      payload.columns.forEach(function (column) {
+        var option = document.createElement("option");
+        option.value = column.header || column.id;
+        list.appendChild(option);
+      });
+    }
+    function go() {
+      var query = input.value.trim().toLowerCase();
+      if (!query) return;
+      var match = null;
+      payload.columns.forEach(function (column) {
+        if (match) return;
+        var header = String(column.header || "").toLowerCase();
+        var id = String(column.id || "").toLowerCase();
+        if (header === query || id === query) match = column;
+      });
+      if (!match) {
+        payload.columns.forEach(function (column) {
+          if (match) return;
+          if (String(column.header || column.id).toLowerCase().indexOf(query) !== -1) match = column;
+        });
+      }
+      if (!match) return;
+      api.ensureColumnVisible(match.id);
+      var displayed = api.getFirstDisplayedRowIndex();
+      if (displayed >= 0) api.setFocusedCell(displayed, match.id);
+    }
+    input.addEventListener("change", go, { signal: signal });
+    input.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        go();
+      }
+    }, { signal: signal });
+  }
+
+  function refreshStatus(host, api, payload) {
+    var status = host.querySelector(".te-page-status");
+    if (!status) return;
+    if (!payload.interaction.pagination || !api.paginationGetCurrentPage) {
+      status.textContent = "";
+      return;
+    }
+    var page = api.paginationGetCurrentPage() + 1;
+    var pages = Math.max(1, api.paginationGetTotalPages());
+    var filtered = api.paginationGetRowCount ? api.paginationGetRowCount() : payload.count;
+    status.textContent = "Page " + page + " of " + pages + " \u00b7 " + filtered + " rows after filter";
+  }
+
+  function announce(host, text) {
+    if (!host) return;
+    var live = host.querySelector(".te-live");
+    if (!live) {
+      live = document.createElement("span");
+      live.className = "te-live";
+      live.setAttribute("aria-live", "polite");
+      host.appendChild(live);
+    }
+    live.textContent = text;
   }
 
   function parentMap(payload) {
@@ -521,21 +1199,73 @@
     return map;
   }
 
-  function optionsFor(host, payload, rows) {
+  function treeOrder(nodes, api, payload) {
+    if (!payload.tree || !nodes || !nodes.length) return;
+    var byId = Object.create(null);
+    nodes.forEach(function (node) { if (node.data) byId[node.data.id] = node; });
+    var children = Object.create(null);
+    var roots = [];
+    nodes.forEach(function (node) {
+      if (!node.data) return;
+      var parent = node.data.parent;
+      if (parent && byId[parent]) {
+        if (!children[parent]) children[parent] = [];
+        children[parent].push(node);
+      } else roots.push(node);
+    });
+    var fields = Object.create(null);
+    payload.columns.forEach(function (column) { fields[column.id] = column; });
+    var sort = (api && api.getColumnState ? api.getColumnState() : []).filter(function (col) {
+      return col.sort === "asc" || col.sort === "desc";
+    });
+    function compare(left, right) {
+      for (var index = 0; index < sort.length; index++) {
+        var spec = sort[index];
+        var column = fields[spec.colId];
+        if (!column) continue;
+        var a = left.data[column.field];
+        var b = right.data[column.field];
+        var asort = a && a.s != null ? a.s : (a ? a.t : null);
+        var bsort = b && b.s != null ? b.s : (b ? b.t : null);
+        var cmp = compareTokens(asort, bsort, column.mode);
+        if (cmp) return spec.sort === "desc" ? -cmp : cmp;
+      }
+      return (left.data.order || 0) - (right.data.order || 0);
+    }
+    var ordered = [];
+    function flatten(list) {
+      list.sort(compare);
+      list.forEach(function (node) {
+        ordered.push(node);
+        if (children[node.data.id]) flatten(children[node.data.id]);
+      });
+    }
+    flatten(roots);
+    if (ordered.length === nodes.length) {
+      for (var index = 0; index < ordered.length; index++) nodes[index] = ordered[index];
+    }
+  }
+
+  function optionsFor(host, payload, rows, holder) {
     var ag = global.agGrid;
     var look = themeFor(host, payload);
+    if (payload.tree) holder.bridge.tree = indexTree(rows);
     var expanded = Object.create(null);
     rows.forEach(function (row) { expanded[row.id] = true; });
     var context = { expanded: expanded, parents: parentMap(payload) };
     var interaction = payload.interaction;
     var options = {
       theme: look.theme,
-      columnDefs: columnTree(payload),
+      columnDefs: columnTree(payload, holder),
       rowData: rows,
       context: context,
       getRowId: function (params) { return String(params.data.id); },
+      getRowClass: function (params) {
+        return params.data && params.data.canExpand ? "te-parent" : undefined;
+      },
       rowHeight: look.rowHeight,
       headerHeight: look.headerHeight,
+      floatingFiltersHeight: interaction.filtering === true ? look.filterHeight : undefined,
       animateRows: false,
       suppressAggFuncInHeader: true,
       enableCellTextSelection: true,
@@ -569,11 +1299,103 @@
         }
         return true;
       };
+      options.postSortRows = function (params) {
+        treeOrder(params.nodes, params.api || holder.api, payload);
+      };
+      options.onCellKeyDown = function (event) {
+        if (!event.data || !event.data.canExpand || !event.colDef || !event.colDef.teTree) return;
+        var key = event.event.key;
+        var open = !!context.expanded[event.data.id];
+        if (key === "ArrowRight" && !open) context.expanded[event.data.id] = true;
+        else if (key === "ArrowLeft" && open) context.expanded[event.data.id] = false;
+        else return;
+        event.event.preventDefault();
+        holder.api.onFilterChanged();
+        holder.api.refreshCells({ force: true });
+        var name = cellText(event.data[event.colDef.field]);
+        announce(host, (context.expanded[event.data.id] ? "Expanded " : "Collapsed ") + (name || "row"));
+      };
     }
-    if (payload.layout === "autoHeight" && payload.columns.length <= 8 && payload.count <= 40) {
+    if (payload.layout === "autoHeight" && payload.columns.length <= 8 && payload.count <= 40 && interaction.visibleRows === "auto") {
       options.autoSizeStrategy = { type: "fitGridWidth", defaultMinWidth: 96 };
     }
     return { options: options, context: context };
+  }
+
+  function wire(host, api, payload, holder, signal) {
+    var search = host.querySelector(".te-search");
+    if (search) {
+      search.addEventListener("input", function () {
+        api.setGridOption("quickFilterText", search.value);
+        refreshStatus(host, api, payload);
+      }, { signal: signal });
+    }
+    var columns = host.querySelector(".te-columns");
+    if (columns) columnMenu(api, columns, payload, host, holder, signal);
+    var copy = host.querySelector(".te-copy");
+    if (copy) copy.addEventListener("click", function () { copyText(api, holder.payload); }, { signal: signal });
+    var exporter = host.querySelector(".te-export");
+    if (exporter) exportMenu(api, exporter, payload, host, holder, signal);
+    var reset = host.querySelector(".te-reset");
+    if (reset) reset.addEventListener("click", function () { resetView(host, api, holder); }, { signal: signal });
+    var visible = host.querySelector(".te-visible-rows");
+    if (visible) {
+      visible.addEventListener("change", function () {
+        applyViewport(host, api, holder.payload, visible.value);
+        if (holder.syncScroll) holder.syncScroll();
+      }, { signal: signal });
+    }
+    var pageSize = host.querySelector(".te-page-size");
+    if (pageSize) {
+      pageSize.addEventListener("change", function () {
+        api.setGridOption("paginationPageSize", Number(pageSize.value));
+        refreshStatus(host, api, holder.payload);
+      }, { signal: signal });
+    }
+    bindJump(host, api, payload, signal);
+    var grid = host.querySelector(".te-grid");
+    if (grid) bindGroupKeys(grid, api, host, signal);
+    if (api.addEventListener) {
+      var refresh = function () { refreshStatus(host, api, holder.payload); };
+      api.addEventListener("paginationChanged", refresh);
+      api.addEventListener("filterChanged", refresh);
+    }
+    window.addEventListener("resize", function () {
+      var choice = host.querySelector(".te-visible-rows");
+      applyViewport(host, api, holder.payload, choice ? choice.value : holder.payload.interaction.visibleRows);
+      if (holder.syncScroll) holder.syncScroll();
+    }, { signal: signal });
+  }
+
+  function resetView(host, api, holder) {
+    var payload = holder.payload;
+    if (holder.baseline) {
+      api.applyColumnState({ state: holder.baseline.columns, applyOrder: true });
+      if (holder.baseline.groups && api.setColumnGroupState) api.setColumnGroupState(holder.baseline.groups);
+    }
+    api.setFilterModel(null);
+    var search = host.querySelector(".te-search");
+    if (search) search.value = "";
+    api.setGridOption("quickFilterText", "");
+    if (holder.context) {
+      Object.keys(holder.context.expanded).forEach(function (id) { holder.context.expanded[id] = true; });
+    }
+    api.onFilterChanged();
+    api.refreshCells({ force: true });
+    var visible = host.querySelector(".te-visible-rows");
+    var choice = payload.interaction.visibleRows == null ? "auto" : String(payload.interaction.visibleRows);
+    if (visible) visible.value = choice;
+    applyViewport(host, api, payload, choice);
+    var pageSize = host.querySelector(".te-page-size");
+    if (pageSize) {
+      pageSize.value = String(payload.interaction.pageSize);
+      api.setGridOption("paginationPageSize", payload.interaction.pageSize);
+    }
+    if (payload.interaction.pagination && api.paginationGoToPage) api.paginationGoToPage(0);
+    var jump = host.querySelector(".te-jump");
+    if (jump) jump.value = "";
+    refreshStatus(host, api, payload);
+    if (holder.syncScroll) holder.syncScroll();
   }
 
   function mount(id) {
@@ -590,27 +1412,31 @@
       if (previous.api && previous.api.destroy) previous.api.destroy();
     }
     var payload = JSON.parse(slot.textContent);
+    var holder = { api: null, bridge: { tree: null }, payload: payload, baseline: null, context: null, syncScroll: null, lastCsv: "" };
     var rows = materialize(payload);
-    var built = optionsFor(host, payload, rows);
+    var built = optionsFor(host, payload, rows, holder);
+    holder.context = built.context;
     var controller = new AbortController();
     var api = ag.createGrid(grid, built.options);
-    instances.set(id, { api: api, controller: controller, payload: payload, context: built.context });
-    var search = host.querySelector(".te-search");
-    if (search) {
-      search.addEventListener("input", function () {
-        api.setGridOption("quickFilterText", search.value);
-      }, { signal: controller.signal });
-    }
-    var columns = host.querySelector(".te-columns");
-    if (columns) columnMenu(api, columns, payload);
-    var copy = host.querySelector(".te-copy");
-    if (copy) copy.addEventListener("click", function () { copyText(api, instances.get(id).payload); }, { signal: controller.signal });
+    holder.api = api;
+    holder.baseline = {
+      columns: api.getColumnState(),
+      groups: api.getColumnGroupState ? api.getColumnGroupState() : []
+    };
+    instances.set(id, holder);
+    holder.controller = controller;
+    wire(host, api, payload, holder, controller.signal);
+    var choice = host.querySelector(".te-visible-rows");
+    applyViewport(host, api, payload, choice ? choice.value : payload.interaction.visibleRows);
+    holder.syncScroll = bindTopScroll(host, grid, api, controller.signal);
     if (payload.print === "fit") {
       window.addEventListener("beforeprint", function () { api.setGridOption("domLayout", "print"); }, { signal: controller.signal });
       window.addEventListener("afterprint", function () {
-        api.setGridOption("domLayout", payload.layout === "autoHeight" ? "autoHeight" : "normal");
+        var selected = host.querySelector(".te-visible-rows");
+        applyViewport(host, api, payload, selected ? selected.value : payload.interaction.visibleRows);
       }, { signal: controller.signal });
     }
+    refreshStatus(host, api, payload);
     host.dataset.teReady = "1";
     return api;
   }
@@ -624,14 +1450,18 @@
   }
 
   function update(id, payload) {
-    var record = instances.get(id);
-    if (!record || !sameColumns(record.payload, payload)) return mount(id);
-    var api = record.api;
+    var holder = instances.get(id);
+    if (!holder || !sameColumns(holder.payload, payload)) return mount(id);
+    var api = holder.api;
     var selected = [];
     api.forEachNode(function (node) { if (node.isSelected()) selected.push(node.data.id); });
     var state = api.getColumnState();
+    var groups = api.getColumnGroupState ? api.getColumnGroupState() : null;
+    var page = payload.interaction.pagination && api.paginationGetCurrentPage ? api.paginationGetCurrentPage() : null;
     var first = api.getFirstDisplayedRowIndex();
     var rows = materialize(payload);
+    if (payload.tree) holder.bridge.tree = indexTree(rows);
+    else holder.bridge.tree = null;
     var existing = new Set();
     api.forEachNode(function (node) { existing.add(node.data.id); });
     var seen = new Set();
@@ -639,6 +1469,7 @@
     var added = [];
     rows.forEach(function (row) {
       seen.add(row.id);
+      if (holder.context && holder.context.expanded[row.id] == null) holder.context.expanded[row.id] = true;
       if (existing.has(row.id)) changed.push(row);
       else added.push(row);
     });
@@ -646,19 +1477,39 @@
     existing.forEach(function (rowId) { if (!seen.has(rowId)) removed.push({ id: rowId }); });
     api.applyTransaction({ update: changed, add: added, remove: removed });
     api.applyColumnState({ state: state, applyOrder: true });
+    if (groups && api.setColumnGroupState) api.setColumnGroupState(groups);
     api.forEachNode(function (node) { node.setSelected(selected.indexOf(node.data.id) !== -1); });
-    if (first >= 0) api.ensureIndexVisible(first, "top");
     var host = document.getElementById(id + "-host");
     if (host) api.setGridOption("theme", themeFor(host, payload).theme);
-    if (record.context) record.context.parents = parentMap(payload);
+    if (holder.context) holder.context.parents = parentMap(payload);
+    holder.payload = payload;
+    var search = host && host.querySelector(".te-search");
+    if (search) api.setGridOption("quickFilterText", search.value);
     api.onFilterChanged();
-    record.payload = payload;
+    if (page != null && api.paginationGoToPage) {
+      var pages = api.paginationGetTotalPages();
+      api.paginationGoToPage(Math.max(0, Math.min(page, Math.max(0, pages - 1))));
+    } else if (first >= 0) api.ensureIndexVisible(first, "top");
+    if (host) {
+      var choice = host.querySelector(".te-visible-rows");
+      applyViewport(host, api, payload, choice ? choice.value : payload.interaction.visibleRows);
+      refreshStatus(host, api, payload);
+      if (holder.syncScroll) holder.syncScroll();
+    }
     return api;
   }
 
   global.TableEngineGrid = {
     mount: mount,
     update: update,
-    instances: function () { return instances.size; }
+    instances: function () { return instances.size; },
+    api: function (id) {
+      var holder = instances.get(id || "te-grid");
+      return holder ? holder.api : null;
+    },
+    lastCsv: function (id) {
+      var holder = instances.get(id || "te-grid");
+      return holder ? holder.lastCsv || "" : "";
+    }
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);

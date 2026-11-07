@@ -65,7 +65,7 @@ grid_assets <- function() {
   resolved <- list(
     sorting=TRUE, filtering=TRUE, search=TRUE, selection="single", resizing=TRUE, reordering=TRUE,
     pinning=TRUE, columnVisibility=TRUE, pagination=FALSE, pageSize=50L, keyboard=TRUE, wrapping=TRUE,
-    copy=TRUE, editable=FALSE
+    copy=TRUE, editable=FALSE, export=TRUE, visibleRows="auto"
   )
   for (key in names(resolved)) {
     if (!(key %in% names(stored)) || is.null(stored[[key]])) next
@@ -271,12 +271,42 @@ grid_assets <- function() {
   paste(parts, collapse="")
 }
 
-.te_toolbar <- function(interaction) {
+.te_option <- function(value, label, selected) {
+  picked <- if (identical(as.character(value), as.character(selected))) " selected" else ""
+  paste0("<option value=\"", value, "\"", picked, ">", label, "</option>")
+}
+.te_toolbar <- function(interaction, count, ncols, id) {
   parts <- character()
   if (isTRUE(interaction$search)) parts <- c(parts, "<input class=\"te-search\" type=\"search\" aria-label=\"Search\" placeholder=\"Search\">")
+  show_window <- !isTRUE(interaction$pagination) && (count > 18L || !identical(as.character(interaction$visibleRows), "auto"))
+  if (isTRUE(show_window)) {
+    selected <- interaction$visibleRows
+    opts <- c(
+      .te_option("auto", "Auto", selected), .te_option("10", "10", selected), .te_option("25", "25", selected),
+      .te_option("50", "50", selected), .te_option("100", "100", selected)
+    )
+    parts <- c(parts, paste0("<label class=\"te-visible\">Visible rows <select class=\"te-visible-rows\" aria-label=\"Visible rows\">", paste(opts, collapse=""), "</select></label>"))
+  }
+  if (isTRUE(interaction$pagination)) {
+    current <- as.integer(interaction$pageSize)
+    sizes <- unique(c(current, 10L, 25L, 50L, 100L))
+    opts <- vapply(sizes, function(size) .te_option(size, as.character(size), current), character(1))
+    parts <- c(parts, paste0(
+      "<label class=\"te-page\">Rows per page <select class=\"te-page-size\" aria-label=\"Rows per page\">", paste(opts, collapse=""), "</select></label>",
+      "<span class=\"te-page-status\" aria-live=\"polite\"></span>"
+    ))
+  }
+  if (ncols >= 8L) {
+    parts <- c(parts, paste0(
+      "<label class=\"te-jump-label\">Column <input class=\"te-jump\" type=\"text\" list=\"", id, "-jump\" aria-label=\"Jump to column\" placeholder=\"Jump to column\"></label>",
+      "<datalist id=\"", id, "-jump\"></datalist>"
+    ))
+  }
   if (isTRUE(interaction$columnVisibility) || isTRUE(interaction$pinning)) parts <- c(parts, "<button type=\"button\" class=\"te-columns\" aria-expanded=\"false\" aria-haspopup=\"menu\">Columns</button>")
   if (isTRUE(interaction$copy)) parts <- c(parts, "<button type=\"button\" class=\"te-copy\">Copy</button>")
+  if (!identical(interaction$export, FALSE)) parts <- c(parts, "<button type=\"button\" class=\"te-export\" aria-expanded=\"false\" aria-haspopup=\"menu\">Export CSV</button>")
   if (!length(parts)) return("")
+  parts <- c(parts, "<button type=\"button\" class=\"te-reset\">Reset view</button>")
   paste0("<div class=\"te-toolbar\">", paste(parts, collapse=""), "</div>")
 }
 
@@ -323,6 +353,8 @@ grid_assets <- function() {
     rows <- which(hidden)
     if (length(rows)) suppressed[[column]] <- I(as.integer(rows))
     pin <- if (index == 1L && length(order) >= 8L && isTRUE(interaction$pinning)) "left" else NULL
+    group_show <- style$groupShow
+    if (!(is.character(group_show) && length(group_show) == 1L && !is.na(group_show) && group_show %in% c("open", "closed", "always"))) group_show <- NULL
     mark <- noted$marks[[column]]
     if (is.null(mark)) mark <- character()
     header_size <- header_style$fontSize
@@ -344,6 +376,7 @@ grid_assets <- function() {
       numeric=isTRUE(numeric),
       path=I(path),
       pin=pin,
+      groupShow=group_show,
       width=widths$width
     )
     for (rule in presentation$ConditionalStyleParams) {
@@ -363,7 +396,10 @@ grid_assets <- function() {
     }
   }
   tree <- .te_tree(table, count)
+  choice <- interaction$visibleRows
   layout <- if (isTRUE(interaction$pagination) || count > 18L) "normal" else "autoHeight"
+  if (!isTRUE(interaction$pagination) && is.numeric(choice) && count > as.integer(choice)) layout <- "normal"
+  if (!isTRUE(interaction$pagination) && is.numeric(choice) && count <= as.integer(choice)) layout <- "autoHeight"
   ids <- .te_tree_ids(table, count, tree)
   tree_body <- NULL
   if (!is.null(tree)) tree_body <- list(column=tree$column, depth=I(unname(as.integer(tree$depth))), expand=I(unname(as.logical(tree$expand))), field=tree$field, mode=tree$mode, parent=I(unname(as.character(tree$parent))))
@@ -437,7 +473,8 @@ grid_assets <- function() {
     "data-rows=\"", payload$count, "\" data-cols=\"", length(payload$columns), "\" ", .te_data_theme(tokens), ">"
   )
   body <- paste0(
-    title_html, subtitle_html, palette_html, annotations, "\n", host, .te_toolbar(payload$interaction),
+    title_html, subtitle_html, palette_html, annotations, "\n", host, .te_toolbar(payload$interaction, payload$count, length(payload$columns), id),
+    "<div class=\"te-hscroll\" hidden><div class=\"te-hscroll-inner\"></div></div>",
     "<div id=\"", id, "\" class=\"te-grid\" role=\"region\" aria-label=\"", escaped_caption, "\"></div>",
     "</div>\n", footnote_html
   )

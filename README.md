@@ -94,10 +94,13 @@ An ordinary interactive table already does the following. A display-only source 
 | Search | The search box filters across the visible text. |
 | Selection | One row. Click the row. `selection="multiple"` adds checkboxes. |
 | Resize and reorder | Drag a header edge, or drag the header. |
-| Pin and visibility | The Columns button. Left, none, or right. This is TableEngine's menu. The AG Grid column menu is Enterprise and is not included. |
-| Keyboard | Header sorting and cell focus. |
+| Pin and visibility | The Columns button. Search the names, show or hide columns, pin left or right, and restore the original arrangement. This is TableEngine's menu. The AG Grid column menu is Enterprise and is not included. |
+| Column groups | A header path can collapse. A column marked `groupShow="closed"` is the summary shown while that group is collapsed. No total is calculated. |
+| Export | Export CSV writes admitted, filtered, or selected rows from the scientific values. The current page is not the dataset. |
+| Visible rows | Auto, 10, 25, 50, or 100 sizes the window. It appears when the table is long enough to need it. It does not drop rows. Pagination is separate and off until you ask. |
+| Keyboard | Header sorting, cell focus, row expand and collapse, and group expand and collapse. |
 | Copy | The Copy button writes the selected rows as text. Cell text can also be selected. This is not the Enterprise clipboard. |
-| Sizing | Eighteen rows or fewer, and pagination off, uses content height. More rows use a bounded viewport and virtualization. |
+| Sizing | Eighteen rows or fewer, and pagination off, uses content height. More rows use a bounded viewport and virtualization. A visible-row choice resizes that viewport. |
 | Width | Columns size between a minimum and a maximum. The first column pins only when the table has at least eight columns. |
 | Type | Text aligns left. Numbers align right. Missing stays missing. A supplied zero stays zero. |
 
@@ -111,7 +114,7 @@ An ordinary interactive table already does the following. A display-only source 
 
 ![The Columns menu after a pin and a hidden column](docs/images/ag-grid/state-columns.png)
 
-The Edge acceptance opened every theme's four-row default, sorted visits, searched, selected a row, pinned a column, and hid one. A 50,000-row page reported 50,000 rows and painted 27 DOM rows. Those results are in [docs/AG-GRID-LEDGER.json](docs/AG-GRID-LEDGER.json).
+The Edge acceptance opened every theme's four-row default, sorted visits, searched, selected a row, pinned a column, and hid one. A 50,000-row page reported 50,000 rows and painted 27 DOM rows. Those results are in [docs/AG-GRID-LEDGER.json](docs/AG-GRID-LEDGER.json). That gallery is the earlier integration record. Current filter spacing, hierarchy, column groups, and the toolbar are inspected in `validation/tableengine-product-excellence/`.
 
 A short page fits its rows. Past 18 rows the layout is `normal` unless you asked for something else. Pagination also uses the bounded layout, including on a short table.
 
@@ -136,7 +139,40 @@ Export(longer, "longer-table.html")
 Export(paged, "paged-table.html")
 ```
 
-Wide tables scroll. The first column of a table with eight or more columns starts pinned. At 390 pixels the theme gallery's wide journal card moved `scrollLeft` to 216 and still reached the supplied qualification text. AG Grid hides the native viewport scrollbar and draws its own track. A still image can understate that thumb. Keyboard navigation and `scrollLeft` were the checks.
+A visible-row choice changes the window, not the number of admitted rows. `groupShow = "closed"` marks a summary column the caller already calculated.
+
+```python
+window = te.Table(
+    pl.DataFrame({"n": list(range(40))}),
+    InteractionParams=te.InteractionParams(visibleRows=25, pagination=False),
+)
+month_table = te.Table(
+    pl.DataFrame({"account": ["Cash"], "jan": [10], "feb": [12], "quarter": [22]}),
+    HeaderPathParams=te.HeaderPathParams(
+        ["jan", "feb", "quarter"],
+        [["2024", "Q1"], ["2024", "Q1"], ["2024", "Q1"]],
+    ),
+    ColumnStyleParams=te.ColumnStyleParams("quarter", groupShow="closed"),
+)
+te.Export(window, "window-table.html")
+te.Export(month_table, "month-table.html")
+```
+
+```r
+window <- Table(
+  data.table::data.table(n=0:39),
+  InteractionParams=InteractionParams(visibleRows=25L, pagination=FALSE))
+month_table <- Table(
+  data.table::data.table(account="Cash", jan=10, feb=12, quarter=22),
+  HeaderPathParams=HeaderPathParams(
+    c("jan", "feb", "quarter"),
+    list(c("2024", "Q1"), c("2024", "Q1"), c("2024", "Q1"))),
+  ColumnStyleParams=ColumnStyleParams("quarter", groupShow="closed"))
+Export(window, "window-table.html")
+Export(month_table, "month-table.html")
+```
+
+Wide tables scroll. The Jump to column box appears from eight columns upward. A long table also keeps a top scrollbar lined up with the horizontal viewport, so horizontal movement does not require scrolling to the bottom of the grid. A short table does not add that second bar. The first column of a table with eight or more columns starts pinned. At 390 pixels the theme gallery's wide journal card moved `scrollLeft` to 216 and still reached the supplied qualification text. AG Grid hides the native viewport scrollbar and draws its own track. A still image can understate that thumb. Keyboard navigation and `scrollLeft` were the checks.
 
 | Wide nocturne | The same theme at 390 pixels |
 | --- | --- |
@@ -1310,7 +1346,7 @@ Authorized arithmetic is separate. `pivot_measure` requires an authority string 
 
 `Render(embed=TRUE)` returns a fragment: a style block, a section, and the mount call. It does not include a document skeleton and it does not include the AG Grid file. `grid_assets()` returns the vendored script, boot script, and stylesheet so a host can load them once. Each table id matches `^[A-Za-z][A-Za-z0-9_-]{0,63}$`.
 
-On a live page, `TableEngineGrid.update(id, payload)` applies a row transaction when the column ids are unchanged. It restores the column state, the selection, and the first displayed row. A column-id change mounts again. Calling `Update` in R or Python returns a new table object. The host applies the new payload. The Edge acceptance selects a row, replaces one visit, and checks that the new text and the same row stay selected.
+On a live page, `TableEngineGrid.update(id, payload)` applies a row transaction when the column ids are unchanged. It restores the column state, column-group state, selection, quick filter, visible-row choice, pagination page, and the first displayed row. A column-id change mounts again. Calling `Update` in R or Python returns a new table object. The host applies the new payload. The Edge acceptance selects a row, replaces one visit, and checks that the new text and the same row stay selected.
 
 ```python
 kept = te.values_digest(flagship)

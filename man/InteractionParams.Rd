@@ -4,27 +4,33 @@
 \alias{InteractionParams}
 \title{Override one interaction default. Omitted arguments keep the default.}
 \usage{
-InteractionParams(sorting, filtering, search, selection, resizing, reordering, pinning, columnVisibility, pagination, pageSize, keyboard, wrapping, copy, editable)
+InteractionParams(sorting, filtering, search, selection, resizing, reordering, pinning, columnVisibility, pagination, pageSize, keyboard, wrapping, copy, editable, export, visibleRows)
 }
 \arguments{
-\item{sorting, filtering, search, resizing, reordering, pinning, columnVisibility, pagination, keyboard, wrapping, copy, editable}{\code{TRUE}, \code{FALSE}, or \code{NULL}.}
+\item{sorting, filtering, search, resizing, reordering, pinning, columnVisibility, pagination, keyboard, wrapping, copy, editable, export}{\code{TRUE}, \code{FALSE}, or \code{NULL}.}
 
 \item{selection}{\code{TRUE}, \code{FALSE}, \code{"single"}, \code{"multiple"}, \code{"none"}, or \code{NULL}.}
 
 \item{pageSize}{Integer from 5 to 500, or \code{NULL}.}
+
+\item{visibleRows}{\code{"auto"}, \code{10}, \code{25}, \code{50}, \code{100}, or \code{NULL}.}
 }
 \value{
 An interaction object.
 }
 \description{
 Defaults already sort, filter, search, select one row, resize, reorder,
-pin, and show or hide columns. \code{pagination} is off. \code{editable} is off and
-never writes admitted values back. \code{selection} is \code{FALSE}, \code{TRUE},
-\code{"single"}, \code{"multiple"}, or \code{"none"}. \code{pageSize} is an integer from 5 to
-500. \code{NULL} resets that one switch to the default.
+pin, show or hide columns, copy, and export CSV. \code{pagination} is off.
+\code{visibleRows} is \code{"auto"}, \code{10}, \code{25}, \code{50}, or \code{100}. It sizes the
+scrolling window. It does not drop rows. \code{pageSize} is the pagination
+window, used only when \code{pagination} is on, and is an integer from 5 to
+500. \code{editable} is off and never writes admitted values back. \code{selection}
+is \code{FALSE}, \code{TRUE}, \code{"single"}, \code{"multiple"}, or \code{"none"}. \code{NULL} resets
+that one switch to the default.
 }
 \examples{
 InteractionParams(filtering = FALSE, selection = "multiple")
+InteractionParams(visibleRows = 25L, pagination = FALSE)
 }
 \seealso{
 \code{\link[=Table]{Table()}}

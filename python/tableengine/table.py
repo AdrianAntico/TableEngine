@@ -326,6 +326,14 @@ def _group_label(value):
     return value
 
 
+def _group_show(value):
+    if value is None:
+        return None
+    if value not in ("open", "closed", "always"):
+        raise TableError("GROUP_SHOW")
+    return value
+
+
 def _one_path(value):
     """One header path, outer group first. A list of strings is never per-column."""
     if isinstance(value, str) and value:
@@ -349,7 +357,7 @@ def _threshold(comparison, value):
     return value
 
 
-def ColumnStyleParams(column, digits=_UNSET, percent=_UNSET, scientific=_UNSET, date=_UNSET, grouping=_UNSET, width=_UNSET, align=_UNSET, header=_UNSET, fontFamily=_UNSET, fontSize=_UNSET, color=_UNSET, currency=_UNSET, group=_UNSET):
+def ColumnStyleParams(column, digits=_UNSET, percent=_UNSET, scientific=_UNSET, date=_UNSET, grouping=_UNSET, width=_UNSET, align=_UNSET, header=_UNSET, fontFamily=_UNSET, fontSize=_UNSET, color=_UNSET, currency=_UNSET, group=_UNSET, groupShow=_UNSET):
     """Column header, alignment, width, and explicit numeric format.
 
     One call addresses every named column. A scalar applies to each targeted
@@ -358,7 +366,10 @@ def ColumnStyleParams(column, digits=_UNSET, percent=_UNSET, scientific=_UNSET, 
     ``digits`` is an integer from 0 to 12. ``percent``, ``scientific``,
     ``date``, and ``grouping`` are booleans. ``width`` is an integer from 48
     to 1200. ``align`` is ``left``, ``right``, or ``center``. ``currency`` is
-    ``USD``, ``EUR``, or ``GBP``. ``group`` is one header-band label. A list
+    ``USD``, ``EUR``, or ``GBP``. ``group`` is one header-band label.
+    ``groupShow`` is ``open``, ``closed``, or ``always`` for a column inside a
+    header group. ``closed`` is the supplied column that stays visible when
+    that group is collapsed. TableEngine does not calculate a stand-in. A list
     of ``ColumnStyleParams`` objects is refused. ``column='*'`` means every column
     of the admitted table. On a ``ThemeParams``, ``*`` is the default for whatever
     columns that table has. ``Update`` merges by column. ``None`` clears that
@@ -394,6 +405,8 @@ def ColumnStyleParams(column, digits=_UNSET, percent=_UNSET, scientific=_UNSET, 
         mapped["currency"] = _checked_map(targets, currency, _currency_code)
     if group is not _UNSET:
         mapped["group"] = _checked_map(targets, group, _group_label)
+    if groupShow is not _UNSET:
+        mapped["groupShow"] = _checked_map(targets, groupShow, _group_show)
     return {"constructor": "ColumnStyleParams", "assignments": _collect(targets, mapped)}
 
 
@@ -744,21 +757,34 @@ def _selection(value):
     raise TableError("SELECTION")
 
 
-def InteractionParams(sorting=_UNSET, filtering=_UNSET, search=_UNSET, selection=_UNSET, resizing=_UNSET, reordering=_UNSET, pinning=_UNSET, columnVisibility=_UNSET, pagination=_UNSET, pageSize=_UNSET, keyboard=_UNSET, wrapping=_UNSET, copy=_UNSET, editable=_UNSET):
+def _visible_rows(value):
+    if value is None:
+        return None
+    if value == "auto":
+        return "auto"
+    if isinstance(value, bool) or not isinstance(value, int) or value not in (10, 25, 50, 100):
+        raise TableError("VISIBLE_ROWS")
+    return value
+
+
+def InteractionParams(sorting=_UNSET, filtering=_UNSET, search=_UNSET, selection=_UNSET, resizing=_UNSET, reordering=_UNSET, pinning=_UNSET, columnVisibility=_UNSET, pagination=_UNSET, pageSize=_UNSET, keyboard=_UNSET, wrapping=_UNSET, copy=_UNSET, editable=_UNSET, export=_UNSET, visibleRows=_UNSET):
     """Override one interaction default. Omitted arguments keep the default.
 
     Defaults already sort, filter, search, select one row, resize, reorder,
-    pin, and show or hide columns. ``pagination`` is off. ``editable`` is off
-    and never writes admitted values back. ``selection`` is ``False``,
-    ``True``, ``"single"``, ``"multiple"``, or ``"none"``. ``pageSize`` is an
-    integer from 5 to 500. ``None`` resets that one switch to the default.
+    pin, show or hide columns, copy, and export CSV. ``pagination`` is off.
+    ``visibleRows`` is ``auto``, ``10``, ``25``, ``50``, or ``100``. It sizes
+    the scrolling window and does not drop rows. ``pageSize`` is the
+    pagination window, used only when pagination is on, and is an integer from
+    5 to 500. ``editable`` is off and never writes admitted values back.
+    ``selection`` is ``False``, ``True``, ``"single"``, ``"multiple"``, or
+    ``"none"``. ``None`` resets that one switch to the default.
     """
     flags = {}
     for key, value in (
         ("sorting", sorting), ("filtering", filtering), ("search", search), ("resizing", resizing),
         ("reordering", reordering), ("pinning", pinning), ("columnVisibility", columnVisibility),
         ("pagination", pagination), ("keyboard", keyboard), ("wrapping", wrapping), ("copy", copy),
-        ("editable", editable),
+        ("editable", editable), ("export", export),
     ):
         if value is not _UNSET:
             flags[key] = _flag(value)
@@ -766,6 +792,8 @@ def InteractionParams(sorting=_UNSET, filtering=_UNSET, search=_UNSET, selection
         flags["selection"] = _selection(selection)
     if pageSize is not _UNSET:
         flags["pageSize"] = _page_size(pageSize)
+    if visibleRows is not _UNSET:
+        flags["visibleRows"] = _visible_rows(visibleRows)
     return _style("InteractionParams", tuple(flags.items()))
 
 

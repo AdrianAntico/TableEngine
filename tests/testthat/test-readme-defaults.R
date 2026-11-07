@@ -56,6 +56,51 @@ test_that("an integer above 2^53 stays an exact decimal when bit64 is installed"
   expect_identical(exact$columns$n[[1]], "9007199254740993")
 })
 
+test_that("a short default page exports without a row window or a jump box", {
+  page <- Render(Table(clinic_frame()))
+  expect_true(grepl('class="te-export"', page, fixed=TRUE))
+  expect_true(grepl('class="te-reset"', page, fixed=TRUE))
+  expect_false(grepl('class="te-visible-rows"', page, fixed=TRUE))
+  expect_false(grepl('class="te-jump"', page, fixed=TRUE))
+  expect_true(grepl('"export":true', page, fixed=TRUE))
+  expect_true(grepl('"visibleRows":"auto"', page, fixed=TRUE))
+})
+
+test_that("visible rows, pagination, and jump are separate controls", {
+  wide <- Render(Table(data.table::data.table(c0=1, c1=1, c2=1, c3=1, c4=1, c5=1, c6=1, c7=1)))
+  expect_true(grepl('class="te-jump"', wide, fixed=TRUE))
+  long_page <- Render(Table(data.table::data.table(n=0:29)))
+  expect_true(grepl('class="te-visible-rows"', long_page, fixed=TRUE))
+  window <- Render(Table(
+    data.table::data.table(n=0:29),
+    InteractionParams=InteractionParams(visibleRows=10L)))
+  expect_true(grepl('data-layout="normal"', window, fixed=TRUE))
+  expect_true(grepl('data-rows="30"', window, fixed=TRUE))
+  expect_true(grepl('<option value="10" selected>10</option>', window, fixed=TRUE))
+  paged <- Render(Table(clinic_frame(), InteractionParams=InteractionParams(pagination=TRUE, pageSize=5L)))
+  expect_true(grepl('class="te-page-size"', paged, fixed=TRUE))
+  expect_true(grepl('<option value="5" selected>5</option>', paged, fixed=TRUE))
+  expect_false(grepl('class="te-visible-rows"', paged, fixed=TRUE))
+})
+
+test_that("turning toolbar controls off removes the toolbar", {
+  page <- Render(Table(
+    data.table::data.table(a=1, b=2, c=3, d=4),
+    InteractionParams=InteractionParams(export=FALSE, search=FALSE, copy=FALSE, columnVisibility=FALSE, pinning=FALSE)))
+  expect_false(grepl('<div class="te-toolbar">', page, fixed=TRUE))
+})
+
+test_that("group show is explicit and unknown values are refused", {
+  page <- Render(Table(
+    data.table::data.table(jan=1, feb=2),
+    HeaderPathParams=HeaderPathParams(c("jan", "feb"), c("2024", "Q1")),
+    ColumnStyleParams=ColumnStyleParams(c("jan", "feb"), groupShow=c(jan="closed", feb="open"))))
+  expect_true(grepl('"groupShow":"closed"', page, fixed=TRUE))
+  expect_true(grepl('"groupShow":"open"', page, fixed=TRUE))
+  expect_error(ColumnStyleParams("jan", groupShow="sideways"), "GROUP_SHOW", fixed=TRUE)
+  expect_error(InteractionParams(visibleRows=12), "VISIBLE_ROWS", fixed=TRUE)
+})
+
 test_that("embed fragment, assets, and frame replacement match the guide", {
   plain <- Table(clinic_frame())
   kept <- values_digest(plain)

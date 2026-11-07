@@ -403,6 +403,11 @@ table_defaults <- function() {
   if (!is.character(value) || length(value) != 1L || is.na(value) || !nzchar(value)) stop("HEADER_GROUP", call.=FALSE)
   value
 }
+.te_group_show <- function(value) {
+  if (is.null(value)) return(NULL)
+  if (!is.character(value) || length(value) != 1L || is.na(value) || !(value %in% c("open", "closed", "always"))) stop("GROUP_SHOW", call.=FALSE)
+  value
+}
 # One path is an unnamed character vector, outer group first. Names are refused
 # so a path cannot be read as a per-column assignment.
 .te_one_path <- function(value) {
@@ -501,7 +506,10 @@ TextStyleParams <- function(fontFamily=.te_unset, fontSize=.te_unset, color=.te_
 #' `digits` is an integer from 0 to 12. `percent`, `scientific`, `date`, and
 #' `grouping` are `TRUE` or `FALSE`. `width` is an integer from 48 to 1200.
 #' `align` is `"left"`, `"right"`, or `"center"`. `currency` is `"USD"`,
-#' `"EUR"`, or `"GBP"`. `group` is one header-band label. `header` is the
+#' `"EUR"`, or `"GBP"`. `group` is one header-band label. `groupShow` is
+#' `"open"`, `"closed"`, or `"always"` for a column inside a header group.
+#' `"closed"` is the supplied column that stays visible when that group is
+#' collapsed. TableEngine does not calculate a stand-in. `header` is the
 #' column label. `fontSize` is an integer from 10 to 32. `NULL` clears one
 #' property. [Update()] merges by column and does not restyle columns the
 #' new call omits.
@@ -510,13 +518,14 @@ TextStyleParams <- function(fontFamily=.te_unset, fontSize=.te_unset, color=.te_
 #' `FORMAT_CONFLICT` and names that column and both formats.
 #'
 #' @param column Column names, or `"*"`.
-#' @param digits,percent,scientific,date,grouping,width,align,header,fontFamily,fontSize,color,currency,group Values for the selected columns. See the description for the accepted values.
+#' @param digits,percent,scientific,date,grouping,width,align,header,fontFamily,fontSize,color,currency,group,groupShow Values for the selected columns. See the description for the accepted values.
 #' @return A column-style object.
-#' @usage ColumnStyleParams(column, digits, percent, scientific, date, grouping, width, align, header, fontFamily, fontSize, color, currency, group)
+#' @usage ColumnStyleParams(column, digits, percent, scientific, date, grouping, width, align, header, fontFamily, fontSize, color, currency, group, groupShow)
 #' @seealso [HeaderStyleParams()], [HeaderPathParams()], [CellStyleParams()]
 #' @examples
 #' ColumnStyleParams(column = c("visits", "rate"), digits = c(visits = 0L, rate = 1L), percent = c(rate = TRUE))
-ColumnStyleParams <- function(column, digits=.te_unset, percent=.te_unset, scientific=.te_unset, date=.te_unset, grouping=.te_unset, width=.te_unset, align=.te_unset, header=.te_unset, fontFamily=.te_unset, fontSize=.te_unset, color=.te_unset, currency=.te_unset, group=.te_unset) {
+#' ColumnStyleParams("year", groupShow = "closed")
+ColumnStyleParams <- function(column, digits=.te_unset, percent=.te_unset, scientific=.te_unset, date=.te_unset, grouping=.te_unset, width=.te_unset, align=.te_unset, header=.te_unset, fontFamily=.te_unset, fontSize=.te_unset, color=.te_unset, currency=.te_unset, group=.te_unset, groupShow=.te_unset) {
   targets <- .te_target_names(column)
   mapped <- list()
   if (!identical(digits, .te_unset)) mapped$digits <- .te_checked_map(targets, digits, .te_digits)
@@ -532,6 +541,7 @@ ColumnStyleParams <- function(column, digits=.te_unset, percent=.te_unset, scien
   if (!identical(color, .te_unset)) mapped$color <- .te_checked_map(targets, color, function(v) .te_color(v, TRUE))
   if (!identical(currency, .te_unset)) mapped$currency <- .te_checked_map(targets, currency, .te_currency_code)
   if (!identical(group, .te_unset)) mapped$group <- .te_checked_map(targets, group, .te_group_label)
+  if (!identical(groupShow, .te_unset)) mapped$groupShow <- .te_checked_map(targets, groupShow, .te_group_show)
   list(constructor="ColumnStyleParams", assignments=.te_collect(targets, mapped))
 }
 # `level` is one shared path when it is an unnamed character vector. A list
@@ -893,29 +903,41 @@ HierarchyStyleParams <- function(column, parent=.te_unset, id=.te_unset) {
   if (is.character(value) && length(value) == 1L && value %in% c("single", "multiple", "none")) return(value)
   stop("SELECTION", call.=FALSE)
 }
+.te_visible_rows <- function(value) {
+  if (is.null(value)) return(NULL)
+  if (is.character(value) && length(value) == 1L && !is.na(value) && value == "auto") return("auto")
+  if (is.logical(value) || !is.numeric(value) || length(value) != 1L || is.na(value) || !(as.integer(value) %in% c(10L, 25L, 50L, 100L)) || value != as.integer(value)) stop("VISIBLE_ROWS", call.=FALSE)
+  as.integer(value)
+}
 #' Override one interaction default. Omitted arguments keep the default.
 #'
 #' Defaults already sort, filter, search, select one row, resize, reorder,
-#' pin, and show or hide columns. `pagination` is off. `editable` is off and
-#' never writes admitted values back. `selection` is `FALSE`, `TRUE`,
-#' `"single"`, `"multiple"`, or `"none"`. `pageSize` is an integer from 5 to
-#' 500. `NULL` resets that one switch to the default.
+#' pin, show or hide columns, copy, and export CSV. `pagination` is off.
+#' `visibleRows` is `"auto"`, `10`, `25`, `50`, or `100`. It sizes the
+#' scrolling window. It does not drop rows. `pageSize` is the pagination
+#' window, used only when `pagination` is on, and is an integer from 5 to
+#' 500. `editable` is off and never writes admitted values back. `selection`
+#' is `FALSE`, `TRUE`, `"single"`, `"multiple"`, or `"none"`. `NULL` resets
+#' that one switch to the default.
 #'
-#' @param sorting,filtering,search,resizing,reordering,pinning,columnVisibility,pagination,keyboard,wrapping,copy,editable `TRUE`, `FALSE`, or `NULL`.
+#' @param sorting,filtering,search,resizing,reordering,pinning,columnVisibility,pagination,keyboard,wrapping,copy,editable,export `TRUE`, `FALSE`, or `NULL`.
 #' @param selection `TRUE`, `FALSE`, `"single"`, `"multiple"`, `"none"`, or `NULL`.
 #' @param pageSize Integer from 5 to 500, or `NULL`.
+#' @param visibleRows `"auto"`, `10`, `25`, `50`, `100`, or `NULL`.
 #' @return An interaction object.
-#' @usage InteractionParams(sorting, filtering, search, selection, resizing, reordering, pinning, columnVisibility, pagination, pageSize, keyboard, wrapping, copy, editable)
+#' @usage InteractionParams(sorting, filtering, search, selection, resizing, reordering, pinning, columnVisibility, pagination, pageSize, keyboard, wrapping, copy, editable, export, visibleRows)
 #' @seealso [Table()]
 #' @examples
 #' InteractionParams(filtering = FALSE, selection = "multiple")
-InteractionParams <- function(sorting=.te_unset, filtering=.te_unset, search=.te_unset, selection=.te_unset, resizing=.te_unset, reordering=.te_unset, pinning=.te_unset, columnVisibility=.te_unset, pagination=.te_unset, pageSize=.te_unset, keyboard=.te_unset, wrapping=.te_unset, copy=.te_unset, editable=.te_unset) {
+#' InteractionParams(visibleRows = 25L, pagination = FALSE)
+InteractionParams <- function(sorting=.te_unset, filtering=.te_unset, search=.te_unset, selection=.te_unset, resizing=.te_unset, reordering=.te_unset, pinning=.te_unset, columnVisibility=.te_unset, pagination=.te_unset, pageSize=.te_unset, keyboard=.te_unset, wrapping=.te_unset, copy=.te_unset, editable=.te_unset, export=.te_unset, visibleRows=.te_unset) {
   .te_supplied("InteractionParams", list(
     sorting=.te_optional(sorting, .te_flag), filtering=.te_optional(filtering, .te_flag), search=.te_optional(search, .te_flag),
     selection=.te_optional(selection, .te_selection), resizing=.te_optional(resizing, .te_flag), reordering=.te_optional(reordering, .te_flag),
     pinning=.te_optional(pinning, .te_flag), columnVisibility=.te_optional(columnVisibility, .te_flag), pagination=.te_optional(pagination, .te_flag),
     pageSize=.te_optional(pageSize, .te_page_size), keyboard=.te_optional(keyboard, .te_flag), wrapping=.te_optional(wrapping, .te_flag),
-    copy=.te_optional(copy, .te_flag), editable=.te_optional(editable, .te_flag)
+    copy=.te_optional(copy, .te_flag), editable=.te_optional(editable, .te_flag), export=.te_optional(export, .te_flag),
+    visibleRows=.te_optional(visibleRows, .te_visible_rows)
   ))
 }
 #' A governed document stored beside a table.

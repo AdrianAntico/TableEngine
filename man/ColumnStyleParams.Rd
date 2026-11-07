@@ -4,12 +4,12 @@
 \alias{ColumnStyleParams}
 \title{Alignment, width, numeric format, color, and one header band.}
 \usage{
-ColumnStyleParams(column, digits, percent, scientific, date, grouping, width, align, header, fontFamily, fontSize, color, currency, group)
+ColumnStyleParams(column, digits, percent, scientific, date, grouping, width, align, header, fontFamily, fontSize, color, currency, group, groupShow)
 }
 \arguments{
 \item{column}{Column names, or \code{"*"}.}
 
-\item{digits, percent, scientific, date, grouping, width, align, header, fontFamily, fontSize, color, currency, group}{Values for the selected columns. See the description for the accepted values.}
+\item{digits, percent, scientific, date, grouping, width, align, header, fontFamily, fontSize, color, currency, group, groupShow}{Values for the selected columns. See the description for the accepted values.}
 }
 \value{
 A column-style object.
@@ -29,7 +29,10 @@ follows whatever columns the table has. An unknown column raises
 \code{digits} is an integer from 0 to 12. \code{percent}, \code{scientific}, \code{date}, and
 \code{grouping} are \code{TRUE} or \code{FALSE}. \code{width} is an integer from 48 to 1200.
 \code{align} is \code{"left"}, \code{"right"}, or \code{"center"}. \code{currency} is \code{"USD"},
-\code{"EUR"}, or \code{"GBP"}. \code{group} is one header-band label. \code{header} is the
+\code{"EUR"}, or \code{"GBP"}. \code{group} is one header-band label. \code{groupShow} is
+\code{"open"}, \code{"closed"}, or \code{"always"} for a column inside a header group.
+\code{"closed"} is the supplied column that stays visible when that group is
+collapsed. TableEngine does not calculate a stand-in. \code{header} is the
 column label. \code{fontSize} is an integer from 10 to 32. \code{NULL} clears one
 property. \code{\link[=Update]{Update()}} merges by column and does not restyle columns the
 new call omits.
@@ -39,6 +42,7 @@ Currency and percent together on one column are refused. The message is
 }
 \examples{
 ColumnStyleParams(column = c("visits", "rate"), digits = c(visits = 0L, rate = 1L), percent = c(rate = TRUE))
+ColumnStyleParams("year", groupShow = "closed")
 }
 \seealso{
 \code{\link[=HeaderStyleParams]{HeaderStyleParams()}}, \code{\link[=HeaderPathParams]{HeaderPathParams()}}, \code{\link[=CellStyleParams]{CellStyleParams()}}

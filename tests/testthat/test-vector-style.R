@@ -13,7 +13,7 @@ grid_payload <- function(html) {
 test_that("exported formals name the constructor a parameter accepts", {
   expect_true(all(c("ColumnStyleParams", "HeaderPathParams") %in% names(formals(Table))))
   expect_true(all(c("ColumnStyleParams", "HeaderPathParams") %in% names(formals(Update))))
-  expect_identical(names(formals(ColumnStyleParams)), c("column", "digits", "percent", "scientific", "date", "grouping", "width", "align", "header", "fontFamily", "fontSize", "color", "currency", "group"))
+  expect_identical(names(formals(ColumnStyleParams)), c("column", "digits", "percent", "scientific", "date", "grouping", "width", "align", "header", "fontFamily", "fontSize", "color", "currency", "group", "groupShow"))
   expect_identical(names(formals(HeaderPathParams)), c("column", "level"))
   expect_false("..." %in% names(formals(HeaderPathParams)))
   expect_true("HeaderPathParams" %in% getNamespaceExports("TableEngine"))

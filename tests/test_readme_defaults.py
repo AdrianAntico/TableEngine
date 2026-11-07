@@ -69,6 +69,61 @@ def test_exact_integer_stays_a_decimal_token():
     assert '"n":["9007199254740993","0",null]' in exact_page
 
 
+def test_short_default_offers_export_without_a_row_window_or_jump_box():
+    page = te.Render(te.Table(clinic()))
+    assert 'class="te-export"' in page
+    assert 'class="te-reset"' in page
+    assert 'class="te-visible-rows"' not in page
+    assert 'class="te-jump"' not in page
+    assert '"export":true' in page
+    assert '"visibleRows":"auto"' in page
+
+
+def test_visible_rows_pagination_and_jump_are_separate_controls():
+    wide = te.Render(te.Table(pl.DataFrame({f"c{i}": [i] for i in range(8)})))
+    assert 'class="te-jump"' in wide
+    long_page = te.Render(te.Table(pl.DataFrame({"n": list(range(30))})))
+    assert 'class="te-visible-rows"' in long_page
+    window = te.Render(te.Table(
+        pl.DataFrame({"n": list(range(30))}),
+        InteractionParams=te.InteractionParams(visibleRows=10),
+    ))
+    assert 'data-layout="normal"' in window
+    assert 'data-rows="30"' in window
+    assert '<option value="10" selected>10</option>' in window
+    paged = te.Render(te.Table(
+        clinic(),
+        InteractionParams=te.InteractionParams(pagination=True, pageSize=5),
+    ))
+    assert 'class="te-page-size"' in paged
+    assert '<option value="5" selected>5</option>' in paged
+    assert 'class="te-visible-rows"' not in paged
+
+
+def test_turning_toolbar_controls_off_removes_the_toolbar():
+    page = te.Render(te.Table(
+        pl.DataFrame({"a": [1], "b": [2], "c": [3], "d": [4]}),
+        InteractionParams=te.InteractionParams(
+            export=False, search=False, copy=False, columnVisibility=False, pinning=False,
+        ),
+    ))
+    assert '<div class="te-toolbar">' not in page
+
+
+def test_group_show_is_explicit_and_unknown_values_are_refused():
+    page = te.Render(te.Table(
+        pl.DataFrame({"jan": [1], "feb": [2]}),
+        HeaderPathParams=te.HeaderPathParams(["jan", "feb"], ["2024", "Q1"]),
+        ColumnStyleParams=te.ColumnStyleParams(["jan", "feb"], groupShow={"jan": "closed", "feb": "open"}),
+    ))
+    assert '"groupShow":"closed"' in page
+    assert '"groupShow":"open"' in page
+    with pytest.raises(te.TableError, match="GROUP_SHOW"):
+        te.ColumnStyleParams("jan", groupShow="sideways")
+    with pytest.raises(te.TableError, match="VISIBLE_ROWS"):
+        te.InteractionParams(visibleRows=12)
+
+
 def test_save_open_embed_and_replacement(tmp_path):
     frame = clinic()
     plain = te.Table(frame)
