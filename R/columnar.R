@@ -103,7 +103,7 @@
   whole <- floor(value)
   fraction <- rep(NA_character_,length(value))
   fraction[!missing] <- sprintf("%.9f", (value-whole)[!missing])
-  if (any(!missing & (as.numeric(sprintf("%.9f", value)) != value))) stop("UNSUPPORTED_TYPE: timestamp precision below nanoseconds",call.=FALSE)
+  if (any(as.numeric(sprintf("%.9f", value[!missing])) != value[!missing])) stop("UNSUPPORTED_TYPE: timestamp precision below nanoseconds",call.=FALSE)
   # R's %OS formatter truncates at six decimal places. Separate whole
   # seconds from the fraction instead of allowing that conversion to round.
   at <- as.POSIXct(whole, origin="1970-01-01", tz=zone)
