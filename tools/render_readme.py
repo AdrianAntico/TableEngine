@@ -452,6 +452,7 @@ def render() -> str:
         "| Flagship documents | [Flagships](FLAGSHIPS.md) |",
         "| Large record windows | [Bounded records](BOUNDED.md) |",
         "| What is core, and what belongs to Studio or reports | [Capability ledger](CAPABILITY-LEDGER.md) |",
+        "| Exact values, safe reopening, and agent admission | [Scientific integrity](docs/SCIENTIFIC-INTEGRITY.md) |",
         "| Portable JSON | [Portable schema](PORTABLE-SCHEMA.md) |",
         "| Tests and installation | [Testing](TESTING.md) |",
         "",

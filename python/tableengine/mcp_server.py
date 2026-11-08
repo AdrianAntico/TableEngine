@@ -89,9 +89,16 @@ def build_server():
         if language not in {"python", "r"}:
             refuse(TableError("SPEC_FIELD: language"))
         found = examples()["examples"]
-        if example_id not in found:
-            refuse(TableError("EXAMPLE_UNKNOWN: " + example_id))
-        body = found[example_id][language]
+        if example_id in found:
+            body = found[example_id][language]
+        else:
+            # Discovery exposes the maintained inline capability example. Both
+            # these IDs and indexed complete programs are retrievable.
+            from tableengine.agent.search import agent_manifest
+            capability = next((c for c in agent_manifest()["capabilities"] if c["id"] == example_id), None)
+            if capability is None or not isinstance(capability.get(language), str):
+                refuse(TableError("EXAMPLE_UNKNOWN: " + example_id))
+            body = capability[language]
         truncated = len(body) > 12000
         return {
             "id": example_id,

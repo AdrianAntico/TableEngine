@@ -641,11 +641,19 @@
       for (var scan = 0; scan < columns.length; scan++) if (columns[scan].id === ids[cursor]) column = columns[scan];
       if (!column) continue;
       var spec = model[ids[cursor]] || {};
-      var type = spec.type || "contains";
-      var needle = spec.filter == null ? "" : String(spec.filter);
-      if (tree) {
-        if (!columnMatches(row, column.field, needle, type, tree.children, tree.byId, 0)) return false;
-      } else if (!matchesText(cellText(row[column.field]), needle, type)) return false;
+      function accepts(filter) {
+        var conditions = filter.conditions || (filter.condition1 ? [filter.condition1, filter.condition2].filter(Boolean) : null);
+        if (conditions) {
+          if (filter.operator === "AND") return conditions.every(accepts);
+          if (filter.operator === "OR") return conditions.some(accepts);
+          throw new Error("FILTER_OPERATOR");
+        }
+        var type = filter.type || "contains";
+        var needle = filter.filter == null ? "" : String(filter.filter);
+        if (tree) return columnMatches(row, column.field, needle, type, tree.children, tree.byId, 0);
+        return matchesText(cellText(row[column.field]), needle, type);
+      }
+      if (!accepts(spec)) return false;
     }
     return true;
   }

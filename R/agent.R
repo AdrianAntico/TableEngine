@@ -211,15 +211,21 @@ explain_agent_error <- function(message) {
       if (!grepl("^-?(?:0|[1-9][0-9]*)$", value, perl = TRUE)) stop("INTEGER_RANGE", call. = FALSE)
       return(value)
     }
-    if (is.logical(value) || !is.numeric(value) || length(value) != 1L || is.na(value) || value != trunc(value)) stop("INTEGER_RANGE", call. = FALSE)
-    format(value, scientific = FALSE, trim = TRUE)
+    if (is.logical(value) || !is.numeric(value) || length(value) != 1L || !is.finite(value) || abs(value) > 2^53 || value != trunc(value)) stop("INTEGER_RANGE", call. = FALSE)
+    sprintf("%.0f", value)
   }, "")
   plain <- text[!is.na(text)]
   digits <- nchar(sub("^-", "", plain))
   wide <- length(plain) && (any(digits > 10L) || any(digits == 10L & abs(as.numeric(plain[digits == 10L])) > .Machine$integer.max))
   if (isTRUE(wide)) {
+    # bit64 reserves INT64_MIN for NA and clamps overflow. Never admit either.
+    magnitude <- sub("^-", "", plain)
+    bound <- "9223372036854775807"
+    if (any(nchar(magnitude) > 19L | (nchar(magnitude) == 19L & magnitude > bound))) stop("INTEGER_RANGE: outside exact R integer64 range", call. = FALSE)
     if (!requireNamespace("bit64", quietly = TRUE)) stop("LANGUAGE_UNAVAILABLE: bit64", call. = FALSE)
-    return(bit64::as.integer64(text))
+    result <- bit64::as.integer64(text)
+    if (any(is.na(result[!is.na(text)])) || !identical(unname(as.character(result)[!is.na(text)]), unname(plain))) stop("INTEGER_RANGE: integer round trip", call. = FALSE)
+    return(result)
   }
   as.integer(text)
 }
@@ -229,7 +235,7 @@ explain_agent_error <- function(message) {
   if (identical(kind, "number")) {
     return(vapply(values, function(value) {
       if (is.null(value)) return(NA_real_)
-      if (is.logical(value) || !(is.numeric(value) || is.character(value))) stop("NONFINITE", call. = FALSE)
+      if (is.logical(value) || !is.numeric(value) || length(value) != 1L || !is.finite(value)) stop("NONFINITE: expected a finite number", call. = FALSE)
       as.numeric(value)
     }, 0))
   }
@@ -351,11 +357,36 @@ explain_agent_error <- function(message) {
   do.call(fun, value)
 }
 
+# Validate nested shapes before selecting fields. Selective extraction must
+# never turn a misspelling into a successful no-op.
+.te_agent_nested <- function(spec) {
+  object <- function(x, allowed, required=character()) {
+    if (!is.list(x) || is.null(names(x)) || anyDuplicated(names(x)) || length(setdiff(names(x), allowed)) || length(setdiff(required, names(x)))) stop("SPEC_FIELD: nested configuration", call.=FALSE)
+  }
+  for (key in c("column_style", "header_path")) {
+    x <- spec[[key]]
+    if (is.null(x)) next
+    if (!is.list(x) || !length(x) || !is.null(names(x))) stop("SPEC_SHAPE: nested configuration", call.=FALSE)
+    for (item in x) {
+      if (key == "column_style") object(item, c("column", "digits", "percent", "scientific", "date", "grouping", "width", "align", "header", "fontFamily", "fontSize", "color", "currency", "group", "groupShow"), "column")
+      else object(item, c("column", "level"), c("column", "level"))
+    }
+  }
+  if (!is.null(spec$hierarchy)) {
+    object(spec$hierarchy, c("column", "parent", "id"), "column")
+    if (("parent" %in% names(spec$hierarchy)) != ("id" %in% names(spec$hierarchy))) stop("HIERARCHY_COLUMN", call.=FALSE)
+  }
+  if (!is.null(spec$uncertainty)) object(spec$uncertainty, c("estimate", "lower", "upper", "digits"), c("estimate", "lower", "upper"))
+  if (!is.null(spec$interaction)) object(spec$interaction, setdiff(names(formals(InteractionParams)), "..."))
+  if (!is.null(spec$chrome)) object(spec$chrome, setdiff(names(formals(ChromeParams)), "..."))
+}
+
 agent_table_from_spec <- function(spec) {
   if (!is.list(spec) || is.null(names(spec))) stop("TABLE_DATA", call. = FALSE)
   unknown <- setdiff(names(spec), .te_agent_spec_keys)
   if (length(unknown)) stop(paste0("SPEC_FIELD: ", paste(sort(unknown), collapse = ", ")), call. = FALSE)
   if (is.null(spec$columns)) stop("TABLE_DATA", call. = FALSE)
+  .te_agent_nested(spec)
   frame <- .te_agent_frame(spec)
   args <- list(frame)
   if (!is.null(spec$theme)) args$theme <- spec$theme

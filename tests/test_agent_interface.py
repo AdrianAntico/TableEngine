@@ -182,7 +182,7 @@ def test_importing_the_package_does_not_import_the_mcp_server():
         cwd=ROOT,
         capture_output=True,
         text=True,
-        env={**dict(**{key: value for key, value in __import__("os").environ.items()}), "PYTHONPATH": str(ROOT / "python")},
+        env={**dict(**{key: value for key, value in __import__("os").environ.items()}), "PYTHONPATH": str(Path(te.__file__).resolve().parent.parent)},
     )
     assert completed.returncode == 0, completed.stderr
 

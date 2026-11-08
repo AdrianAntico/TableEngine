@@ -96,7 +96,27 @@
 .te_time_text <- function(column) {
   zone <- attr(column, "tzone")
   if (is.null(zone) || !length(zone) || !any(nzchar(zone))) zone <- "UTC" else zone <- zone[[1L]]
-  format(column, "%Y-%m-%dT%H:%M:%OS6%z", tz=zone)
+  value <- as.numeric(column)
+  if (!length(value)) return(character())
+  missing <- is.na(value)
+  if (any(!missing & !is.finite(value))) stop("NONFINITE",call.=FALSE)
+  whole <- floor(value)
+  fraction <- sprintf("%.9f", value-whole)
+  if (any(!missing & (as.numeric(sprintf("%.9f", value)) != value))) stop("UNSUPPORTED_TYPE: timestamp precision below nanoseconds",call.=FALSE)
+  # R's %OS formatter truncates at six decimal places. Separate whole
+  # seconds from the fraction instead of allowing that conversion to round.
+  at <- as.POSIXct(whole, origin="1970-01-01", tz=zone)
+  offset <- as.POSIXlt(at,tz=zone)$gmtoff
+  if (is.null(offset) || any(!missing & is.na(offset))) stop("UNSUPPORTED_TYPE: timezone offset unavailable",call.=FALSE)
+  magnitude <- abs(offset)
+  suffix <- sprintf("%s%02d%02d",ifelse(offset<0,"-","+"),magnitude %/% 3600L,(magnitude %/% 60L) %% 60L)
+  seconds <- !missing & magnitude %% 60L != 0L
+  if (any(seconds)) suffix[seconds] <- sprintf("%s%02d:%02d:%02d",ifelse(offset[seconds]<0,"-","+"),magnitude[seconds] %/% 3600L,(magnitude[seconds] %/% 60L) %% 60L,magnitude[seconds] %% 60L)
+  stamp <- format(at,"%Y-%m-%dT%H:%M:%S",tz=zone)
+  if (any(!missing & (is.na(stamp) | !grepl("^[0-9]{4}-",stamp) | startsWith(stamp,"0000-")))) stop("UNSUPPORTED_TYPE: temporal range",call.=FALSE)
+  shown <- paste0(stamp,substring(fraction,2L),suffix)
+  shown[missing] <- NA_character_
+  shown
 }
 
 .te_exact_decimals <- function(value, style) {
@@ -176,26 +196,50 @@
   text
 }
 
-.te_rule_mask <- function(value, comparison, expected) {
+# Compare an exact decimal integer with a finite binary64 threshold without
+# converting the integer to double. sprintf on the *threshold* expands the
+# exact integral part of its binary64 value, even beyond 2^53.
+.te_integer_compare <- function(value, expected) {
+  if (!is.numeric(expected) || is.logical(expected) || length(expected) != 1L || !is.finite(expected)) stop("CONDITIONAL_COMPARISON", call.=FALSE)
+  floor_value <- floor(expected)
+  bound <- sprintf("%.0f", floor_value)
+  normal <- function(x) {
+    negative <- startsWith(x, "-")
+    body <- sub("^0+", "", sub("^-", "", x))
+    if (!nzchar(body)) body <- "0"
+    list(body=body, negative=negative && body != "0")
+  }
+  left <- normal(value); right <- normal(bound)
+  if (left$negative != right$negative) return(if (left$negative) -1L else 1L)
+  if (nchar(left$body) != nchar(right$body)) result <- sign(nchar(left$body) - nchar(right$body))
+  else if (left$body == right$body) result <- 0L
+  else result <- if (left$body < right$body) -1L else 1L
+  if (left$negative) result <- -result
+  if (result == 0L && expected != floor_value) result <- -1L
+  as.integer(result)
+}
+.te_rule_mask <- function(value, comparison, expected, kind=NULL) {
   n <- length(value)
   if (!n || is.logical(value)) return(rep(FALSE, n))
-  if (identical(comparison, "eq")) {
-    if (typeof(value) != typeof(expected)) return(rep(FALSE, n))
+  if (identical(kind, "integer") && is.character(value) && is.numeric(expected)) {
+    compare <- function(bound) vapply(value, function(v) if (is.na(v)) NA_integer_ else .te_integer_compare(v, bound), 0L)
+    if (comparison == "between") hit <- compare(expected[[1]]) >= 0L & compare(expected[[2]]) <= 0L
+    else {
+      result <- compare(expected)
+      hit <- switch(comparison, eq=result == 0L, neq=result != 0L, gt=result > 0L, gte=result >= 0L, lt=result < 0L, lte=result <= 0L, stop("CONDITIONAL_COMPARISON", call.=FALSE))
+    }
+  } else if (identical(comparison, "eq")) {
+    if (typeof(value) != typeof(expected) && !(is.numeric(value) && is.numeric(expected))) return(rep(FALSE, n))
     hit <- value == expected
   } else if (identical(comparison, "neq")) {
-    if (typeof(value) != typeof(expected)) hit <- !is.na(value)
+    if (typeof(value) != typeof(expected) && !(is.numeric(value) && is.numeric(expected))) hit <- !is.na(value)
     else hit <- value != expected
-  } else if (identical(comparison, "between")) {
-    hit <- value >= expected[[1]] & value <= expected[[2]]
-  } else if (identical(comparison, "gt")) {
-    hit <- value > expected
-  } else if (identical(comparison, "gte")) {
-    hit <- value >= expected
-  } else if (identical(comparison, "lt")) {
-    hit <- value < expected
-  } else if (identical(comparison, "lte")) {
-    hit <- value <= expected
-  } else stop("CONDITIONAL_COMPARISON", call.=FALSE)
+  } else if (identical(comparison, "between")) hit <- value >= expected[[1]] & value <= expected[[2]]
+  else if (identical(comparison, "gt")) hit <- value > expected
+  else if (identical(comparison, "gte")) hit <- value >= expected
+  else if (identical(comparison, "lt")) hit <- value < expected
+  else if (identical(comparison, "lte")) hit <- value <= expected
+  else stop("CONDITIONAL_COMPARISON", call.=FALSE)
   hit[is.na(hit)] <- FALSE
   hit
 }
@@ -277,14 +321,10 @@
     return(text)
   }
   numeric_kind <- kind %in% c("integer", "number")
-  if (numeric_kind && any(c("digits", "percent", "scientific", "currency", "grouping") %in% names(style))) {
-    formatted <- .te_numbers(values, style)
-    text[present] <- formatted[present]
-    return(text)
-  }
   uncertainty <- table$presentation$UncertaintyStyleParams
   if (!is.null(uncertainty) && identical(column, uncertainty$estimate) && numeric_kind) {
     rule <- if (is.null(uncertainty$digits)) .te_empty() else list(digits=uncertainty$digits)
+    for (key in names(style)) rule[key] <- style[key]
     lower <- atoms[[uncertainty$lower]]
     upper <- atoms[[uncertainty$upper]]
     est <- .te_numbers(values, rule)
@@ -403,7 +443,7 @@
   mark <- rep("", n)
   if (length(rules)) {
     for (rule in rules) {
-      mask <- .te_rule_mask(values, rule$comparison, rule$value) & !hidden
+      mask <- .te_rule_mask(values, rule$comparison, rule$value, table$types[[column]]) & !hidden
       if (!is.null(rule$fill)) mark <- .te_append_style(mark, mask, paste0("background:", rule$fill))
       if (!is.null(rule$color)) mark <- .te_append_style(mark, mask, paste0("color:", rule$color))
     }

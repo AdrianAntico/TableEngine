@@ -1122,7 +1122,18 @@ def _frame_payload(frame):
     for name, dtype in zip(frame.columns, frame.dtypes):
         kind = _column_type(dtype)
         types[name] = kind
-        columns[name] = [_python_value(value, kind) for value in frame[name].to_list()]
+        if kind == "datetime" and dtype.time_unit == "ns":
+            # Python datetime has only microsecond resolution. Format in Polars
+            # before crossing that boundary; retain the supplied zone's offset.
+            pattern = "%Y-%m-%dT%H:%M:%S%.9f" + ("%::z" if dtype.time_zone else "")
+            columns[name] = frame[name].dt.strftime(pattern).to_list()
+        else:
+            try:
+                columns[name] = [_python_value(value, kind) for value in frame[name].to_list()]
+            except (OverflowError, ValueError) as exc:
+                if kind in ("date", "datetime"):
+                    raise TableError("UNSUPPORTED_TYPE: temporal range") from exc
+                raise
     return columns, types, list(frame.columns)
 
 
@@ -2295,6 +2306,14 @@ def _rule_mask(table, column, values, kind, comparison, expected):
     count = len(values)
     if not count or kind == "logical":
         return [False] * count
+    thresholds = expected if comparison == "between" else [expected]
+    if kind == "integer" or (kind == "number" and any(isinstance(v, int) and abs(v) > 2**53 for v in thresholds)):
+        import operator
+        ops = {"eq": operator.eq, "neq": operator.ne, "gt": operator.gt, "gte": operator.ge, "lt": operator.lt, "lte": operator.le}
+        try:
+            return [False if v is None else (expected[0] <= v <= expected[1] if comparison == "between" else ops[comparison](v, expected)) for v in values]
+        except (TypeError, KeyError) as exc:
+            raise TableError("CONDITIONAL_COMPARISON") from exc
     try:
         series = _comparison_series(table, column, values, kind)
     except Exception as exc:
@@ -2376,14 +2395,13 @@ def _column_text(table, column, columns):
     if style.get("date") is True and all(value is None or isinstance(value, str) for value in values):
         return [None if value is None else value.split("T", 1)[0] for value in values]
     numeric = kind in ("integer", "number")
-    if numeric and any(key in style for key in ("digits", "percent", "scientific", "currency", "grouping")):
-        return [None if value is None else _display_number(value, style) for value in values]
     uncertainty = table["presentation"]["UncertaintyStyleParams"]
     if uncertainty and column == uncertainty["estimate"] and numeric:
         lower = columns[uncertainty["lower"]]
         upper = columns[uncertainty["upper"]]
         digits = uncertainty.get("digits")
         rule = {"digits": digits} if digits is not None else {}
+        rule.update(style)
         out = []
         for value, low, high in zip(values, lower, upper):
             if value is None:
@@ -2396,6 +2414,8 @@ def _column_text(table, column, columns):
     if uncertainty and column in (uncertainty["lower"], uncertainty["upper"]) and numeric and uncertainty.get("digits") is not None:
         rule = {"digits": uncertainty["digits"]}
         return [None if value is None else _display_number(value, rule) for value in values]
+    if numeric and any(key in style for key in ("digits", "percent", "scientific", "currency", "grouping")):
+        return [None if value is None else _display_number(value, style) for value in values]
     return _format_plain(values, kind)
 
 
@@ -2599,15 +2619,25 @@ def Open(path):
     """Read a table or theme written by Save. Binary64 values and exact integers are restored."""
     file = Path(path)
     try:
-        parsed = json.loads(file.read_text(encoding="utf-8"))
+        from .persistence import unique_object
+        parsed = json.loads(file.read_text(encoding="utf-8"), object_pairs_hook=unique_object, parse_constant=lambda v: (_ for _ in ()).throw(TableError("NONFINITE")))
     except (OSError, json.JSONDecodeError) as exc:
         raise TableError("TABLE_JSON") from exc
+    if not isinstance(parsed, dict):
+        raise TableError("TABLE_CONTRACT")
     if parsed.get("contract") == "tableengine.theme":
-        theme = {"constructor": "ThemeParams", "name": parsed["name"], "extends": parsed.get("extends"), "styles": parsed.get("styles") or []}
-        _entry(theme.get("extends") or theme["name"])
+        if set(parsed) != {"contract", "version", "name", "extends", "styles"}:
+            raise TableError("TABLE_CONTRACT: theme keys")
+        theme = {"constructor": "ThemeParams", "name": parsed["name"], "extends": parsed["extends"], "styles": parsed["styles"]}
+        from .persistence import theme as validate_theme
+        if parsed.get("version") != "1":
+            raise TableError("TABLE_CONTRACT: theme version")
+        validate_theme(theme)
         return theme
     if parsed.get("contract") != "tableengine.table" or "order" not in parsed:
         raise TableError("TABLE_CONTRACT")
+    from .persistence import validate_table
+    validate_table(parsed)
     order = list(parsed["order"])
     table = {
         "constructor": "Table",

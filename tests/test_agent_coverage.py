@@ -11,7 +11,7 @@ from tableengine.agent.runner import apply_spec, run_spec
 from tableengine.core import TableError
 
 ROOT = Path(__file__).resolve().parents[1]
-EDGE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
+BROWSER = __import__("runpy").run_path(str(ROOT / "checks/browser_runtime.py"))["browser_executable"]
 LEDGER = {
     "columns": {"account": ["Cash", "Fees"], "amount": [12.5, None]},
     "column_kinds": {"account": "character", "amount": "number"},
@@ -22,7 +22,7 @@ LEDGER = {
 
 def _env() -> dict:
     env = os.environ.copy()
-    env["PYTHONPATH"] = str(ROOT / "python")
+    env["PYTHONPATH"] = str(Path(te.__file__).resolve().parent.parent)
     env.pop("PYTHONSTARTUP", None)
     env.pop("PYTHONINSPECT", None)
     for key in list(env):
@@ -185,10 +185,12 @@ def test_r_runner_save_open_and_embed(tmp_path, monkeypatch):
 
 
 def _dump(page: Path) -> str:
-    if not EDGE.is_file():
-        pytest.fail("Edge is not installed at the expected path")
+    try:
+        executable = BROWSER()
+    except RuntimeError as exc:
+        pytest.fail(str(exc))
     completed = subprocess.run(
-        [str(EDGE), "--headless=new", "--disable-gpu", "--no-first-run", "--virtual-time-budget=8000", "--dump-dom", page.as_uri()],
+        [str(executable), "--headless=new", "--disable-gpu", "--no-first-run", "--virtual-time-budget=8000", "--dump-dom", page.as_uri()],
         capture_output=True,
         timeout=90,
     )

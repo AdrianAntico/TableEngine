@@ -381,7 +381,7 @@ grid_assets <- function() {
     )
     for (rule in presentation$ConditionalStyleParams) {
       if (!identical(rule$column, column) || !count) next
-      mask <- .te_rule_mask(values, rule$comparison, rule$value)
+      mask <- .te_rule_mask(values, rule$comparison, rule$value, table$types[[column]])
       hit <- which(mask & !hidden)
       for (row in hit) marks[[length(marks) + 1L]] <- list(color=if (is.null(rule$color)) NULL else as.character(rule$color), column=column, fill=if (is.null(rule$fill)) NULL else as.character(rule$fill), row=as.integer(row))
     }

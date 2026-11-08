@@ -4,6 +4,7 @@ import json
 import os
 import sys
 from pathlib import Path
+import tableengine as te
 
 import pytest
 
@@ -123,7 +124,7 @@ def test_mcp_tools_resources_and_a_real_refusal(tmp_path):
 
 def test_mcp_stdio_subprocess_lists_tools():
     env = os.environ.copy()
-    env["PYTHONPATH"] = str(ROOT / "python")
+    env["PYTHONPATH"] = str(Path(te.__file__).resolve().parent.parent)
 
     async def run():
         params = StdioServerParameters(

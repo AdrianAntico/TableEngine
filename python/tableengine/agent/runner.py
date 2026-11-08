@@ -5,6 +5,7 @@ The specification is data. This module does not evaluate code.
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import shutil
@@ -72,7 +73,9 @@ def _check_spec(spec: dict) -> None:
         raise TableError("TABLE_DATA")
     if len(columns) > MAX_COLUMNS:
         raise TableError("SPEC_BOUND: columns")
-    kinds = spec.get("column_kinds") or {}
+    kinds = spec.get("column_kinds", {})
+    if kinds is None:
+        kinds = {}
     if kinds is not None and not isinstance(kinds, dict):
         raise TableError("SPEC_SHAPE: column_kinds")
     if any(key not in columns for key in kinds):
@@ -138,9 +141,13 @@ def _cell(value, kind: str):
     if kind == "number":
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise TableError("NONFINITE")
-        if isinstance(value, float) and value != value:
+        try:
+            number = float(value)
+        except (OverflowError, ValueError) as exc:
+            raise TableError("NONFINITE") from exc
+        if not math.isfinite(number) or (isinstance(value, int) and int(number) != value):
             raise TableError("NONFINITE")
-        return float(value)
+        return number
     if kind == "character":
         if not isinstance(value, str):
             raise TableError("TARGET_VALUE")
@@ -151,11 +158,20 @@ def _cell(value, kind: str):
 def _frame(spec: dict):
     import polars as pl
 
-    kinds = spec.get("column_kinds") or {}
+    kinds = spec.get("column_kinds", {})
+    if kinds is None:
+        kinds = {}
     series = {}
     for name, values in spec["columns"].items():
         kind = kinds.get(name) or _infer_kind(values)
-        series[name] = [_cell(value, kind) for value in values]
+        admitted = [_cell(value, kind) for value in values]
+        dtype = {"integer": pl.Int64, "number": pl.Float64, "logical": pl.Boolean, "character": pl.String}[kind]
+        if kind == "integer" and any(v is not None and not -(2**63) <= v < 2**63 for v in admitted):
+            if all(v is None or 0 <= v < 2**64 for v in admitted):
+                dtype = pl.UInt64
+            else:
+                raise TableError("INTEGER_RANGE")
+        series[name] = pl.Series(name, admitted, dtype=dtype, strict=True)
     return pl.DataFrame(series)
 
 
@@ -292,33 +308,33 @@ def apply_spec(spec: dict):
     for key in ("title", "subtitle", "caption", "density"):
         if key in spec and spec[key] is not None:
             kwargs[key] = spec[key]
-    if spec.get("column_style"):
+    if "column_style" in spec and spec["column_style"] is not None:
         kwargs["ColumnStyleParams"] = _column_style(spec["column_style"])
-    if spec.get("interaction"):
+    if "interaction" in spec and spec["interaction"] is not None:
         kwargs["InteractionParams"] = _interaction(spec["interaction"])
-    if spec.get("hierarchy"):
+    if "hierarchy" in spec and spec["hierarchy"] is not None:
         kwargs["HierarchyStyleParams"] = _hierarchy(spec["hierarchy"])
-    if spec.get("uncertainty"):
+    if "uncertainty" in spec and spec["uncertainty"] is not None:
         kwargs["UncertaintyStyleParams"] = _uncertainty(spec["uncertainty"])
-    if spec.get("header_path"):
+    if "header_path" in spec and spec["header_path"] is not None:
         kwargs["HeaderPathParams"] = _header_path(spec["header_path"])
     if spec.get("footnotes") is not None:
         kwargs["footnotes"] = spec["footnotes"]
-    if spec.get("chrome"):
+    if "chrome" in spec and spec["chrome"] is not None:
         kwargs["ChromeParams"] = _chrome(spec["chrome"])
-    if spec.get("title_style"):
+    if "title_style" in spec and spec["title_style"] is not None:
         kwargs["TitleStyleParams"] = _title_style(spec["title_style"])
-    if spec.get("text_style"):
+    if "text_style" in spec and spec["text_style"] is not None:
         kwargs["TextStyleParams"] = _text_style(spec["text_style"])
-    if spec.get("header_style"):
+    if "header_style" in spec and spec["header_style"] is not None:
         kwargs["HeaderStyleParams"] = _header_style(spec["header_style"])
-    if spec.get("cell_style"):
+    if "cell_style" in spec and spec["cell_style"] is not None:
         kwargs["CellStyleParams"] = _cell_style(spec["cell_style"])
-    if spec.get("conditional"):
+    if "conditional" in spec and spec["conditional"] is not None:
         kwargs["ConditionalStyleParams"] = _conditional(spec["conditional"])
-    if spec.get("footnote_style"):
+    if "footnote_style" in spec and spec["footnote_style"] is not None:
         kwargs["FootnoteStyleParams"] = _footnote_style(spec["footnote_style"])
-    if spec.get("annotation"):
+    if "annotation" in spec and spec["annotation"] is not None:
         kwargs["AnnotationStyleParams"] = _annotation(spec["annotation"])
     return Table(_frame(spec), **kwargs)
 
@@ -350,8 +366,6 @@ def admitted_preview(table: dict, limit: int = 5) -> dict:
         row = {}
         for column in order:
             value = table["columns"][column][index]
-            if isinstance(value, str) and len(value) > 80:
-                value = value[:80] + "..."
             row[column] = value
         rows.append(row)
     return {
@@ -440,6 +454,13 @@ def dispatch_r(spec: dict, mode: str = "validate", output: Path | None = None, f
     from importlib.resources import as_file, files
 
     prepared = {} if mode == "open" else normalize_spec(spec)
+    if mode != "open":
+        # JSON readers in R materialize number tokens as binary64. Validate
+        # first and carry exact integer input as decimal text across that hop.
+        for name, values in prepared["columns"].items():
+            kind = prepared["column_kinds"][name]
+            admitted = [_cell(v, kind) for v in values]
+            prepared["columns"][name] = [str(v) if v is not None and kind == "integer" else v for v in admitted]
     script = files("tableengine.agent").joinpath("apply.R")
     with tempfile.TemporaryDirectory(prefix="te-agent-") as directory:
         spec_path = Path(directory) / "spec.json"

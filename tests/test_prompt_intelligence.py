@@ -3,13 +3,14 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+import tableengine as te
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def _env() -> dict:
     env = os.environ.copy()
-    env["PYTHONPATH"] = str(ROOT / "python")
+    env["PYTHONPATH"] = str(Path(te.__file__).resolve().parent.parent)
     env.pop("PYTHONSTARTUP", None)
     env.pop("PYTHONINSPECT", None)
     return env

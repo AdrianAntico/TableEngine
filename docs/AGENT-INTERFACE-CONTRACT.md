@@ -18,7 +18,7 @@ TableEngine rule. The sentinel is `_UNSET` in Python and `.te_unset` in R. `None
 
 ## Examples
 
-Factory rule. Canonical programs stay in one directory. The generator copies their text into an example index. Agents ask for one id and one language. The skill links to a short reference instead of pasting every program into the skill entry.
+Factory rule. Canonical programs stay in one directory. The generator copies their text into an example index. Agents ask for one id and one language. MCP `get_example` resolves both indexed program IDs and the maintained inline capability IDs returned by discovery; host-owned and unsupported routes return their explanatory examples, not fabricated implementations. The skill links to a short reference instead of pasting every program into the skill entry.
 
 TableEngine rule. The directory is `tools/readme_examples/`. README fences are generated from those files. The skill references repeat only the short catalog snippets for the workflows an agent runs first.
 
@@ -38,7 +38,7 @@ TableEngine rule. The module is `python/tableengine/mcp_server.py`. The extra is
 
 Factory rule. A typed specification is checked against an allowlist of keys, identifier names, and size bounds before any constructor runs. The constructor's own errors remain the authority. Validation returns schema, counts, and types. A preview is a separate call, truncated, and labeled as admitted values.
 
-TableEngine rule. The runner bounds are 32 columns, 200 rows, and 500 characters in a cell. `Inspect()` is the metadata surface. File CSV is admitted values. Display currency stays in HTML.
+TableEngine rule. The runner bounds are 32 columns, 200 rows, and 500 characters in a cell. A preview returns at most five rows and preserves every admitted cell in those rows; `truncated` reports omitted rows, not shortened text. Declared integer, number, logical, and character types survive empty and all-null columns. Numeric strings are not admitted as numbers. Exact integer strings are range-checked by the selected language adapter. `Inspect()` is the metadata surface. File CSV is admitted values. Display currency stays in HTML.
 
 ## Errors
 

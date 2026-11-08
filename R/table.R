@@ -1750,7 +1750,7 @@ project_authoring <- function(table) {
         suppressed[[field]] <- c(suppressed[[field]], list(as.integer(i)))
       } else if (identical(kind, "missing")) columns[[field]][i] <- list(NULL)
       else if (identical(kind, "integer")) {
-        columns[[field]][[i]] <- as.integer(cell$raw)
+        columns[[field]][i] <- .te_restore_integers(list(cell$raw))
         kinds[[field]] <- c(kinds[[field]], kind)
       } else if (identical(kind, "number")) {
         columns[[field]][[i]] <- as.numeric(cell$raw)
@@ -1947,12 +1947,12 @@ Inspect <- function(table) {
   kind <- table$types[[column]]
   if (is.null(value)) return(NULL)
   if (isTRUE(style$date) && is.character(value)) return(sub("T.*$", "", value))
-  if (kind %in% c("integer", "number") && any(c("digits", "percent", "scientific", "currency", "grouping") %in% names(style))) return(.te_number(value, style))
   uncertainty <- table$presentation$UncertaintyStyleParams
   if (!is.null(uncertainty) && identical(column, uncertainty$estimate) && kind %in% c("integer", "number")) {
     lower <- table$columns[[uncertainty$lower]][[row_index]]
     upper <- table$columns[[uncertainty$upper]][[row_index]]
     rule <- if (is.null(uncertainty$digits)) .te_empty() else list(digits=uncertainty$digits)
+    for (key in names(style)) rule[key] <- style[key]
     if (is.null(lower) || is.null(upper)) return(.te_number(value, rule))
     return(paste0(.te_number(value, rule), " (", .te_number(lower, rule), ", ", .te_number(upper, rule), ")"))
   }
@@ -2029,12 +2029,26 @@ Open <- function(path) {
   if (!is.character(path) || length(path) != 1L || dir.exists(path) || !file.exists(path)) stop("TABLE_JSON", call.=FALSE)
   parsed <- tryCatch(jsonlite::fromJSON(path, simplifyVector=FALSE), error=function(e) e)
   if (inherits(parsed, "error")) stop("TABLE_JSON", call.=FALSE)
+  .te_saved_unique(parsed)
+  .te_saved_object(parsed)
   if (identical(parsed$contract, "tableengine.theme")) {
-    theme <- list(constructor="ThemeParams", name=parsed$name, extends=parsed$extends, styles=if (is.null(parsed$styles)) list() else parsed$styles)
-    .te_entry(if (!is.null(theme$extends)) theme$extends else theme$name)
+    if (!setequal(names(parsed),c("contract","version","name","extends","styles"))) stop("TABLE_CONTRACT: theme keys",call.=FALSE)
+    theme <- list(constructor="ThemeParams", name=parsed$name, extends=parsed$extends, styles=parsed$styles)
+    if (!identical(parsed$version,"1")) stop("TABLE_CONTRACT: theme version",call.=FALSE)
+    .te_saved_theme(theme)
     return(theme)
   }
   if (!identical(parsed$contract, "tableengine.table") || is.null(parsed$order)) stop("TABLE_CONTRACT", call.=FALSE)
+  .te_saved_table(parsed)
+  # Save encodes wide integers as decimal strings. For independently authored
+  # JSON with bare wide integer tokens, recover those tokens before jsonlite's
+  # double conversion can round them. Ordinary binary64 columns keep their
+  # numeric JSON type; strings mislabeled number must still be rejected.
+  wide_names <- unlist(Filter(function(name) identical(parsed$types[[name]], "integer") && any(vapply(parsed$columns[[name]], function(v) is.double(v) && is.finite(v) && abs(v)>=2^53, logical(1))), as.list(names(parsed$columns))), use.names=FALSE)
+  if (length(wide_names)) {
+    exact <- jsonlite::fromJSON(path, simplifyVector=FALSE, bigint_as_char=TRUE)
+    for (name in wide_names) parsed$columns[[name]] <- exact$columns[[name]]
+  }
   order <- as.list(unlist(parsed$order, use.names=FALSE))
   columns <- .te_restore_columns(setNames(lapply(order, function(name) parsed$columns[[name]]), unlist(order, use.names=FALSE)), parsed$types)
   suppressed <- parsed$suppressed

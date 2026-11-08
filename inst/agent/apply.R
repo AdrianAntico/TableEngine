@@ -11,7 +11,7 @@ local({
   if (!mode %in% c("validate", "inspect", "render", "save", "open", "embed")) stop("SPEC_FIELD: mode", call. = FALSE)
   .libPaths(c(lib, .libPaths()))
   library(TableEngine)
-  spec <- jsonlite::fromJSON(spec_path, simplifyVector = FALSE)
+  spec <- jsonlite::fromJSON(spec_path, simplifyVector = FALSE, bigint_as_char = TRUE)
   result <- TableEngine:::agent_apply(spec, mode = mode, output = output, format = format, element_id = element_id)
   jsonlite::write_json(result, out_path, auto_unbox = TRUE, null = "null", digits = NA, pretty = FALSE)
 })
