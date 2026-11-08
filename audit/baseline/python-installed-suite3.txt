@@ -1,0 +1,70 @@
+Testing installed TableEngine: /tmp/te-audit-installed/tableengine/__init__.py
+...sFF.................................................................. [ 37%]
+........................................................................ [ 74%]
+.................................................                        [100%]
+=================================== FAILURES ===================================
+__________________________ test_rendered_page_mounts ___________________________
+
+tmp_path = PosixPath('/tmp/te-pytest-full3/test_rendered_page_mounts0')
+
+    def test_rendered_page_mounts(tmp_path):
+        rendered = run_spec(LEDGER, "python", mode="render", workspace=tmp_path, filename="preview.html")
+        page = Path(rendered["path"])
+        assert page.stat().st_size > 1000
+        assert rendered["body_returned"] is False
+>       text = _dump(page)
+               ^^^^^^^^^^^
+
+tableengine-audit/source/tests/test_agent_coverage.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+page = PosixPath('/tmp/te-pytest-full3/test_rendered_page_mounts0/preview.html')
+
+    def _dump(page: Path) -> str:
+        if not EDGE.is_file():
+>           pytest.fail("Edge is not installed at the expected path")
+E           Failed: Edge is not installed at the expected path
+
+tableengine-audit/source/tests/test_agent_coverage.py:189: Failed
+_________________ test_embed_fragment_mounts_with_grid_assets __________________
+
+tmp_path = PosixPath('/tmp/te-pytest-full3/test_embed_fragment_mounts_wit0')
+
+    def test_embed_fragment_mounts_with_grid_assets(tmp_path):
+        embedded = run_spec(LEDGER, "python", mode="embed", workspace=tmp_path, filename="fragment.html", element_id="ledger")
+        fragment = Path(embedded["path"]).read_text(encoding="utf-8")
+        host = tmp_path / "host.html"
+        style = Path(embedded["assets"]["style"]).read_text(encoding="utf-8")
+        script = Path(embedded["assets"]["script"]).read_text(encoding="utf-8")
+        boot = Path(embedded["assets"]["boot"]).read_text(encoding="utf-8")
+        host.write_text(
+            "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>"
+            + style
+            + "</style></head><body><script>"
+            + script
+            + "</script><script>"
+            + boot
+            + "</script>"
+            + fragment
+            + "</body></html>",
+            encoding="utf-8",
+            newline="\n",
+        )
+>       text = _dump(host)
+               ^^^^^^^^^^^
+
+tableengine-audit/source/tests/test_agent_coverage.py:231: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+page = PosixPath('/tmp/te-pytest-full3/test_embed_fragment_mounts_wit0/host.html')
+
+    def _dump(page: Path) -> str:
+        if not EDGE.is_file():
+>           pytest.fail("Edge is not installed at the expected path")
+E           Failed: Edge is not installed at the expected path
+
+tableengine-audit/source/tests/test_agent_coverage.py:189: Failed
+=========================== short test summary info ============================
+FAILED tableengine-audit/source/tests/test_agent_coverage.py::test_rendered_page_mounts
+FAILED tableengine-audit/source/tests/test_agent_coverage.py::test_embed_fragment_mounts_with_grid_assets
+2 failed, 190 passed, 1 skipped in 14.87s

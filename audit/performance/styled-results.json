@@ -1,0 +1,134 @@
+[
+  {
+    "rows": 10000,
+    "columns": 8,
+    "text_length": 32,
+    "times_ms": {
+      "Table": 221.94112800002586,
+      "Update_data": 191.6579730000194,
+      "Update_style": 0.15587899997626664,
+      "Inspect": 0.10838999992301979,
+      "Render": 314.8129239999662,
+      "Save": 109.2210869999235,
+      "Open": 146.86046700001043,
+      "Export_CSV": 57.31967400004123
+    },
+    "styled": true,
+    "json_bytes": 1463694,
+    "html_bytes": 4577033,
+    "csv_bytes": 1440586,
+    "peak_rss_kib": 156076,
+    "digest_preserved": true,
+    "repetition": 0
+  },
+  {
+    "rows": 10000,
+    "columns": 8,
+    "text_length": 32,
+    "times_ms": {
+      "Table": 229.90081399996143,
+      "Update_data": 137.44937500007381,
+      "Update_style": 0.1466050000544783,
+      "Inspect": 0.08498500005771348,
+      "Render": 327.33146900000065,
+      "Save": 127.484981000066,
+      "Open": 124.40079500004231,
+      "Export_CSV": 51.233761999924354
+    },
+    "styled": true,
+    "json_bytes": 1463694,
+    "html_bytes": 4577033,
+    "csv_bytes": 1440586,
+    "peak_rss_kib": 154800,
+    "digest_preserved": true,
+    "repetition": 1
+  },
+  {
+    "rows": 10000,
+    "columns": 8,
+    "text_length": 32,
+    "times_ms": {
+      "Table": 215.0097259999484,
+      "Update_data": 136.0676220000414,
+      "Update_style": 0.1491790000045512,
+      "Inspect": 0.09842499991918885,
+      "Render": 430.7921750000787,
+      "Save": 119.86630499995954,
+      "Open": 134.2977699999892,
+      "Export_CSV": 57.454516999996486
+    },
+    "styled": true,
+    "json_bytes": 1463694,
+    "html_bytes": 4577033,
+    "csv_bytes": 1440586,
+    "peak_rss_kib": 155412,
+    "digest_preserved": true,
+    "repetition": 2
+  },
+  {
+    "rows": 100000,
+    "columns": 8,
+    "text_length": 32,
+    "times_ms": {
+      "Table": 1546.2134979999291,
+      "Update_data": 1711.7860639999662,
+      "Update_style": 0.2077739999322148,
+      "Inspect": 0.10698700009470485,
+      "Render": 3902.801392000015,
+      "Save": 1126.1691690000362,
+      "Open": 1509.9354480000784,
+      "Export_CSV": 584.3779739999491
+    },
+    "styled": true,
+    "json_bytes": 14827074,
+    "html_bytes": 28562397,
+    "csv_bytes": 14605606,
+    "peak_rss_kib": 503680,
+    "digest_preserved": true,
+    "repetition": 0
+  },
+  {
+    "rows": 100000,
+    "columns": 8,
+    "text_length": 32,
+    "times_ms": {
+      "Table": 1437.9668690000926,
+      "Update_data": 1294.776807000062,
+      "Update_style": 0.3486720000864807,
+      "Inspect": 0.09190500009026437,
+      "Render": 3334.8372479999853,
+      "Save": 1082.3564180000176,
+      "Open": 1356.4432739999575,
+      "Export_CSV": 602.7757850000626
+    },
+    "styled": true,
+    "json_bytes": 14827074,
+    "html_bytes": 28562397,
+    "csv_bytes": 14605606,
+    "peak_rss_kib": 503536,
+    "digest_preserved": true,
+    "repetition": 1
+  },
+  {
+    "rows": 100000,
+    "columns": 8,
+    "text_length": 32,
+    "times_ms": {
+      "Table": 1354.9592410000741,
+      "Update_data": 1456.2472650000018,
+      "Update_style": 0.13914400005887728,
+      "Inspect": 0.08756899990203237,
+      "Render": 3264.9853759999132,
+      "Save": 1173.845326999981,
+      "Open": 1459.6323619999794,
+      "Export_CSV": 593.6764279999807
+    },
+    "styled": true,
+    "json_bytes": 14827074,
+    "html_bytes": 28562397,
+    "csv_bytes": 14605606,
+    "peak_rss_kib": 503940,
+    "digest_preserved": true,
+    "repetition": 2
+  }
+]

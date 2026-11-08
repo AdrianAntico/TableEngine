@@ -1,0 +1,121 @@
+$`5012 binary64 admission and Save/Open`
+$`5012 binary64 admission and Save/Open`$status
+[1] "PASS"
+
+
+$`Python-to-R binary64 bit equality`
+$`Python-to-R binary64 bit equality`$status
+[1] "PASS"
+
+
+$`Python-to-R Int64 and UInt64 exact decimal preservation`
+$`Python-to-R Int64 and UInt64 exact decimal preservation`$status
+[1] "PASS"
+
+
+$`ULP and negative-zero digests`
+$`ULP and negative-zero digests`$status
+[1] "PASS"
+
+
+$`Configuration Update Save Open`
+$`Configuration Update Save Open`$status
+[1] "PASS"
+
+
+$`data.table reference mutation isolation`
+$`data.table reference mutation isolation`$status
+[1] "PASS"
+
+
+$`Uncertainty with explicit estimate format`
+$`Uncertainty with explicit estimate format`$status
+[1] "FAIL"
+
+$`Uncertainty with explicit estimate format`$message
+[1] "grepl(\"1.25 (1.10, 1.40)\", Render(t), fixed = TRUE) is not TRUE"
+
+
+$`Open refuses version`
+$`Open refuses version`$status
+[1] "FAIL"
+
+$`Open refuses version`$message
+[1] "inherits(e, \"error\") is not TRUE"
+
+
+$`Open refuses short_column`
+$`Open refuses short_column`$status
+[1] "FAIL"
+
+$`Open refuses short_column`$message
+[1] "inherits(e, \"error\") is not TRUE"
+
+
+$`Open refuses logical_type`
+$`Open refuses logical_type`$status
+[1] "FAIL"
+
+$`Open refuses logical_type`$message
+[1] "inherits(e, \"error\") is not TRUE"
+
+
+$`Open refuses duplicate_order`
+$`Open refuses duplicate_order`$status
+[1] "FAIL"
+
+$`Open refuses duplicate_order`$message
+[1] "inherits(e, \"error\") is not TRUE"
+
+
+$`Open refuses unknown_type`
+$`Open refuses unknown_type`$status
+[1] "FAIL"
+
+$`Open refuses unknown_type`$message
+[1] "inherits(e, \"error\") is not TRUE"
+
+
+$`Open refuses extra_column`
+$`Open refuses extra_column`$status
+[1] "FAIL"
+
+$`Open refuses extra_column`$message
+[1] "inherits(e, \"error\") is not TRUE"
+
+
+$`Open refuses duplicate JSON keys`
+$`Open refuses duplicate JSON keys`$status
+[1] "FAIL"
+
+$`Open refuses duplicate JSON keys`$message
+[1] "inherits(e, \"error\") is not TRUE"
+
+
+Warning messages:
+1: In project_authoring(t) : NAs introduced by coercion to integer range
+2: In project_authoring(t) : NAs introduced by coercion to integer range
+$`Governed wide integer projection preserves supplied values`
+$`Governed wide integer projection preserves supplied values`$status
+[1] "FAIL"
+
+$`Governed wide integer projection preserves supplied values`$message
+[1] "identical(unlist(projected$columns$x), c(\"2147483648\", \"9007199254740993\")) is not TRUE"
+
+
+$`Integer column eq double-valued threshold`
+$`Integer column eq double-valued threshold`$status
+[1] "FAIL"
+
+$`Integer column eq double-valued threshold`$message
+[1] "identical(extract_marks(t), 2L) is not TRUE"
+
+
+$`Wide integer conditional comparison is numeric`
+$`Wide integer conditional comparison is numeric`$status
+[1] "FAIL"
+
+$`Wide integer conditional comparison is numeric`$message
+[1] "identical(extract_marks(t), c(2L, 3L)) is not TRUE"
+
+

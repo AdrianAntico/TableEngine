@@ -1,0 +1,119 @@
+{
+  "audited_commit": "3352daf21e4acda725705d6ca8faa0309c43c044",
+  "audited_tree": "7d3a2b290ba17e5423512be214f09424198fffa4",
+  "interpretation": "Coverage evidence, not a claim that test counts imply complete product behavior. Existing catalog has 29 entries; direct package routes are acceptable.",
+  "areas": [
+    {
+      "area": "API inventory and typed naming",
+      "language": "R/Python",
+      "status": "verified working",
+      "evidence_scope": "91 Python names/90 R exports; explicit Python signatures; 14 Table/Update and 5 nested ThemeParams matching slots",
+      "evidence": "audit/agent/results/observations.json"
+    },
+    {
+      "area": "Finite binary64, missingness, wide integer persistence",
+      "language": "R/Python",
+      "status": "works consistently across tested conditions",
+      "evidence_scope": "5,012 original-bit witnesses; four cross-language checks; distinct ULP/negative-zero digests",
+      "evidence": "audit/scientific/interop-results.json"
+    },
+    {
+      "area": "Native temporal admission",
+      "language": "Python",
+      "status": "works except specified edge cases",
+      "evidence_scope": "ms/us pass; nanosecond precision lost (SCI-001)",
+      "evidence": "audit/scientific/python-results.txt"
+    },
+    {
+      "area": "Ordinary lifecycle and configured persistence",
+      "language": "R/Python",
+      "status": "works except specified edge cases",
+      "evidence_scope": "Styled Update/Save/Open positive cases; malformed Open accepted (SCI-002)",
+      "evidence": "audit/scientific/SCIENTIFIC-REPORT.md"
+    },
+    {
+      "area": "Governed authoring and projection",
+      "language": "R/Python",
+      "status": "works except specified edge cases",
+      "evidence_scope": "Existing suites and independent wide-integer projection witnesses; R projection loses integers (SCI-004)",
+      "evidence": "audit/scientific/SCIENTIFIC-REPORT.md"
+    },
+    {
+      "area": "Uncertainty and conditional numeric formatting",
+      "language": "R/Python",
+      "status": "works except specified edge cases",
+      "evidence_scope": "Supported-combination and precision-boundary failures (SCI-003/005)",
+      "evidence": "audit/scientific/findings.json"
+    },
+    {
+      "area": "MCP schemas and real tool execution",
+      "language": "R/Python",
+      "status": "works except specified edge cases",
+      "evidence_scope": "276 recorded official stdio client calls; positive lifecycle and invalid-input classes",
+      "evidence": "audit/agent/AGENT-AUDIT.md"
+    },
+    {
+      "area": "Agent discovery and examples",
+      "language": "R/Python",
+      "status": "works except specified edge cases",
+      "evidence_scope": "29/29 advertised example_id chains fail; 42 valid explicit program lookups pass",
+      "evidence": "audit/agent/results/observations.json"
+    },
+    {
+      "area": "Agent typed input parity",
+      "language": "R/Python",
+      "status": "works except specified edge cases",
+      "evidence_scope": "R numeric/integer coercion loss; Python null dtype loss; validation inconsistency",
+      "evidence": "audit/agent/results/adapter-parity.json"
+    },
+    {
+      "area": "Filtered export renderer function",
+      "language": "shared JavaScript",
+      "status": "works except specified edge cases",
+      "evidence_scope": "Simple equality passes; combined filters fail; no actual UI-generated download exercised",
+      "evidence": "audit/browser/filter-export-results.json"
+    },
+    {
+      "area": "Actual sorting/filter/search/column/pin/selection/pagination controls",
+      "language": "shared browser",
+      "status": "untested: execution blocked",
+      "evidence_scope": "Runnable independent harness; 0 interactive checks completed",
+      "evidence": "audit/browser/browser-results.json"
+    },
+    {
+      "area": "Visual polish and responsive themes",
+      "language": "shared browser",
+      "status": "untested: execution blocked",
+      "evidence_scope": "No screenshots inspected from newly rendered candidate; no UIV certification",
+      "evidence": "audit/browser/BROWSER-AUDIT.md"
+    },
+    {
+      "area": "Keyboard/accessibility and embedded host behavior",
+      "language": "shared browser",
+      "status": "untested: execution blocked",
+      "evidence_scope": "MCP emits correct fragment/assets; host interactions and assistive technology unverified",
+      "evidence": "audit/browser/BROWSER-AUDIT.md"
+    },
+    {
+      "area": "Package performance",
+      "language": "R/Python",
+      "status": "verified bounded measurements",
+      "evidence_scope": "30 fresh plain-process trials; 6 Python styled trials; up to 100k\u00d78/1k\u00d7100",
+      "evidence": "audit/performance/PERFORMANCE.md"
+    },
+    {
+      "area": "Browser performance and virtual-scroll behavior",
+      "language": "shared browser",
+      "status": "untested: execution blocked",
+      "evidence_scope": "No responsiveness/frame/scroll-memory claims",
+      "evidence": "audit/browser/BROWSER-AUDIT.md"
+    },
+    {
+      "area": "External SC/RI integration and upstream estimation",
+      "language": "boundary",
+      "status": "unsupported/out of scope",
+      "evidence_scope": "Owner boundaries explicitly retained; no external packages modified",
+      "evidence": "AGENTS.md"
+    }
+  ]
+}

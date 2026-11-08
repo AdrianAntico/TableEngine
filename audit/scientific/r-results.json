@@ -1,0 +1,64 @@
+{
+  "5012 binary64 admission and Save/Open": {
+    "status": "PASS"
+  },
+  "Python-to-R binary64 bit equality": {
+    "status": "PASS"
+  },
+  "Python-to-R Int64 and UInt64 exact decimal preservation": {
+    "status": "PASS"
+  },
+  "ULP and negative-zero digests": {
+    "status": "PASS"
+  },
+  "Configuration Update Save Open": {
+    "status": "PASS"
+  },
+  "data.table reference mutation isolation": {
+    "status": "PASS"
+  },
+  "Uncertainty with explicit estimate format": {
+    "status": "FAIL",
+    "message": "grepl(\"1.25 (1.10, 1.40)\", Render(t), fixed = TRUE) is not TRUE"
+  },
+  "Open refuses version": {
+    "status": "FAIL",
+    "message": "inherits(e, \"error\") is not TRUE"
+  },
+  "Open refuses short_column": {
+    "status": "FAIL",
+    "message": "inherits(e, \"error\") is not TRUE"
+  },
+  "Open refuses logical_type": {
+    "status": "FAIL",
+    "message": "inherits(e, \"error\") is not TRUE"
+  },
+  "Open refuses duplicate_order": {
+    "status": "FAIL",
+    "message": "inherits(e, \"error\") is not TRUE"
+  },
+  "Open refuses unknown_type": {
+    "status": "FAIL",
+    "message": "inherits(e, \"error\") is not TRUE"
+  },
+  "Open refuses extra_column": {
+    "status": "FAIL",
+    "message": "inherits(e, \"error\") is not TRUE"
+  },
+  "Open refuses duplicate JSON keys": {
+    "status": "FAIL",
+    "message": "inherits(e, \"error\") is not TRUE"
+  },
+  "Governed wide integer projection preserves supplied values": {
+    "status": "FAIL",
+    "message": "identical(unlist(projected$columns$x), c(\"2147483648\", \"9007199254740993\")) is not TRUE"
+  },
+  "Integer column eq double-valued threshold": {
+    "status": "FAIL",
+    "message": "identical(extract_marks(t), 2L) is not TRUE"
+  },
+  "Wide integer conditional comparison is numeric": {
+    "status": "FAIL",
+    "message": "identical(extract_marks(t), c(2L, 3L)) is not TRUE"
+  }
+}

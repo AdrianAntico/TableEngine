@@ -1,0 +1,17 @@
+* installing *source* package ‘TableEngine’ ...
+** this is package ‘TableEngine’ version ‘2.0.0’
+** using staged installation
+** R
+** inst
+** byte-compile and prepare package for lazy loading
+** help
+No man pages found in package  ‘TableEngine’ 
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+Error: package or namespace load failed for ‘TableEngine’ in library.dynam(lib, package, package.lib):
+ shared object ‘TableEngine.so’ not found
+Error: loading failed
+Execution halted
+ERROR: loading failed
+* removing ‘/tmp/te-r-installed/TableEngine’

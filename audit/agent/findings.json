@@ -1,0 +1,188 @@
+[
+  {
+    "id": "TE-AGT-001",
+    "severity": "High",
+    "capability": "Discovery example retrieval",
+    "languages": [
+      "R",
+      "Python"
+    ],
+    "status": "confirmed",
+    "audited_commit": "3352daf21e4acda725705d6ca8faa0309c43c044",
+    "source": "python/tableengine/mcp_server.py:65-95",
+    "reproduction_steps": [
+      "Use the pinned installed package and environment in results/environment.json.",
+      "Run independent_agent_audit.py and independent_adapter_parity.py with the documented R environment.",
+      "Inspect the listed case in the retained result; minimal input follows."
+    ],
+    "minimal_input": {
+      "tool": "discover_capabilities",
+      "arguments": {
+        "task": "freeze the identifier column"
+      }
+    },
+    "expected": "The advertised example_id can be passed to get_example.",
+    "observed": "example_id table.pin is rejected by get_example with EXAMPLE_UNKNOWN; all 29 catalog chains fail.",
+    "root_cause": "The MCP wrapper returns the inline capability example id, not the indexed program id.",
+    "recommended_correction": "Return an ID in the packaged example index or provide separate named fields for inline and indexed examples.",
+    "regression_test_recommendation": "Chain discovery into retrieval for every catalog route.",
+    "evidence": "results/observations.json#mcp.discovery_chains"
+  },
+  {
+    "id": "TE-AGT-002",
+    "severity": "Critical",
+    "capability": "R numerical adapter admission",
+    "languages": [
+      "R"
+    ],
+    "status": "confirmed",
+    "audited_commit": "3352daf21e4acda725705d6ca8faa0309c43c044",
+    "source": "R/agent.R:227-234",
+    "reproduction_steps": [
+      "Use the pinned installed package and environment in results/environment.json.",
+      "Run independent_agent_audit.py and independent_adapter_parity.py with the documented R environment.",
+      "Inspect the listed case in the retained result; minimal input follows."
+    ],
+    "minimal_input": {
+      "columns": {
+        "x": [
+          "abc"
+        ]
+      },
+      "column_kinds": {
+        "x": "number"
+      }
+    },
+    "expected": "Invalid numerical input is refused before constructing or saving a table.",
+    "observed": "ok:true with x:null; NA and NaN strings also become null. Saved malformed input reopens as null.",
+    "root_cause": "Unchecked as.numeric coercion creates NA/NaN and the successful subprocess discards conversion warnings.",
+    "recommended_correction": "Require compatible original cell types; reject failed or nonfinite conversions before admission.",
+    "regression_test_recommendation": "Assert invalid strings never become successful missing observations, including Save/Open.",
+    "evidence": "results/adapter-parity.json#malformed_number_save"
+  },
+  {
+    "id": "TE-AGT-003",
+    "severity": "Critical",
+    "capability": "R exact integer adapter admission",
+    "languages": [
+      "R"
+    ],
+    "status": "confirmed",
+    "audited_commit": "3352daf21e4acda725705d6ca8faa0309c43c044",
+    "source": "R/agent.R:207-224",
+    "reproduction_steps": [
+      "Use the pinned installed package and environment in results/environment.json.",
+      "Run independent_agent_audit.py and independent_adapter_parity.py with the documented R environment.",
+      "Inspect the listed case in the retained result; minimal input follows."
+    ],
+    "minimal_input": {
+      "columns": {
+        "x": [
+          "9223372036854775808"
+        ]
+      },
+      "column_kinds": {
+        "x": "integer"
+      }
+    },
+    "expected": "Preserve the exact integer or explicitly refuse an unsupported range.",
+    "observed": "Positive overflow clamps to 9223372036854775807; -9223372036854775808 becomes null; 30-digit positive input also clamps.",
+    "root_cause": "Unchecked bit64::as.integer64 conversion, including reserved minimum-value sentinel and overflow behavior.",
+    "recommended_correction": "Check parsed integer text against supported ranges and round-trip identity; preserve sentinel-sensitive values through an exact representation or refuse.",
+    "regression_test_recommendation": "Boundary strings, positive/negative overflow and valid wide controls must retain exact value or explicit refusal.",
+    "evidence": "results/adapter-parity.json#calls"
+  },
+  {
+    "id": "TE-AGT-004",
+    "severity": "High",
+    "capability": "Python declared column type preservation",
+    "languages": [
+      "Python"
+    ],
+    "status": "confirmed",
+    "audited_commit": "3352daf21e4acda725705d6ca8faa0309c43c044",
+    "source": "python/tableengine/agent/runner.py:151-159",
+    "reproduction_steps": [
+      "Use the pinned installed package and environment in results/environment.json.",
+      "Run independent_agent_audit.py and independent_adapter_parity.py with the documented R environment.",
+      "Inspect the listed case in the retained result; minimal input follows."
+    ],
+    "minimal_input": {
+      "columns": {
+        "x": [
+          null,
+          null
+        ]
+      },
+      "column_kinds": {
+        "x": "integer"
+      }
+    },
+    "expected": "Declared integer, number and logical types persist even with no non-null cells.",
+    "observed": "All three become character for both null-only and empty columns. R and typed native Polars calls retain declared type.",
+    "root_cause": "_frame converts cells into untyped lists then relies on Polars inference.",
+    "recommended_correction": "Construct each Polars Series using its declared dtype; retain explicit null/empty semantics.",
+    "regression_test_recommendation": "All four kinds crossed with empty, null-only, and mixed-null values.",
+    "evidence": "results/adapter-parity.json#calls"
+  },
+  {
+    "id": "TE-AGT-005",
+    "severity": "Medium",
+    "capability": "Nested specification validation",
+    "languages": [
+      "R",
+      "Python"
+    ],
+    "status": "confirmed",
+    "audited_commit": "3352daf21e4acda725705d6ca8faa0309c43c044",
+    "source": "python/tableengine/agent/runner.py:284-322; R/agent.R:265-274,355-376",
+    "reproduction_steps": [
+      "Use the pinned installed package and environment in results/environment.json.",
+      "Run independent_agent_audit.py and independent_adapter_parity.py with the documented R environment.",
+      "Inspect the listed case in the retained result; minimal input follows."
+    ],
+    "minimal_input": {
+      "columns": {
+        "x": [
+          1
+        ]
+      },
+      "conditional": false
+    },
+    "expected": "Malformed shapes and unknown keys are explicitly refused consistently.",
+    "observed": "Python ignores false/0/empty-string/empty-list across 13 structured fields. R ignores unknown keys in four nested structures that Python refuses.",
+    "root_cause": "Python truthiness bypasses field validators; R selective extraction drops unknown nested keys.",
+    "recommended_correction": "Validate field presence, shape, required and allowed keys before language dispatch; distinguish explicit null/reset.",
+    "regression_test_recommendation": "Malformed value classes for every structured field plus unknown keys in every nested object.",
+    "evidence": "results/observations.json#mcp.falsy_style_values; results/adapter-parity.json#calls"
+  },
+  {
+    "id": "TE-AGT-006",
+    "severity": "Medium",
+    "capability": "Preview truthfulness",
+    "languages": [
+      "Python"
+    ],
+    "status": "confirmed",
+    "audited_commit": "3352daf21e4acda725705d6ca8faa0309c43c044",
+    "source": "python/tableengine/agent/runner.py:346-362",
+    "reproduction_steps": [
+      "Use the pinned installed package and environment in results/environment.json.",
+      "Run independent_agent_audit.py and independent_adapter_parity.py with the documented R environment.",
+      "Inspect the listed case in the retained result; minimal input follows."
+    ],
+    "minimal_input": {
+      "columns": {
+        "x": [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        ]
+      }
+    },
+    "expected": "Return the admitted string or accurately disclose cell truncation.",
+    "observed": "Returns 80 x characters plus ellipsis, truncated:false, labeled as admitted values.",
+    "root_cause": "Cell shortening is separate from truncated flag, which only counts rows.",
+    "recommended_correction": "Report separate row/cell truncation and original cell length, or preserve the bounded cell.",
+    "regression_test_recommendation": "Long text at 80/81/500 characters with one and more than five rows.",
+    "evidence": "results/adapter-parity.json#calls"
+  }
+]

@@ -1,0 +1,250 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.                                         [100%]
+=================================== FAILURES ===================================
+__________________ test_discovery_example_id_can_be_consumed ___________________
+  + Exception Group Traceback (most recent call last):
+  |   File "/workspace/scratch/d955c0253a08/tableengine-audit/source/audit/agent/test_agent_regressions.py", line 31, in test_discovery_example_id_can_be_consumed
+  |     asyncio.run(run())
+  |   File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/workspace/scratch/d955c0253a08/tableengine-audit/source/audit/agent/test_agent_regressions.py", line 27, in run
+  |     async with Client(build_server()) as client:
+  |                ^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/tmp/te-audit-deps/mcp/client/client.py", line 480, in __aexit__
+  |     await self._exit_stack.__aexit__(exc_type, exc_val, exc_tb)
+  |   File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 754, in __aexit__
+  |     raise exc_details[1]
+  |   File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 737, in __aexit__
+  |     cb_suppress = await cb(*exc_details)
+  |                   ^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/tmp/te-audit-deps/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 737, in __aexit__
+    |     cb_suppress = await cb(*exc_details)
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/tmp/te-audit-deps/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/tmp/te-audit-deps/anyio/_backends/_asyncio.py", line 871, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/workspace/scratch/d955c0253a08/tableengine-audit/source/audit/agent/test_agent_regressions.py", line 30, in run
+      |     assert not example.is_error, 'The advertised example ID must resolve.'
+      | AssertionError: The advertised example ID must resolve.
+      | assert not True
+      |  +  where True = CallToolResult(meta={'io.modelcontextprotocol/serverInfo': {'name': 'TableEngine', 'version': ''}}, content=[TextConte...mple": "21_discover"}}', annotations=None, meta=None)], structured_content=None, is_error=True, result_type='complete').is_error
+      +------------------------------------
+_________ test_declared_null_column_type_is_preserved[values0-integer] _________
+tableengine-audit/source/audit/agent/test_agent_regressions.py:38: in test_declared_null_column_type_is_preserved
+    assert result['inspect']['types']['x']==kind
+E   AssertionError: assert 'character' == 'integer'
+E     
+E     - integer
+E     + character
+_________ test_declared_null_column_type_is_preserved[values0-number] __________
+tableengine-audit/source/audit/agent/test_agent_regressions.py:38: in test_declared_null_column_type_is_preserved
+    assert result['inspect']['types']['x']==kind
+E   AssertionError: assert 'character' == 'number'
+E     
+E     - number
+E     + character
+_________ test_declared_null_column_type_is_preserved[values0-logical] _________
+tableengine-audit/source/audit/agent/test_agent_regressions.py:38: in test_declared_null_column_type_is_preserved
+    assert result['inspect']['types']['x']==kind
+E   AssertionError: assert 'character' == 'logical'
+E     
+E     - logical
+E     + character
+_________ test_declared_null_column_type_is_preserved[values1-integer] _________
+tableengine-audit/source/audit/agent/test_agent_regressions.py:38: in test_declared_null_column_type_is_preserved
+    assert result['inspect']['types']['x']==kind
+E   AssertionError: assert 'character' == 'integer'
+E     
+E     - integer
+E     + character
+_________ test_declared_null_column_type_is_preserved[values1-number] __________
+tableengine-audit/source/audit/agent/test_agent_regressions.py:38: in test_declared_null_column_type_is_preserved
+    assert result['inspect']['types']['x']==kind
+E   AssertionError: assert 'character' == 'number'
+E     
+E     - number
+E     + character
+_________ test_declared_null_column_type_is_preserved[values1-logical] _________
+tableengine-audit/source/audit/agent/test_agent_regressions.py:38: in test_declared_null_column_type_is_preserved
+    assert result['inspect']['types']['x']==kind
+E   AssertionError: assert 'character' == 'logical'
+E     
+E     - logical
+E     + character
+___________________ test_r_malformed_number_is_refused[abc] ____________________
+tableengine-audit/source/audit/agent/test_agent_regressions.py:44: in test_r_malformed_number_is_refused
+    with pytest.raises(TableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TableError
+____________________ test_r_malformed_number_is_refused[NA] ____________________
+tableengine-audit/source/audit/agent/test_agent_regressions.py:44: in test_r_malformed_number_is_refused
+    with pytest.raises(TableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TableError
+___________________ test_r_malformed_number_is_refused[NaN] ____________________
+tableengine-audit/source/audit/agent/test_agent_regressions.py:44: in test_r_malformed_number_is_refused
+    with pytest.raises(TableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TableError
+_ test_r_integer_preserves_exact_value_or_explicitly_refuses[9223372036854775808] _
+tableengine-audit/source/audit/agent/test_agent_regressions.py:56: in test_r_integer_preserves_exact_value_or_explicitly_refuses
+    assert result['preview']['admitted_preview'][0]['x']==text
+E   AssertionError: assert '9223372036854775807' == '9223372036854775808'
+E     
+E     - 9223372036854775808
+E     ?                   ^
+E     + 9223372036854775807
+E     ?                   ^
+_ test_r_integer_preserves_exact_value_or_explicitly_refuses[-9223372036854775808] _
+tableengine-audit/source/audit/agent/test_agent_regressions.py:56: in test_r_integer_preserves_exact_value_or_explicitly_refuses
+    assert result['preview']['admitted_preview'][0]['x']==text
+E   AssertionError: assert None == '-9223372036854775808'
+_ test_r_integer_preserves_exact_value_or_explicitly_refuses[99999999999999999999999999999999] _
+tableengine-audit/source/audit/agent/test_agent_regressions.py:56: in test_r_integer_preserves_exact_value_or_explicitly_refuses
+    assert result['preview']['admitted_preview'][0]['x']==text
+E   AssertionError: assert '9223372036854775807' == '999999999999...9999999999999'
+E     
+E     - 99999999999999999999999999999999
+E     + 9223372036854775807
+______ test_falsy_wrong_shape_configuration_is_not_ignored[column_style] _______
+tableengine-audit/source/audit/agent/test_agent_regressions.py:61: in test_falsy_wrong_shape_configuration_is_not_ignored
+    with pytest.raises(TableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TableError
+_______ test_falsy_wrong_shape_configuration_is_not_ignored[interaction] _______
+tableengine-audit/source/audit/agent/test_agent_regressions.py:61: in test_falsy_wrong_shape_configuration_is_not_ignored
+    with pytest.raises(TableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TableError
+________ test_falsy_wrong_shape_configuration_is_not_ignored[hierarchy] ________
+tableengine-audit/source/audit/agent/test_agent_regressions.py:61: in test_falsy_wrong_shape_configuration_is_not_ignored
+    with pytest.raises(TableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TableError
+_______ test_falsy_wrong_shape_configuration_is_not_ignored[uncertainty] _______
+tableengine-audit/source/audit/agent/test_agent_regressions.py:61: in test_falsy_wrong_shape_configuration_is_not_ignored
+    with pytest.raises(TableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TableError
+_______ test_falsy_wrong_shape_configuration_is_not_ignored[header_path] _______
+tableengine-audit/source/audit/agent/test_agent_regressions.py:61: in test_falsy_wrong_shape_configuration_is_not_ignored
+    with pytest.raises(TableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TableError
+_________ test_falsy_wrong_shape_configuration_is_not_ignored[chrome] __________
+tableengine-audit/source/audit/agent/test_agent_regressions.py:61: in test_falsy_wrong_shape_configuration_is_not_ignored
+    with pytest.raises(TableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TableError
+_______ test_falsy_wrong_shape_configuration_is_not_ignored[title_style] _______
+tableengine-audit/source/audit/agent/test_agent_regressions.py:61: in test_falsy_wrong_shape_configuration_is_not_ignored
+    with pytest.raises(TableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TableError
+_______ test_falsy_wrong_shape_configuration_is_not_ignored[text_style] ________
+tableengine-audit/source/audit/agent/test_agent_regressions.py:61: in test_falsy_wrong_shape_configuration_is_not_ignored
+    with pytest.raises(TableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TableError
+______ test_falsy_wrong_shape_configuration_is_not_ignored[header_style] _______
+tableengine-audit/source/audit/agent/test_agent_regressions.py:61: in test_falsy_wrong_shape_configuration_is_not_ignored
+    with pytest.raises(TableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TableError
+_______ test_falsy_wrong_shape_configuration_is_not_ignored[cell_style] ________
+tableengine-audit/source/audit/agent/test_agent_regressions.py:61: in test_falsy_wrong_shape_configuration_is_not_ignored
+    with pytest.raises(TableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TableError
+_______ test_falsy_wrong_shape_configuration_is_not_ignored[conditional] _______
+tableengine-audit/source/audit/agent/test_agent_regressions.py:61: in test_falsy_wrong_shape_configuration_is_not_ignored
+    with pytest.raises(TableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TableError
+_____ test_falsy_wrong_shape_configuration_is_not_ignored[footnote_style] ______
+tableengine-audit/source/audit/agent/test_agent_regressions.py:61: in test_falsy_wrong_shape_configuration_is_not_ignored
+    with pytest.raises(TableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TableError
+_______ test_falsy_wrong_shape_configuration_is_not_ignored[annotation] ________
+tableengine-audit/source/audit/agent/test_agent_regressions.py:61: in test_falsy_wrong_shape_configuration_is_not_ignored
+    with pytest.raises(TableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TableError
+_________________ test_r_unknown_nested_fields_refuse[extra0] __________________
+tableengine-audit/source/audit/agent/test_agent_regressions.py:73: in test_r_unknown_nested_fields_refuse
+    with pytest.raises(TableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TableError
+_________________ test_r_unknown_nested_fields_refuse[extra1] __________________
+tableengine-audit/source/audit/agent/test_agent_regressions.py:73: in test_r_unknown_nested_fields_refuse
+    with pytest.raises(TableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TableError
+_________________ test_r_unknown_nested_fields_refuse[extra2] __________________
+tableengine-audit/source/audit/agent/test_agent_regressions.py:73: in test_r_unknown_nested_fields_refuse
+    with pytest.raises(TableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TableError
+_________________ test_r_unknown_nested_fields_refuse[extra3] __________________
+tableengine-audit/source/audit/agent/test_agent_regressions.py:73: in test_r_unknown_nested_fields_refuse
+    with pytest.raises(TableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TableError
+_____________________ test_preview_reports_cell_truncation _____________________
+tableengine-audit/source/audit/agent/test_agent_regressions.py:79: in test_preview_reports_cell_truncation
+    assert preview['admitted_preview'][0]['x']=='x'*90 or preview['truncated'] is True
+E   AssertionError: assert ('xxxxxxxxxxxx...xxxxxxxxxx...' == 'xxxxxxxxxxxx...xxxxxxxxxxxxx'
+E     
+E     Skipping 70 identical leading characters in diff, use -v to show
+E     - xxxxxxxxxxxxxxxxxxxx
+E     + xxxxxxxxxx... or False is True)
+=========================== short test summary info ============================
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_discovery_example_id_can_be_consumed
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_declared_null_column_type_is_preserved[values0-integer]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_declared_null_column_type_is_preserved[values0-number]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_declared_null_column_type_is_preserved[values0-logical]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_declared_null_column_type_is_preserved[values1-integer]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_declared_null_column_type_is_preserved[values1-number]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_declared_null_column_type_is_preserved[values1-logical]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_r_malformed_number_is_refused[abc]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_r_malformed_number_is_refused[NA]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_r_malformed_number_is_refused[NaN]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_r_integer_preserves_exact_value_or_explicitly_refuses[9223372036854775808]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_r_integer_preserves_exact_value_or_explicitly_refuses[-9223372036854775808]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_r_integer_preserves_exact_value_or_explicitly_refuses[99999999999999999999999999999999]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_falsy_wrong_shape_configuration_is_not_ignored[column_style]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_falsy_wrong_shape_configuration_is_not_ignored[interaction]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_falsy_wrong_shape_configuration_is_not_ignored[hierarchy]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_falsy_wrong_shape_configuration_is_not_ignored[uncertainty]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_falsy_wrong_shape_configuration_is_not_ignored[header_path]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_falsy_wrong_shape_configuration_is_not_ignored[chrome]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_falsy_wrong_shape_configuration_is_not_ignored[title_style]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_falsy_wrong_shape_configuration_is_not_ignored[text_style]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_falsy_wrong_shape_configuration_is_not_ignored[header_style]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_falsy_wrong_shape_configuration_is_not_ignored[cell_style]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_falsy_wrong_shape_configuration_is_not_ignored[conditional]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_falsy_wrong_shape_configuration_is_not_ignored[footnote_style]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_falsy_wrong_shape_configuration_is_not_ignored[annotation]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_r_unknown_nested_fields_refuse[extra0]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_r_unknown_nested_fields_refuse[extra1]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_r_unknown_nested_fields_refuse[extra2]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_r_unknown_nested_fields_refuse[extra3]
+FAILED tableengine-audit/source/audit/agent/test_agent_regressions.py::test_preview_reports_cell_truncation
+31 failed, 1 passed in 3.44s

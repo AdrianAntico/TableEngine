@@ -1,0 +1,1 @@
+PASS installed R: bounded, ties, counts, empty, cancelled, unavailable, repeated, attached/unattached, save/reopen

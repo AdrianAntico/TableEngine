@@ -1,0 +1,13 @@
+{
+  "python": "3.12.14",
+  "package": "/tmp/te-audit-installed/tableengine/__init__.py",
+  "dependencies": {
+    "polars": "2.1.0",
+    "pyarrow": "26.0.1",
+    "pytest": "9.2.0",
+    "jsonschema": "4.26.0",
+    "mcp": "2.3.0"
+  },
+  "system": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "cpu_count": 9
+}

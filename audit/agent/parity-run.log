@@ -1,0 +1,132 @@
+Tool 'inspect_table' failed: 'Error executing tool inspect_table: {"ok": false, "message": "NONFINITE", "guidance": {"known": true, "code": "NONFINITE", "package_message": "NONFINITE", "error_class": "scientific_ambiguity", "why": "NaN and infinity are not admitted as numbers.", "accepted": ["a finite number", "a missing value"], "alternative": "Replace a non-finite value with a missing value or omit the row in the caller.", "example": "09_scientific"}}'
+Tool 'inspect_table' failed: 'Error executing tool inspect_table: {"ok": false, "message": "NONFINITE", "guidance": {"known": true, "code": "NONFINITE", "package_message": "NONFINITE", "error_class": "scientific_ambiguity", "why": "NaN and infinity are not admitted as numbers.", "accepted": ["a finite number", "a missing value"], "alternative": "Replace a non-finite value with a missing value or omit the row in the caller.", "example": "09_scientific"}}'
+Tool 'inspect_table' failed: 'Error executing tool inspect_table: {"ok": false, "message": "NONFINITE", "guidance": {"known": true, "code": "NONFINITE", "package_message": "NONFINITE", "error_class": "scientific_ambiguity", "why": "NaN and infinity are not admitted as numbers.", "accepted": ["a finite number", "a missing value"], "alternative": "Replace a non-finite value with a missing value or omit the row in the caller.", "example": "09_scientific"}}'
+Tool 'inspect_table' failed: 'Error executing tool inspect_table: {"ok": false, "message": "NONFINITE", "guidance": {"known": true, "code": "NONFINITE", "package_message": "NONFINITE", "error_class": "scientific_ambiguity", "why": "NaN and infinity are not admitted as numbers.", "accepted": ["a finite number", "a missing value"], "alternative": "Replace a non-finite value with a missing value or omit the row in the caller.", "example": "09_scientific"}}'
+Tool 'inspect_table' failed: 'Error executing tool inspect_table: {"ok": false, "message": "NONFINITE", "guidance": {"known": true, "code": "NONFINITE", "package_message": "NONFINITE", "error_class": "scientific_ambiguity", "why": "NaN and infinity are not admitted as numbers.", "accepted": ["a finite number", "a missing value"], "alternative": "Replace a non-finite value with a missing value or omit the row in the caller.", "example": "09_scientific"}}'
+Tool 'inspect_table' failed: 'Error executing tool inspect_table: {"ok": false, "message": "NONFINITE", "guidance": {"known": true, "code": "NONFINITE", "package_message": "NONFINITE", "error_class": "scientific_ambiguity", "why": "NaN and infinity are not admitted as numbers.", "accepted": ["a finite number", "a missing value"], "alternative": "Replace a non-finite value with a missing value or omit the row in the caller.", "example": "09_scientific"}}'
+Tool 'inspect_table' failed: 'Error executing tool inspect_table: {"ok": false, "message": "NONFINITE", "guidance": {"known": true, "code": "NONFINITE", "package_message": "NONFINITE", "error_class": "scientific_ambiguity", "why": "NaN and infinity are not admitted as numbers.", "accepted": ["a finite number", "a missing value"], "alternative": "Replace a non-finite value with a missing value or omit the row in the caller.", "example": "09_scientific"}}'
+Tool 'inspect_table' failed: 'Error executing tool inspect_table: {"ok": false, "message": "NONFINITE", "guidance": {"known": true, "code": "NONFINITE", "package_message": "NONFINITE", "error_class": "scientific_ambiguity", "why": "NaN and infinity are not admitted as numbers.", "accepted": ["a finite number", "a missing value"], "alternative": "Replace a non-finite value with a missing value or omit the row in the caller.", "example": "09_scientific"}}'
+Tool 'inspect_table' raised an unexpected exception
+Traceback (most recent call last):
+  File "/tmp/te-audit-deps/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-deps/mcp/server/mcpserver/utilities/func_metadata.py", line 164, in call_fn
+    return await anyio.to_thread.run_sync(functools.partial(fn, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-deps/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-deps/anyio/_backends/_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "/tmp/te-audit-deps/anyio/_backends/_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-installed/tableengine/mcp_server.py", line 120, in inspect_table
+    return run_spec(spec, language, mode="inspect")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-installed/tableengine/agent/runner.py", line 539, in run_spec
+    table = apply_spec(normalize_spec(spec))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-installed/tableengine/agent/runner.py", line 323, in apply_spec
+    return Table(_frame(spec), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-installed/tableengine/table.py", line 1700, in Table
+    return _finish(columns, types, order, {}, presentation, _authoring_document(frame, Authoring), native=_own_frame(frame))
+                                                                                                          ^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-installed/tableengine/table.py", line 1158, in _own_frame
+    table = frame.to_arrow()
+            ^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-deps/polars/_utils/expired.py", line 114, in wrapper
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-deps/polars/dataframe/frame.py", line 1779, in to_arrow
+    record_batches = self._df.to_arrow(compat_level_py)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "pyarrow/array.pxi", line 2074, in pyarrow.lib.Array._import_from_c
+  File "pyarrow/error.pxi", line 155, in pyarrow.lib.pyarrow_internal_check_status
+  File "pyarrow/error.pxi", line 92, in pyarrow.lib.check_status
+pyarrow.lib.ArrowInvalid: Invalid or unsupported format string: '_pli128'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/tmp/te-audit-deps/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-deps/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-deps/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-deps/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool inspect_table
+Tool 'inspect_table' raised an unexpected exception
+Traceback (most recent call last):
+  File "/tmp/te-audit-deps/mcp/server/mcpserver/tools/base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-deps/mcp/server/mcpserver/utilities/func_metadata.py", line 164, in call_fn
+    return await anyio.to_thread.run_sync(functools.partial(fn, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-deps/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-deps/anyio/_backends/_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "/tmp/te-audit-deps/anyio/_backends/_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-installed/tableengine/mcp_server.py", line 120, in inspect_table
+    return run_spec(spec, language, mode="inspect")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-installed/tableengine/agent/runner.py", line 539, in run_spec
+    table = apply_spec(normalize_spec(spec))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-installed/tableengine/agent/runner.py", line 323, in apply_spec
+    return Table(_frame(spec), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-installed/tableengine/table.py", line 1700, in Table
+    return _finish(columns, types, order, {}, presentation, _authoring_document(frame, Authoring), native=_own_frame(frame))
+                                                                                                          ^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-installed/tableengine/table.py", line 1158, in _own_frame
+    table = frame.to_arrow()
+            ^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-deps/polars/_utils/expired.py", line 114, in wrapper
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-deps/polars/dataframe/frame.py", line 1779, in to_arrow
+    record_batches = self._df.to_arrow(compat_level_py)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "pyarrow/array.pxi", line 2074, in pyarrow.lib.Array._import_from_c
+  File "pyarrow/error.pxi", line 155, in pyarrow.lib.pyarrow_internal_check_status
+  File "pyarrow/error.pxi", line 92, in pyarrow.lib.check_status
+pyarrow.lib.ArrowInvalid: Invalid or unsupported format string: '_pli128'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/tmp/te-audit-deps/mcp/server/mcpserver/server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-deps/mcp/server/mcpserver/server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-deps/mcp/server/mcpserver/tools/tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/te-audit-deps/mcp/server/mcpserver/tools/base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool inspect_table
+Tool 'inspect_table' failed: 'Error executing tool inspect_table: {"ok": false, "message": "SPEC_FIELD: column_style", "guidance": {"known": true, "code": "SPEC_FIELD", "package_message": "SPEC_FIELD: column_style", "error_class": "unknown_field", "why": "The agent specification contains a field the runner does not accept.", "accepted": ["columns", "column_kinds", "theme", "title", "subtitle", "caption", "density", "column_style", "interaction", "hierarchy", "uncertainty", "header_path", "footnotes", "chrome", "title_style", "text_style", "header_style", "cell_style", "conditional", "footnote_style", "annotation"], "alternative": "Remove the unknown field. The runner does not evaluate code.", "example": "01_first_table"}}'
+Tool 'inspect_table' failed: 'Error executing tool inspect_table: {"ok": false, "message": "SPEC_FIELD: hierarchy", "guidance": {"known": true, "code": "SPEC_FIELD", "package_message": "SPEC_FIELD: hierarchy", "error_class": "unknown_field", "why": "The agent specification contains a field the runner does not accept.", "accepted": ["columns", "column_kinds", "theme", "title", "subtitle", "caption", "density", "column_style", "interaction", "hierarchy", "uncertainty", "header_path", "footnotes", "chrome", "title_style", "text_style", "header_style", "cell_style", "conditional", "footnote_style", "annotation"], "alternative": "Remove the unknown field. The runner does not evaluate code.", "example": "01_first_table"}}'
+Tool 'inspect_table' failed: 'Error executing tool inspect_table: {"ok": false, "message": "SPEC_FIELD: uncertainty", "guidance": {"known": true, "code": "SPEC_FIELD", "package_message": "SPEC_FIELD: uncertainty", "error_class": "unknown_field", "why": "The agent specification contains a field the runner does not accept.", "accepted": ["columns", "column_kinds", "theme", "title", "subtitle", "caption", "density", "column_style", "interaction", "hierarchy", "uncertainty", "header_path", "footnotes", "chrome", "title_style", "text_style", "header_style", "cell_style", "conditional", "footnote_style", "annotation"], "alternative": "Remove the unknown field. The runner does not evaluate code.", "example": "01_first_table"}}'
+Tool 'inspect_table' failed: 'Error executing tool inspect_table: {"ok": false, "message": "SPEC_FIELD: header_path", "guidance": {"known": true, "code": "SPEC_FIELD", "package_message": "SPEC_FIELD: header_path", "error_class": "unknown_field", "why": "The agent specification contains a field the runner does not accept.", "accepted": ["columns", "column_kinds", "theme", "title", "subtitle", "caption", "density", "column_style", "interaction", "hierarchy", "uncertainty", "header_path", "footnotes", "chrome", "title_style", "text_style", "header_style", "cell_style", "conditional", "footnote_style", "annotation"], "alternative": "Remove the unknown field. The runner does not evaluate code.", "example": "01_first_table"}}'
+Tool 'inspect_table' failed: 'Error executing tool inspect_table: {"ok": false, "message": "SPEC_FIELD: conditional", "guidance": {"known": true, "code": "SPEC_FIELD", "package_message": "SPEC_FIELD: conditional", "error_class": "unknown_field", "why": "The agent specification contains a field the runner does not accept.", "accepted": ["columns", "column_kinds", "theme", "title", "subtitle", "caption", "density", "column_style", "interaction", "hierarchy", "uncertainty", "header_path", "footnotes", "chrome", "title_style", "text_style", "header_style", "cell_style", "conditional", "footnote_style", "annotation"], "alternative": "Remove the unknown field. The runner does not evaluate code.", "example": "01_first_table"}}'
+Tool 'inspect_table' failed: 'Error executing tool inspect_table: {"ok": false, "message": "SPEC_FIELD: cell_style", "guidance": {"known": true, "code": "SPEC_FIELD", "package_message": "SPEC_FIELD: cell_style", "error_class": "unknown_field", "why": "The agent specification contains a field the runner does not accept.", "accepted": ["columns", "column_kinds", "theme", "title", "subtitle", "caption", "density", "column_style", "interaction", "hierarchy", "uncertainty", "header_path", "footnotes", "chrome", "title_style", "text_style", "header_style", "cell_style", "conditional", "footnote_style", "annotation"], "alternative": "Remove the unknown field. The runner does not evaluate code.", "example": "01_first_table"}}'
+Tool 'inspect_table' failed: 'Error executing tool inspect_table: {"ok": false, "message": "SPEC_FIELD: conditional", "guidance": {"known": true, "code": "SPEC_FIELD", "package_message": "SPEC_FIELD: conditional", "error_class": "unknown_field", "why": "The agent specification contains a field the runner does not accept.", "accepted": ["columns", "column_kinds", "theme", "title", "subtitle", "caption", "density", "column_style", "interaction", "hierarchy", "uncertainty", "header_path", "footnotes", "chrome", "title_style", "text_style", "header_style", "cell_style", "conditional", "footnote_style", "annotation"], "alternative": "Remove the unknown field. The runner does not evaluate code.", "example": "01_first_table"}}'
+{"cases": 28, "calls": 56, "malformed_number_saved_value": null, "r_lifecycle_errors": []}

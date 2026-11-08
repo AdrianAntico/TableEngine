@@ -1,0 +1,41 @@
+$id
+$id[[1]]
+[1] "a"
+
+$id[[2]]
+[1] "b"
+
+
+$x
+$x[[1]]
+[1] "2147483648"
+
+$x[[2]]
+[1] "9007199254740993"
+
+
+Warning messages:
+1: In project_authoring(t) : NAs introduced by coercion to integer range
+2: In project_authoring(t) : NAs introduced by coercion to integer range
+$id
+$id[[1]]
+[1] "a"
+
+$id[[2]]
+[1] "b"
+
+
+$x
+$x[[1]]
+[1] NA
+
+$x[[2]]
+[1] NA
+
+
+$id
+[1] "a" "b"
+
+$x
+[1] NA NA
+

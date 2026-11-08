@@ -1,0 +1,287 @@
+......F......FFFFFFFFFFF..FF                                             [100%]
+=================================== FAILURES ===================================
+______________ test_timestamp_precision_matches_native_epoch[ns] _______________
+
+unit = 'ns'
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-3/test_timestamp_precision_match2')
+
+    @pytest.mark.parametrize('unit',['ms','us','ns'])
+    def test_timestamp_precision_matches_native_epoch(unit,tmp_path):
+        base={'ms':1700000000000,'us':1700000000000000,'ns':1700000000000000000}[unit]
+        frame=pl.DataFrame({'when':pl.Series([base+1,base+2],dtype=pl.Int64).cast(pl.Datetime(unit))})
+        t=te.Table(frame); te.Save(t,tmp_path/'time.json'); o=te.Open(tmp_path/'time.json')
+>       assert o['columns']['when'][0]!=o['columns']['when'][1], 'Distinct supplied timestamps collapse'
+E       AssertionError: Distinct supplied timestamps collapse
+E       assert '2023-11-14T22:13:20' != '2023-11-14T22:13:20'
+
+tableengine-audit/source/audit/scientific/test_scientific_independent.py:53: AssertionError
+__________________ test_open_refuses_malformed_table[version] __________________
+
+kind = 'version'
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-3/test_open_refuses_malformed_ta0')
+
+    @pytest.mark.parametrize('kind',['version','short_column','logical_type','duplicate_order','unknown_type','extra_column'])
+    def test_open_refuses_malformed_table(kind,tmp_path):
+        path=tmp_path/'malformed.json'; te.Save(te.Table(pl.DataFrame({'a':[1,2],'b':['one','two']})),path)
+        data=json.loads(path.read_text())
+        if kind=='version':data['version']='999'
+        if kind=='short_column':data['columns']['b']=['one']
+        if kind=='logical_type':data['types']['a']='logical'
+        if kind=='duplicate_order':data['order']=['a','a','b']
+        if kind=='unknown_type':data['types']['a']='fiction'
+        if kind=='extra_column':data['columns']['omitted']=[3,4]
+        path.write_text(json.dumps(data))
+>       with pytest.raises(te.TableError):te.Open(path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TableError
+
+tableengine-audit/source/audit/scientific/test_scientific_independent.py:107: Failed
+_______________ test_open_refuses_malformed_table[short_column] ________________
+
+kind = 'short_column'
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-3/test_open_refuses_malformed_ta1')
+
+    @pytest.mark.parametrize('kind',['version','short_column','logical_type','duplicate_order','unknown_type','extra_column'])
+    def test_open_refuses_malformed_table(kind,tmp_path):
+        path=tmp_path/'malformed.json'; te.Save(te.Table(pl.DataFrame({'a':[1,2],'b':['one','two']})),path)
+        data=json.loads(path.read_text())
+        if kind=='version':data['version']='999'
+        if kind=='short_column':data['columns']['b']=['one']
+        if kind=='logical_type':data['types']['a']='logical'
+        if kind=='duplicate_order':data['order']=['a','a','b']
+        if kind=='unknown_type':data['types']['a']='fiction'
+        if kind=='extra_column':data['columns']['omitted']=[3,4]
+        path.write_text(json.dumps(data))
+>       with pytest.raises(te.TableError):te.Open(path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TableError
+
+tableengine-audit/source/audit/scientific/test_scientific_independent.py:107: Failed
+_______________ test_open_refuses_malformed_table[logical_type] ________________
+
+kind = 'logical_type'
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-3/test_open_refuses_malformed_ta2')
+
+    @pytest.mark.parametrize('kind',['version','short_column','logical_type','duplicate_order','unknown_type','extra_column'])
+    def test_open_refuses_malformed_table(kind,tmp_path):
+        path=tmp_path/'malformed.json'; te.Save(te.Table(pl.DataFrame({'a':[1,2],'b':['one','two']})),path)
+        data=json.loads(path.read_text())
+        if kind=='version':data['version']='999'
+        if kind=='short_column':data['columns']['b']=['one']
+        if kind=='logical_type':data['types']['a']='logical'
+        if kind=='duplicate_order':data['order']=['a','a','b']
+        if kind=='unknown_type':data['types']['a']='fiction'
+        if kind=='extra_column':data['columns']['omitted']=[3,4]
+        path.write_text(json.dumps(data))
+>       with pytest.raises(te.TableError):te.Open(path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TableError
+
+tableengine-audit/source/audit/scientific/test_scientific_independent.py:107: Failed
+______________ test_open_refuses_malformed_table[duplicate_order] ______________
+
+kind = 'duplicate_order'
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-3/test_open_refuses_malformed_ta3')
+
+    @pytest.mark.parametrize('kind',['version','short_column','logical_type','duplicate_order','unknown_type','extra_column'])
+    def test_open_refuses_malformed_table(kind,tmp_path):
+        path=tmp_path/'malformed.json'; te.Save(te.Table(pl.DataFrame({'a':[1,2],'b':['one','two']})),path)
+        data=json.loads(path.read_text())
+        if kind=='version':data['version']='999'
+        if kind=='short_column':data['columns']['b']=['one']
+        if kind=='logical_type':data['types']['a']='logical'
+        if kind=='duplicate_order':data['order']=['a','a','b']
+        if kind=='unknown_type':data['types']['a']='fiction'
+        if kind=='extra_column':data['columns']['omitted']=[3,4]
+        path.write_text(json.dumps(data))
+>       with pytest.raises(te.TableError):te.Open(path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TableError
+
+tableengine-audit/source/audit/scientific/test_scientific_independent.py:107: Failed
+_______________ test_open_refuses_malformed_table[unknown_type] ________________
+
+kind = 'unknown_type'
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-3/test_open_refuses_malformed_ta4')
+
+    @pytest.mark.parametrize('kind',['version','short_column','logical_type','duplicate_order','unknown_type','extra_column'])
+    def test_open_refuses_malformed_table(kind,tmp_path):
+        path=tmp_path/'malformed.json'; te.Save(te.Table(pl.DataFrame({'a':[1,2],'b':['one','two']})),path)
+        data=json.loads(path.read_text())
+        if kind=='version':data['version']='999'
+        if kind=='short_column':data['columns']['b']=['one']
+        if kind=='logical_type':data['types']['a']='logical'
+        if kind=='duplicate_order':data['order']=['a','a','b']
+        if kind=='unknown_type':data['types']['a']='fiction'
+        if kind=='extra_column':data['columns']['omitted']=[3,4]
+        path.write_text(json.dumps(data))
+>       with pytest.raises(te.TableError):te.Open(path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TableError
+
+tableengine-audit/source/audit/scientific/test_scientific_independent.py:107: Failed
+_______________ test_open_refuses_malformed_table[extra_column] ________________
+
+kind = 'extra_column'
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-3/test_open_refuses_malformed_ta5')
+
+    @pytest.mark.parametrize('kind',['version','short_column','logical_type','duplicate_order','unknown_type','extra_column'])
+    def test_open_refuses_malformed_table(kind,tmp_path):
+        path=tmp_path/'malformed.json'; te.Save(te.Table(pl.DataFrame({'a':[1,2],'b':['one','two']})),path)
+        data=json.loads(path.read_text())
+        if kind=='version':data['version']='999'
+        if kind=='short_column':data['columns']['b']=['one']
+        if kind=='logical_type':data['types']['a']='logical'
+        if kind=='duplicate_order':data['order']=['a','a','b']
+        if kind=='unknown_type':data['types']['a']='fiction'
+        if kind=='extra_column':data['columns']['omitted']=[3,4]
+        path.write_text(json.dumps(data))
+>       with pytest.raises(te.TableError):te.Open(path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TableError
+
+tableengine-audit/source/audit/scientific/test_scientific_independent.py:107: Failed
+____________________ test_open_rejects_duplicate_json_keys _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-3/test_open_rejects_duplicate_js0')
+
+    def test_open_rejects_duplicate_json_keys(tmp_path):
+        path=tmp_path/'duplicate.json';te.Save(te.Table(pl.DataFrame({'a':[1,2]})),path)
+        text=path.read_text().replace('"columns":{"a":[1,2]}','"columns":{"a":[1,2],"a":[9,9]}')
+        assert text!=path.read_text();path.write_text(text)
+>       with pytest.raises(te.TableError):te.Open(path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TableError
+
+tableengine-audit/source/audit/scientific/test_scientific_independent.py:114: Failed
+______________ test_uncertainty_survives_explicit_estimate_format ______________
+
+    def test_uncertainty_survives_explicit_estimate_format():
+        table=te.Table(pl.DataFrame({'estimate':[1.25],'lo':[1.1],'hi':[1.4]}),UncertaintyStyleParams=te.UncertaintyStyleParams('estimate','lo','hi',digits=2),ColumnStyleParams=te.ColumnStyleParams('estimate',digits=2))
+        html=te.Render(table)
+        payload=json.loads(html.split('id="te-grid-payload">')[1].split('</script>')[0])
+>       assert payload['text']['estimate']==['1.25 (1.10, 1.40)']
+E       AssertionError: assert ['1.25'] == ['1.25 (1.10, 1.40)']
+E         
+E         At index 0 diff: '1.25' != '1.25 (1.10, 1.40)'
+E         Use -v to get more diff
+
+tableengine-audit/source/audit/scientific/test_scientific_independent.py:121: AssertionError
+_____________ test_wide_integer_rules_use_exact_numeric_oracle[eq] _____________
+
+comparison = 'eq'
+
+    @pytest.mark.parametrize('comparison',['eq','neq','gt','gte','lt','lte','between'])
+    def test_wide_integer_rules_use_exact_numeric_oracle(comparison):
+        vals=[2**53-1,2**53,2**53+1,2**53+2]
+        threshold=float(2**53)
+        expected={'eq':lambda x:x==threshold,'neq':lambda x:x!=threshold,'gt':lambda x:x>threshold,'gte':lambda x:x>=threshold,'lt':lambda x:x<threshold,'lte':lambda x:x<=threshold,'between':lambda x:threshold<=x<=threshold}[comparison]
+        value=[threshold,threshold] if comparison=='between' else threshold
+        t=te.Table(pl.DataFrame({'x':pl.Series(vals,dtype=pl.Int64)}),ConditionalStyleParams=te.ConditionalStyleParams('x',comparison,value,fill='#FF0000'))
+        p=json.loads(te.Render(t).split('id="te-grid-payload">')[1].split('</script>')[0])
+        actual=[m['row'] for m in p['marks']]
+>       assert actual==[i for i,x in enumerate(vals,1) if expected(x)]
+E       assert [2, 3] == [2]
+E         
+E         Left contains one more item: 3
+E         Use -v to get more diff
+
+tableengine-audit/source/audit/scientific/test_scientific_independent.py:133: AssertionError
+____________ test_wide_integer_rules_use_exact_numeric_oracle[neq] _____________
+
+comparison = 'neq'
+
+    @pytest.mark.parametrize('comparison',['eq','neq','gt','gte','lt','lte','between'])
+    def test_wide_integer_rules_use_exact_numeric_oracle(comparison):
+        vals=[2**53-1,2**53,2**53+1,2**53+2]
+        threshold=float(2**53)
+        expected={'eq':lambda x:x==threshold,'neq':lambda x:x!=threshold,'gt':lambda x:x>threshold,'gte':lambda x:x>=threshold,'lt':lambda x:x<threshold,'lte':lambda x:x<=threshold,'between':lambda x:threshold<=x<=threshold}[comparison]
+        value=[threshold,threshold] if comparison=='between' else threshold
+        t=te.Table(pl.DataFrame({'x':pl.Series(vals,dtype=pl.Int64)}),ConditionalStyleParams=te.ConditionalStyleParams('x',comparison,value,fill='#FF0000'))
+        p=json.loads(te.Render(t).split('id="te-grid-payload">')[1].split('</script>')[0])
+        actual=[m['row'] for m in p['marks']]
+>       assert actual==[i for i,x in enumerate(vals,1) if expected(x)]
+E       assert [1, 4] == [1, 3, 4]
+E         
+E         At index 1 diff: 4 != 3
+E         Right contains one more item: 4
+E         Use -v to get more diff
+
+tableengine-audit/source/audit/scientific/test_scientific_independent.py:133: AssertionError
+_____________ test_wide_integer_rules_use_exact_numeric_oracle[gt] _____________
+
+comparison = 'gt'
+
+    @pytest.mark.parametrize('comparison',['eq','neq','gt','gte','lt','lte','between'])
+    def test_wide_integer_rules_use_exact_numeric_oracle(comparison):
+        vals=[2**53-1,2**53,2**53+1,2**53+2]
+        threshold=float(2**53)
+        expected={'eq':lambda x:x==threshold,'neq':lambda x:x!=threshold,'gt':lambda x:x>threshold,'gte':lambda x:x>=threshold,'lt':lambda x:x<threshold,'lte':lambda x:x<=threshold,'between':lambda x:threshold<=x<=threshold}[comparison]
+        value=[threshold,threshold] if comparison=='between' else threshold
+        t=te.Table(pl.DataFrame({'x':pl.Series(vals,dtype=pl.Int64)}),ConditionalStyleParams=te.ConditionalStyleParams('x',comparison,value,fill='#FF0000'))
+        p=json.loads(te.Render(t).split('id="te-grid-payload">')[1].split('</script>')[0])
+        actual=[m['row'] for m in p['marks']]
+>       assert actual==[i for i,x in enumerate(vals,1) if expected(x)]
+E       assert [4] == [3, 4]
+E         
+E         At index 0 diff: 4 != 3
+E         Right contains one more item: 4
+E         Use -v to get more diff
+
+tableengine-audit/source/audit/scientific/test_scientific_independent.py:133: AssertionError
+____________ test_wide_integer_rules_use_exact_numeric_oracle[lte] _____________
+
+comparison = 'lte'
+
+    @pytest.mark.parametrize('comparison',['eq','neq','gt','gte','lt','lte','between'])
+    def test_wide_integer_rules_use_exact_numeric_oracle(comparison):
+        vals=[2**53-1,2**53,2**53+1,2**53+2]
+        threshold=float(2**53)
+        expected={'eq':lambda x:x==threshold,'neq':lambda x:x!=threshold,'gt':lambda x:x>threshold,'gte':lambda x:x>=threshold,'lt':lambda x:x<threshold,'lte':lambda x:x<=threshold,'between':lambda x:threshold<=x<=threshold}[comparison]
+        value=[threshold,threshold] if comparison=='between' else threshold
+        t=te.Table(pl.DataFrame({'x':pl.Series(vals,dtype=pl.Int64)}),ConditionalStyleParams=te.ConditionalStyleParams('x',comparison,value,fill='#FF0000'))
+        p=json.loads(te.Render(t).split('id="te-grid-payload">')[1].split('</script>')[0])
+        actual=[m['row'] for m in p['marks']]
+>       assert actual==[i for i,x in enumerate(vals,1) if expected(x)]
+E       assert [1, 2, 3] == [1, 2]
+E         
+E         Left contains one more item: 3
+E         Use -v to get more diff
+
+tableengine-audit/source/audit/scientific/test_scientific_independent.py:133: AssertionError
+__________ test_wide_integer_rules_use_exact_numeric_oracle[between] ___________
+
+comparison = 'between'
+
+    @pytest.mark.parametrize('comparison',['eq','neq','gt','gte','lt','lte','between'])
+    def test_wide_integer_rules_use_exact_numeric_oracle(comparison):
+        vals=[2**53-1,2**53,2**53+1,2**53+2]
+        threshold=float(2**53)
+        expected={'eq':lambda x:x==threshold,'neq':lambda x:x!=threshold,'gt':lambda x:x>threshold,'gte':lambda x:x>=threshold,'lt':lambda x:x<threshold,'lte':lambda x:x<=threshold,'between':lambda x:threshold<=x<=threshold}[comparison]
+        value=[threshold,threshold] if comparison=='between' else threshold
+        t=te.Table(pl.DataFrame({'x':pl.Series(vals,dtype=pl.Int64)}),ConditionalStyleParams=te.ConditionalStyleParams('x',comparison,value,fill='#FF0000'))
+        p=json.loads(te.Render(t).split('id="te-grid-payload">')[1].split('</script>')[0])
+        actual=[m['row'] for m in p['marks']]
+>       assert actual==[i for i,x in enumerate(vals,1) if expected(x)]
+E       assert [2, 3] == [2]
+E         
+E         Left contains one more item: 3
+E         Use -v to get more diff
+
+tableengine-audit/source/audit/scientific/test_scientific_independent.py:133: AssertionError
+=========================== short test summary info ============================
+FAILED tableengine-audit/source/audit/scientific/test_scientific_independent.py::test_timestamp_precision_matches_native_epoch[ns]
+FAILED tableengine-audit/source/audit/scientific/test_scientific_independent.py::test_open_refuses_malformed_table[version]
+FAILED tableengine-audit/source/audit/scientific/test_scientific_independent.py::test_open_refuses_malformed_table[short_column]
+FAILED tableengine-audit/source/audit/scientific/test_scientific_independent.py::test_open_refuses_malformed_table[logical_type]
+FAILED tableengine-audit/source/audit/scientific/test_scientific_independent.py::test_open_refuses_malformed_table[duplicate_order]
+FAILED tableengine-audit/source/audit/scientific/test_scientific_independent.py::test_open_refuses_malformed_table[unknown_type]
+FAILED tableengine-audit/source/audit/scientific/test_scientific_independent.py::test_open_refuses_malformed_table[extra_column]
+FAILED tableengine-audit/source/audit/scientific/test_scientific_independent.py::test_open_rejects_duplicate_json_keys
+FAILED tableengine-audit/source/audit/scientific/test_scientific_independent.py::test_uncertainty_survives_explicit_estimate_format
+FAILED tableengine-audit/source/audit/scientific/test_scientific_independent.py::test_wide_integer_rules_use_exact_numeric_oracle[eq]
+FAILED tableengine-audit/source/audit/scientific/test_scientific_independent.py::test_wide_integer_rules_use_exact_numeric_oracle[neq]
+FAILED tableengine-audit/source/audit/scientific/test_scientific_independent.py::test_wide_integer_rules_use_exact_numeric_oracle[gt]
+FAILED tableengine-audit/source/audit/scientific/test_scientific_independent.py::test_wide_integer_rules_use_exact_numeric_oracle[lte]
+FAILED tableengine-audit/source/audit/scientific/test_scientific_independent.py::test_wide_integer_rules_use_exact_numeric_oracle[between]
+14 failed, 14 passed in 0.55s

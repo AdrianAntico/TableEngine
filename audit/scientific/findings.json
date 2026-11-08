@@ -1,0 +1,127 @@
+[
+  {
+    "id": "SCI-001",
+    "severity": "Critical",
+    "capability": "Datetime admission, values_digest, Save/Open",
+    "languages": [
+      "Python"
+    ],
+    "source": [
+      "python/tableengine/table.py:1075-1130"
+    ],
+    "reproduction": "Construct two Polars Datetime(ns) values from Int64 epochs 1700000000000000001 and 1700000000000000002; pass to Table(), Save(), Open(); compare original integer epochs and admitted text/digests. Run test_timestamp_precision_matches_native_epoch[ns].",
+    "expected": "Preserve distinct supported timestamp values, or explicitly refuse unsupported precision before admission.",
+    "observed": "Both become 2023-11-14T22:13:20; their single-row values_digest strings are identical. Native copied frame retains distinct nanoseconds, but portable columns, rendered payload and persistence lose them.",
+    "root_cause": "_frame_payload calls Polars Series.to_list(), producing Python datetime objects limited to microseconds; _python_value then calls isoformat(). Datetime(ns) is admitted without precision checking.",
+    "recommendation": "Serialize temporal data at native precision without Python datetime truncation, with an explicit portable timestamp precision/zone contract; alternatively refuse unsupported precision at admission.",
+    "regression": "Original epoch integer oracles at ms/us/ns, positive/negative epochs, timezone aware and naive; require distinct digests and exact cross-language supported roundtrip.",
+    "evidence": [
+      "audit/scientific/test_scientific_independent.py",
+      "audit/scientific/python-results.txt"
+    ],
+    "status": "confirmed"
+  },
+  {
+    "id": "SCI-002",
+    "severity": "High",
+    "capability": "Open persisted document validation",
+    "languages": [
+      "R",
+      "Python"
+    ],
+    "source": [
+      "python/tableengine/table.py:2598-2627",
+      "R/table.R:2028-2048"
+    ],
+    "reproduction": "Start from Save(Table(a=[1,2], b=[one,two])). Independently change version to 999, shorten b to one row, declare numeric a logical or an unknown type, duplicate a in order, add unordered column, or duplicate JSON a key. Call Open. Run test_open_refuses_malformed_table and duplicate-key tests in both languages.",
+    "expected": "Reject invalid version/schema, duplicate identities, inconsistent dimensions and type/value contradictions with actionable errors. Valid Save output must continue to open.",
+    "observed": "All seven malformed variants are accepted. R and Python drop the extra column silently. Duplicate JSON key keeps first values in R and last values in Python. A column with numeric values 1,2 mislabeled logical renders FALSE,FALSE in R and TRUE,TRUE in Python. Short columns render a payload claiming two rows with only one value.",
+    "root_cause": "Open only checks contract/order existence, selectively restores number/integer values, validates optional authoring, and resolves theme. It neither validates the complete ordinary table schema nor rejects duplicate JSON keys; native parsers resolve duplicates differently.",
+    "recommendation": "Validate raw JSON duplicate keys before construction, supported version, unique order, exact column/type key sets, consistent lengths, allowed types and values, suppression indices, presentation constructor rules and target references. Keep ordinary table validation separate from governed-document validation.",
+    "regression": "Run this malformed-document matrix in R and Python plus untouched valid files and cross-language round trips; include actionable refusal codes and no partial result.",
+    "evidence": [
+      "audit/scientific/test_scientific_independent.py",
+      "audit/scientific/test_scientific_independent.R",
+      "audit/scientific/r-results.json",
+      "audit/scientific/interop/r-malformed-logical_type.json",
+      "audit/scientific/interop/r-duplicate.json"
+    ],
+    "status": "confirmed"
+  },
+  {
+    "id": "SCI-003",
+    "severity": "Medium",
+    "capability": "Combined uncertainty presentation and column formatting",
+    "languages": [
+      "R",
+      "Python"
+    ],
+    "source": [
+      "python/tableengine/table.py:2372-2404",
+      "R/table.R:1944-1963",
+      "python/tableengine/table.py:707-719"
+    ],
+    "reproduction": "Table data estimate=1.25, lo=1.1, hi=1.4; supply UncertaintyStyleParams(estimate,lo,hi,digits=2) plus ColumnStyleParams(estimate,digits=2). Render and inspect estimate cell text.",
+    "expected": "Display the supplied interval alongside the formatted estimate, as the UncertaintyStyleParams contract states, or explicitly refuse an unsupported conflict.",
+    "observed": "With uncertainty alone text is 1.25 (1.10, 1.40). Adding estimate-column digits yields only 1.25 in both languages; uncertainty remains configured but not shown beside the estimate. Lower/upper columns remain available, so this is not data loss.",
+    "root_cause": "The general numeric-format branch returns before the uncertainty branch. Any explicit digits/percent/scientific/currency/grouping key takes this path.",
+    "recommendation": "Compose interval rendering with explicit numeric format precedence, or document and refuse conflicting combinations. Do not silently discard an admitted presentation capability.",
+    "regression": "Matrix of explicit digits, grouping, currency, percent, scientific, reset None/NULL, and update/save/open; check expected combined representation and unchanged underlying values.",
+    "evidence": [
+      "audit/scientific/test_scientific_independent.py::test_uncertainty_survives_explicit_estimate_format",
+      "audit/scientific/test_scientific_independent.R",
+      "audit/scientific/r-results.json"
+    ],
+    "status": "confirmed"
+  },
+  {
+    "id": "SCI-004",
+    "severity": "Critical",
+    "capability": "Governed authoring projection of large integers",
+    "languages": [
+      "R"
+    ],
+    "source": [
+      "R/table.R:1740-1788"
+    ],
+    "reproduction": "Create a valid Table with Authoring and Int64 values 2147483648 and 9007199254740993 in Python, Save it, Open in R, call project_authoring(). See prepare_interop.py and R test Governed wide integer projection.",
+    "expected": "Project admitted governed raw integer values exactly, or refuse rather than return a corrupted table.",
+    "observed": "Open retains exact decimal strings, but project_authoring returns NA values and the table renders missing values. R emits integer-coercion warnings but returns the corrupted object. Python project_authoring preserves both values.",
+    "root_cause": "The integer branch in project_authoring uses as.integer(cell$raw), restricting portable integer values to signed 32-bit R integers.",
+    "recommendation": "Use the existing exact-integer restoration machinery instead of unconditional as.integer; maintain portable integer kind and exact decimal strings when necessary.",
+    "regression": "Project valid governed documents at 32-bit boundaries, Int64/UInt64 limits and >2^53, compare exact raw decimal values before and after R/Python projection, Save/Open, and rendering.",
+    "evidence": [
+      "audit/scientific/interop/authoring-wide.json",
+      "audit/scientific/project-authoring-probe.txt",
+      "audit/scientific/test_scientific_independent.R"
+    ],
+    "status": "confirmed"
+  },
+  {
+    "id": "SCI-005",
+    "severity": "High",
+    "capability": "Conditional formatting numeric comparisons",
+    "languages": [
+      "R",
+      "Python"
+    ],
+    "source": [
+      "python/tableengine/table.py:2261-2340",
+      "R/columnar.R:179-202",
+      "R/columnar.R:220-240",
+      "R/grid.R:382-386"
+    ],
+    "reproduction": "Python: Int64 values [2^53-1,2^53,2^53+1,2^53+2], condition against float(2^53). Compare seven operators to Python exact integer-versus-float scalar predicates. R: integer 1:3 with eq threshold 2 (double); then reopen exact integer column [2,10,9007199254740993] and apply gt 2. Inspect actual rendered payload marks.",
+    "expected": "Conditional colors match supplied mathematical numeric thresholds independent of integer/double storage when the threshold is exactly representable. If a type combination is unsupported, refuse it.",
+    "observed": "Python eq,neq,gt,lte,between mark wrong rows near 2^53 because Int64 comparisons coerce to Float64. R eq(2) fails to mark integer 2 due to strict typeof gating; R reopened wide-integer columns compare decimal strings lexicographically, so gt(2) fails to mark integer 10.",
+    "root_cause": "Python relies on Polars mixed int/float comparison coercion; R requires identical typeof for equality and applies ordered operators directly to decimal-string integer storage.",
+    "recommendation": "Define exact numeric comparison semantics for portable integer/number types and implement a safe comparison path without lossy coercion or lexical ordering. Refuse unsupported comparisons explicitly.",
+    "regression": "Cross-language eq/neq/gt/gte/lt/lte/between matrix at ordinary integer values, 2^53 neighbors, negatives, missingness, wide-integer reopening, and thresholds supplied as integer versus exactly equal double.",
+    "evidence": [
+      "audit/scientific/test_scientific_independent.py::test_wide_integer_rules_use_exact_numeric_oracle",
+      "audit/scientific/test_scientific_independent.R",
+      "audit/scientific/r-results.json"
+    ],
+    "status": "confirmed"
+  }
+]

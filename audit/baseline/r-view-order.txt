@@ -1,0 +1,1 @@
+R scoped ordering and invalid permutations passed

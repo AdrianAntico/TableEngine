@@ -1,0 +1,21 @@
+
+==================================== ERRORS ====================================
+__________________ ERROR collecting tests/test_pivot_view.py ___________________
+ImportError while importing test module '/workspace/scratch/d955c0253a08/tableengine-audit/source/tests/test_pivot_view.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tableengine-audit/source/tests/test_pivot_view.py:4: in <module>
+    from test_pivot_compute import arranged
+E   ModuleNotFoundError: No module named 'test_pivot_compute'
+_____________________ ERROR collecting tests/test_reuse.py _____________________
+ImportError while importing test module '/workspace/scratch/d955c0253a08/tableengine-audit/source/tests/test_reuse.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tableengine-audit/source/tests/test_reuse.py:5: in <module>
+    from test_pivot_compute import source,arranged,measures
+E   ModuleNotFoundError: No module named 'test_pivot_compute'
+=========================== short test summary info ============================
+ERROR tableengine-audit/source/tests/test_pivot_view.py
+ERROR tableengine-audit/source/tests/test_reuse.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!!
+2 errors in 1.17s

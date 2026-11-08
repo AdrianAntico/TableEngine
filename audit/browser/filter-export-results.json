@@ -1,0 +1,85 @@
+{
+  "level": "direct actual JavaScript function execution, not browser interaction",
+  "asset_sha256": "bef82a9abf4329ce4be791fdea4ccde6d19b77cdd006fb540db532c9ca41d199",
+  "results": [
+    {
+      "name": "simple equals",
+      "model": {
+        "label": {
+          "filterType": "text",
+          "type": "equals",
+          "filter": "Alpha"
+        }
+      },
+      "expected": [
+        "Alpha"
+      ],
+      "actual": [
+        "Alpha"
+      ],
+      "pass": true
+    },
+    {
+      "name": "combined OR",
+      "model": {
+        "label": {
+          "filterType": "text",
+          "operator": "OR",
+          "conditions": [
+            {
+              "filterType": "text",
+              "type": "equals",
+              "filter": "Alpha"
+            },
+            {
+              "filterType": "text",
+              "type": "equals",
+              "filter": "Beta"
+            }
+          ]
+        }
+      },
+      "expected": [
+        "Alpha",
+        "Beta"
+      ],
+      "actual": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "pass": false
+    },
+    {
+      "name": "combined AND",
+      "model": {
+        "label": {
+          "filterType": "text",
+          "operator": "AND",
+          "conditions": [
+            {
+              "filterType": "text",
+              "type": "contains",
+              "filter": "a"
+            },
+            {
+              "filterType": "text",
+              "type": "notEqual",
+              "filter": "Gamma"
+            }
+          ]
+        }
+      },
+      "expected": [
+        "Alpha",
+        "Beta"
+      ],
+      "actual": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "pass": false
+    }
+  ]
+}

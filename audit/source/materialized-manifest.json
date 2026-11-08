@@ -1,0 +1,2551 @@
+{
+  "commit": "3352daf21e4acda725705d6ca8faa0309c43c044",
+  "tree": "7d3a2b290ba17e5423512be214f09424198fffa4",
+  "files": [
+    {
+      "path": ".Rbuildignore",
+      "expected": "fca047470576494549af0e32bfb0431db496121a",
+      "actual": "fca047470576494549af0e32bfb0431db496121a",
+      "match": true
+    },
+    {
+      "path": ".gitattributes",
+      "expected": "1961a0578952cbcefa78a4e0880d8d03fd5f8114",
+      "actual": "1961a0578952cbcefa78a4e0880d8d03fd5f8114",
+      "match": true
+    },
+    {
+      "path": ".gitignore",
+      "expected": "c544c513488c7ced2d003afe2c746f15a0b32026",
+      "actual": "c544c513488c7ced2d003afe2c746f15a0b32026",
+      "match": true
+    },
+    {
+      "path": "AGENTS.md",
+      "expected": "4774b7839d59dfd1668e3c589e3aa96267c1e7e2",
+      "actual": "4774b7839d59dfd1668e3c589e3aa96267c1e7e2",
+      "match": true
+    },
+    {
+      "path": "BOUNDED.md",
+      "expected": "5e7f9c7ceac9c54a59db1b252a0ea0d7ae2a7dff",
+      "actual": "5e7f9c7ceac9c54a59db1b252a0ea0d7ae2a7dff",
+      "match": true
+    },
+    {
+      "path": "CAPABILITY-LEDGER.md",
+      "expected": "da0d399c0f0d0b4e8909eb753b973e382f6ff74c",
+      "actual": "da0d399c0f0d0b4e8909eb753b973e382f6ff74c",
+      "match": true
+    },
+    {
+      "path": "CORE-GAPS.md",
+      "expected": "a98e4b30e8aff7f205d88943cf8b004d60a10b7f",
+      "actual": "a98e4b30e8aff7f205d88943cf8b004d60a10b7f",
+      "match": true
+    },
+    {
+      "path": "DESCRIPTION",
+      "expected": "580d73e7d7ef8848071a863413325949bd300b6b",
+      "actual": "580d73e7d7ef8848071a863413325949bd300b6b",
+      "match": true
+    },
+    {
+      "path": "EXPLORATION.md",
+      "expected": "bb5e507ab3093929d395b521c4b89f7970b459ed",
+      "actual": "bb5e507ab3093929d395b521c4b89f7970b459ed",
+      "match": true
+    },
+    {
+      "path": "FLAGSHIPS.md",
+      "expected": "e637f8279510b43059062ac9b94bd3bdcac6d94a",
+      "actual": "e637f8279510b43059062ac9b94bd3bdcac6d94a",
+      "match": true
+    },
+    {
+      "path": "INTENT-AUTHORING.md",
+      "expected": "065590db080b8c6308c6f214fde9ccb22b87cef3",
+      "actual": "065590db080b8c6308c6f214fde9ccb22b87cef3",
+      "match": true
+    },
+    {
+      "path": "NAMESPACE",
+      "expected": "6c5153f65dc2bb272d948a206f5bb5b3a5258159",
+      "actual": "6c5153f65dc2bb272d948a206f5bb5b3a5258159",
+      "match": true
+    },
+    {
+      "path": "OWNER-WORKFLOW.md",
+      "expected": "b3223d891ddf4c1b44c0958acf4c8113ebc6c737",
+      "actual": "b3223d891ddf4c1b44c0958acf4c8113ebc6c737",
+      "match": true
+    },
+    {
+      "path": "PIVOT.md",
+      "expected": "956e7f9898705ae4ae2ead65f7c90be17e3f8e76",
+      "actual": "956e7f9898705ae4ae2ead65f7c90be17e3f8e76",
+      "match": true
+    },
+    {
+      "path": "PORTABLE-SCHEMA.md",
+      "expected": "12257a61e2729517bba0f16ac65e53ee701638d7",
+      "actual": "12257a61e2729517bba0f16ac65e53ee701638d7",
+      "match": true
+    },
+    {
+      "path": "QUALIFICATION.md",
+      "expected": "e3a32c852aa5a460bb4d234985ea834c5523299e",
+      "actual": "e3a32c852aa5a460bb4d234985ea834c5523299e",
+      "match": true
+    },
+    {
+      "path": "R/agent.R",
+      "expected": "1e147f403b9aa654e332061f7c25e490b2d732cf",
+      "actual": "1e147f403b9aa654e332061f7c25e490b2d732cf",
+      "match": true
+    },
+    {
+      "path": "R/authoring.R",
+      "expected": "4bfa2b3a4705e4c22b5166251ce800fc2b9a4ecc",
+      "actual": "4bfa2b3a4705e4c22b5166251ce800fc2b9a4ecc",
+      "match": true
+    },
+    {
+      "path": "R/bounded.R",
+      "expected": "28da51f8e106c2743c0d4055385d89cc082fd933",
+      "actual": "28da51f8e106c2743c0d4055385d89cc082fd933",
+      "match": true
+    },
+    {
+      "path": "R/columnar.R",
+      "expected": "e4e70a058bcc32d058bce177a68440b8fbb670da",
+      "actual": "e4e70a058bcc32d058bce177a68440b8fbb670da",
+      "match": true
+    },
+    {
+      "path": "R/constructors.R",
+      "expected": "34d1be9d1cbff6b1f98443334aebaf4619b1b6af",
+      "actual": "34d1be9d1cbff6b1f98443334aebaf4619b1b6af",
+      "match": true
+    },
+    {
+      "path": "R/core.R",
+      "expected": "d0e66aca2fbb0319755736fcc8ef168276c24849",
+      "actual": "d0e66aca2fbb0319755736fcc8ef168276c24849",
+      "match": true
+    },
+    {
+      "path": "R/discovery.R",
+      "expected": "e5801f856f1fdb13ea0633732e8a7b8c2a7e25a5",
+      "actual": "e5801f856f1fdb13ea0633732e8a7b8c2a7e25a5",
+      "match": true
+    },
+    {
+      "path": "R/editing.R",
+      "expected": "5a687b0bee5ded31e92cdcc0e86b7a02fbc3ccfb",
+      "actual": "5a687b0bee5ded31e92cdcc0e86b7a02fbc3ccfb",
+      "match": true
+    },
+    {
+      "path": "R/exploration.R",
+      "expected": "3fd71a107757d127acabe2b6ebbd806b09391d98",
+      "actual": "3fd71a107757d127acabe2b6ebbd806b09391d98",
+      "match": true
+    },
+    {
+      "path": "R/forms.R",
+      "expected": "969c8dcd64686a659a51b48edb33551f30bc9e3b",
+      "actual": "969c8dcd64686a659a51b48edb33551f30bc9e3b",
+      "match": true
+    },
+    {
+      "path": "R/grid.R",
+      "expected": "6db91401b4d870b73fa868c8d75c29db49b69ab3",
+      "actual": "6db91401b4d870b73fa868c8d75c29db49b69ab3",
+      "match": true
+    },
+    {
+      "path": "R/pivot.R",
+      "expected": "51e0bf3dab14a805054bf8426320f6f862c2ea89",
+      "actual": "51e0bf3dab14a805054bf8426320f6f862c2ea89",
+      "match": true
+    },
+    {
+      "path": "R/presentation.R",
+      "expected": "d28299ee148ebc1c914e6bcb149c64f969ae1c8a",
+      "actual": "d28299ee148ebc1c914e6bcb149c64f969ae1c8a",
+      "match": true
+    },
+    {
+      "path": "R/recommendation.R",
+      "expected": "f13791c1a5f52c39d1278498331a78a40d7b5be1",
+      "actual": "f13791c1a5f52c39d1278498331a78a40d7b5be1",
+      "match": true
+    },
+    {
+      "path": "R/reuse.R",
+      "expected": "a3c6bd9f64eb219f920016bfc6cbd155c157306f",
+      "actual": "a3c6bd9f64eb219f920016bfc6cbd155c157306f",
+      "match": true
+    },
+    {
+      "path": "R/schema.R",
+      "expected": "5b7cd1c66cb83fd6363cbc749ddcec70a2eaa453",
+      "actual": "5b7cd1c66cb83fd6363cbc749ddcec70a2eaa453",
+      "match": true
+    },
+    {
+      "path": "R/scientific.R",
+      "expected": "420a79ed5f46fcabe2e44125899a620936cfaa85",
+      "actual": "420a79ed5f46fcabe2e44125899a620936cfaa85",
+      "match": true
+    },
+    {
+      "path": "R/studio.R",
+      "expected": "bedcf23ca77bc72719cf56df34d82f2cbc230df3",
+      "actual": "bedcf23ca77bc72719cf56df34d82f2cbc230df3",
+      "match": true
+    },
+    {
+      "path": "R/table.R",
+      "expected": "9a6bc8db02d1acabda4506cfc1ed421f71f3dd1a",
+      "actual": "9a6bc8db02d1acabda4506cfc1ed421f71f3dd1a",
+      "match": true
+    },
+    {
+      "path": "R/windows.R",
+      "expected": "fe1c1bfc8e2315e6302b2d1dd984aafa617702cb",
+      "actual": "fe1c1bfc8e2315e6302b2d1dd984aafa617702cb",
+      "match": true
+    },
+    {
+      "path": "README.md",
+      "expected": "fd8c67d1f3b9dd61a40e066ba1939be4166917b6",
+      "actual": "fd8c67d1f3b9dd61a40e066ba1939be4166917b6",
+      "match": true
+    },
+    {
+      "path": "REUSE.md",
+      "expected": "4b84cc02c505d835e45873328da4fb042d890493",
+      "actual": "4b84cc02c505d835e45873328da4fb042d890493",
+      "match": true
+    },
+    {
+      "path": "SIGNATURES.md",
+      "expected": "5f469969e39ca7029942e9d74c546a07f76e6595",
+      "actual": "5f469969e39ca7029942e9d74c546a07f76e6595",
+      "match": true
+    },
+    {
+      "path": "SUBTOTAL-EXPORT.md",
+      "expected": "7c71131da899ad7c341fcd0fec50627fd517020c",
+      "actual": "7c71131da899ad7c341fcd0fec50627fd517020c",
+      "match": true
+    },
+    {
+      "path": "TESTING.md",
+      "expected": "fd5647f689eea6aa33864ff7e50e56b392646b18",
+      "actual": "fd5647f689eea6aa33864ff7e50e56b392646b18",
+      "match": true
+    },
+    {
+      "path": "checks/INDEPENDENT-QUALIFICATION-1.2.0.md",
+      "expected": "9164625a619048ab142f6f103fa31ed0dd87f404",
+      "actual": "9164625a619048ab142f6f103fa31ed0dd87f404",
+      "match": true
+    },
+    {
+      "path": "checks/INDEPENDENT-QUALIFICATION-2.0.0.md",
+      "expected": "cff89b4b2f7b4fc556fe29f94a1e16776d2ab3fd",
+      "actual": "cff89b4b2f7b4fc556fe29f94a1e16776d2ab3fd",
+      "match": true
+    },
+    {
+      "path": "checks/INDEPENDENT-QUALIFICATION-2.0.md",
+      "expected": "2753e52636f3c4e4ff144e7da577ba500d60407e",
+      "actual": "2753e52636f3c4e4ff144e7da577ba500d60407e",
+      "match": true
+    },
+    {
+      "path": "checks/ag-grid-acceptance.py",
+      "expected": "9c52ff53111ffc878a67c61252490a44588838af",
+      "actual": "9c52ff53111ffc878a67c61252490a44588838af",
+      "match": true
+    },
+    {
+      "path": "checks/capture-gallery.py",
+      "expected": "358d3b731f94264851991cea1b64fe0137c388a3",
+      "actual": "358d3b731f94264851991cea1b64fe0137c388a3",
+      "match": true
+    },
+    {
+      "path": "checks/capture-readme.py",
+      "expected": "e2e9b56dad6df67f9a0ea40c074062b7d93b5c5e",
+      "actual": "e2e9b56dad6df67f9a0ea40c074062b7d93b5c5e",
+      "match": true
+    },
+    {
+      "path": "checks/capture-showcase.py",
+      "expected": "0ae1cd814b092bea5c19f5936717c2be02d1b131",
+      "actual": "0ae1cd814b092bea5c19f5936717c2be02d1b131",
+      "match": true
+    },
+    {
+      "path": "checks/capture-theme-readme.py",
+      "expected": "3a304822f959aafee6034dde8f8ebb6b894e2f62",
+      "actual": "3a304822f959aafee6034dde8f8ebb6b894e2f62",
+      "match": true
+    },
+    {
+      "path": "checks/coexistence.R",
+      "expected": "4a428aef777b50612b0535be5c607f1d26e41b40",
+      "actual": "4a428aef777b50612b0535be5c607f1d26e41b40",
+      "match": true
+    },
+    {
+      "path": "checks/design-comparison.R",
+      "expected": "e4f6feb2e870a01524bf1f5745226b1d2126ae94",
+      "actual": "e4f6feb2e870a01524bf1f5745226b1d2126ae94",
+      "match": true
+    },
+    {
+      "path": "checks/documentation-examples.py",
+      "expected": "5b25cec95324a74dfbf0f6126c6a501fe1047cea",
+      "actual": "5b25cec95324a74dfbf0f6126c6a501fe1047cea",
+      "match": true
+    },
+    {
+      "path": "checks/gallery-parity.py",
+      "expected": "e586cff536ca8bf35c0fa6c7929eabfbaa9ffc02",
+      "actual": "e586cff536ca8bf35c0fa6c7929eabfbaa9ffc02",
+      "match": true
+    },
+    {
+      "path": "checks/identity-memory.R",
+      "expected": "42211c24ff5b0c235dc98feadaea99ae3aa9435f",
+      "actual": "42211c24ff5b0c235dc98feadaea99ae3aa9435f",
+      "match": true
+    },
+    {
+      "path": "checks/identity-memory.py",
+      "expected": "cc5c1c6bc466358758e9c6106235121ce71e5ae2",
+      "actual": "cc5c1c6bc466358758e9c6106235121ce71e5ae2",
+      "match": true
+    },
+    {
+      "path": "checks/performance.R",
+      "expected": "ba317a46c86e4d588020ac5d20c55508cfb3190c",
+      "actual": "ba317a46c86e4d588020ac5d20c55508cfb3190c",
+      "match": true
+    },
+    {
+      "path": "checks/performance.py",
+      "expected": "33aa6c2d4f0e60b45f6c0f813e71784e57b26bfa",
+      "actual": "33aa6c2d4f0e60b45f6c0f813e71784e57b26bfa",
+      "match": true
+    },
+    {
+      "path": "checks/portable-roundtrip.py",
+      "expected": "126b87cdf48ad8e43ff921a758e2de2bf511063f",
+      "actual": "126b87cdf48ad8e43ff921a758e2de2bf511063f",
+      "match": true
+    },
+    {
+      "path": "checks/presentation-memory.R",
+      "expected": "18f0393d7cb5bed7427eb61ba5e812fdcb62dbe4",
+      "actual": "18f0393d7cb5bed7427eb61ba5e812fdcb62dbe4",
+      "match": true
+    },
+    {
+      "path": "checks/presentation-memory.py",
+      "expected": "19d808af6cdb13cd462c09e05ed297e8b62d0626",
+      "actual": "19d808af6cdb13cd462c09e05ed297e8b62d0626",
+      "match": true
+    },
+    {
+      "path": "checks/presentation-parity.py",
+      "expected": "1ec2614d765b7d7d75fb54f1b7c5a771e56dd016",
+      "actual": "1ec2614d765b7d7d75fb54f1b7c5a771e56dd016",
+      "match": true
+    },
+    {
+      "path": "checks/run-presentation-memory.py",
+      "expected": "0bc7458b75c4f8978075b1cd0963a9c1a19c7822",
+      "actual": "0bc7458b75c4f8978075b1cd0963a9c1a19c7822",
+      "match": true
+    },
+    {
+      "path": "checks/test-installed.R",
+      "expected": "301031e0e4626b0957f7d0d572ec3883fd7089ee",
+      "actual": "301031e0e4626b0957f7d0d572ec3883fd7089ee",
+      "match": true
+    },
+    {
+      "path": "checks/test-installed.py",
+      "expected": "81ae6283c6ae6ae66c21b05e6c920b5181a7cabb",
+      "actual": "81ae6283c6ae6ae66c21b05e6c920b5181a7cabb",
+      "match": true
+    },
+    {
+      "path": "checks/theme-canonical.py",
+      "expected": "099b31ecd75456e736f95c93a4d1705713e273f1",
+      "actual": "099b31ecd75456e736f95c93a4d1705713e273f1",
+      "match": true
+    },
+    {
+      "path": "checks/validate-readme-showcase.py",
+      "expected": "f9b7aaf9247458b77f3b1f61b01a1c3a27f10703",
+      "actual": "f9b7aaf9247458b77f3b1f61b01a1c3a27f10703",
+      "match": true
+    },
+    {
+      "path": "checks/value-roundtrip.py",
+      "expected": "3a941496ac80cdacc71b43f88ffab4993c22e30f",
+      "actual": "3a941496ac80cdacc71b43f88ffab4993c22e30f",
+      "match": true
+    },
+    {
+      "path": "demos/analytical.json",
+      "expected": "4c08d491bceeb4f30f00cf4713a54bc473846847",
+      "actual": "4c08d491bceeb4f30f00cf4713a54bc473846847",
+      "match": true
+    },
+    {
+      "path": "demos/bounded.R",
+      "expected": "7d85454f22c8002ed0cfc36482c4bc1afb453d02",
+      "actual": "7d85454f22c8002ed0cfc36482c4bc1afb453d02",
+      "match": true
+    },
+    {
+      "path": "demos/clinic-service.json",
+      "expected": "5602efd9097b6f9f6c47eef6e3cd8a8911eab50a",
+      "actual": "5602efd9097b6f9f6c47eef6e3cd8a8911eab50a",
+      "match": true
+    },
+    {
+      "path": "demos/collaboration.json",
+      "expected": "bd8e84f6c3d0b44db3c41c52d20bf9e6b19a600b",
+      "actual": "bd8e84f6c3d0b44db3c41c52d20bf9e6b19a600b",
+      "match": true
+    },
+    {
+      "path": "demos/continued.json",
+      "expected": "dd52c27baa5234d5f07d3ed6631a58da7c143ed3",
+      "actual": "dd52c27baa5234d5f07d3ed6631a58da7c143ed3",
+      "match": true
+    },
+    {
+      "path": "demos/intent-workflows.py",
+      "expected": "75bf51b6bdc503475fac6bfa02269353ba02a999",
+      "actual": "75bf51b6bdc503475fac6bfa02269353ba02a999",
+      "match": true
+    },
+    {
+      "path": "demos/native-design-start.json",
+      "expected": "e511b915eae0be24a25b35fc03efdecb1fe19750",
+      "actual": "e511b915eae0be24a25b35fc03efdecb1fe19750",
+      "match": true
+    },
+    {
+      "path": "demos/native-pivot.json",
+      "expected": "58215d83cf48c342714709a9db5c3648c7d8e0c7",
+      "actual": "58215d83cf48c342714709a9db5c3648c7d8e0c7",
+      "match": true
+    },
+    {
+      "path": "demos/native-tree.json",
+      "expected": "5775c90dcd6e09ab8b81f762629b659cb1f9901b",
+      "actual": "5775c90dcd6e09ab8b81f762629b659cb1f9901b",
+      "match": true
+    },
+    {
+      "path": "demos/scientific.R",
+      "expected": "29f5de66d0e4b70262ebc658c4830abfd69bcd96",
+      "actual": "29f5de66d0e4b70262ebc658c4830abfd69bcd96",
+      "match": true
+    },
+    {
+      "path": "demos/scientific.json",
+      "expected": "df2e4d92aad5f3a3d99e6c55a090ff9b19f6978f",
+      "actual": "df2e4d92aad5f3a3d99e6c55a090ff9b19f6978f",
+      "match": true
+    },
+    {
+      "path": "demos/ui-analytical.json",
+      "expected": "9288f302850fe7e36ae3885fc3e53cfbcd609f81",
+      "actual": "9288f302850fe7e36ae3885fc3e53cfbcd609f81",
+      "match": true
+    },
+    {
+      "path": "demos/ui-collaboration.json",
+      "expected": "36c1132be2e1df11ec75f6b9c3de50e96a66141b",
+      "actual": "36c1132be2e1df11ec75f6b9c3de50e96a66141b",
+      "match": true
+    },
+    {
+      "path": "demos/ui-property.json",
+      "expected": "eb14ea4a527b2136453ac645f8e4433acf1f6600",
+      "actual": "eb14ea4a527b2136453ac645f8e4433acf1f6600",
+      "match": true
+    },
+    {
+      "path": "demos/ui-sectioned.json",
+      "expected": "10e6425f9ef15e000a2ab74e433571c028c4617b",
+      "actual": "10e6425f9ef15e000a2ab74e433571c028c4617b",
+      "match": true
+    },
+    {
+      "path": "demos/workflow.json",
+      "expected": "241df01adfe439ee9b4c643128bcc72619dcf201",
+      "actual": "241df01adfe439ee9b4c643128bcc72619dcf201",
+      "match": true
+    },
+    {
+      "path": "docs/AG-GRID-CANDIDATE.md",
+      "expected": "3dc61e75cec6ab6fbcfaa0abf0424f6224cd8886",
+      "actual": "3dc61e75cec6ab6fbcfaa0abf0424f6224cd8886",
+      "match": true
+    },
+    {
+      "path": "docs/AG-GRID-LEDGER.json",
+      "expected": "e0c3b2b080f0df7dc63aa1cc63aa55de4d0db683",
+      "actual": "e0c3b2b080f0df7dc63aa1cc63aa55de4d0db683",
+      "match": true
+    },
+    {
+      "path": "docs/AGENT-CAPABILITY-ROUTES.md",
+      "expected": "512ada3cca24627ce7a42044f3aed0af83cff0f5",
+      "actual": "512ada3cca24627ce7a42044f3aed0af83cff0f5",
+      "match": true
+    },
+    {
+      "path": "docs/AGENT-COVERAGE-MATRIX.json",
+      "expected": "08085348aca40d892dd0db59e9a4b2bae00821a8",
+      "actual": "08085348aca40d892dd0db59e9a4b2bae00821a8",
+      "match": true
+    },
+    {
+      "path": "docs/AGENT-INTERFACE-CONTRACT.md",
+      "expected": "2094c7c3f7e6dd367336f0db46ecde2cb89c592d",
+      "actual": "2094c7c3f7e6dd367336f0db46ecde2cb89c592d",
+      "match": true
+    },
+    {
+      "path": "docs/AGENT-INTERFACE-QUALIFICATION.md",
+      "expected": "3f957fb23b1cc272f75d52b5a594febfbcc6fe2e",
+      "actual": "3f957fb23b1cc272f75d52b5a594febfbcc6fe2e",
+      "match": true
+    },
+    {
+      "path": "docs/API-DESIGN-2.0.md",
+      "expected": "b19b19b919a68aa05b65a8b8591f70f494438cc9",
+      "actual": "b19b19b919a68aa05b65a8b8591f70f494438cc9",
+      "match": true
+    },
+    {
+      "path": "docs/API-LAYERS.md",
+      "expected": "547c42c85077102d0077d9ce506c9cce9ce6d20f",
+      "actual": "547c42c85077102d0077d9ce506c9cce9ce6d20f",
+      "match": true
+    },
+    {
+      "path": "docs/COLLABORATION.md",
+      "expected": "d742801e8b3413d07248c6b98c71cd7eea711f04",
+      "actual": "d742801e8b3413d07248c6b98c71cd7eea711f04",
+      "match": true
+    },
+    {
+      "path": "docs/COVERAGE.md",
+      "expected": "b0c657aaa555c42f4e82befe387595efe955c4dc",
+      "actual": "b0c657aaa555c42f4e82befe387595efe955c4dc",
+      "match": true
+    },
+    {
+      "path": "docs/DISCOVERABILITY.md",
+      "expected": "a63a983254bdb5cc3ba6db2e14c19c884e6f74f2",
+      "actual": "a63a983254bdb5cc3ba6db2e14c19c884e6f74f2",
+      "match": true
+    },
+    {
+      "path": "docs/GALLERY.md",
+      "expected": "0526e54e5c20f332cfee23bffffd8302fbaa9718",
+      "actual": "0526e54e5c20f332cfee23bffffd8302fbaa9718",
+      "match": true
+    },
+    {
+      "path": "docs/GRID-CONTRACT.md",
+      "expected": "3b61a9f32461bc998386209562f9e23496030e77",
+      "actual": "3b61a9f32461bc998386209562f9e23496030e77",
+      "match": true
+    },
+    {
+      "path": "docs/MCP.md",
+      "expected": "9a193749a5800ab71df8cf64f617b40be37a00e1",
+      "actual": "9a193749a5800ab71df8cf64f617b40be37a00e1",
+      "match": true
+    },
+    {
+      "path": "docs/PIVOT-STUDIO.md",
+      "expected": "cff9396a01d7721d2edeb07188e5e73762bd20b9",
+      "actual": "cff9396a01d7721d2edeb07188e5e73762bd20b9",
+      "match": true
+    },
+    {
+      "path": "docs/PLOTENGINE-REVIEW.md",
+      "expected": "18a863ea1bdf9d2986c6e535954b4accf104df31",
+      "actual": "18a863ea1bdf9d2986c6e535954b4accf104df31",
+      "match": true
+    },
+    {
+      "path": "docs/PRESENTATION.md",
+      "expected": "a36cbda8a5411b8b28164c16afb9328e89185ccb",
+      "actual": "a36cbda8a5411b8b28164c16afb9328e89185ccb",
+      "match": true
+    },
+    {
+      "path": "docs/PRODUCT-READY-10.md",
+      "expected": "471f87baa38ce1bbcb9ff06208abae62e073540b",
+      "actual": "471f87baa38ce1bbcb9ff06208abae62e073540b",
+      "match": true
+    },
+    {
+      "path": "docs/REPRODUCE.md",
+      "expected": "815ff4407e4e857668964b379ec6a8629eef5f67",
+      "actual": "815ff4407e4e857668964b379ec6a8629eef5f67",
+      "match": true
+    },
+    {
+      "path": "docs/TABLE.md",
+      "expected": "73d533ed6df2acfa069dc4a30bab6f6aeb31bb66",
+      "actual": "73d533ed6df2acfa069dc4a30bab6f6aeb31bb66",
+      "match": true
+    },
+    {
+      "path": "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+      "expected": "1458c638aee6f85115b793bd13fc51a11acb44af",
+      "actual": "1458c638aee6f85115b793bd13fc51a11acb44af",
+      "match": true
+    },
+    {
+      "path": "docs/TABLEENGINE-PROMPT-COOKBOOK.md",
+      "expected": "bd2891534e3b83a4f59da116067c3f98fa5f00d0",
+      "actual": "bd2891534e3b83a4f59da116067c3f98fa5f00d0",
+      "match": true
+    },
+    {
+      "path": "docs/VISUAL-EXPERIENCE.md",
+      "expected": "d20d723a38d72c935a1f1ad26d6602e3264a1c55",
+      "actual": "d20d723a38d72c935a1f1ad26d6602e3264a1c55",
+      "match": true
+    },
+    {
+      "path": "docs/data/asset-manifest.json",
+      "expected": "b27a1b176823fced5c4d246d22596ce6665ca95b",
+      "actual": "b27a1b176823fced5c4d246d22596ce6665ca95b",
+      "match": true
+    },
+    {
+      "path": "docs/data/proposal.json",
+      "expected": "6777b4e84a2d2975f45a9970f57c34f690613893",
+      "actual": "6777b4e84a2d2975f45a9970f57c34f690613893",
+      "match": true
+    },
+    {
+      "path": "docs/data/recommendations.json",
+      "expected": "026cc039e23523a058958f24ae1cb5960e884e97",
+      "actual": "026cc039e23523a058958f24ae1cb5960e884e97",
+      "match": true
+    },
+    {
+      "path": "docs/data/stale-refusal.json",
+      "expected": "7e9ba46721fb14c2972fb7b16f2d0ab6c9770ec6",
+      "actual": "7e9ba46721fb14c2972fb7b16f2d0ab6c9770ec6",
+      "match": true
+    },
+    {
+      "path": "docs/images/readme/architecture.svg",
+      "expected": "7fee7a106076ee77f18789f1d2e65d4ef3ca806b",
+      "actual": "7fee7a106076ee77f18789f1d2e65d4ef3ca806b",
+      "match": true
+    },
+    {
+      "path": "docs/images/readme/capture.json",
+      "expected": "deb292cf0cc48ca8bda985f42c28f9a305afdafc",
+      "actual": "deb292cf0cc48ca8bda985f42c28f9a305afdafc",
+      "match": true
+    },
+    {
+      "path": "docs/images/showcase/manifest.json",
+      "expected": "a54b86fa50d3447bd9580bd5843c34934d5d24f6",
+      "actual": "a54b86fa50d3447bd9580bd5843c34934d5d24f6",
+      "match": true
+    },
+    {
+      "path": "docs/images/themes/measurement.json",
+      "expected": "53e2b08eefb2636a16f5e5ccdc4e6afd205c12f6",
+      "actual": "53e2b08eefb2636a16f5e5ccdc4e6afd205c12f6",
+      "match": true
+    },
+    {
+      "path": "docs/pivot-native-provenance.json",
+      "expected": "99cc66376eed9085cd586d7596c639dee555d022",
+      "actual": "99cc66376eed9085cd586d7596c639dee555d022",
+      "match": true
+    },
+    {
+      "path": "docs/pivot-provenance.json",
+      "expected": "7c111d51bc9ee429bde08ade5ca0f373ce281b93",
+      "actual": "7c111d51bc9ee429bde08ade5ca0f373ce281b93",
+      "match": true
+    },
+    {
+      "path": "docs/presentation-provenance.json",
+      "expected": "b80f9a252d44d9b3d6ce6757478f52d401181566",
+      "actual": "b80f9a252d44d9b3d6ce6757478f52d401181566",
+      "match": true
+    },
+    {
+      "path": "examples/render-gallery.R",
+      "expected": "ab0b566880fa1dfa7d2a59a399d9158f9a816a57",
+      "actual": "ab0b566880fa1dfa7d2a59a399d9158f9a816a57",
+      "match": true
+    },
+    {
+      "path": "fixtures/commands.json",
+      "expected": "ba543f1304cc88f07b680af71ee41bc1b914e8e0",
+      "actual": "ba543f1304cc88f07b680af71ee41bc1b914e8e0",
+      "match": true
+    },
+    {
+      "path": "fixtures/records.json",
+      "expected": "f94775eba13c65c7d1597708e391c4cf06605ebd",
+      "actual": "f94775eba13c65c7d1597708e391c4cf06605ebd",
+      "match": true
+    },
+    {
+      "path": "fixtures/step-1.json",
+      "expected": "e9eb6b00200346e853fe70237b3250f99d506216",
+      "actual": "e9eb6b00200346e853fe70237b3250f99d506216",
+      "match": true
+    },
+    {
+      "path": "fixtures/step-2.json",
+      "expected": "a50389b553f1c30bbaa04eca8f4f4f6207b96f3a",
+      "actual": "a50389b553f1c30bbaa04eca8f4f4f6207b96f3a",
+      "match": true
+    },
+    {
+      "path": "fixtures/step-3.json",
+      "expected": "119cf327c80d32d176a0d12bc9e25b24329b1da6",
+      "actual": "119cf327c80d32d176a0d12bc9e25b24329b1da6",
+      "match": true
+    },
+    {
+      "path": "inst/EXPLORATION.md",
+      "expected": "bb5e507ab3093929d395b521c4b89f7970b459ed",
+      "actual": "bb5e507ab3093929d395b521c4b89f7970b459ed",
+      "match": true
+    },
+    {
+      "path": "inst/agent/apply.R",
+      "expected": "01176a9e3449239c5e5b28112e21a04b7ae79943",
+      "actual": "01176a9e3449239c5e5b28112e21a04b7ae79943",
+      "match": true
+    },
+    {
+      "path": "inst/agent/capabilities.json",
+      "expected": "887ea06bfddd71c92122f142fa7a109a67f70576",
+      "actual": "887ea06bfddd71c92122f142fa7a109a67f70576",
+      "match": true
+    },
+    {
+      "path": "inst/agent/examples.json",
+      "expected": "68bac8fa07c83b75added4dd7e9466476e0d65d9",
+      "actual": "68bac8fa07c83b75added4dd7e9466476e0d65d9",
+      "match": true
+    },
+    {
+      "path": "inst/agent/parameters.json",
+      "expected": "5595e85107eba0ba295e4bbc1a5100929c1a78cb",
+      "actual": "5595e85107eba0ba295e4bbc1a5100929c1a78cb",
+      "match": true
+    },
+    {
+      "path": "inst/assets/PROVENANCE.json",
+      "expected": "c160a99d051cd21e4dc986f50eb5144e9f3a63b8",
+      "actual": "c160a99d051cd21e4dc986f50eb5144e9f3a63b8",
+      "match": true
+    },
+    {
+      "path": "inst/assets/ag-grid-community.LICENSE.txt",
+      "expected": "2958a01a797ec0ee248a32855c868f0b7448022c",
+      "actual": "2958a01a797ec0ee248a32855c868f0b7448022c",
+      "match": true
+    },
+    {
+      "path": "inst/assets/ag-grid-community.min.js",
+      "expected": "4c26022f24ccce6e1bfb580a0dd5792127784d54",
+      "actual": "4c26022f24ccce6e1bfb580a0dd5792127784d54",
+      "match": true
+    },
+    {
+      "path": "inst/assets/tableengine-grid.css",
+      "expected": "123ef9fb3610bf0300be36f43354652c788762e0",
+      "actual": "123ef9fb3610bf0300be36f43354652c788762e0",
+      "match": true
+    },
+    {
+      "path": "inst/assets/tableengine-grid.js",
+      "expected": "5a229c5a98c99a16b57b319b1e32577979cab98e",
+      "actual": "5a229c5a98c99a16b57b319b1e32577979cab98e",
+      "match": true
+    },
+    {
+      "path": "inst/designs/PLOTENGINE-PIN.json",
+      "expected": "84f86bcb4d3dd9f0ec762d76ab10acf0906a9478",
+      "actual": "84f86bcb4d3dd9f0ec762d76ab10acf0906a9478",
+      "match": true
+    },
+    {
+      "path": "inst/designs/plotengine-curated-1.0.json",
+      "expected": "f0291990c78963222e35c321fc2453172061ee3d",
+      "actual": "f0291990c78963222e35c321fc2453172061ee3d",
+      "match": true
+    },
+    {
+      "path": "inst/doc/CAPABILITY-LEDGER.md",
+      "expected": "da0d399c0f0d0b4e8909eb753b973e382f6ff74c",
+      "actual": "da0d399c0f0d0b4e8909eb753b973e382f6ff74c",
+      "match": true
+    },
+    {
+      "path": "inst/doc/FLAGSHIPS.md",
+      "expected": "e637f8279510b43059062ac9b94bd3bdcac6d94a",
+      "actual": "e637f8279510b43059062ac9b94bd3bdcac6d94a",
+      "match": true
+    },
+    {
+      "path": "inst/doc/INTENT-AUTHORING.md",
+      "expected": "065590db080b8c6308c6f214fde9ccb22b87cef3",
+      "actual": "065590db080b8c6308c6f214fde9ccb22b87cef3",
+      "match": true
+    },
+    {
+      "path": "inst/doc/OWNER-WORKFLOW.md",
+      "expected": "b3223d891ddf4c1b44c0958acf4c8113ebc6c737",
+      "actual": "b3223d891ddf4c1b44c0958acf4c8113ebc6c737",
+      "match": true
+    },
+    {
+      "path": "inst/doc/PIVOT.md",
+      "expected": "956e7f9898705ae4ae2ead65f7c90be17e3f8e76",
+      "actual": "956e7f9898705ae4ae2ead65f7c90be17e3f8e76",
+      "match": true
+    },
+    {
+      "path": "inst/doc/PRESENTATION.md",
+      "expected": "a36cbda8a5411b8b28164c16afb9328e89185ccb",
+      "actual": "a36cbda8a5411b8b28164c16afb9328e89185ccb",
+      "match": true
+    },
+    {
+      "path": "inst/doc/REUSE.md",
+      "expected": "4b84cc02c505d835e45873328da4fb042d890493",
+      "actual": "4b84cc02c505d835e45873328da4fb042d890493",
+      "match": true
+    },
+    {
+      "path": "inst/examples/api-layers.R",
+      "expected": "710e8a5c928b955d7cc69692d60861de3cda1ab2",
+      "actual": "710e8a5c928b955d7cc69692d60861de3cda1ab2",
+      "match": true
+    },
+    {
+      "path": "inst/examples/flagships.R",
+      "expected": "ca125188068c472604fa73c5a442d5f994a23b32",
+      "actual": "ca125188068c472604fa73c5a442d5f994a23b32",
+      "match": true
+    },
+    {
+      "path": "inst/examples/flagships/analytical.json",
+      "expected": "7dbd264a3eb195c1d248048f009313585d33b706",
+      "actual": "7dbd264a3eb195c1d248048f009313585d33b706",
+      "match": true
+    },
+    {
+      "path": "inst/examples/flagships/collaboration.json",
+      "expected": "f55e51b6bd37ceea4bf310c49246885c06dbe9d8",
+      "actual": "f55e51b6bd37ceea4bf310c49246885c06dbe9d8",
+      "match": true
+    },
+    {
+      "path": "inst/examples/flagships/scientific.json",
+      "expected": "2d0808c1b0811de5da9316081e08baf7adfeff05",
+      "actual": "2d0808c1b0811de5da9316081e08baf7adfeff05",
+      "match": true
+    },
+    {
+      "path": "inst/examples/gallery-input.json",
+      "expected": "b607ac759d5a0d7a185b283139001cef9e0a25c8",
+      "actual": "b607ac759d5a0d7a185b283139001cef9e0a25c8",
+      "match": true
+    },
+    {
+      "path": "inst/examples/gallery.R",
+      "expected": "6428bdd1f5dff9b797930ddea2db5867833191df",
+      "actual": "6428bdd1f5dff9b797930ddea2db5867833191df",
+      "match": true
+    },
+    {
+      "path": "inst/examples/owner-workflow.R",
+      "expected": "234c7f548123616408b36c7be01d7318e66a5d0f",
+      "actual": "234c7f548123616408b36c7be01d7318e66a5d0f",
+      "match": true
+    },
+    {
+      "path": "inst/examples/pivot-business-input.json",
+      "expected": "e1fa451a35c8d3d2b5d25c2b1707ee1ca53ad862",
+      "actual": "e1fa451a35c8d3d2b5d25c2b1707ee1ca53ad862",
+      "match": true
+    },
+    {
+      "path": "inst/examples/pivot.R",
+      "expected": "bae76dca6987065012f19530e8c98893aabe861a",
+      "actual": "bae76dca6987065012f19530e8c98893aabe861a",
+      "match": true
+    },
+    {
+      "path": "inst/examples/presentation.R",
+      "expected": "3d474352d94f69b00c3de2a73c854c57a9628b81",
+      "actual": "3d474352d94f69b00c3de2a73c854c57a9628b81",
+      "match": true
+    },
+    {
+      "path": "inst/examples/workflows.R",
+      "expected": "db074318d46d2d66e5d8a11509ebd1d0b502d45f",
+      "actual": "db074318d46d2d66e5d8a11509ebd1d0b502d45f",
+      "match": true
+    },
+    {
+      "path": "inst/presentation.json",
+      "expected": "2c99c2d70be9f2a7750915881ad66000c572dba4",
+      "actual": "2c99c2d70be9f2a7750915881ad66000c572dba4",
+      "match": true
+    },
+    {
+      "path": "inst/schema/table.schema.json",
+      "expected": "343025a77c8ffc515d1bf3fbc536b9090ba1c510",
+      "actual": "343025a77c8ffc515d1bf3fbc536b9090ba1c510",
+      "match": true
+    },
+    {
+      "path": "man/AnnotationStyleParams.Rd",
+      "expected": "00edb40a72985f776bbfd8eab95b6ca490d896ce",
+      "actual": "00edb40a72985f776bbfd8eab95b6ca490d896ce",
+      "match": true
+    },
+    {
+      "path": "man/Authoring.Rd",
+      "expected": "597457beeb103e337710a028c628e375712d200c",
+      "actual": "597457beeb103e337710a028c628e375712d200c",
+      "match": true
+    },
+    {
+      "path": "man/CellStyleParams.Rd",
+      "expected": "3934a1daa378f18f45222c33e2fec0807506ddb7",
+      "actual": "3934a1daa378f18f45222c33e2fec0807506ddb7",
+      "match": true
+    },
+    {
+      "path": "man/ChromeParams.Rd",
+      "expected": "197a4d3942d4c497ccfffd2a17e8883d2249c885",
+      "actual": "197a4d3942d4c497ccfffd2a17e8883d2249c885",
+      "match": true
+    },
+    {
+      "path": "man/ColumnStyleParams.Rd",
+      "expected": "59b3e14740dff0b9f2c19842dc99461ea0e8be7e",
+      "actual": "59b3e14740dff0b9f2c19842dc99461ea0e8be7e",
+      "match": true
+    },
+    {
+      "path": "man/ConditionalStyleParams.Rd",
+      "expected": "dbbdfb9a3d25ac62ce0f04d547542d14144c1f62",
+      "actual": "dbbdfb9a3d25ac62ce0f04d547542d14144c1f62",
+      "match": true
+    },
+    {
+      "path": "man/Export.Rd",
+      "expected": "d57225dae20231f90f61c0524ebb626f36c39f47",
+      "actual": "d57225dae20231f90f61c0524ebb626f36c39f47",
+      "match": true
+    },
+    {
+      "path": "man/FootnoteStyleParams.Rd",
+      "expected": "73912411434aae015784910e72ce5f0d2dd762b7",
+      "actual": "73912411434aae015784910e72ce5f0d2dd762b7",
+      "match": true
+    },
+    {
+      "path": "man/HeaderPathParams.Rd",
+      "expected": "cfd38866a00f67f1f709709d715f0f4ff4055aa5",
+      "actual": "cfd38866a00f67f1f709709d715f0f4ff4055aa5",
+      "match": true
+    },
+    {
+      "path": "man/HeaderStyleParams.Rd",
+      "expected": "b7d67e60fc829e2cad165288b1150e566b608ab5",
+      "actual": "b7d67e60fc829e2cad165288b1150e566b608ab5",
+      "match": true
+    },
+    {
+      "path": "man/HierarchyStyleParams.Rd",
+      "expected": "cea71873ebf24621255907ece371fad22046e90e",
+      "actual": "cea71873ebf24621255907ece371fad22046e90e",
+      "match": true
+    },
+    {
+      "path": "man/Inspect.Rd",
+      "expected": "836b779b80887e589332608ac77d182582a17134",
+      "actual": "836b779b80887e589332608ac77d182582a17134",
+      "match": true
+    },
+    {
+      "path": "man/InteractionParams.Rd",
+      "expected": "dd02fc11d21a36c062d5242a5e41d344ffa6aecb",
+      "actual": "dd02fc11d21a36c062d5242a5e41d344ffa6aecb",
+      "match": true
+    },
+    {
+      "path": "man/Open.Rd",
+      "expected": "d334895a6faa66be7037cf778982a9d095efcdb4",
+      "actual": "d334895a6faa66be7037cf778982a9d095efcdb4",
+      "match": true
+    },
+    {
+      "path": "man/Render.Rd",
+      "expected": "81ed3905448a3ec861c7812fed40bd959c79d503",
+      "actual": "81ed3905448a3ec861c7812fed40bd959c79d503",
+      "match": true
+    },
+    {
+      "path": "man/Save.Rd",
+      "expected": "293d5d7b2492dc348c31a3e5b0a8a41a143859b9",
+      "actual": "293d5d7b2492dc348c31a3e5b0a8a41a143859b9",
+      "match": true
+    },
+    {
+      "path": "man/Table.Rd",
+      "expected": "85b3302de41f76c0834c22dd15b987eaf62cf151",
+      "actual": "85b3302de41f76c0834c22dd15b987eaf62cf151",
+      "match": true
+    },
+    {
+      "path": "man/TableEngine-api.Rd",
+      "expected": "ba2df8a58868cfe5267c98d489d162584c1c64a4",
+      "actual": "ba2df8a58868cfe5267c98d489d162584c1c64a4",
+      "match": true
+    },
+    {
+      "path": "man/TableEngine-constructors.Rd",
+      "expected": "1c007c5588396a2f0e0c5194cd7861adbe2e2a96",
+      "actual": "1c007c5588396a2f0e0c5194cd7861adbe2e2a96",
+      "match": true
+    },
+    {
+      "path": "man/TableEngine-documents.Rd",
+      "expected": "8f2a6a29bd25c2fafefcb1e8e46d58309a4006d8",
+      "actual": "8f2a6a29bd25c2fafefcb1e8e46d58309a4006d8",
+      "match": true
+    },
+    {
+      "path": "man/TextStyleParams.Rd",
+      "expected": "7372a05f44d91f92ef136a1c5b897e70b94573e9",
+      "actual": "7372a05f44d91f92ef136a1c5b897e70b94573e9",
+      "match": true
+    },
+    {
+      "path": "man/ThemeParams.Rd",
+      "expected": "c79e36dab8829e6b9472a8c0c9ff6aa6a6006af1",
+      "actual": "c79e36dab8829e6b9472a8c0c9ff6aa6a6006af1",
+      "match": true
+    },
+    {
+      "path": "man/TitleStyleParams.Rd",
+      "expected": "55049cf3833c07509987a754e8d5a5ba26c42df0",
+      "actual": "55049cf3833c07509987a754e8d5a5ba26c42df0",
+      "match": true
+    },
+    {
+      "path": "man/UncertaintyStyleParams.Rd",
+      "expected": "aa793103ba63f95fc1fee32befbc034ab35d3399",
+      "actual": "aa793103ba63f95fc1fee32befbc034ab35d3399",
+      "match": true
+    },
+    {
+      "path": "man/Update.Rd",
+      "expected": "de091901d82e554eed02652aed293f32541c1d99",
+      "actual": "de091901d82e554eed02652aed293f32541c1d99",
+      "match": true
+    },
+    {
+      "path": "man/agent_manifest.Rd",
+      "expected": "42e006032082f3f8ca68c7a21a1a6086d1df6663",
+      "actual": "42e006032082f3f8ca68c7a21a1a6086d1df6663",
+      "match": true
+    },
+    {
+      "path": "man/authoring_document.Rd",
+      "expected": "3c29e08d97ca15177e556e819da0f9ff8f8de041",
+      "actual": "3c29e08d97ca15177e556e819da0f9ff8f8de041",
+      "match": true
+    },
+    {
+      "path": "man/bounded_sources.Rd",
+      "expected": "01f1100eacdeb4aeb581f7a0868396757d30216a",
+      "actual": "01f1100eacdeb4aeb581f7a0868396757d30216a",
+      "match": true
+    },
+    {
+      "path": "man/explain_agent_error.Rd",
+      "expected": "c006f89ef6e7aaa80fe1800077184d8ecb6fe0cc",
+      "actual": "c006f89ef6e7aaa80fe1800077184d8ecb6fe0cc",
+      "match": true
+    },
+    {
+      "path": "man/grid_assets.Rd",
+      "expected": "dc2483bfc13e617327027daba61857dc92c561bf",
+      "actual": "dc2483bfc13e617327027daba61857dc92c561bf",
+      "match": true
+    },
+    {
+      "path": "man/pivot.Rd",
+      "expected": "d293b95cb4bef6b8dc5303b782d3648fc19f1f17",
+      "actual": "d293b95cb4bef6b8dc5303b782d3648fc19f1f17",
+      "match": true
+    },
+    {
+      "path": "man/presentation.Rd",
+      "expected": "99187f71c793220f5b0823dde5e0be467c6be530",
+      "actual": "99187f71c793220f5b0823dde5e0be467c6be530",
+      "match": true
+    },
+    {
+      "path": "man/presentation_gallery.Rd",
+      "expected": "7644b044325797ad94085f4a667a0cdba9b6a0a7",
+      "actual": "7644b044325797ad94085f4a667a0cdba9b6a0a7",
+      "match": true
+    },
+    {
+      "path": "man/project_authoring.Rd",
+      "expected": "dfc59f201a7b72adbe6e55e39af4efdca1d87e92",
+      "actual": "dfc59f201a7b72adbe6e55e39af4efdca1d87e92",
+      "match": true
+    },
+    {
+      "path": "man/replace_authoring.Rd",
+      "expected": "63946442264b56b64f46919d7882228e7d826243",
+      "actual": "63946442264b56b64f46919d7882228e7d826243",
+      "match": true
+    },
+    {
+      "path": "man/runtime_reuse.Rd",
+      "expected": "d551fbd1778967f4387507946d702e7120337cf9",
+      "actual": "d551fbd1778967f4387507946d702e7120337cf9",
+      "match": true
+    },
+    {
+      "path": "man/table_defaults.Rd",
+      "expected": "f81c87558b4e0e3a68709a5a5dbd3a8533e8f272",
+      "actual": "f81c87558b4e0e3a68709a5a5dbd3a8533e8f272",
+      "match": true
+    },
+    {
+      "path": "man/table_discover.Rd",
+      "expected": "aaf653528a976889551d7b4f6cf4bef4ee9e08ff",
+      "actual": "aaf653528a976889551d7b4f6cf4bef4ee9e08ff",
+      "match": true
+    },
+    {
+      "path": "man/theme_names.Rd",
+      "expected": "8ee421df91d7df53a911af8ffe7b5eaacac8fdf2",
+      "actual": "8ee421df91d7df53a911af8ffe7b5eaacac8fdf2",
+      "match": true
+    },
+    {
+      "path": "man/theme_tokens.Rd",
+      "expected": "29528d7bf229f0a6bb62cef43088fdf9402ce28a",
+      "actual": "29528d7bf229f0a6bb62cef43088fdf9402ce28a",
+      "match": true
+    },
+    {
+      "path": "man/ti_authoring.Rd",
+      "expected": "dd474533050708896ec0ade8611deeb689061ff6",
+      "actual": "dd474533050708896ec0ade8611deeb689061ff6",
+      "match": true
+    },
+    {
+      "path": "man/ti_edit_session.Rd",
+      "expected": "6d6e884d72c8fd259c06627ae0358c8d62c3edd2",
+      "actual": "6d6e884d72c8fd259c06627ae0358c8d62c3edd2",
+      "match": true
+    },
+    {
+      "path": "man/values_digest.Rd",
+      "expected": "67265a1d0755821ae1bee399fcfe6654343b7230",
+      "actual": "67265a1d0755821ae1bee399fcfe6654343b7230",
+      "match": true
+    },
+    {
+      "path": "pyproject.toml",
+      "expected": "e0bf42f6f377d0066420f1bc3b48d7e1979c6a50",
+      "actual": "e0bf42f6f377d0066420f1bc3b48d7e1979c6a50",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/CAPABILITY-LEDGER.md",
+      "expected": "da0d399c0f0d0b4e8909eb753b973e382f6ff74c",
+      "actual": "da0d399c0f0d0b4e8909eb753b973e382f6ff74c",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/EXPLORATION.md",
+      "expected": "485114c294a5a15d40b2ca8774588e7944a54f80",
+      "actual": "485114c294a5a15d40b2ca8774588e7944a54f80",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/FLAGSHIPS.md",
+      "expected": "e637f8279510b43059062ac9b94bd3bdcac6d94a",
+      "actual": "e637f8279510b43059062ac9b94bd3bdcac6d94a",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/INTENT-AUTHORING.md",
+      "expected": "065590db080b8c6308c6f214fde9ccb22b87cef3",
+      "actual": "065590db080b8c6308c6f214fde9ccb22b87cef3",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/OWNER-WORKFLOW.md",
+      "expected": "b3223d891ddf4c1b44c0958acf4c8113ebc6c737",
+      "actual": "b3223d891ddf4c1b44c0958acf4c8113ebc6c737",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/PIVOT.md",
+      "expected": "956e7f9898705ae4ae2ead65f7c90be17e3f8e76",
+      "actual": "956e7f9898705ae4ae2ead65f7c90be17e3f8e76",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/PLOTENGINE-PIN.json",
+      "expected": "84f86bcb4d3dd9f0ec762d76ab10acf0906a9478",
+      "actual": "84f86bcb4d3dd9f0ec762d76ab10acf0906a9478",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/PRESENTATION.md",
+      "expected": "a36cbda8a5411b8b28164c16afb9328e89185ccb",
+      "actual": "a36cbda8a5411b8b28164c16afb9328e89185ccb",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/REUSE.md",
+      "expected": "4b84cc02c505d835e45873328da4fb042d890493",
+      "actual": "4b84cc02c505d835e45873328da4fb042d890493",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/__init__.py",
+      "expected": "95fea98f736b8dc2ae6dcba19287334e4ea9d0da",
+      "actual": "95fea98f736b8dc2ae6dcba19287334e4ea9d0da",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/agent/__init__.py",
+      "expected": "de552d564e924575db5a42573152b55cb646484c",
+      "actual": "de552d564e924575db5a42573152b55cb646484c",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/agent/apply.R",
+      "expected": "01176a9e3449239c5e5b28112e21a04b7ae79943",
+      "actual": "01176a9e3449239c5e5b28112e21a04b7ae79943",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/agent/capabilities.json",
+      "expected": "887ea06bfddd71c92122f142fa7a109a67f70576",
+      "actual": "887ea06bfddd71c92122f142fa7a109a67f70576",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/agent/catalog.py",
+      "expected": "f66ccddd5718415da8ff4de57ce0dd3f19d94f0f",
+      "actual": "f66ccddd5718415da8ff4de57ce0dd3f19d94f0f",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/agent/examples.json",
+      "expected": "68bac8fa07c83b75added4dd7e9466476e0d65d9",
+      "actual": "68bac8fa07c83b75added4dd7e9466476e0d65d9",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/agent/parameters.json",
+      "expected": "5595e85107eba0ba295e4bbc1a5100929c1a78cb",
+      "actual": "5595e85107eba0ba295e4bbc1a5100929c1a78cb",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/agent/runner.py",
+      "expected": "b60f43c4feb047567e7987f7fc0964cc5034d0e0",
+      "actual": "b60f43c4feb047567e7987f7fc0964cc5034d0e0",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/agent/search.py",
+      "expected": "ffdeb8c9a42f7cccad365c6a9fd7559413b18cba",
+      "actual": "ffdeb8c9a42f7cccad365c6a9fd7559413b18cba",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/api_examples.py",
+      "expected": "913bc420fe553e447bd33b296fd49e10c5b87eaa",
+      "actual": "913bc420fe553e447bd33b296fd49e10c5b87eaa",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/assets/PROVENANCE.json",
+      "expected": "c160a99d051cd21e4dc986f50eb5144e9f3a63b8",
+      "actual": "c160a99d051cd21e4dc986f50eb5144e9f3a63b8",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/assets/ag-grid-community.LICENSE.txt",
+      "expected": "2958a01a797ec0ee248a32855c868f0b7448022c",
+      "actual": "2958a01a797ec0ee248a32855c868f0b7448022c",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/assets/ag-grid-community.min.js",
+      "expected": "4c26022f24ccce6e1bfb580a0dd5792127784d54",
+      "actual": "4c26022f24ccce6e1bfb580a0dd5792127784d54",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/assets/tableengine-grid.css",
+      "expected": "123ef9fb3610bf0300be36f43354652c788762e0",
+      "actual": "123ef9fb3610bf0300be36f43354652c788762e0",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/assets/tableengine-grid.js",
+      "expected": "5a229c5a98c99a16b57b319b1e32577979cab98e",
+      "actual": "5a229c5a98c99a16b57b319b1e32577979cab98e",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/authoring.py",
+      "expected": "42dacafdbcf3842c5cd2d72072f9ae0223c0bdca",
+      "actual": "42dacafdbcf3842c5cd2d72072f9ae0223c0bdca",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/bounded.py",
+      "expected": "8ff796968071f024ff4082e0038d95264f7b9b2a",
+      "actual": "8ff796968071f024ff4082e0038d95264f7b9b2a",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/columns.py",
+      "expected": "062040fb0fa01882e4fef44fd5f7dab18d7a94ef",
+      "actual": "062040fb0fa01882e4fef44fd5f7dab18d7a94ef",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/constructors.py",
+      "expected": "47c94c0d4493e15476268fa1b2c0f12a40965bea",
+      "actual": "47c94c0d4493e15476268fa1b2c0f12a40965bea",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/core.py",
+      "expected": "2a4da1a4946cf7bfdf028639fbb88c1c39681273",
+      "actual": "2a4da1a4946cf7bfdf028639fbb88c1c39681273",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/discovery.py",
+      "expected": "dca66c47571d844cd4e5b0e5a96c0136fdef3797",
+      "actual": "dca66c47571d844cd4e5b0e5a96c0136fdef3797",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/editing.py",
+      "expected": "7ddcbc70875c0e273a446c58a519c83a6868459d",
+      "actual": "7ddcbc70875c0e273a446c58a519c83a6868459d",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/exploration.py",
+      "expected": "87c0ebacb6748ddd49dca5c968e2c5775d9721e7",
+      "actual": "87c0ebacb6748ddd49dca5c968e2c5775d9721e7",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/flagship-analytical.json",
+      "expected": "7dbd264a3eb195c1d248048f009313585d33b706",
+      "actual": "7dbd264a3eb195c1d248048f009313585d33b706",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/flagship-collaboration.json",
+      "expected": "f55e51b6bd37ceea4bf310c49246885c06dbe9d8",
+      "actual": "f55e51b6bd37ceea4bf310c49246885c06dbe9d8",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/flagship-scientific.json",
+      "expected": "2d0808c1b0811de5da9316081e08baf7adfeff05",
+      "actual": "2d0808c1b0811de5da9316081e08baf7adfeff05",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/flagship_examples.py",
+      "expected": "2ba937ef6eecdbe9a6e442ef68d1ea6f0e474bef",
+      "actual": "2ba937ef6eecdbe9a6e442ef68d1ea6f0e474bef",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/gallery-input.json",
+      "expected": "b607ac759d5a0d7a185b283139001cef9e0a25c8",
+      "actual": "b607ac759d5a0d7a185b283139001cef9e0a25c8",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/gallery_examples.py",
+      "expected": "f4d2b7063ea6031b72fd68db9a8e76ea08551b84",
+      "actual": "f4d2b7063ea6031b72fd68db9a8e76ea08551b84",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/grid.py",
+      "expected": "8a3a38e2962fe5bc84c55d91254ceaa1edad5649",
+      "actual": "8a3a38e2962fe5bc84c55d91254ceaa1edad5649",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/mcp_server.py",
+      "expected": "cacafee1419b2755d04e14713180d60669d5d565",
+      "actual": "cacafee1419b2755d04e14713180d60669d5d565",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/owner_workflow_example.py",
+      "expected": "fe4659fa1af580892a0e0d94bc2a73ce9b58e4bc",
+      "actual": "fe4659fa1af580892a0e0d94bc2a73ce9b58e4bc",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/pivot-business-input.json",
+      "expected": "e1fa451a35c8d3d2b5d25c2b1707ee1ca53ad862",
+      "actual": "e1fa451a35c8d3d2b5d25c2b1707ee1ca53ad862",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/pivot.py",
+      "expected": "edbcbfe8c14dc90a310d7d22349e520726293d5c",
+      "actual": "edbcbfe8c14dc90a310d7d22349e520726293d5c",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/pivot_examples.py",
+      "expected": "80d44be35819b1f5e3ee1405c73156d9c8604e97",
+      "actual": "80d44be35819b1f5e3ee1405c73156d9c8604e97",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/plotengine-curated-1.0.json",
+      "expected": "f0291990c78963222e35c321fc2453172061ee3d",
+      "actual": "f0291990c78963222e35c321fc2453172061ee3d",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/presentation.json",
+      "expected": "2c99c2d70be9f2a7750915881ad66000c572dba4",
+      "actual": "2c99c2d70be9f2a7750915881ad66000c572dba4",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/presentation.py",
+      "expected": "4b336ffcc82bb6071b806bf2d3cf8292dbc84157",
+      "actual": "4b336ffcc82bb6071b806bf2d3cf8292dbc84157",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/presentation_examples.py",
+      "expected": "23bb7c33310b1d0deb4b670382ea8fdbcfe306c2",
+      "actual": "23bb7c33310b1d0deb4b670382ea8fdbcfe306c2",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/recommendation.py",
+      "expected": "649ac56ae5bd81f3e8fbc3fa7a9412b3a80e6bab",
+      "actual": "649ac56ae5bd81f3e8fbc3fa7a9412b3a80e6bab",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/representations.py",
+      "expected": "996572499450c42cdd800e21e4565aabe975e4f7",
+      "actual": "996572499450c42cdd800e21e4565aabe975e4f7",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/reuse.py",
+      "expected": "1ccfdd7b296fe7512ada93c26e23b05c13d2596c",
+      "actual": "1ccfdd7b296fe7512ada93c26e23b05c13d2596c",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/schema.json",
+      "expected": "343025a77c8ffc515d1bf3fbc536b9090ba1c510",
+      "actual": "343025a77c8ffc515d1bf3fbc536b9090ba1c510",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/scientific.py",
+      "expected": "43236cebace909245e290156ec7170dc575ee908",
+      "actual": "43236cebace909245e290156ec7170dc575ee908",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/studio.py",
+      "expected": "73568e755519b7fed7874d9e33b559ccd171b425",
+      "actual": "73568e755519b7fed7874d9e33b559ccd171b425",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/table.py",
+      "expected": "d126dce0516e870b5512fcb0757abe12e9f748f6",
+      "actual": "d126dce0516e870b5512fcb0757abe12e9f748f6",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/windows.py",
+      "expected": "fc1b342fb40c307233a69e473c92ad6cba259fea",
+      "actual": "fc1b342fb40c307233a69e473c92ad6cba259fea",
+      "match": true
+    },
+    {
+      "path": "python/tableengine/workflows.py",
+      "expected": "3c76bcf27cf86a243f60a335e4c53f0b68447c39",
+      "actual": "3c76bcf27cf86a243f60a335e4c53f0b68447c39",
+      "match": true
+    },
+    {
+      "path": "skills/tableengine/SKILL.md",
+      "expected": "2cca3fe938f303e4082a7abc2eab9485e79009e2",
+      "actual": "2cca3fe938f303e4082a7abc2eab9485e79009e2",
+      "match": true
+    },
+    {
+      "path": "skills/tableengine/references/boundaries.md",
+      "expected": "6330eabc8eda2c5810cc66cf6d757e6030ef5484",
+      "actual": "6330eabc8eda2c5810cc66cf6d757e6030ef5484",
+      "match": true
+    },
+    {
+      "path": "skills/tableengine/references/errors.md",
+      "expected": "0ab3ddc0b0fb2a392d6682645f0a4b50d8226603",
+      "actual": "0ab3ddc0b0fb2a392d6682645f0a4b50d8226603",
+      "match": true
+    },
+    {
+      "path": "skills/tableengine/references/formatting.md",
+      "expected": "e6dec662c0299b42414ad29fecd48feee584ce5a",
+      "actual": "e6dec662c0299b42414ad29fecd48feee584ce5a",
+      "match": true
+    },
+    {
+      "path": "skills/tableengine/references/getting-started.md",
+      "expected": "f8c31c1350387795bf5dd34020337ebf87a23348",
+      "actual": "f8c31c1350387795bf5dd34020337ebf87a23348",
+      "match": true
+    },
+    {
+      "path": "skills/tableengine/references/governed.md",
+      "expected": "e9c3f662e8c2197b004451f643d1907eeeec0d23",
+      "actual": "e9c3f662e8c2197b004451f643d1907eeeec0d23",
+      "match": true
+    },
+    {
+      "path": "skills/tableengine/references/hierarchy-groups.md",
+      "expected": "92af9fd42c1e88ece9e46768e3bbd5f7d06c0652",
+      "actual": "92af9fd42c1e88ece9e46768e3bbd5f7d06c0652",
+      "match": true
+    },
+    {
+      "path": "skills/tableengine/references/interaction.md",
+      "expected": "2dbde0e4574c61b91f5f4c29feb33bd3ef925e07",
+      "actual": "2dbde0e4574c61b91f5f4c29feb33bd3ef925e07",
+      "match": true
+    },
+    {
+      "path": "skills/tableengine/references/persistence.md",
+      "expected": "d0e2684983e6cf2fa81f6fc37b0311734d0be75d",
+      "actual": "d0e2684983e6cf2fa81f6fc37b0311734d0be75d",
+      "match": true
+    },
+    {
+      "path": "skills/tableengine/references/scientific.md",
+      "expected": "b0e3722d90a1d42c18fcde4122bf6f67b9178393",
+      "actual": "b0e3722d90a1d42c18fcde4122bf6f67b9178393",
+      "match": true
+    },
+    {
+      "path": "skills/tableengine/references/themes.md",
+      "expected": "752370356b00ad2e2f199144ae76237cde4cba24",
+      "actual": "752370356b00ad2e2f199144ae76237cde4cba24",
+      "match": true
+    },
+    {
+      "path": "src/html.c",
+      "expected": "125fb4e67a018f7feab31cb5df62d3f8b3d038f9",
+      "actual": "125fb4e67a018f7feab31cb5df62d3f8b3d038f9",
+      "match": true
+    },
+    {
+      "path": "src/init.c",
+      "expected": "c8b65ff923da375277f48e73a9eb700ac019083d",
+      "actual": "c8b65ff923da375277f48e73a9eb700ac019083d",
+      "match": true
+    },
+    {
+      "path": "src/replace.c",
+      "expected": "5ecb446f5008ad568703d6b09a4667864a7fcbc0",
+      "actual": "5ecb446f5008ad568703d6b09a4667864a7fcbc0",
+      "match": true
+    },
+    {
+      "path": "src/rows.c",
+      "expected": "a83f0d8100eadfb70cdb2001cdd1915e449b74b9",
+      "actual": "a83f0d8100eadfb70cdb2001cdd1915e449b74b9",
+      "match": true
+    },
+    {
+      "path": "tests/bounded.R",
+      "expected": "796e9078172ae99aeeb40b908104cd76a4bf210d",
+      "actual": "796e9078172ae99aeeb40b908104cd76a4bf210d",
+      "match": true
+    },
+    {
+      "path": "tests/scientific.R",
+      "expected": "8093d4f3227af0735046be3393dbb071c3c097c9",
+      "actual": "8093d4f3227af0735046be3393dbb071c3c097c9",
+      "match": true
+    },
+    {
+      "path": "tests/test_agent_coverage.py",
+      "expected": "e00670cdbb182a4300b48706c6e60da5e0487fa4",
+      "actual": "e00670cdbb182a4300b48706c6e60da5e0487fa4",
+      "match": true
+    },
+    {
+      "path": "tests/test_agent_interface.py",
+      "expected": "e01edf7ba1c51f08d73b6cb85a2ad7e9221a8f03",
+      "actual": "e01edf7ba1c51f08d73b6cb85a2ad7e9221a8f03",
+      "match": true
+    },
+    {
+      "path": "tests/test_agent_mcp.py",
+      "expected": "a53d5d3cced20df33bd124035a94385338a938b4",
+      "actual": "a53d5d3cced20df33bd124035a94385338a938b4",
+      "match": true
+    },
+    {
+      "path": "tests/test_bounded.py",
+      "expected": "206d7f8dd8374ffe48e1a8cfd787991cfd2a470a",
+      "actual": "206d7f8dd8374ffe48e1a8cfd787991cfd2a470a",
+      "match": true
+    },
+    {
+      "path": "tests/test_branch_widths.py",
+      "expected": "8924c995174f170d9e8e319227b9d751d900d9c2",
+      "actual": "8924c995174f170d9e8e319227b9d751d900d9c2",
+      "match": true
+    },
+    {
+      "path": "tests/test_callback_isolation.py",
+      "expected": "1f39c4d6f72fa1dcf447596891b6e630feaae1aa",
+      "actual": "1f39c4d6f72fa1dcf447596891b6e630feaae1aa",
+      "match": true
+    },
+    {
+      "path": "tests/test_chrome.py",
+      "expected": "1c07ccd4d0fb4111376910d91e053ff0dfe88623",
+      "actual": "1c07ccd4d0fb4111376910d91e053ff0dfe88623",
+      "match": true
+    },
+    {
+      "path": "tests/test_column_boundary.py",
+      "expected": "837246ae2a57133cb2ce44ef04d0adca91d7ede9",
+      "actual": "837246ae2a57133cb2ce44ef04d0adca91d7ede9",
+      "match": true
+    },
+    {
+      "path": "tests/test_column_rows.py",
+      "expected": "37b6c42cc6d51d1fa3ca26b5a756cd3250a8fffc",
+      "actual": "37b6c42cc6d51d1fa3ca26b5a756cd3250a8fffc",
+      "match": true
+    },
+    {
+      "path": "tests/test_constructors.py",
+      "expected": "ffdc0a2d4bcc28b1d21221aa959b43ada4fb68e2",
+      "actual": "ffdc0a2d4bcc28b1d21221aa959b43ada4fb68e2",
+      "match": true
+    },
+    {
+      "path": "tests/test_core.py",
+      "expected": "852f7bce331dc51fc056beb1ee2191da23a76e51",
+      "actual": "852f7bce331dc51fc056beb1ee2191da23a76e51",
+      "match": true
+    },
+    {
+      "path": "tests/test_discovery.py",
+      "expected": "b4a5bfffd89c18b43c72bad8ddbc7642737eb999",
+      "actual": "b4a5bfffd89c18b43c72bad8ddbc7642737eb999",
+      "match": true
+    },
+    {
+      "path": "tests/test_flagships.py",
+      "expected": "d9a0653b67f100eb644b2cd38b54a71816880577",
+      "actual": "d9a0653b67f100eb644b2cd38b54a71816880577",
+      "match": true
+    },
+    {
+      "path": "tests/test_forms.py",
+      "expected": "f3c12a7fd166227ec072ca4c756a199c5d691291",
+      "actual": "f3c12a7fd166227ec072ca4c756a199c5d691291",
+      "match": true
+    },
+    {
+      "path": "tests/test_intent.py",
+      "expected": "56f7374cf395ee99cf8b89cb312b866779e457b5",
+      "actual": "56f7374cf395ee99cf8b89cb312b866779e457b5",
+      "match": true
+    },
+    {
+      "path": "tests/test_ownership.py",
+      "expected": "ca54a864b7b42de06ae038015015c31845d4616b",
+      "actual": "ca54a864b7b42de06ae038015015c31845d4616b",
+      "match": true
+    },
+    {
+      "path": "tests/test_pivot_compute.py",
+      "expected": "4a4ae0a3c30f59f90309dc67695ca9f2e8575bf4",
+      "actual": "4a4ae0a3c30f59f90309dc67695ca9f2e8575bf4",
+      "match": true
+    },
+    {
+      "path": "tests/test_pivot_view.py",
+      "expected": "b21fb5d986c044906233d57fa4099f56e50ba32e",
+      "actual": "b21fb5d986c044906233d57fa4099f56e50ba32e",
+      "match": true
+    },
+    {
+      "path": "tests/test_portability.py",
+      "expected": "c8f1820a20d08953f29940b3815bccb5211fca32",
+      "actual": "c8f1820a20d08953f29940b3815bccb5211fca32",
+      "match": true
+    },
+    {
+      "path": "tests/test_presentation.py",
+      "expected": "64af6db6f5e402f33026bb1418d225ea2bed4982",
+      "actual": "64af6db6f5e402f33026bb1418d225ea2bed4982",
+      "match": true
+    },
+    {
+      "path": "tests/test_prompt_intelligence.py",
+      "expected": "8c6d9d61e568d2b066b47562f686b121b66a9a25",
+      "actual": "8c6d9d61e568d2b066b47562f686b121b66a9a25",
+      "match": true
+    },
+    {
+      "path": "tests/test_readme_defaults.py",
+      "expected": "2623e94586b09045a4544a719359c5ced9410e2e",
+      "actual": "2623e94586b09045a4544a719359c5ced9410e2e",
+      "match": true
+    },
+    {
+      "path": "tests/test_reuse.py",
+      "expected": "92af3f3bbc085b43b18ba4fb3056f896ec956010",
+      "actual": "92af3f3bbc085b43b18ba4fb3056f896ec956010",
+      "match": true
+    },
+    {
+      "path": "tests/test_row_admission.py",
+      "expected": "06a14cf82fffb3bac2640de7eba3adcff19919f0",
+      "actual": "06a14cf82fffb3bac2640de7eba3adcff19919f0",
+      "match": true
+    },
+    {
+      "path": "tests/test_safety.py",
+      "expected": "2da74b8b5d680e42756e67f18648ba8acf1e1b3d",
+      "actual": "2da74b8b5d680e42756e67f18648ba8acf1e1b3d",
+      "match": true
+    },
+    {
+      "path": "tests/test_scientific_annotations.py",
+      "expected": "bf351c6612a520c1bc81f10875b15487eb2f86e6",
+      "actual": "bf351c6612a520c1bc81f10875b15487eb2f86e6",
+      "match": true
+    },
+    {
+      "path": "tests/test_signatures.py",
+      "expected": "f3fe28820f4368eb4af47bbed590779127ea8dcc",
+      "actual": "f3fe28820f4368eb4af47bbed590779127ea8dcc",
+      "match": true
+    },
+    {
+      "path": "tests/test_studio_discovery.py",
+      "expected": "41e7781d66d4ab6029e3c7b07776f4a32a4c48f5",
+      "actual": "41e7781d66d4ab6029e3c7b07776f4a32a4c48f5",
+      "match": true
+    },
+    {
+      "path": "tests/test_style_precedence.py",
+      "expected": "55f030fa2f77fda8031d92736a4405eaa6b98bac",
+      "actual": "55f030fa2f77fda8031d92736a4405eaa6b98bac",
+      "match": true
+    },
+    {
+      "path": "tests/test_table.py",
+      "expected": "a79ca007a4c6fced565bbc39f1082be455ef5ad6",
+      "actual": "a79ca007a4c6fced565bbc39f1082be455ef5ad6",
+      "match": true
+    },
+    {
+      "path": "tests/test_trust_identity.py",
+      "expected": "a1f9d59916e9ce22e4a2df65e9b87fadf55eee43",
+      "actual": "a1f9d59916e9ce22e4a2df65e9b87fadf55eee43",
+      "match": true
+    },
+    {
+      "path": "tests/test_vector_style.py",
+      "expected": "e8d302e30b9b8dce0def5b93f9ffb54468f27a2e",
+      "actual": "e8d302e30b9b8dce0def5b93f9ffb54468f27a2e",
+      "match": true
+    },
+    {
+      "path": "tests/test_view_order.py",
+      "expected": "bcfed664182ebc95f74bc6872cbbbadc0be6f4aa",
+      "actual": "bcfed664182ebc95f74bc6872cbbbadc0be6f4aa",
+      "match": true
+    },
+    {
+      "path": "tests/test_windows.py",
+      "expected": "6b26deb09de984d132211472d49d0dba1d2532f5",
+      "actual": "6b26deb09de984d132211472d49d0dba1d2532f5",
+      "match": true
+    },
+    {
+      "path": "tests/test_workflows.py",
+      "expected": "a9dec7545cb2d3b0cdc27cc9dd78319c1bba433c",
+      "actual": "a9dec7545cb2d3b0cdc27cc9dd78319c1bba433c",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-agent.R",
+      "expected": "977ee5aeb70af005557791081ababea4744a0dd0",
+      "actual": "977ee5aeb70af005557791081ababea4744a0dd0",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-canonical-rows.R",
+      "expected": "3db7be18b5d3cdf42ac4880a92f84e490247c031",
+      "actual": "3db7be18b5d3cdf42ac4880a92f84e490247c031",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-chrome.R",
+      "expected": "0350696726dfdc815c15aaa86b448c9b76f83eb3",
+      "actual": "0350696726dfdc815c15aaa86b448c9b76f83eb3",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-column-boundary.R",
+      "expected": "a848f3c569a84a00a7fbb4b3a412d2d14bb01b28",
+      "actual": "a848f3c569a84a00a7fbb4b3a412d2d14bb01b28",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-constructors.R",
+      "expected": "7f482881f051fbc2d9ea97c8c9e9a635c1ed15f1",
+      "actual": "7f482881f051fbc2d9ea97c8c9e9a635c1ed15f1",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-corpus.R",
+      "expected": "e5849f4ed94442cb29b16adecf1f6bb589ba4790",
+      "actual": "e5849f4ed94442cb29b16adecf1f6bb589ba4790",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-flagships.R",
+      "expected": "f695266ef9839f08a26f7d34ea269bfb8fd2d549",
+      "actual": "f695266ef9839f08a26f7d34ea269bfb8fd2d549",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-forms.R",
+      "expected": "6306529a341b7c9d1aa655704635d37bfc67f9ba",
+      "actual": "6306529a341b7c9d1aa655704635d37bfc67f9ba",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-identity.R",
+      "expected": "47f5f7d9ab565ced380db828a25bfb7e81c02339",
+      "actual": "47f5f7d9ab565ced380db828a25bfb7e81c02339",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-intent-widths.R",
+      "expected": "907a0a4b2169ca66d35c1469b4bf5e71df34ce79",
+      "actual": "907a0a4b2169ca66d35c1469b4bf5e71df34ce79",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-json-reuse.R",
+      "expected": "86cc23fc032743f7e7c2205c77cc5081f7028ce1",
+      "actual": "86cc23fc032743f7e7c2205c77cc5081f7028ce1",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-native-balance.R",
+      "expected": "7601b262957c76d33647cd42c2e29e97d4d034ff",
+      "actual": "7601b262957c76d33647cd42c2e29e97d4d034ff",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-portability.R",
+      "expected": "c333c4612ed7ae9b1baec08807b31bd185edd0eb",
+      "actual": "c333c4612ed7ae9b1baec08807b31bd185edd0eb",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-readme-defaults.R",
+      "expected": "b42e89748c2f9daec6b3da563f4fb11b040ce041",
+      "actual": "b42e89748c2f9daec6b3da563f4fb11b040ce041",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-reuse.R",
+      "expected": "1a38e688c06c15cb1bce3da2aad01ffc91664d4f",
+      "actual": "1a38e688c06c15cb1bce3da2aad01ffc91664d4f",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-row-admission.R",
+      "expected": "28f62bbc3e82b939bbddaf792e963f737eac166d",
+      "actual": "28f62bbc3e82b939bbddaf792e963f737eac166d",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-runtime.R",
+      "expected": "f6754b41c2fd9ab1374b52dfe44ee5c3c793998b",
+      "actual": "f6754b41c2fd9ab1374b52dfe44ee5c3c793998b",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-signatures.R",
+      "expected": "5404bf63e3631153e8f0040184347f56f328e28c",
+      "actual": "5404bf63e3631153e8f0040184347f56f328e28c",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-style-precedence.R",
+      "expected": "c1e2f355dfdbee88c8682bbd5fbb0a41b401bbce",
+      "actual": "c1e2f355dfdbee88c8682bbd5fbb0a41b401bbce",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-table.R",
+      "expected": "eca56f6ef153c2228b7e70163315ca8e77166e04",
+      "actual": "eca56f6ef153c2228b7e70163315ca8e77166e04",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-vector-style.R",
+      "expected": "456a6e47d84ba04fb74d9416834f82d0dda444ab",
+      "actual": "456a6e47d84ba04fb74d9416834f82d0dda444ab",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-windows.R",
+      "expected": "94d253b428e989bf25f8835f488babb97f4646b0",
+      "actual": "94d253b428e989bf25f8835f488babb97f4646b0",
+      "match": true
+    },
+    {
+      "path": "tests/testthat/test-workflows.R",
+      "expected": "1216f8a197de884527e9548a91736e67a1e17c49",
+      "actual": "1216f8a197de884527e9548a91736e67a1e17c49",
+      "match": true
+    },
+    {
+      "path": "tests/view-order.R",
+      "expected": "56e2c1778aa913fe57684d7c06b5964669d74c9b",
+      "actual": "56e2c1778aa913fe57684d7c06b5964669d74c9b",
+      "match": true
+    },
+    {
+      "path": "tools/agent_apply.R",
+      "expected": "01176a9e3449239c5e5b28112e21a04b7ae79943",
+      "actual": "01176a9e3449239c5e5b28112e21a04b7ae79943",
+      "match": true
+    },
+    {
+      "path": "tools/build_agent_manifest.py",
+      "expected": "70fa9901632a2ee57aa27ee15d4a93193bdd95e8",
+      "actual": "70fa9901632a2ee57aa27ee15d4a93193bdd95e8",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/01_first_table.R",
+      "expected": "13ed67f1e8e7bc58018d47d05d3e78f9f32efd0e",
+      "actual": "13ed67f1e8e7bc58018d47d05d3e78f9f32efd0e",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/01_first_table.py",
+      "expected": "06be29f09f1b552a08c4dba9a6a47487ae3d0794",
+      "actual": "06be29f09f1b552a08c4dba9a6a47487ae3d0794",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/02_titled.R",
+      "expected": "3134e91681b9b8c1b104bb13bec725f0acdad910",
+      "actual": "3134e91681b9b8c1b104bb13bec725f0acdad910",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/02_titled.py",
+      "expected": "bbd38a8c22f732966a90c025553ff7be851ca85c",
+      "actual": "bbd38a8c22f732966a90c025553ff7be851ca85c",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/03_search.R",
+      "expected": "5681c32b91a7ee79718904078609413e330516f7",
+      "actual": "5681c32b91a7ee79718904078609413e330516f7",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/03_search.py",
+      "expected": "386c574f5b16b6778ac203ae566b4e48345ea8c7",
+      "actual": "386c574f5b16b6778ac203ae566b4e48345ea8c7",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/04_hierarchy.R",
+      "expected": "1e18d5cbe117b2f1a3bab0878de3d07a44042d1e",
+      "actual": "1e18d5cbe117b2f1a3bab0878de3d07a44042d1e",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/04_hierarchy.py",
+      "expected": "10f96e689420cfbc268d25e7d68922fdfe02e5ba",
+      "actual": "10f96e689420cfbc268d25e7d68922fdfe02e5ba",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/05_groups.R",
+      "expected": "e6f04535ce6117f131d91c9ab3611e14b48d1dfd",
+      "actual": "e6f04535ce6117f131d91c9ab3611e14b48d1dfd",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/05_groups.py",
+      "expected": "bc0dcc491041f8a675a9c95c0fb2e528e302186c",
+      "actual": "bc0dcc491041f8a675a9c95c0fb2e528e302186c",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/06_columns.R",
+      "expected": "d88c93484fb655e2173f8c594c4c44bb68d91e3b",
+      "actual": "d88c93484fb655e2173f8c594c4c44bb68d91e3b",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/06_columns.py",
+      "expected": "fd705d0f9dd2d461f10e2bc5aa1f2820df9158ee",
+      "actual": "fd705d0f9dd2d461f10e2bc5aa1f2820df9158ee",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/07_visible_rows.R",
+      "expected": "26ea4d8b88051cda69f453d3471305afd1927f63",
+      "actual": "26ea4d8b88051cda69f453d3471305afd1927f63",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/07_visible_rows.py",
+      "expected": "5d706496326a63b841350c08ed6997dfbc3f79ba",
+      "actual": "5d706496326a63b841350c08ed6997dfbc3f79ba",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/08_pagination.R",
+      "expected": "b233bc99dda6d7b64323069de02ce76efa8342db",
+      "actual": "b233bc99dda6d7b64323069de02ce76efa8342db",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/08_pagination.py",
+      "expected": "835b157b5d9f81c74e984a58db5adeeb6e6533c5",
+      "actual": "835b157b5d9f81c74e984a58db5adeeb6e6533c5",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/09_scientific.R",
+      "expected": "c973abbad67885fc9a25dcee4ac5a9e09261f909",
+      "actual": "c973abbad67885fc9a25dcee4ac5a9e09261f909",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/09_scientific.py",
+      "expected": "e8d7c19e9f07070a869d1cd0b18070afa72c76af",
+      "actual": "e8d7c19e9f07070a869d1cd0b18070afa72c76af",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/10_exact.R",
+      "expected": "b60fb845704bbea61f201ac5998e58f34b898727",
+      "actual": "b60fb845704bbea61f201ac5998e58f34b898727",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/10_exact.py",
+      "expected": "b456c7680d7e733ad45356d366ca2d4cc1f051fb",
+      "actual": "b456c7680d7e733ad45356d366ca2d4cc1f051fb",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/11_financial.R",
+      "expected": "5d5723f77b8471eb97a3989901f3cb1690e5fbed",
+      "actual": "5d5723f77b8471eb97a3989901f3cb1690e5fbed",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/11_financial.py",
+      "expected": "b3c5f65583b5fbd9e00373a634c99a5004c7c511",
+      "actual": "b3c5f65583b5fbd9e00373a634c99a5004c7c511",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/12_theme.R",
+      "expected": "6026046d4ce57416fe8def755b421b208bc643e1",
+      "actual": "6026046d4ce57416fe8def755b421b208bc643e1",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/12_theme.py",
+      "expected": "03cfef893dc0b9a66c6222664ebcf8a30b6a802c",
+      "actual": "03cfef893dc0b9a66c6222664ebcf8a30b6a802c",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/13_digits.R",
+      "expected": "e29c0561571b5959d47c4ff2ade1439e732cba2e",
+      "actual": "e29c0561571b5959d47c4ff2ade1439e732cba2e",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/13_digits.py",
+      "expected": "1dc782f8387cb57004569d34f1960431717a9040",
+      "actual": "1dc782f8387cb57004569d34f1960431717a9040",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/14_chrome.R",
+      "expected": "6dcf61f97d67d81beb2f4ef996db5bdb1817f9f2",
+      "actual": "6dcf61f97d67d81beb2f4ef996db5bdb1817f9f2",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/14_chrome.py",
+      "expected": "5afd4c5698aacbf7795f9dc0ad069f815af20177",
+      "actual": "5afd4c5698aacbf7795f9dc0ad069f815af20177",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/15_formats.R",
+      "expected": "87cb2431627044b24f0fd080b21396c7905a81d3",
+      "actual": "87cb2431627044b24f0fd080b21396c7905a81d3",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/15_formats.py",
+      "expected": "3cdf40ea3a087590b3125010ce0a61c7c66e97bb",
+      "actual": "3cdf40ea3a087590b3125010ce0a61c7c66e97bb",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/16_cells.R",
+      "expected": "470eec6d651c7bf767e8c506d702690faed4d49a",
+      "actual": "470eec6d651c7bf767e8c506d702690faed4d49a",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/16_cells.py",
+      "expected": "846a3d252352ebc25e8954d482351c5c3dc659af",
+      "actual": "846a3d252352ebc25e8954d482351c5c3dc659af",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/17_composed.R",
+      "expected": "82a106044e17397596922f6c36c802dd09f38b1a",
+      "actual": "82a106044e17397596922f6c36c802dd09f38b1a",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/17_composed.py",
+      "expected": "d58f07bad39bc8bc82b8bbef2aa3f1f2897e3eb0",
+      "actual": "d58f07bad39bc8bc82b8bbef2aa3f1f2897e3eb0",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/18_save.R",
+      "expected": "760ec35aa88def7436656ada6fcb10adaa246887",
+      "actual": "760ec35aa88def7436656ada6fcb10adaa246887",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/18_save.py",
+      "expected": "a1ac8f93001f2d26f78e7533f28ba8279735778b",
+      "actual": "a1ac8f93001f2d26f78e7533f28ba8279735778b",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/19_suppression.R",
+      "expected": "b0713bb5a61c6f4719fb15fb0eb7797e0ec2bd9d",
+      "actual": "b0713bb5a61c6f4719fb15fb0eb7797e0ec2bd9d",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/19_suppression.py",
+      "expected": "b4b8e17cd01a76a07cf31ec5b4ea42eacacaa644",
+      "actual": "b4b8e17cd01a76a07cf31ec5b4ea42eacacaa644",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/20_governed.R",
+      "expected": "8dca1a74cbd9b4d2b141cecaad618030a6197e7b",
+      "actual": "8dca1a74cbd9b4d2b141cecaad618030a6197e7b",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/20_governed.py",
+      "expected": "32f66bdd245140a5b12daffaed1fe029761357e0",
+      "actual": "32f66bdd245140a5b12daffaed1fe029761357e0",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/21_discover.R",
+      "expected": "4553ebf9e265b0cedec08c0e7ddb63692a5f735e",
+      "actual": "4553ebf9e265b0cedec08c0e7ddb63692a5f735e",
+      "match": true
+    },
+    {
+      "path": "tools/readme_examples/21_discover.py",
+      "expected": "1d05e50ec4928691a7f611919fdecb7c9ea6f81e",
+      "actual": "1d05e50ec4928691a7f611919fdecb7c9ea6f81e",
+      "match": true
+    },
+    {
+      "path": "tools/render_agent_coverage.py",
+      "expected": "6b1e50db8850014abb587e8a837fc0c3649da28c",
+      "actual": "6b1e50db8850014abb587e8a837fc0c3649da28c",
+      "match": true
+    },
+    {
+      "path": "tools/render_agent_guide.py",
+      "expected": "c701fdb77b5670ff5bd46a4dd22ec9088cf921f8",
+      "actual": "c701fdb77b5670ff5bd46a4dd22ec9088cf921f8",
+      "match": true
+    },
+    {
+      "path": "tools/render_readme.py",
+      "expected": "fa6d82f444fa5763885c264ed8dab0ae8f5bf4a7",
+      "actual": "fa6d82f444fa5763885c264ed8dab0ae8f5bf4a7",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/harness.py",
+      "expected": "5a859ca7629ef960762fd5fa0130ba7e37a9b608",
+      "actual": "5a859ca7629ef960762fd5fa0130ba7e37a9b608",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts.py",
+      "expected": "fcc9e8497e48160f74e8ad46e67c6c4dba66e46b",
+      "actual": "fcc9e8497e48160f74e8ad46e67c6c4dba66e46b",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T01-A.txt",
+      "expected": "0d8a5f7873e14fef42f9884c00b726837b46bac8",
+      "actual": "0d8a5f7873e14fef42f9884c00b726837b46bac8",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T01-B.txt",
+      "expected": "e72d5f06a1cb60689a20a69d2238cd7e908ffd09",
+      "actual": "e72d5f06a1cb60689a20a69d2238cd7e908ffd09",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T01-C.txt",
+      "expected": "576eeeceea23ffc0aa63fa61021b705062f55c68",
+      "actual": "576eeeceea23ffc0aa63fa61021b705062f55c68",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T01-D.txt",
+      "expected": "c58ca12e709e53d02a091a14c1792982b3e8f2e4",
+      "actual": "c58ca12e709e53d02a091a14c1792982b3e8f2e4",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T01-E.txt",
+      "expected": "f3c94b69dd67990b2cbe387553b576899cd88940",
+      "actual": "f3c94b69dd67990b2cbe387553b576899cd88940",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T01-F.txt",
+      "expected": "ba172834b476209b7ebf19cadd06cd22aff8b5cc",
+      "actual": "ba172834b476209b7ebf19cadd06cd22aff8b5cc",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T01-G.txt",
+      "expected": "2ea6fb8eaeba667140a3091d018d40f821dfb73a",
+      "actual": "2ea6fb8eaeba667140a3091d018d40f821dfb73a",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T02-A.txt",
+      "expected": "e26f2abd27e34968648e44a897fd3d4a9283e1ca",
+      "actual": "e26f2abd27e34968648e44a897fd3d4a9283e1ca",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T02-B.txt",
+      "expected": "07fb8a1681f4dee97dbbd6001c0e070e951969fe",
+      "actual": "07fb8a1681f4dee97dbbd6001c0e070e951969fe",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T02-C.txt",
+      "expected": "caf9966f7369868a9a72b72bf0cc6986fb3120da",
+      "actual": "caf9966f7369868a9a72b72bf0cc6986fb3120da",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T02-D.txt",
+      "expected": "5933ac5d91a2241021312421f37ccef39c62cf1c",
+      "actual": "5933ac5d91a2241021312421f37ccef39c62cf1c",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T02-E.txt",
+      "expected": "8c400f7c5b10c081df21510aa194c7930c41985c",
+      "actual": "8c400f7c5b10c081df21510aa194c7930c41985c",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T02-F.txt",
+      "expected": "e08481e24cfad2d89d7954ec802ba933d0f52d84",
+      "actual": "e08481e24cfad2d89d7954ec802ba933d0f52d84",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T02-G.txt",
+      "expected": "ffc04b7e2687cbf5dfa5ea84e9f62ac6e0404410",
+      "actual": "ffc04b7e2687cbf5dfa5ea84e9f62ac6e0404410",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T03-A.txt",
+      "expected": "ca0374e7da2d8a3118131e4b5aaf43ecca1b4208",
+      "actual": "ca0374e7da2d8a3118131e4b5aaf43ecca1b4208",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T03-B.txt",
+      "expected": "f65c1412319ebfaff21bbe5f1f5864659ca36f54",
+      "actual": "f65c1412319ebfaff21bbe5f1f5864659ca36f54",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T03-C.txt",
+      "expected": "1025ceb1ba80fe44ee7d100ef73d21e2f3a5056f",
+      "actual": "1025ceb1ba80fe44ee7d100ef73d21e2f3a5056f",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T03-D.txt",
+      "expected": "34945ca981b999d41f84153f12d09e936b5e2ea2",
+      "actual": "34945ca981b999d41f84153f12d09e936b5e2ea2",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T03-E.txt",
+      "expected": "0f739dbe4c8500b50b41384863d1b0a285bf6c6d",
+      "actual": "0f739dbe4c8500b50b41384863d1b0a285bf6c6d",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T03-F.txt",
+      "expected": "2a724d93e1db04a0927e86c36fef883af9091b36",
+      "actual": "2a724d93e1db04a0927e86c36fef883af9091b36",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T03-G.txt",
+      "expected": "b77c8387de9b92230842b360a0ef87ea74b5b31f",
+      "actual": "b77c8387de9b92230842b360a0ef87ea74b5b31f",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T04-E.txt",
+      "expected": "4461206586843025ba1cd8937a395b451df2ce5f",
+      "actual": "4461206586843025ba1cd8937a395b451df2ce5f",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T05-E.txt",
+      "expected": "25e79665620cf51fd60884ff61215d2a09ed9bc6",
+      "actual": "25e79665620cf51fd60884ff61215d2a09ed9bc6",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T06-E.txt",
+      "expected": "116d0488bf81550f8143951bb915553838c9db18",
+      "actual": "116d0488bf81550f8143951bb915553838c9db18",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T07-E.txt",
+      "expected": "0e175c6d0b1eed6ad923b6c4262de5e60f42dd01",
+      "actual": "0e175c6d0b1eed6ad923b6c4262de5e60f42dd01",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T08-E.txt",
+      "expected": "f87584375fd74ba540dad2b08e457edf619d8e9d",
+      "actual": "f87584375fd74ba540dad2b08e457edf619d8e9d",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T09-E.txt",
+      "expected": "5518d7823d43eeebab207dad62442437bba3c4c8",
+      "actual": "5518d7823d43eeebab207dad62442437bba3c4c8",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T10-A.txt",
+      "expected": "2c68be31e779606a9294ddd1063bc33bad65bba5",
+      "actual": "2c68be31e779606a9294ddd1063bc33bad65bba5",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T10-B.txt",
+      "expected": "7e6c1f7d9e1541ed24483641aeb4cfb0c102d9bb",
+      "actual": "7e6c1f7d9e1541ed24483641aeb4cfb0c102d9bb",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T10-C.txt",
+      "expected": "8213365c44cb071772aa87bb9586e371217fd8f5",
+      "actual": "8213365c44cb071772aa87bb9586e371217fd8f5",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T10-D.txt",
+      "expected": "32ac448c50ebbeec4f0b946788f2b071bb9a3fc0",
+      "actual": "32ac448c50ebbeec4f0b946788f2b071bb9a3fc0",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T10-E.txt",
+      "expected": "5d4dd3792448ec1855e0dbf826a7be5f6d613ca2",
+      "actual": "5d4dd3792448ec1855e0dbf826a7be5f6d613ca2",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T10-F.txt",
+      "expected": "231e2f312226a035ab869487919aabe11aef659e",
+      "actual": "231e2f312226a035ab869487919aabe11aef659e",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T10-G.txt",
+      "expected": "6eaea3f6562b8ab2d936e0c83d0f15d952218670",
+      "actual": "6eaea3f6562b8ab2d936e0c83d0f15d952218670",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T11-E.txt",
+      "expected": "83489abfca9b1eb717739f135e65077ad83745a5",
+      "actual": "83489abfca9b1eb717739f135e65077ad83745a5",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/T12-E.txt",
+      "expected": "5e5ba747948614e7a49d3ce983f290a899957fd3",
+      "actual": "5e5ba747948614e7a49d3ce983f290a899957fd3",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/prompts/manifest.json",
+      "expected": "904b9b1ea683d67dc72bee46cc69aad800146d3a",
+      "actual": "904b9b1ea683d67dc72bee46cc69aad800146d3a",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/runner.py",
+      "expected": "b9f5464a8ad29eb6176c5fd84abc6688a1688262",
+      "actual": "b9f5464a8ad29eb6176c5fd84abc6688a1688262",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/tasks.py",
+      "expected": "29c5860135b5820625197f8848a22d8b33358a7b",
+      "actual": "29c5860135b5820625197f8848a22d8b33358a7b",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/prompt-intelligence/verify.py",
+      "expected": "ef02cdb72b506c98592d0723557c3849951169ca",
+      "actual": "ef02cdb72b506c98592d0723557c3849951169ca",
+      "match": true
+    },
+    {
+      "path": "validation/agent-effectiveness/tasks.json",
+      "expected": "d0c04a14a8d19705cb89e22a310e41d9ddc7ec61",
+      "actual": "d0c04a14a8d19705cb89e22a310e41d9ddc7ec61",
+      "match": true
+    },
+    {
+      "path": "validation/tableengine-product-excellence/browser_gates.py",
+      "expected": "9fc254f34de7127ee8962f5f24d29392a493f9dd",
+      "actual": "9fc254f34de7127ee8962f5f24d29392a493f9dd",
+      "match": true
+    }
+  ],
+  "note": "Authenticated partial snapshot: runtime source, assets, fixtures, package docs and tests; historical screenshot corpus not copied."
+}

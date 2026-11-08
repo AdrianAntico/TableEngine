@@ -1,0 +1,441 @@
+Testing installed TableEngine: /tmp/te-audit-installed/tableengine/__init__.py
+F..sFF..........F....F.................................................. [ 37%]
+..................................FF.................................... [ 74%]
+.....................................F...........                        [100%]
+=================================== FAILURES ===================================
+___________ test_generated_guide_manifest_and_coverage_matrix_match ____________
+
+    def test_generated_guide_manifest_and_coverage_matrix_match():
+        for script in (
+            "tools/render_agent_guide.py",
+            "tools/build_agent_manifest.py",
+            "tools/render_agent_coverage.py",
+        ):
+            completed = subprocess.run(
+                [sys.executable, script, "--check"],
+                cwd=ROOT,
+                env=_env(),
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+>           assert completed.returncode == 0, script + "\n" + completed.stdout + completed.stderr
+E           AssertionError: tools/render_agent_guide.py
+E             Traceback (most recent call last):
+E               File "/workspace/scratch/d955c0253a08/tableengine-audit/source/tools/render_agent_guide.py", line 19, in <module>
+E                 import tableengine as te
+E               File "/workspace/scratch/d955c0253a08/tableengine-audit/source/python/tableengine/__init__.py", line 2, in <module>
+E                 from .core import TableError, cell, dataset, document, validate, preview, command, save_document, load_document, engine_capabilities, layout_options, source_field_options, construction_defaults, layout_default_status, portable_digest
+E               File "/workspace/scratch/d955c0253a08/tableengine-audit/source/python/tableengine/core.py", line 6, in <module>
+E                 import polars as pl
+E             ModuleNotFoundError: No module named 'polars'
+E             
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', 'tools/render_agent...tableengine/core.py", line 6, in <module>\n    import polars as pl\nModuleNotFoundError: No module named \'polars\'\n').returncode
+
+tableengine-audit/source/tests/test_agent_coverage.py:49: AssertionError
+__________________________ test_rendered_page_mounts ___________________________
+
+tmp_path = PosixPath('/tmp/te-pytest-full2/test_rendered_page_mounts0')
+
+    def test_rendered_page_mounts(tmp_path):
+        rendered = run_spec(LEDGER, "python", mode="render", workspace=tmp_path, filename="preview.html")
+        page = Path(rendered["path"])
+        assert page.stat().st_size > 1000
+        assert rendered["body_returned"] is False
+>       text = _dump(page)
+               ^^^^^^^^^^^
+
+tableengine-audit/source/tests/test_agent_coverage.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+page = PosixPath('/tmp/te-pytest-full2/test_rendered_page_mounts0/preview.html')
+
+    def _dump(page: Path) -> str:
+        if not EDGE.is_file():
+>           pytest.fail("Edge is not installed at the expected path")
+E           Failed: Edge is not installed at the expected path
+
+tableengine-audit/source/tests/test_agent_coverage.py:189: Failed
+_________________ test_embed_fragment_mounts_with_grid_assets __________________
+
+tmp_path = PosixPath('/tmp/te-pytest-full2/test_embed_fragment_mounts_wit0')
+
+    def test_embed_fragment_mounts_with_grid_assets(tmp_path):
+        embedded = run_spec(LEDGER, "python", mode="embed", workspace=tmp_path, filename="fragment.html", element_id="ledger")
+        fragment = Path(embedded["path"]).read_text(encoding="utf-8")
+        host = tmp_path / "host.html"
+        style = Path(embedded["assets"]["style"]).read_text(encoding="utf-8")
+        script = Path(embedded["assets"]["script"]).read_text(encoding="utf-8")
+        boot = Path(embedded["assets"]["boot"]).read_text(encoding="utf-8")
+        host.write_text(
+            "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>"
+            + style
+            + "</style></head><body><script>"
+            + script
+            + "</script><script>"
+            + boot
+            + "</script>"
+            + fragment
+            + "</body></html>",
+            encoding="utf-8",
+            newline="\n",
+        )
+>       text = _dump(host)
+               ^^^^^^^^^^^
+
+tableengine-audit/source/tests/test_agent_coverage.py:231: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+page = PosixPath('/tmp/te-pytest-full2/test_embed_fragment_mounts_wit0/host.html')
+
+    def _dump(page: Path) -> str:
+        if not EDGE.is_file():
+>           pytest.fail("Edge is not installed at the expected path")
+E           Failed: Edge is not installed at the expected path
+
+tableengine-audit/source/tests/test_agent_coverage.py:189: Failed
+__________ test_importing_the_package_does_not_import_the_mcp_server ___________
+
+    def test_importing_the_package_does_not_import_the_mcp_server():
+        completed = subprocess.run(
+            [sys.executable, "-c", "import sys; import tableengine; assert 'tableengine.mcp_server' not in sys.modules; assert 'mcp' not in sys.modules"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            env={**dict(**{key: value for key, value in __import__("os").environ.items()}), "PYTHONPATH": str(ROOT / "python")},
+        )
+>       assert completed.returncode == 0, completed.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 1, in <module>
+E           File "/workspace/scratch/d955c0253a08/tableengine-audit/source/python/tableengine/__init__.py", line 2, in <module>
+E             from .core import TableError, cell, dataset, document, validate, preview, command, save_document, load_document, engine_capabilities, layout_options, source_field_options, construction_defaults, layout_default_status, portable_digest
+E           File "/workspace/scratch/d955c0253a08/tableengine-audit/source/python/tableengine/core.py", line 6, in <module>
+E             import polars as pl
+E         ModuleNotFoundError: No module named 'polars'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', '-c', "import sys; ...tableengine/core.py", line 6, in <module>\n    import polars as pl\nModuleNotFoundError: No module named \'polars\'\n').returncode
+
+tableengine-audit/source/tests/test_agent_interface.py:187: AssertionError
+____________________ test_mcp_stdio_subprocess_lists_tools _____________________
+  + Exception Group Traceback (most recent call last):
+  |   File "/workspace/scratch/d955c0253a08/tableengine-audit/source/tests/test_agent_mcp.py", line 141, in test_mcp_stdio_subprocess_lists_tools
+  |     asyncio.run(run())
+  |   File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/workspace/scratch/d955c0253a08/tableengine-audit/source/tests/test_agent_mcp.py", line 135, in run
+  |     async with Client(params) as client:
+  |                ^^^^^^^^^^^^^^
+  |   File "/tmp/te-audit-deps/mcp/client/client.py", line 458, in __aenter__
+  |     async with AsyncExitStack() as exit_stack:
+  |                ^^^^^^^^^^^^^^^^
+  |   File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 754, in __aexit__
+  |     raise exc_details[1]
+  |   File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 737, in __aexit__
+  |     cb_suppress = await cb(*exc_details)
+  |                   ^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/tmp/te-audit-deps/mcp/client/stdio.py", line 201, in stdio_client
+  |     async with anyio.create_task_group() as tg:
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/tmp/te-audit-deps/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/tmp/te-audit-deps/mcp/client/stdio.py", line 205, in stdio_client
+    |     yield read_stream, write_stream
+    |   File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 737, in __aexit__
+    |     cb_suppress = await cb(*exc_details)
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/tmp/te-audit-deps/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/tmp/te-audit-deps/anyio/_backends/_asyncio.py", line 871, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/tmp/te-audit-deps/mcp/client/_probe.py", line 70, in negotiate_auto
+      |     raw = await session.send_discover(version)
+      |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/te-audit-deps/mcp/client/session.py", line 752, in send_discover
+      |     raw = await self._dispatcher.send_raw_request(data["method"], data.get("params"), opts)
+      |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/te-audit-deps/mcp/shared/jsonrpc_dispatcher.py", line 461, in send_raw_request
+      |     raise MCPError(code=outcome.code, message=outcome.message, data=outcome.data)
+      | mcp.shared.exceptions.MCPError: Connection closed
+      | 
+      | During handling of the above exception, another exception occurred:
+      | 
+      | Traceback (most recent call last):
+      |   File "/tmp/te-audit-deps/mcp/client/client.py", line 465, in __aenter__
+      |     await negotiate_auto(session)
+      |   File "/tmp/te-audit-deps/mcp/client/_probe.py", line 81, in negotiate_auto
+      |     await session.initialize()  # every other rpc-error → legacy (the denylist)
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/te-audit-deps/mcp/client/session.py", line 654, in initialize
+      |     result = await self.send_request(
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/te-audit-deps/mcp/client/session.py", line 586, in send_request
+      |     raw = await self._dispatcher.send_raw_request(method, data.get("params"), opts)
+      |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/te-audit-deps/mcp/shared/jsonrpc_dispatcher.py", line 340, in send_raw_request
+      |     raise MCPError(code=CONNECTION_CLOSED, message="Connection closed")
+      | mcp.shared.exceptions.MCPError: Connection closed
+      +------------------------------------
+----------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "<frozen runpy>", line 189, in _run_module_as_main
+  File "<frozen runpy>", line 112, in _get_module_details
+  File "/workspace/scratch/d955c0253a08/tableengine-audit/source/python/tableengine/__init__.py", line 2, in <module>
+    from .core import TableError, cell, dataset, document, validate, preview, command, save_document, load_document, engine_capabilities, layout_options, source_field_options, construction_defaults, layout_default_status, portable_digest
+  File "/workspace/scratch/d955c0253a08/tableengine-audit/source/python/tableengine/core.py", line 6, in <module>
+    import polars as pl
+ModuleNotFoundError: No module named 'polars'
+_________________ test_agent_guide_matches_the_implementation __________________
+
+    def test_agent_guide_matches_the_implementation():
+        completed = subprocess.run(
+            [sys.executable, "tools/render_agent_guide.py", "--check"],
+            cwd=ROOT,
+            env=_env(),
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+>       assert completed.returncode == 0, completed.stdout + completed.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "/workspace/scratch/d955c0253a08/tableengine-audit/source/tools/render_agent_guide.py", line 19, in <module>
+E             import tableengine as te
+E           File "/workspace/scratch/d955c0253a08/tableengine-audit/source/python/tableengine/__init__.py", line 2, in <module>
+E             from .core import TableError, cell, dataset, document, validate, preview, command, save_document, load_document, engine_capabilities, layout_options, source_field_options, construction_defaults, layout_default_status, portable_digest
+E           File "/workspace/scratch/d955c0253a08/tableengine-audit/source/python/tableengine/core.py", line 6, in <module>
+E             import polars as pl
+E         ModuleNotFoundError: No module named 'polars'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', 'tools/render_agent...tableengine/core.py", line 6, in <module>\n    import polars as pl\nModuleNotFoundError: No module named \'polars\'\n').returncode
+
+tableengine-audit/source/tests/test_prompt_intelligence.py:27: AssertionError
+______________________ test_prompt_verifier_and_cookbook _______________________
+
+    def test_prompt_verifier_and_cookbook():
+        completed = subprocess.run(
+            [sys.executable, "validation/agent-effectiveness/prompt-intelligence/runner.py", "selftest"],
+            cwd=ROOT,
+            env=_env(),
+            capture_output=True,
+            text=True,
+            timeout=180,
+        )
+>       assert completed.returncode == 0, completed.stdout + completed.stderr
+E       AssertionError: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python: can't open file '/workspace/scratch/d955c0253a08/tableengine-audit/source/validation/agent-effectiveness/prompt-intelligence/runner.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', 'validation/agent-e...ine-audit/source/validation/agent-effectiveness/prompt-intelligence/runner.py': [Errno 2] No such file or directory\n").returncode
+
+tableengine-audit/source/tests/test_prompt_intelligence.py:45: AssertionError
+_____________ test_jedi_completes_column_style_from_the_table_call _____________
+
+hashed_grammar = 'b9d426090645a7a4430a433be347f0b2581ccac57981d20efb46a1baa55dda4a'
+file_io = KnownContentFileIO(/tmp/te-audit-installed/tableengine/__init__.py)
+cache_path = PosixPath('/home/agent/.cache/jedi')
+
+    def load_module(hashed_grammar, file_io, cache_path=None):
+        """
+        Returns a module or None, if it fails.
+        """
+        p_time = file_io.get_last_modified()
+        if p_time is None:
+            return None
+    
+        try:
+>           module_cache_item = parser_cache[hashed_grammar][file_io.path]
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: PosixPath('/tmp/te-audit-installed/tableengine/__init__.py')
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/parso/cache.py:122: KeyError
+
+During handling of the above exception, another exception occurred:
+
+    def test_jedi_completes_column_style_from_the_table_call():
+        jedi = pytest.importorskip("jedi")
+        # Jedi completes in a fresh interpreter. A sys.path insert in this process
+        # is invisible there; PYTHONPATH is how an IDE sees the installed package.
+        install = str(Path(te.__file__).resolve().parents[1])
+        previous = os.environ.get("PYTHONPATH")
+        os.environ["PYTHONPATH"] = install
+        try:
+            environment = jedi.create_environment(sys.executable)
+    
+            def parameters(source, prefix):
+                items = jedi.Script(source, environment=environment).complete(2, len(prefix))
+                return {item.name.rstrip("=") for item in items if item.type == "param"}
+    
+>           offered = parameters("import tableengine as te\nte.Table(data, ", "te.Table(data, ")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tableengine-audit/source/tests/test_vector_style.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tableengine-audit/source/tests/test_vector_style.py:54: in parameters
+    items = jedi.Script(source, environment=environment).complete(2, len(prefix))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/api/helpers.py:487: in wrapper
+    return func(self, line, column, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/api/__init__.py:215: in complete
+    return completion.complete()
+           ^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/api/completion.py:179: in complete
+    cached_name, completion_names = self._complete_python(leaf)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/api/completion.py:315: in _complete_python
+    signatures = self._signatures_callback(*self._position)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/api/helpers.py:487: in wrapper
+    return func(self, line, column, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/api/__init__.py:455: in get_signatures
+    definitions = helpers.cache_signatures(
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/cache.py:70: in wrapper
+    value = next(generator)
+            ^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/api/helpers.py:461: in cache_signatures
+    yield infer(
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/api/helpers.py:167: in infer
+    return inference_state.infer(context, leaf)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/__init__.py:199: in infer
+    return helpers.infer_call_of_leaf(context, name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/helpers.py:104: in infer_call_of_leaf
+    values = context.infer_node(base)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/context.py:232: in infer_node
+    return infer_node(self, node)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/syntax_tree.py:159: in infer_node
+    return _infer_node_if_inferred(context, element)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/syntax_tree.py:172: in _infer_node_if_inferred
+    return _infer_node_cached(context, element)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/cache.py:44: in wrapper
+    rv = function(obj, *args, **kwargs)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/syntax_tree.py:177: in _infer_node_cached
+    return _infer_node(context, element)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/debug.py:81: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/syntax_tree.py:85: in wrapper
+    return func(context, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/syntax_tree.py:187: in _infer_node
+    return infer_atom(context, element)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/syntax_tree.py:309: in infer_atom
+    return context.py__getattribute__(atom, position=position)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/context.py:78: in py__getattribute__
+    values = ValueSet.from_sets(name.infer() for name in names)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/base_value.py:449: in from_sets
+    for set_ in sets:
+                ^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/context.py:78: in <genexpr>
+    values = ValueSet.from_sets(name.infer() for name in names)
+                                ^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/names.py:282: in infer
+    return tree_name_to_values(
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/plugins/__init__.py:21: in wrapper
+    return built_functions[public_name](*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/plugins/stdlib.py:945: in wrapper
+    return func(inference_state, context, tree_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/plugins/django.py:178: in wrapper
+    result = func(inference_state, context, tree_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/syntax_tree.py:788: in tree_name_to_values
+    types = imports.infer_import(context, tree_name)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/cache.py:44: in wrapper
+    rv = function(obj, *args, **kwargs)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/imports.py:52: in infer_import
+    _prepare_infer_import(module_context, tree_name)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/imports.py:115: in _prepare_infer_import
+    return from_import_name, tuple(import_path), import_node.level, importer.follow()
+                                                                    ^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/imports.py:295: in follow
+    return import_module_by_names(
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/imports.py:376: in import_module_by_names
+    import_module(
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/plugins/__init__.py:21: in wrapper
+    return built_functions[public_name](*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/plugins/flask.py:20: in wrapper
+    return callback(inference_state, import_names, module_context, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/gradual/typeshed.py:103: in wrapper
+    python_value_set = ValueSet.from_sets(
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/base_value.py:449: in from_sets
+    for set_ in sets:
+                ^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/gradual/typeshed.py:104: in <genexpr>
+    func(inference_state, import_names, p, sys_path,)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/imports.py:445: in import_module
+    module = _load_python_module(
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/imports.py:460: in _load_python_module
+    module_node = inference_state.parse(
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/__init__.py:217: in parse
+    return self.parse_and_get_code(*args, **kwargs)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/jedi/inference/__init__.py:214: in parse_and_get_code
+    return grammar.parse(code=code, path=path, file_io=file_io, **kwargs), code
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/parso/grammar.py:114: in parse
+    module_node = load_module(self._hashed, file_io, cache_path=cache_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/parso/cache.py:127: in load_module
+    return _load_from_file_system(
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/parso/cache.py:136: in _load_from_file_system
+    cache_path = _get_hashed_path(hashed_grammar, path, cache_path=cache_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/parso/cache.py:263: in _get_hashed_path
+    directory = _get_cache_directory_path(cache_path=cache_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/parso/cache.py:274: in _get_cache_directory_path
+    os.makedirs(directory)
+<frozen os>:215: in makedirs
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '/home/agent/.cache/jedi', mode = 511, exist_ok = False
+
+>   ???
+E   OSError: [Errno 30] Read-only file system: '/home/agent/.cache/jedi'
+
+<frozen os>:225: OSError
+=========================== short test summary info ============================
+FAILED tableengine-audit/source/tests/test_agent_coverage.py::test_generated_guide_manifest_and_coverage_matrix_match
+FAILED tableengine-audit/source/tests/test_agent_coverage.py::test_rendered_page_mounts
+FAILED tableengine-audit/source/tests/test_agent_coverage.py::test_embed_fragment_mounts_with_grid_assets
+FAILED tableengine-audit/source/tests/test_agent_interface.py::test_importing_the_package_does_not_import_the_mcp_server
+FAILED tableengine-audit/source/tests/test_agent_mcp.py::test_mcp_stdio_subprocess_lists_tools
+FAILED tableengine-audit/source/tests/test_prompt_intelligence.py::test_agent_guide_matches_the_implementation
+FAILED tableengine-audit/source/tests/test_prompt_intelligence.py::test_prompt_verifier_and_cookbook
+FAILED tableengine-audit/source/tests/test_vector_style.py::test_jedi_completes_column_style_from_the_table_call
+8 failed, 184 passed, 1 skipped in 11.66s

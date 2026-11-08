@@ -1,0 +1,16 @@
+{
+  "r-floats": {
+    "count": 5012,
+    "bits_equal": true
+  },
+  "python-r-floats": {
+    "count": 5012,
+    "bits_equal": true
+  },
+  "int64": {
+    "exact": true
+  },
+  "uint64": {
+    "exact": true
+  }
+}

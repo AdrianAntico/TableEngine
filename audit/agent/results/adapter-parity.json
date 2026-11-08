@@ -1,0 +1,2630 @@
+{
+  "audited_commit": "3352daf21e4acda725705d6ca8faa0309c43c044",
+  "transport": "official MCP Client over stdio subprocess",
+  "calls": [
+    {
+      "id": "null-type-integer-2",
+      "spec": {
+        "columns": {
+          "x": [
+            null,
+            null
+          ]
+        },
+        "column_kinds": {
+          "x": "integer"
+        }
+      },
+      "language": "python",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "python",
+        "inspect": {
+          "nrow": 2,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "ffd276462145642fa2418e3f023d8d3f7234c00bb63255597bacb3157fb40a02",
+          "conditional_rules": 0,
+          "types": {
+            "x": "character"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": null
+            },
+            {
+              "x": null
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 2,
+          "nrow": 2,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "null-type-integer-2",
+      "spec": {
+        "columns": {
+          "x": [
+            null,
+            null
+          ]
+        },
+        "column_kinds": {
+          "x": "integer"
+        }
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 2,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "68d0327fe333882c62347f2dcc1a76caa805a982e5d392ca4838c586a8bfcdf6",
+          "conditional_rules": 0,
+          "types": {
+            "x": "integer"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": null
+            },
+            {
+              "x": null
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 2,
+          "nrow": 2,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "null-type-integer-0",
+      "spec": {
+        "columns": {
+          "x": []
+        },
+        "column_kinds": {
+          "x": "integer"
+        }
+      },
+      "language": "python",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "python",
+        "inspect": {
+          "nrow": 0,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "54cdd257099aa531ab7a0165ce58f784e328822e612df1b8b2d43cb72c7294ed",
+          "conditional_rules": 0,
+          "types": {
+            "x": "character"
+          }
+        },
+        "preview": {
+          "admitted_preview": [],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 0,
+          "nrow": 0,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "null-type-integer-0",
+      "spec": {
+        "columns": {
+          "x": []
+        },
+        "column_kinds": {
+          "x": "integer"
+        }
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 0,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "a819aba1fafb337fafbc0efbd2cfcfce8c3a20d01b2ca8912e5b63d65589a101",
+          "conditional_rules": 0,
+          "types": {
+            "x": "integer"
+          }
+        },
+        "preview": {
+          "admitted_preview": [],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 0,
+          "nrow": 0,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "null-type-number-2",
+      "spec": {
+        "columns": {
+          "x": [
+            null,
+            null
+          ]
+        },
+        "column_kinds": {
+          "x": "number"
+        }
+      },
+      "language": "python",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "python",
+        "inspect": {
+          "nrow": 2,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "ffd276462145642fa2418e3f023d8d3f7234c00bb63255597bacb3157fb40a02",
+          "conditional_rules": 0,
+          "types": {
+            "x": "character"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": null
+            },
+            {
+              "x": null
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 2,
+          "nrow": 2,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "null-type-number-2",
+      "spec": {
+        "columns": {
+          "x": [
+            null,
+            null
+          ]
+        },
+        "column_kinds": {
+          "x": "number"
+        }
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 2,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "d80517c8ddeae2f072d7c963058b71673ed61d0afd77c7998d0d3d4fbb71c69a",
+          "conditional_rules": 0,
+          "types": {
+            "x": "number"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": null
+            },
+            {
+              "x": null
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 2,
+          "nrow": 2,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "null-type-number-0",
+      "spec": {
+        "columns": {
+          "x": []
+        },
+        "column_kinds": {
+          "x": "number"
+        }
+      },
+      "language": "python",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "python",
+        "inspect": {
+          "nrow": 0,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "54cdd257099aa531ab7a0165ce58f784e328822e612df1b8b2d43cb72c7294ed",
+          "conditional_rules": 0,
+          "types": {
+            "x": "character"
+          }
+        },
+        "preview": {
+          "admitted_preview": [],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 0,
+          "nrow": 0,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "null-type-number-0",
+      "spec": {
+        "columns": {
+          "x": []
+        },
+        "column_kinds": {
+          "x": "number"
+        }
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 0,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "704ddde6bbb1171cbd5aed7e185345c12b0692bea0609407195bc570c9020bde",
+          "conditional_rules": 0,
+          "types": {
+            "x": "number"
+          }
+        },
+        "preview": {
+          "admitted_preview": [],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 0,
+          "nrow": 0,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "null-type-logical-2",
+      "spec": {
+        "columns": {
+          "x": [
+            null,
+            null
+          ]
+        },
+        "column_kinds": {
+          "x": "logical"
+        }
+      },
+      "language": "python",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "python",
+        "inspect": {
+          "nrow": 2,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "ffd276462145642fa2418e3f023d8d3f7234c00bb63255597bacb3157fb40a02",
+          "conditional_rules": 0,
+          "types": {
+            "x": "character"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": null
+            },
+            {
+              "x": null
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 2,
+          "nrow": 2,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "null-type-logical-2",
+      "spec": {
+        "columns": {
+          "x": [
+            null,
+            null
+          ]
+        },
+        "column_kinds": {
+          "x": "logical"
+        }
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 2,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "530c4a5c07a34a67dcf3ef1c32814c6f566ab5c99abd701bb4cf0c91af6c4971",
+          "conditional_rules": 0,
+          "types": {
+            "x": "logical"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": null
+            },
+            {
+              "x": null
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 2,
+          "nrow": 2,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "null-type-logical-0",
+      "spec": {
+        "columns": {
+          "x": []
+        },
+        "column_kinds": {
+          "x": "logical"
+        }
+      },
+      "language": "python",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "python",
+        "inspect": {
+          "nrow": 0,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "54cdd257099aa531ab7a0165ce58f784e328822e612df1b8b2d43cb72c7294ed",
+          "conditional_rules": 0,
+          "types": {
+            "x": "character"
+          }
+        },
+        "preview": {
+          "admitted_preview": [],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 0,
+          "nrow": 0,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "null-type-logical-0",
+      "spec": {
+        "columns": {
+          "x": []
+        },
+        "column_kinds": {
+          "x": "logical"
+        }
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 0,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "61ec790123801e836033edc1d2420e28d44f817e769b9921fefad88e14ab3800",
+          "conditional_rules": 0,
+          "types": {
+            "x": "logical"
+          }
+        },
+        "preview": {
+          "admitted_preview": [],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 0,
+          "nrow": 0,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "null-type-character-2",
+      "spec": {
+        "columns": {
+          "x": [
+            null,
+            null
+          ]
+        },
+        "column_kinds": {
+          "x": "character"
+        }
+      },
+      "language": "python",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "python",
+        "inspect": {
+          "nrow": 2,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "ffd276462145642fa2418e3f023d8d3f7234c00bb63255597bacb3157fb40a02",
+          "conditional_rules": 0,
+          "types": {
+            "x": "character"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": null
+            },
+            {
+              "x": null
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 2,
+          "nrow": 2,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "null-type-character-2",
+      "spec": {
+        "columns": {
+          "x": [
+            null,
+            null
+          ]
+        },
+        "column_kinds": {
+          "x": "character"
+        }
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 2,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "ffd276462145642fa2418e3f023d8d3f7234c00bb63255597bacb3157fb40a02",
+          "conditional_rules": 0,
+          "types": {
+            "x": "character"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": null
+            },
+            {
+              "x": null
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 2,
+          "nrow": 2,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "null-type-character-0",
+      "spec": {
+        "columns": {
+          "x": []
+        },
+        "column_kinds": {
+          "x": "character"
+        }
+      },
+      "language": "python",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "python",
+        "inspect": {
+          "nrow": 0,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "54cdd257099aa531ab7a0165ce58f784e328822e612df1b8b2d43cb72c7294ed",
+          "conditional_rules": 0,
+          "types": {
+            "x": "character"
+          }
+        },
+        "preview": {
+          "admitted_preview": [],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 0,
+          "nrow": 0,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "null-type-character-0",
+      "spec": {
+        "columns": {
+          "x": []
+        },
+        "column_kinds": {
+          "x": "character"
+        }
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 0,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "54cdd257099aa531ab7a0165ce58f784e328822e612df1b8b2d43cb72c7294ed",
+          "conditional_rules": 0,
+          "types": {
+            "x": "character"
+          }
+        },
+        "preview": {
+          "admitted_preview": [],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 0,
+          "nrow": 0,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "number-text-abc",
+      "spec": {
+        "columns": {
+          "x": [
+            "abc"
+          ]
+        },
+        "column_kinds": {
+          "x": "number"
+        }
+      },
+      "language": "python",
+      "is_error": true,
+      "result": {
+        "ok": false,
+        "message": "NONFINITE",
+        "guidance": {
+          "known": true,
+          "code": "NONFINITE",
+          "package_message": "NONFINITE",
+          "error_class": "scientific_ambiguity",
+          "why": "NaN and infinity are not admitted as numbers.",
+          "accepted": [
+            "a finite number",
+            "a missing value"
+          ],
+          "alternative": "Replace a non-finite value with a missing value or omit the row in the caller.",
+          "example": "09_scientific"
+        }
+      }
+    },
+    {
+      "id": "number-text-abc",
+      "spec": {
+        "columns": {
+          "x": [
+            "abc"
+          ]
+        },
+        "column_kinds": {
+          "x": "number"
+        }
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "9104180127f047944bab569591ae7921ec90a1b8f2bad662fff25446a3c1833e",
+          "conditional_rules": 0,
+          "types": {
+            "x": "number"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": null
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "number-text-NA",
+      "spec": {
+        "columns": {
+          "x": [
+            "NA"
+          ]
+        },
+        "column_kinds": {
+          "x": "number"
+        }
+      },
+      "language": "python",
+      "is_error": true,
+      "result": {
+        "ok": false,
+        "message": "NONFINITE",
+        "guidance": {
+          "known": true,
+          "code": "NONFINITE",
+          "package_message": "NONFINITE",
+          "error_class": "scientific_ambiguity",
+          "why": "NaN and infinity are not admitted as numbers.",
+          "accepted": [
+            "a finite number",
+            "a missing value"
+          ],
+          "alternative": "Replace a non-finite value with a missing value or omit the row in the caller.",
+          "example": "09_scientific"
+        }
+      }
+    },
+    {
+      "id": "number-text-NA",
+      "spec": {
+        "columns": {
+          "x": [
+            "NA"
+          ]
+        },
+        "column_kinds": {
+          "x": "number"
+        }
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "9104180127f047944bab569591ae7921ec90a1b8f2bad662fff25446a3c1833e",
+          "conditional_rules": 0,
+          "types": {
+            "x": "number"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": null
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "number-text-NaN",
+      "spec": {
+        "columns": {
+          "x": [
+            "NaN"
+          ]
+        },
+        "column_kinds": {
+          "x": "number"
+        }
+      },
+      "language": "python",
+      "is_error": true,
+      "result": {
+        "ok": false,
+        "message": "NONFINITE",
+        "guidance": {
+          "known": true,
+          "code": "NONFINITE",
+          "package_message": "NONFINITE",
+          "error_class": "scientific_ambiguity",
+          "why": "NaN and infinity are not admitted as numbers.",
+          "accepted": [
+            "a finite number",
+            "a missing value"
+          ],
+          "alternative": "Replace a non-finite value with a missing value or omit the row in the caller.",
+          "example": "09_scientific"
+        }
+      }
+    },
+    {
+      "id": "number-text-NaN",
+      "spec": {
+        "columns": {
+          "x": [
+            "NaN"
+          ]
+        },
+        "column_kinds": {
+          "x": "number"
+        }
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "9104180127f047944bab569591ae7921ec90a1b8f2bad662fff25446a3c1833e",
+          "conditional_rules": 0,
+          "types": {
+            "x": "number"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": null
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "number-text-Inf",
+      "spec": {
+        "columns": {
+          "x": [
+            "Inf"
+          ]
+        },
+        "column_kinds": {
+          "x": "number"
+        }
+      },
+      "language": "python",
+      "is_error": true,
+      "result": {
+        "ok": false,
+        "message": "NONFINITE",
+        "guidance": {
+          "known": true,
+          "code": "NONFINITE",
+          "package_message": "NONFINITE",
+          "error_class": "scientific_ambiguity",
+          "why": "NaN and infinity are not admitted as numbers.",
+          "accepted": [
+            "a finite number",
+            "a missing value"
+          ],
+          "alternative": "Replace a non-finite value with a missing value or omit the row in the caller.",
+          "example": "09_scientific"
+        }
+      }
+    },
+    {
+      "id": "number-text-Inf",
+      "spec": {
+        "columns": {
+          "x": [
+            "Inf"
+          ]
+        },
+        "column_kinds": {
+          "x": "number"
+        }
+      },
+      "language": "r",
+      "is_error": true,
+      "result": {
+        "ok": false,
+        "message": "NONFINITE",
+        "guidance": {
+          "known": true,
+          "code": "NONFINITE",
+          "package_message": "NONFINITE",
+          "error_class": "scientific_ambiguity",
+          "why": "NaN and infinity are not admitted as numbers.",
+          "accepted": [
+            "a finite number",
+            "a missing value"
+          ],
+          "alternative": "Replace a non-finite value with a missing value or omit the row in the caller.",
+          "example": "09_scientific"
+        }
+      }
+    },
+    {
+      "id": "number-text-1.25",
+      "spec": {
+        "columns": {
+          "x": [
+            "1.25"
+          ]
+        },
+        "column_kinds": {
+          "x": "number"
+        }
+      },
+      "language": "python",
+      "is_error": true,
+      "result": {
+        "ok": false,
+        "message": "NONFINITE",
+        "guidance": {
+          "known": true,
+          "code": "NONFINITE",
+          "package_message": "NONFINITE",
+          "error_class": "scientific_ambiguity",
+          "why": "NaN and infinity are not admitted as numbers.",
+          "accepted": [
+            "a finite number",
+            "a missing value"
+          ],
+          "alternative": "Replace a non-finite value with a missing value or omit the row in the caller.",
+          "example": "09_scientific"
+        }
+      }
+    },
+    {
+      "id": "number-text-1.25",
+      "spec": {
+        "columns": {
+          "x": [
+            "1.25"
+          ]
+        },
+        "column_kinds": {
+          "x": "number"
+        }
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "615cd69aeb87ee6555ae5e72535155b329a56f3ebd43d1c7a853bae369c300d7",
+          "conditional_rules": 0,
+          "types": {
+            "x": "number"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": 1.25
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "number-text-1e9999",
+      "spec": {
+        "columns": {
+          "x": [
+            "1e9999"
+          ]
+        },
+        "column_kinds": {
+          "x": "number"
+        }
+      },
+      "language": "python",
+      "is_error": true,
+      "result": {
+        "ok": false,
+        "message": "NONFINITE",
+        "guidance": {
+          "known": true,
+          "code": "NONFINITE",
+          "package_message": "NONFINITE",
+          "error_class": "scientific_ambiguity",
+          "why": "NaN and infinity are not admitted as numbers.",
+          "accepted": [
+            "a finite number",
+            "a missing value"
+          ],
+          "alternative": "Replace a non-finite value with a missing value or omit the row in the caller.",
+          "example": "09_scientific"
+        }
+      }
+    },
+    {
+      "id": "number-text-1e9999",
+      "spec": {
+        "columns": {
+          "x": [
+            "1e9999"
+          ]
+        },
+        "column_kinds": {
+          "x": "number"
+        }
+      },
+      "language": "r",
+      "is_error": true,
+      "result": {
+        "ok": false,
+        "message": "NONFINITE",
+        "guidance": {
+          "known": true,
+          "code": "NONFINITE",
+          "package_message": "NONFINITE",
+          "error_class": "scientific_ambiguity",
+          "why": "NaN and infinity are not admitted as numbers.",
+          "accepted": [
+            "a finite number",
+            "a missing value"
+          ],
+          "alternative": "Replace a non-finite value with a missing value or omit the row in the caller.",
+          "example": "09_scientific"
+        }
+      }
+    },
+    {
+      "id": "integer-text-9007199254740993",
+      "spec": {
+        "columns": {
+          "x": [
+            "9007199254740993"
+          ]
+        },
+        "column_kinds": {
+          "x": "integer"
+        }
+      },
+      "language": "python",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "python",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "283421fdf83fa3a115cf85f4f2912897e825e36f2fc11eaad1c755b866b76b08",
+          "conditional_rules": 0,
+          "types": {
+            "x": "integer"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": 9007199254740993
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "integer-text-9007199254740993",
+      "spec": {
+        "columns": {
+          "x": [
+            "9007199254740993"
+          ]
+        },
+        "column_kinds": {
+          "x": "integer"
+        }
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "283421fdf83fa3a115cf85f4f2912897e825e36f2fc11eaad1c755b866b76b08",
+          "conditional_rules": 0,
+          "types": {
+            "x": "integer"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": "9007199254740993"
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "integer-text-9223372036854775807",
+      "spec": {
+        "columns": {
+          "x": [
+            "9223372036854775807"
+          ]
+        },
+        "column_kinds": {
+          "x": "integer"
+        }
+      },
+      "language": "python",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "python",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "25e8c71139b7ccb9793640ce6cf4f10f23e58242e1482dc98ff4812d9fa0e854",
+          "conditional_rules": 0,
+          "types": {
+            "x": "integer"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": 9223372036854775807
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "integer-text-9223372036854775807",
+      "spec": {
+        "columns": {
+          "x": [
+            "9223372036854775807"
+          ]
+        },
+        "column_kinds": {
+          "x": "integer"
+        }
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "25e8c71139b7ccb9793640ce6cf4f10f23e58242e1482dc98ff4812d9fa0e854",
+          "conditional_rules": 0,
+          "types": {
+            "x": "integer"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": "9223372036854775807"
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "integer-text-9223372036854775808",
+      "spec": {
+        "columns": {
+          "x": [
+            "9223372036854775808"
+          ]
+        },
+        "column_kinds": {
+          "x": "integer"
+        }
+      },
+      "language": "python",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "python",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "329be379ddb8a88815c21ea01af461a39fdae5375be321fe13a8f3d67916f4a6",
+          "conditional_rules": 0,
+          "types": {
+            "x": "integer"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": 9223372036854775808
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "integer-text-9223372036854775808",
+      "spec": {
+        "columns": {
+          "x": [
+            "9223372036854775808"
+          ]
+        },
+        "column_kinds": {
+          "x": "integer"
+        }
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "25e8c71139b7ccb9793640ce6cf4f10f23e58242e1482dc98ff4812d9fa0e854",
+          "conditional_rules": 0,
+          "types": {
+            "x": "integer"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": "9223372036854775807"
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "integer-text--9223372036854775808",
+      "spec": {
+        "columns": {
+          "x": [
+            "-9223372036854775808"
+          ]
+        },
+        "column_kinds": {
+          "x": "integer"
+        }
+      },
+      "language": "python",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "python",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "4ac5698b2ce64ee62c2702c7723c3a4e343c2362073a91437b50371a8028aae0",
+          "conditional_rules": 0,
+          "types": {
+            "x": "integer"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": -9223372036854775808
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "integer-text--9223372036854775808",
+      "spec": {
+        "columns": {
+          "x": [
+            "-9223372036854775808"
+          ]
+        },
+        "column_kinds": {
+          "x": "integer"
+        }
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "549a38d9c9fec4cb689f3b21738ad06b34bf9173620779b629e2d342a5f3a184",
+          "conditional_rules": 0,
+          "types": {
+            "x": "integer"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": null
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "integer-text--9223372036854775809",
+      "spec": {
+        "columns": {
+          "x": [
+            "-9223372036854775809"
+          ]
+        },
+        "column_kinds": {
+          "x": "integer"
+        }
+      },
+      "language": "python",
+      "is_error": true,
+      "result": {
+        "unstructured_error": "Error executing tool inspect_table"
+      }
+    },
+    {
+      "id": "integer-text--9223372036854775809",
+      "spec": {
+        "columns": {
+          "x": [
+            "-9223372036854775809"
+          ]
+        },
+        "column_kinds": {
+          "x": "integer"
+        }
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "549a38d9c9fec4cb689f3b21738ad06b34bf9173620779b629e2d342a5f3a184",
+          "conditional_rules": 0,
+          "types": {
+            "x": "integer"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": null
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "integer-text-99999999999999999999999999999999",
+      "spec": {
+        "columns": {
+          "x": [
+            "99999999999999999999999999999999"
+          ]
+        },
+        "column_kinds": {
+          "x": "integer"
+        }
+      },
+      "language": "python",
+      "is_error": true,
+      "result": {
+        "unstructured_error": "Error executing tool inspect_table"
+      }
+    },
+    {
+      "id": "integer-text-99999999999999999999999999999999",
+      "spec": {
+        "columns": {
+          "x": [
+            "99999999999999999999999999999999"
+          ]
+        },
+        "column_kinds": {
+          "x": "integer"
+        }
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "25e8c71139b7ccb9793640ce6cf4f10f23e58242e1482dc98ff4812d9fa0e854",
+          "conditional_rules": 0,
+          "types": {
+            "x": "integer"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": "9223372036854775807"
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "nested-column-unknown",
+      "spec": {
+        "columns": {
+          "x": [
+            1
+          ]
+        },
+        "column_style": [
+          {
+            "column": "x",
+            "digits": 2,
+            "typo": 123
+          }
+        ]
+      },
+      "language": "python",
+      "is_error": true,
+      "result": {
+        "ok": false,
+        "message": "SPEC_FIELD: column_style",
+        "guidance": {
+          "known": true,
+          "code": "SPEC_FIELD",
+          "package_message": "SPEC_FIELD: column_style",
+          "error_class": "unknown_field",
+          "why": "The agent specification contains a field the runner does not accept.",
+          "accepted": [
+            "columns",
+            "column_kinds",
+            "theme",
+            "title",
+            "subtitle",
+            "caption",
+            "density",
+            "column_style",
+            "interaction",
+            "hierarchy",
+            "uncertainty",
+            "header_path",
+            "footnotes",
+            "chrome",
+            "title_style",
+            "text_style",
+            "header_style",
+            "cell_style",
+            "conditional",
+            "footnote_style",
+            "annotation"
+          ],
+          "alternative": "Remove the unknown field. The runner does not evaluate code.",
+          "example": "01_first_table"
+        }
+      }
+    },
+    {
+      "id": "nested-column-unknown",
+      "spec": {
+        "columns": {
+          "x": [
+            1
+          ]
+        },
+        "column_style": [
+          {
+            "column": "x",
+            "digits": 2,
+            "typo": 123
+          }
+        ]
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "7bb262296da53e21d52b8bcefd3e1d7e48033733949d0c8f853936e32157c9ca",
+          "conditional_rules": 0,
+          "types": {
+            "x": "integer"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": 1
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "nested-hierarchy-unknown",
+      "spec": {
+        "columns": {
+          "x": [
+            0
+          ]
+        },
+        "hierarchy": {
+          "column": "x",
+          "typo": 123
+        }
+      },
+      "language": "python",
+      "is_error": true,
+      "result": {
+        "ok": false,
+        "message": "SPEC_FIELD: hierarchy",
+        "guidance": {
+          "known": true,
+          "code": "SPEC_FIELD",
+          "package_message": "SPEC_FIELD: hierarchy",
+          "error_class": "unknown_field",
+          "why": "The agent specification contains a field the runner does not accept.",
+          "accepted": [
+            "columns",
+            "column_kinds",
+            "theme",
+            "title",
+            "subtitle",
+            "caption",
+            "density",
+            "column_style",
+            "interaction",
+            "hierarchy",
+            "uncertainty",
+            "header_path",
+            "footnotes",
+            "chrome",
+            "title_style",
+            "text_style",
+            "header_style",
+            "cell_style",
+            "conditional",
+            "footnote_style",
+            "annotation"
+          ],
+          "alternative": "Remove the unknown field. The runner does not evaluate code.",
+          "example": "01_first_table"
+        }
+      }
+    },
+    {
+      "id": "nested-hierarchy-unknown",
+      "spec": {
+        "columns": {
+          "x": [
+            0
+          ]
+        },
+        "hierarchy": {
+          "column": "x",
+          "typo": 123
+        }
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "b082f84e4206050d2a7f91a102f4b9d687012339a48929fc115992d96577b90e",
+          "conditional_rules": 0,
+          "types": {
+            "x": "integer"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": 0
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "nested-uncertainty-unknown",
+      "spec": {
+        "columns": {
+          "x": [
+            1
+          ],
+          "lo": [
+            0
+          ],
+          "hi": [
+            2
+          ]
+        },
+        "uncertainty": {
+          "estimate": "x",
+          "lower": "lo",
+          "upper": "hi",
+          "typo": 123
+        }
+      },
+      "language": "python",
+      "is_error": true,
+      "result": {
+        "ok": false,
+        "message": "SPEC_FIELD: uncertainty",
+        "guidance": {
+          "known": true,
+          "code": "SPEC_FIELD",
+          "package_message": "SPEC_FIELD: uncertainty",
+          "error_class": "unknown_field",
+          "why": "The agent specification contains a field the runner does not accept.",
+          "accepted": [
+            "columns",
+            "column_kinds",
+            "theme",
+            "title",
+            "subtitle",
+            "caption",
+            "density",
+            "column_style",
+            "interaction",
+            "hierarchy",
+            "uncertainty",
+            "header_path",
+            "footnotes",
+            "chrome",
+            "title_style",
+            "text_style",
+            "header_style",
+            "cell_style",
+            "conditional",
+            "footnote_style",
+            "annotation"
+          ],
+          "alternative": "Remove the unknown field. The runner does not evaluate code.",
+          "example": "01_first_table"
+        }
+      }
+    },
+    {
+      "id": "nested-uncertainty-unknown",
+      "spec": {
+        "columns": {
+          "x": [
+            1
+          ],
+          "lo": [
+            0
+          ],
+          "hi": [
+            2
+          ]
+        },
+        "uncertainty": {
+          "estimate": "x",
+          "lower": "lo",
+          "upper": "hi",
+          "typo": 123
+        }
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 3,
+          "columns": [
+            "x",
+            "lo",
+            "hi"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "24d9e1c3d34391f600cea12b3d2cb1761d4cc7b468b18eb5f0387c6be5625367",
+          "conditional_rules": 0,
+          "types": {
+            "x": "integer",
+            "lo": "integer",
+            "hi": "integer"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": 1,
+              "lo": 0,
+              "hi": 2
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "nested-header-path-unknown",
+      "spec": {
+        "columns": {
+          "x": [
+            1
+          ]
+        },
+        "header_path": [
+          {
+            "column": "x",
+            "level": "Group",
+            "typo": 123
+          }
+        ]
+      },
+      "language": "python",
+      "is_error": true,
+      "result": {
+        "ok": false,
+        "message": "SPEC_FIELD: header_path",
+        "guidance": {
+          "known": true,
+          "code": "SPEC_FIELD",
+          "package_message": "SPEC_FIELD: header_path",
+          "error_class": "unknown_field",
+          "why": "The agent specification contains a field the runner does not accept.",
+          "accepted": [
+            "columns",
+            "column_kinds",
+            "theme",
+            "title",
+            "subtitle",
+            "caption",
+            "density",
+            "column_style",
+            "interaction",
+            "hierarchy",
+            "uncertainty",
+            "header_path",
+            "footnotes",
+            "chrome",
+            "title_style",
+            "text_style",
+            "header_style",
+            "cell_style",
+            "conditional",
+            "footnote_style",
+            "annotation"
+          ],
+          "alternative": "Remove the unknown field. The runner does not evaluate code.",
+          "example": "01_first_table"
+        }
+      }
+    },
+    {
+      "id": "nested-header-path-unknown",
+      "spec": {
+        "columns": {
+          "x": [
+            1
+          ]
+        },
+        "header_path": [
+          {
+            "column": "x",
+            "level": "Group",
+            "typo": 123
+          }
+        ]
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "7bb262296da53e21d52b8bcefd3e1d7e48033733949d0c8f853936e32157c9ca",
+          "conditional_rules": 0,
+          "types": {
+            "x": "integer"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": 1
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "falsy-conditional",
+      "spec": {
+        "columns": {
+          "x": [
+            1
+          ]
+        },
+        "conditional": false
+      },
+      "language": "python",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "python",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "7bb262296da53e21d52b8bcefd3e1d7e48033733949d0c8f853936e32157c9ca",
+          "conditional_rules": 0,
+          "types": {
+            "x": "integer"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": 1
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "falsy-conditional",
+      "spec": {
+        "columns": {
+          "x": [
+            1
+          ]
+        },
+        "conditional": false
+      },
+      "language": "r",
+      "is_error": true,
+      "result": {
+        "ok": false,
+        "message": "SPEC_FIELD: conditional",
+        "guidance": {
+          "known": true,
+          "code": "SPEC_FIELD",
+          "package_message": "SPEC_FIELD: conditional",
+          "error_class": "unknown_field",
+          "why": "The agent specification contains a field the runner does not accept.",
+          "accepted": [
+            "columns",
+            "column_kinds",
+            "theme",
+            "title",
+            "subtitle",
+            "caption",
+            "density",
+            "column_style",
+            "interaction",
+            "hierarchy",
+            "uncertainty",
+            "header_path",
+            "footnotes",
+            "chrome",
+            "title_style",
+            "text_style",
+            "header_style",
+            "cell_style",
+            "conditional",
+            "footnote_style",
+            "annotation"
+          ],
+          "alternative": "Remove the unknown field. The runner does not evaluate code.",
+          "example": "01_first_table"
+        }
+      }
+    },
+    {
+      "id": "falsy-cell-style",
+      "spec": {
+        "columns": {
+          "x": [
+            1
+          ]
+        },
+        "cell_style": 0
+      },
+      "language": "python",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "python",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "7bb262296da53e21d52b8bcefd3e1d7e48033733949d0c8f853936e32157c9ca",
+          "conditional_rules": 0,
+          "types": {
+            "x": "integer"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": 1
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "falsy-cell-style",
+      "spec": {
+        "columns": {
+          "x": [
+            1
+          ]
+        },
+        "cell_style": 0
+      },
+      "language": "r",
+      "is_error": true,
+      "result": {
+        "ok": false,
+        "message": "SPEC_FIELD: cell_style",
+        "guidance": {
+          "known": true,
+          "code": "SPEC_FIELD",
+          "package_message": "SPEC_FIELD: cell_style",
+          "error_class": "unknown_field",
+          "why": "The agent specification contains a field the runner does not accept.",
+          "accepted": [
+            "columns",
+            "column_kinds",
+            "theme",
+            "title",
+            "subtitle",
+            "caption",
+            "density",
+            "column_style",
+            "interaction",
+            "hierarchy",
+            "uncertainty",
+            "header_path",
+            "footnotes",
+            "chrome",
+            "title_style",
+            "text_style",
+            "header_style",
+            "cell_style",
+            "conditional",
+            "footnote_style",
+            "annotation"
+          ],
+          "alternative": "Remove the unknown field. The runner does not evaluate code.",
+          "example": "01_first_table"
+        }
+      }
+    },
+    {
+      "id": "missing-conditional-fields",
+      "spec": {
+        "columns": {
+          "x": [
+            1
+          ]
+        },
+        "conditional": {}
+      },
+      "language": "python",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "python",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "7bb262296da53e21d52b8bcefd3e1d7e48033733949d0c8f853936e32157c9ca",
+          "conditional_rules": 0,
+          "types": {
+            "x": "integer"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": 1
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "missing-conditional-fields",
+      "spec": {
+        "columns": {
+          "x": [
+            1
+          ]
+        },
+        "conditional": {}
+      },
+      "language": "r",
+      "is_error": true,
+      "result": {
+        "ok": false,
+        "message": "SPEC_FIELD: conditional",
+        "guidance": {
+          "known": true,
+          "code": "SPEC_FIELD",
+          "package_message": "SPEC_FIELD: conditional",
+          "error_class": "unknown_field",
+          "why": "The agent specification contains a field the runner does not accept.",
+          "accepted": [
+            "columns",
+            "column_kinds",
+            "theme",
+            "title",
+            "subtitle",
+            "caption",
+            "density",
+            "column_style",
+            "interaction",
+            "hierarchy",
+            "uncertainty",
+            "header_path",
+            "footnotes",
+            "chrome",
+            "title_style",
+            "text_style",
+            "header_style",
+            "cell_style",
+            "conditional",
+            "footnote_style",
+            "annotation"
+          ],
+          "alternative": "Remove the unknown field. The runner does not evaluate code.",
+          "example": "01_first_table"
+        }
+      }
+    },
+    {
+      "id": "preview-long-text",
+      "spec": {
+        "columns": {
+          "x": [
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          ]
+        }
+      },
+      "language": "python",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "python",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "b49b839decfc3334ddd17bddd82ce0b2ec299c8500f6b5a5e21e8cee6a6a99c6",
+          "conditional_rules": 0,
+          "types": {
+            "x": "character"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..."
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "id": "preview-long-text",
+      "spec": {
+        "columns": {
+          "x": [
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          ]
+        }
+      },
+      "language": "r",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "inspect": {
+          "nrow": 1,
+          "ncol": 1,
+          "columns": [
+            "x"
+          ],
+          "theme": "nocturne",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "b49b839decfc3334ddd17bddd82ce0b2ec299c8500f6b5a5e21e8cee6a6a99c6",
+          "conditional_rules": 0,
+          "types": {
+            "x": "character"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 1,
+          "nrow": 1,
+          "truncated": false
+        }
+      }
+    }
+  ],
+  "malformed_number_save": {
+    "is_error": false,
+    "result": {
+      "ok": true,
+      "language": "r",
+      "path": "/workspace/scratch/d955c0253a08/tableengine-audit/source/audit/agent/results/artifacts/r-malformed-number.json",
+      "bytes": 580,
+      "inspect": {
+        "nrow": 1,
+        "ncol": 1,
+        "columns": [
+          "x"
+        ],
+        "theme": "nocturne",
+        "extends": null,
+        "density": "comfortable",
+        "authoring": false,
+        "values_digest": "9104180127f047944bab569591ae7921ec90a1b8f2bad662fff25446a3c1833e",
+        "conditional_rules": 0,
+        "types": {
+          "x": "number"
+        }
+      },
+      "body_returned": false
+    }
+  },
+  "malformed_number_saved_value": null,
+  "malformed_number_saved_type": "number",
+  "r_lifecycle": [
+    {
+      "tool": "save_table",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "path": "/workspace/scratch/d955c0253a08/tableengine-audit/source/audit/agent/results/artifacts/r-positive.json",
+        "bytes": 630,
+        "inspect": {
+          "nrow": 2,
+          "ncol": 2,
+          "columns": [
+            "x",
+            "label"
+          ],
+          "theme": "journal",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "7eb710bd16894f78c98259b60fc0479a5f8d85a4f775f08125cbf270c42e14ea",
+          "conditional_rules": 0,
+          "types": {
+            "x": "number",
+            "label": "character"
+          }
+        },
+        "body_returned": false
+      }
+    },
+    {
+      "tool": "render_table",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "path": "/workspace/scratch/d955c0253a08/tableengine-audit/source/audit/agent/results/artifacts/r-positive.html",
+        "bytes": 1961295,
+        "inspect": {
+          "nrow": 2,
+          "ncol": 2,
+          "columns": [
+            "x",
+            "label"
+          ],
+          "theme": "journal",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "7eb710bd16894f78c98259b60fc0479a5f8d85a4f775f08125cbf270c42e14ea",
+          "conditional_rules": 0,
+          "types": {
+            "x": "number",
+            "label": "character"
+          }
+        },
+        "body_returned": false
+      }
+    },
+    {
+      "tool": "embed_table",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "path": "/workspace/scratch/d955c0253a08/tableengine-audit/source/audit/agent/results/artifacts/r-fragment.html",
+        "bytes": 13877,
+        "inspect": {
+          "nrow": 2,
+          "ncol": 2,
+          "columns": [
+            "x",
+            "label"
+          ],
+          "theme": "journal",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "7eb710bd16894f78c98259b60fc0479a5f8d85a4f775f08125cbf270c42e14ea",
+          "conditional_rules": 0,
+          "types": {
+            "x": "number",
+            "label": "character"
+          }
+        },
+        "body_returned": false,
+        "embed": true,
+        "id": "te-grid",
+        "standalone": false,
+        "assets": {
+          "version": "36.3.0",
+          "license": "MIT",
+          "enterprise": false,
+          "script": "/tmp/te-r-installed/TableEngine/assets/ag-grid-community.min.js",
+          "boot": "/tmp/te-r-installed/TableEngine/assets/tableengine-grid.js",
+          "style": "/tmp/te-r-installed/TableEngine/assets/tableengine-grid.css"
+        }
+      }
+    },
+    {
+      "tool": "open_table",
+      "is_error": false,
+      "result": {
+        "ok": true,
+        "language": "r",
+        "path": "/workspace/scratch/d955c0253a08/tableengine-audit/source/audit/agent/results/artifacts/r-positive.json",
+        "kind": "table",
+        "inspect": {
+          "nrow": 2,
+          "ncol": 2,
+          "columns": [
+            "x",
+            "label"
+          ],
+          "theme": "journal",
+          "extends": null,
+          "density": "comfortable",
+          "authoring": false,
+          "values_digest": "7eb710bd16894f78c98259b60fc0479a5f8d85a4f775f08125cbf270c42e14ea",
+          "conditional_rules": 0,
+          "types": {
+            "label": "character",
+            "x": "number"
+          }
+        },
+        "preview": {
+          "admitted_preview": [
+            {
+              "x": 1.25,
+              "label": "A"
+            },
+            {
+              "x": null,
+              "label": "B"
+            }
+          ],
+          "preview_note": "Admitted values, not formatted display text.",
+          "preview_rows": 2,
+          "nrow": 2,
+          "truncated": false
+        },
+        "body_returned": false
+      }
+    }
+  ]
+}
