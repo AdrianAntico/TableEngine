@@ -118,4 +118,3 @@
   .te_saved_presentation(doc$presentation,order,n)
   invisible(NULL)
 }
-
