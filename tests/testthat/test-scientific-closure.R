@@ -111,5 +111,7 @@ test_that("saved themes validate falsy styles and unknown root keys", {
     x <- d;x['styles'] <- list(bad);jsonlite::write_json(x,path,auto_unbox=TRUE,null='null')
     expect_error(Open(path))
   }
+  malformed <- d;malformed$styles <- list(list(constructor='HeaderStyleParams',assignments=setNames(list(),character())))
+  jsonlite::write_json(malformed,path,auto_unbox=TRUE,null='null');expect_error(Open(path),'STYLE_OBJECT')
   d$typo <- 1L;jsonlite::write_json(d,path,auto_unbox=TRUE,null='null');expect_error(Open(path),'TABLE_CONTRACT')
 })

@@ -39,7 +39,7 @@
     .te_saved_object(style)
     name <- style$constructor
     if (name %in% c("ChromeParams","TitleStyleParams","TextStyleParams") && setequal(names(style),c("constructor","supplied"))) .te_saved_call(name, style$supplied)
-    else if (name %in% c("ColumnStyleParams","HeaderStyleParams") && setequal(names(style),c("constructor","assignments")) && is.list(style$assignments)) {
+    else if (name %in% c("ColumnStyleParams","HeaderStyleParams") && setequal(names(style),c("constructor","assignments")) && is.list(style$assignments) && is.null(names(style$assignments))) {
       for (item in style$assignments) if (name=="ColumnStyleParams") .te_saved_column(item) else .te_saved_call(name,item)
     } else stop("STYLE_OBJECT",call.=FALSE)
   }
