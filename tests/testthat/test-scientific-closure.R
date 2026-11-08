@@ -73,6 +73,9 @@ test_that("Open validates saved column shapes and presentation before use", {
   add('unknown header',function(x) { x$presentation$HeaderStyleParams <- list(unknown=list()); x })
   add('style typo',function(x) { x$presentation$TextStyleParams <- list(typo=1); x })
   add('number text',function(x) { x$columns$n <- list('1.25',2); x })
+  add('digits array',function(x) { x$presentation$ColumnStyleParams <- list(x=list(column='x',digits=list(2L))); x })
+  add('footnote array',function(x) { x$presentation$FootnoteStyleParams <- list(list(text=list('note'),marker='1',marker_supplied=FALSE)); x })
+  add('conditional target array',function(x) { x$presentation$ConditionalStyleParams <- list(list(column=list('x'),comparison='gt',value=0,fill='#FF0000')); x })
   add('logical object',function(x) { x$columns$flag <- list(list(),TRUE); x })
   add('cell outside',function(x) { x$presentation$CellStyleParams <- list('3:x'=list(row=3L,column='x',fill='#FF0000')); x })
   for (name in names(bad)) {

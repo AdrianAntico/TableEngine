@@ -14,6 +14,10 @@
 .te_saved_call <- function(name, x) {
   .te_saved_object(x)
   fun <- get(name, envir=asNamespace("TableEngine"), inherits=FALSE)
+  for (key in names(x)) {
+    vector <- (name=="ChromeParams" && key=="palette") || (name=="ConditionalStyleParams" && key=="value" && identical(x$comparison,"between")) || (name=="HeaderPathParams" && key=="level")
+    if (is.list(x[[key]]) && !vector) stop("TABLE_CONTRACT: stored presentation property must be scalar",call.=FALSE)
+  }
   if (length(setdiff(names(x), names(formals(fun))))) stop("TABLE_CONTRACT: unknown presentation property", call.=FALSE)
   for (key in names(x)) if (is.list(x[[key]]) && is.null(names(x[[key]])) && length(x[[key]]) && all(vapply(x[[key]], function(v) !is.null(v) && is.atomic(v) && length(v)==1L, logical(1)))) x[[key]] <- unlist(x[[key]], use.names=FALSE)
   do.call(fun, x)
@@ -71,7 +75,7 @@
     if (!is.list(p[[name]]) || !is.null(names(p[[name]]))) stop("STYLE_OBJECT",call.=FALSE)
     for (item in p[[name]]) {
       if (name=="FootnoteStyleParams") {
-        if (!is.logical(item$marker_supplied) || length(item$marker_supplied)!=1L) stop("STYLE_OBJECT",call.=FALSE)
+        if (!is.logical(item$marker_supplied) || length(item$marker_supplied)!=1L || !is.character(item$marker) || length(item$marker)!=1L || !is.character(item$text) || length(item$text)!=1L) stop("STYLE_OBJECT",call.=FALSE)
         item$marker_supplied <- NULL
       }
       .te_saved_call(name,item)

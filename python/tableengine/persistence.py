@@ -25,6 +25,10 @@ def _call(name, value):
     from . import table as t
     value = _object(value)
     constructor = getattr(t, name)
+    for key, item in value.items():
+        vector = (name == "ChromeParams" and key == "palette") or (name == "ConditionalStyleParams" and key == "value" and value.get("comparison") == "between") or (name == "HeaderPathParams" and key == "level")
+        if isinstance(item, (dict, list)) and not vector:
+            raise TableError("TABLE_CONTRACT: stored presentation property must be scalar")
     if set(value) - set(inspect.signature(constructor).parameters):
         raise TableError("TABLE_CONTRACT: unknown " + name + " property")
     try:
@@ -99,7 +103,7 @@ def presentation(p, order, count):
             item = dict(_object(item))
             if name == "FootnoteStyleParams":
                 flag = item.pop("marker_supplied", None)
-                if not isinstance(flag, bool):
+                if not isinstance(flag, bool) or not isinstance(item.get("marker"), str) or not isinstance(item.get("text"), str):
                     raise TableError("STYLE_OBJECT")
             _call(name, item)
     for name in ("HierarchyStyleParams", "UncertaintyStyleParams"):
