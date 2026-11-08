@@ -3,7 +3,7 @@
 .te_state <- new.env(parent=emptyenv())
 .te_operators <- c("gt", "gte", "lt", "lte", "eq", "neq", "between")
 .te_forbidden <- c("significant", "significance", "favorable", "favourable", "good", "bad", "positive", "threshold")
-.te_currency <- c(USD="$", EUR="€", GBP="£")
+.te_currency <- c(USD="$", EUR="\u20ac", GBP="\u00a3")
 .te_aligns <- c("left", "right", "center")
 .te_grids <- c("solid", "dashed", "dotted")
 # Canonical identity is the LF byte image. CRLF and lone CR are transport only.

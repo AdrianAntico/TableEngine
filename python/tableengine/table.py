@@ -1116,24 +1116,49 @@ def _python_value(value, kind):
     return str(value)
 
 
+def _temporal_values(series, dtype, kind):
+    # Bound native epochs before asking chrono/Python for calendar objects.
+    # Otherwise a Polars FFI panic can bypass ordinary exception handling.
+    epochs = series.cast(pl.Int64)
+    low, high = epochs.min(), epochs.max()
+    if kind == "date":
+        minimum, maximum = -719162, 2932896
+        pattern = "%Y-%m-%d"
+    else:
+        scale = {"ms": 1000, "us": 1000000, "ns": 1000000000}[dtype.time_unit]
+        minimum, maximum = -62135596800 * scale, 253402300800 * scale - 1
+        fraction = "%.9f" if dtype.time_unit == "ns" else "%.6f"
+        pattern = "%Y-%m-%dT%H:%M:%S" + fraction + ("%::z" if dtype.time_zone else "")
+    if (low is not None and low < minimum) or (high is not None and high > maximum):
+        raise TableError("UNSUPPORTED_TYPE: temporal range")
+    values = series.dt.strftime(pattern).to_list()
+    out = []
+    for value in values:
+        if value is None:
+            out.append(None)
+            continue
+        if not re.match(r"[0-9]{4}-", value) or value.startswith("0000-"):
+            raise TableError("UNSUPPORTED_TYPE: temporal range")
+        if kind == "datetime" and dtype.time_unit != "ns":
+            # Match datetime.isoformat's existing microsecond text contract
+            # without materializing a datetime or losing native resolution.
+            value = re.sub(r"[.]000000(?=[+-]|$)", "", value)
+            if dtype.time_zone and value.endswith(":00"):
+                value = value[:-3]
+        out.append(value)
+    return out
+
+
 def _frame_payload(frame):
     columns = {}
     types = {}
     for name, dtype in zip(frame.columns, frame.dtypes):
         kind = _column_type(dtype)
         types[name] = kind
-        if kind == "datetime" and dtype.time_unit == "ns":
-            # Python datetime has only microsecond resolution. Format in Polars
-            # before crossing that boundary; retain the supplied zone's offset.
-            pattern = "%Y-%m-%dT%H:%M:%S%.9f" + ("%::z" if dtype.time_zone else "")
-            columns[name] = frame[name].dt.strftime(pattern).to_list()
+        if kind in ("date", "datetime"):
+            columns[name] = _temporal_values(frame[name], dtype, kind)
         else:
-            try:
-                columns[name] = [_python_value(value, kind) for value in frame[name].to_list()]
-            except (OverflowError, ValueError) as exc:
-                if kind in ("date", "datetime"):
-                    raise TableError("UNSUPPORTED_TYPE: temporal range") from exc
-                raise
+            columns[name] = [_python_value(value, kind) for value in frame[name].to_list()]
     return columns, types, list(frame.columns)
 
 
