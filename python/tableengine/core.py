@@ -8,7 +8,10 @@ from . import reuse
 from jsonschema import Draft7Validator
 
 class TableError(ValueError):
-    pass
+    def __init__(self, message):
+        if message == "WIDTH":
+            message = "WIDTH: ColumnStyleParams(width=) requires an integer from 48 to 1200 pixels."
+        super().__init__(message)
 
 _MISSING = object()
 _LAYOUT_KEYS = ('source','mode','rows','columns','values','filters','detail','controls','branches','parent_field','headers','column_state','window','pinned_rows','presentation','pivot_contract','pivot_view','views')

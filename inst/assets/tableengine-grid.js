@@ -141,6 +141,7 @@
   };
   MarksHeader.prototype.paint = function (params) {
     this.label.textContent = params.displayName || "";
+    this.label.title = params.displayName || "";
     var marks = params.column.getColDef().teMarks || [];
     marks.forEach(function (marker) {
       var sup = document.createElement("sup");
@@ -344,12 +345,16 @@
         cell.k = "v";
         return true;
       },
-      comparator: function (left, right, nodeA, nodeB) {
+      comparator: function (left, right, nodeA, nodeB, descending) {
         var a = nodeA && nodeA.data && nodeA.data[column.field];
         var b = nodeB && nodeB.data && nodeB.data[column.field];
         var asort = a && a.s != null ? a.s : (a ? a.t : null);
         var bsort = b && b.s != null ? b.s : (b ? b.t : null);
-        return compareTokens(asort, bsort, mode);
+        // AG Grid reverses the comparator for descending; compensate only for blanks.
+        var missingA = asort == null || asort === "";
+        var missingB = bsort == null || bsort === "";
+        var compared = compareTokens(asort, bsort, mode);
+        return missingA !== missingB && descending ? -compared : compared;
       },
       getQuickFilterText: function (params) {
         var cell = params.data && params.data[column.field];
@@ -659,6 +664,7 @@
   }
 
   function rowsForScope(api, payload, scope, quick) {
+    quick = api.getGridOption("quickFilterText") || "";
     var columns = payload.columns;
     var nodes = [];
     api.forEachNode(function (node) { if (node.data) nodes.push(node); });
@@ -941,39 +947,43 @@
       pop.setAttribute("aria-label", "Export CSV");
       menu.appendChild(pop);
     } else pop = menu.querySelector(".te-export-pop");
+    var controls = [];
+    var note = document.createElement("p");
+    note.textContent = "Visible columns, current order. Numbers use supplied scientific values, not rounded display text. The current page is not the dataset. Formula-like character values receive a leading apostrophe.";
+    pop.replaceChildren(note);
+    var actions = document.createElement("div");
+    actions.className = "te-export-actions";
+    [["all", "All admitted rows"], ["filtered", "Filtered rows"], ["selected", "Selected rows"]].forEach(function (pair) {
+      var control = document.createElement("button");
+      control.type = "button";
+      control.className = "te-export-" + pair[0];
+      control.addEventListener("click", function () {
+        var current = holder.payload;
+        var search = host.querySelector(".te-search");
+        var rows = rowsForScope(api, current, pair[0], search ? search.value : "");
+        var text = buildCsv(visibleColumns(api, current), rows);
+        holder.lastCsv = text;
+        downloadCsv("table.csv", text);
+        pop.hidden = true;
+        button.setAttribute("aria-expanded", "false");
+      }, { signal: signal });
+      controls.push({ button: control, scope: pair[0], label: pair[1] });
+      actions.appendChild(control);
+    });
+    pop.appendChild(actions);
     function refresh() {
-      pop.replaceChildren();
-      var note = document.createElement("p");
-      note.textContent = "Visible columns, current order. Numbers use the scientific values, not rounded display text. The current page is not the dataset. Character values that look like spreadsheet formulas get a leading apostrophe. Numbers, including negatives and signed zero, do not.";
-      pop.appendChild(note);
       var search = host.querySelector(".te-search");
-      var quick = search ? search.value : "";
-      var columns = visibleColumns(api, payload);
-      var scopes = [
-        ["all", "All admitted rows"],
-        ["filtered", "Filtered rows"],
-        ["selected", "Selected rows"]
-      ];
-      var actions = document.createElement("div");
-      actions.className = "te-export-actions";
-      scopes.forEach(function (pair) {
-        var rows = rowsForScope(api, payload, pair[0], quick);
-        var control = document.createElement("button");
-        control.type = "button";
-        control.className = "te-export-" + pair[0];
-        control.textContent = pair[1] + " (" + rows.length + ")";
-        control.disabled = rows.length === 0;
-        control.addEventListener("click", function () {
-          var text = buildCsv(columns, rows);
-          holder.lastCsv = text;
-          downloadCsv("table.csv", text);
-          pop.hidden = true;
-          button.setAttribute("aria-expanded", "false");
-        });
-        actions.appendChild(control);
+      controls.forEach(function (item) {
+        var count = rowsForScope(api, holder.payload, item.scope, search ? search.value : "").length;
+        item.button.textContent = item.label + " (" + count + ")";
+        item.button.disabled = count === 0;
       });
-      pop.appendChild(actions);
     }
+    ["filterChanged", "selectionChanged", "modelUpdated"].forEach(function (name) {
+      var listener = function () { if (!pop.hidden) refresh(); };
+      api.addEventListener(name, listener);
+      signal.addEventListener("abort", function () { if (!api.isDestroyed()) api.removeEventListener(name, listener); });
+    });
     button.addEventListener("click", function () {
       pop.hidden = !pop.hidden;
       button.setAttribute("aria-expanded", pop.hidden ? "false" : "true");
@@ -1245,6 +1255,9 @@
         var b = right.data[column.field];
         var asort = a && a.s != null ? a.s : (a ? a.t : null);
         var bsort = b && b.s != null ? b.s : (b ? b.t : null);
+        var missingA = asort == null || asort === "";
+        var missingB = bsort == null || bsort === "";
+        if (missingA !== missingB) return missingA ? 1 : -1;
         var cmp = compareTokens(asort, bsort, column.mode);
         if (cmp) return spec.sort === "desc" ? -cmp : cmp;
       }
@@ -1370,6 +1383,11 @@
         refreshStatus(host, api, holder.payload);
       }, { signal: signal });
     }
+    ["filterChanged", "selectionChanged", "sortChanged", "cellValueChanged", "columnMoved", "columnResized"].forEach(function (name) {
+      api.addEventListener(name, function () {
+        host.dispatchEvent(new CustomEvent("tableengine:change", { bubbles: true, detail: { id: host.querySelector(".te-grid").id, reason: name } }));
+      });
+    });
     bindJump(host, api, payload, signal);
     var grid = host.querySelector(".te-grid");
     if (grid) bindGroupKeys(grid, api, host, signal);
@@ -1517,9 +1535,33 @@
     return api;
   }
 
+  function inspect(id) {
+    var holder = instances.get(id || "te-grid");
+    if (!holder) throw new Error("GRID_NOT_MOUNTED: Mount the table before inspecting it.");
+    return {
+      totalRows: holder.payload.count,
+      displayedRows: holder.api.getDisplayedRowCount(),
+      selectedIds: holder.api.getSelectedNodes().map(function (node) { return node.data.id; }),
+      filters: JSON.parse(JSON.stringify(holder.api.getFilterModel())),
+      columns: holder.api.getColumnState()
+    };
+  }
+
+  function destroy(id) {
+    var key = id || "te-grid";
+    var holder = instances.get(key);
+    if (!holder) return false;
+    holder.controller.abort();
+    holder.api.destroy();
+    instances.delete(key);
+    return true;
+  }
+
   global.TableEngineGrid = {
     mount: mount,
     update: update,
+    inspect: inspect,
+    destroy: destroy,
     instances: function () { return instances.size; },
     api: function (id) {
       var holder = instances.get(id || "te-grid");

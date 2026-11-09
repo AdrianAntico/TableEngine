@@ -86,3 +86,64 @@ The renderer is the vendored Community build. Ordinary pages do not call a CDN a
 3. Read the Community changelog for renamed options, DOM classes, and column-group behavior. The boot script is the only caller of the grid API. Re-check horizontal scrolling, column groups, floating filters, and pagination against the rendered page, not against an older class name.
 4. Run the installed R and Python suites, the documentation examples, and `validation/tableengine-product-excellence/browser_gates.py`. Theme colors stay the pinned catalog. Scientific sort tokens and file CSV stay in R and Python.
 5. Reject the upgrade when an Enterprise module would be required, when the two asset trees differ, or when a browser gate that previously passed now fails.
+
+## Two independent tables
+
+Use installed package assets once. These paths refer to package resources; hosts decide
+how to serve them and enforce their own content security policy.
+
+```python
+from pathlib import Path
+import polars as pl
+import tableengine as te
+
+assets = te.grid_assets()
+rows = pl.DataFrame({"label": ["North", "South"], "amount": [2, 3]})
+left = te.Table(rows, title="First table")
+right = te.Table(rows, title="Second table", theme="studio")
+page = (
+    "<!doctype html><html><head><meta charset='utf-8'>"
+    + "<style>" + Path(assets["style"]).read_text(encoding="utf-8") + "</style>"
+    + "<script>" + Path(assets["script"]).read_text(encoding="utf-8") + "</script>"
+    + "<script>" + Path(assets["boot"]).read_text(encoding="utf-8") + "</script>"
+    + "</head><body>"
+    + te.Render(left, embed=True, id="left")
+    + te.Render(right, embed=True, id="right")
+    + "</body></html>"
+)
+Path("two-tables.html").write_text(page, encoding="utf-8")
+```
+
+R uses the same asset contract and `Render(left, embed=TRUE, id="left")` /
+`Render(right, embed=TRUE, id="right")`. A fragment includes its mount call;
+do not mount it a second time after executing that call.
+
+```javascript
+const host = document.getElementById("left-host");
+host.addEventListener("tableengine:change", event => {
+  // Native grid filter, selection, sort, edit, resize or reorder has changed.
+  console.log(event.detail.reason, TableEngineGrid.inspect("left"));
+});
+// Apply an admitted replacement payload through the existing targeted lifecycle.
+// TableEngineGrid.update("left", newPayload);
+const snapshot = TableEngineGrid.inspect("left");
+// Host-owned transient state, not an admitted scientific data record.
+console.log(snapshot.totalRows, snapshot.displayedRows, snapshot.selectedIds);
+TableEngineGrid.destroy("left");
+document.getElementById("left-host").remove();
+// The right grid remains active. Repeated destroy returns false.
+```
+
+`inspect` throws `GRID_NOT_MOUNTED` for an absent instance. Returned state is detached.
+`destroy` aborts resize observers and DOM listeners, destroys the native grid and
+removes its instance entry. It does not remove the host's fragment or payload.
+TableEngine styles are scoped to `.te-grid-host`; unrelated grids and toolbars are
+not styled. The host owns fragment identity, transport, authentication and storage.
+Export-menu counts and downloads use current native filter/selection state; file
+`Export()` continues to write all admitted cells. Missing and empty sort tokens stay
+last in either direction, including sibling ordering in a supplied hierarchy.
+
+The vendored AG Grid library injects native `.ag-*` rules. Hosts must reserve that
+namespace for AG Grid components; an unrelated host element named `.ag-header`
+will still receive upstream positioning. TableEngine scopes its own presentation
+rules but does not rewrite the pinned renderer or promise shadow-DOM isolation.

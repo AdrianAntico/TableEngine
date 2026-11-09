@@ -574,7 +574,7 @@ Administrative defaults. Scientific decisions are listed and never inferred.
 
 These are on the public surface and are not in the parameter catalog above. Use the names as exported. Do not invent additional arguments.
 
-- `TableError(see the installed object)`
+- `TableError(message)`
 - `cell(value)`
 - `dataset(frame, id, key, grain, lineage, qualifications, coverage='complete', field=None, revision=None, scope=None)`
 - `document(sources, id='table', action_spec=None)`

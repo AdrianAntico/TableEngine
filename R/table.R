@@ -368,7 +368,7 @@ table_defaults <- function() {
 }
 .te_width <- function(value) {
   if (is.null(value)) return(NULL)
-  if (is.logical(value) || !is.numeric(value) || length(value) != 1L || is.na(value) || value != as.integer(value) || value < 48 || value > 1200) stop("WIDTH", call.=FALSE)
+  if (is.logical(value) || !is.numeric(value) || length(value) != 1L || is.na(value) || value != as.integer(value) || value < 48 || value > 1200) stop("WIDTH: ColumnStyleParams(width=) requires an integer from 48 to 1200 pixels.", call.=FALSE)
   as.integer(value)
 }
 .te_align <- function(value) {
