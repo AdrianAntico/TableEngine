@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import ast
 import inspect
+import os
 import sys
 from pathlib import Path
 
@@ -468,10 +469,7 @@ def cheat_sheet() -> str:
 
 def _link(path: str) -> str:
     target = Path(path)
-    if path.startswith("docs/"):
-        href = target.name
-    else:
-        href = "../" + path.replace("\\", "/")
+    href = os.path.relpath(ROOT / target, ROUTES.parent).replace("\\", "/")
     resolved = (ROUTES.parent / href).resolve()
     if not resolved.is_file():
         raise SystemExit(f"route link does not exist: {path}")

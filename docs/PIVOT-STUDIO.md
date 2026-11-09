@@ -58,7 +58,7 @@ Rscript start-example.R CORE_LIBRARY ADAPTER_ROOT OUTPUT_DIRECTORY business 8733
 Replace `business` with `scientific` or `collaboration`. This script calls the
 installed example and `studio(..., adapter = sc_pivot_studio, ...)`; it does
 not start Python. The adapter has no verified private publication destination
-yet. Installing core alone does not install this UI. See [the pivot API guide](../PIVOT.md).
+yet. Installing core alone does not install this UI. See [the pivot API guide](guides/PIVOT.md).
 
 ## Precisely checked control behavior
 

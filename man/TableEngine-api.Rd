@@ -20,5 +20,5 @@ Construct, revise, and reopen a table through named arguments. \code{layout_opti
 
 \code{discover} takes boolean intent flags and optional row, column, value, parent, and branch shelves. \code{recommend} takes goal \code{inspect}, \code{compare}, or \code{explore} and field-id arguments \code{dimensions}, \code{rows}, \code{columns}, \code{measures}, and \code{parent}.
 
-Modes are records, grouped, pivot, hierarchy, property, comparison, and sectioned. See SIGNATURES.md for the implemented inventory and the constructor names that are proposed and not implemented.
+Modes are records, grouped, pivot, hierarchy, property, comparison, and sectioned. See docs/api/SIGNATURES.md for the implemented inventory and the constructor names that are proposed and not implemented.
 }

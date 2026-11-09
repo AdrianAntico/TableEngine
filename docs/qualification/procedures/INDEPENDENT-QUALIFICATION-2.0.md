@@ -2,7 +2,7 @@
 
 This document is the procedure for an acceptor who did not implement TableEngine 2.0.0. It defines the measurements and the gates. It does not assign a score. The implementer does not award an 8, a 9, or a 10. A score is valid only when the acceptor records it from the acceptor's own installed runs.
 
-`checks/INDEPENDENT-QUALIFICATION-1.2.0.md` remains the historical procedure for package 1.2.0. Its bands are too loose for this package. Do not use them to score 2.0.0. Do not rewrite that file, and do not rewrite historical paragraphs in `QUALIFICATION.md`. Write new timings to new files. Do not overwrite `checks/evidence/performance/` or `checks/evidence/presentation/`.
+`docs/qualification/procedures/INDEPENDENT-QUALIFICATION-1.2.0.md` remains the historical procedure for package 1.2.0. Its bands are too loose for this package. Do not use them to score 2.0.0. Do not rewrite that file, and do not rewrite historical paragraphs in `docs/qualification/ENGINEERING-HISTORY.md`. Write new timings to new files. Do not overwrite `checks/evidence/performance/` or `checks/evidence/presentation/`.
 
 ## Candidate
 
@@ -17,19 +17,19 @@ The ancestors on this branch, after authoritative main `9ab8786f305d608bc3fa53fd
 | `dd7bb91f4d92f6b2eaf9ea0720cc24c9f14ada24` | `9f0d966db7586cd58cf23a57fd4a6f73d0cc765f` | Columnar sources above 4,000 rows |
 | `7ef3f554afbfd09f35990dc022460f507a6ea0ef` | `8663eeafa2c45d15ccb79495bfca75e34ca8118c` | `layout.supplied` records omitted-versus-passed layout keys |
 
-A descendant whose only added paths are this file and an appended `QUALIFICATION.md` section is the same product. Record the commit you installed. If that commit changes `R/`, `src/`, `python/tableengine/`, `inst/`, `tests/`, or `fixtures/`, it is a different candidate. Re-run the suites.
+A descendant whose only added paths are this file and an appended `docs/qualification/ENGINEERING-HISTORY.md` section is the same product. Record the commit you installed. If that commit changes `R/`, `src/`, `python/tableengine/`, `inst/`, `tests/`, or `fixtures/`, it is a different candidate. Re-run the suites.
 
 Issue 3 stays open. Do not modify PlotEngine, TextEngine, SupervisedLearningIntelligence, ForecastIntelligence, ReportIntelligence, or Studio while you qualify TableEngine. Do not merge this branch as part of the qualification.
 
 ## Candidate after 7ba3342
 
-The candidate section above is the 2.0.0 product measured by `7ba3342`. The engineering after that record changes `src/`, `python/tableengine/`, and `tests/`, so it is a different candidate. Install `6be6862370f47feba506dd8c4264dfbbe386cf20`, tree `75802d31f853a6c03a6d171264be4554c3f76bdb`, or a descendant whose only added paths are this file and an appended `QUALIFICATION.md` section. Record the commit you installed.
+The candidate section above is the 2.0.0 product measured by `7ba3342`. The engineering after that record changes `src/`, `python/tableengine/`, and `tests/`, so it is a different candidate. Install `6be6862370f47feba506dd8c4264dfbbe386cf20`, tree `75802d31f853a6c03a6d171264be4554c3f76bdb`, or a descendant whose only added paths are this file and an appended `docs/qualification/ENGINEERING-HISTORY.md` section. Record the commit you installed.
 
 The gates in this document are unchanged. Five fresh processes of `checks/test-installed.R` and five fresh processes of `checks/test-installed.py` are still required, on an LF checkout and on a CRLF checkout. One process per line ending does not meet that repetition. Score ordinary presentation and sophisticated authoring separately, from the acceptor's own installed runs. The implementer does not award an 8, a 9, or a 10.
 
 Use the same theme identity: catalog 517,857 bytes, SHA-256 `bc6244635defa88eea3d2211d92e3f1ed13251b6f1ffef61999c389b2d8a45a6`, no CR, and pin 557 bytes, SHA-256 `398cb2ab18e4d23b1b032a3c2758170f4ceeb67f6d4ac4b15b16a41df97104f9`. The integer archive digest remains `afc86eb084903fecfca25b02b7c8783e43f0341d17641ada160658df769bc72a`. `te_native_balance` must report 0 blocks and 0 bytes after the native-balance tests. The columnar boundary tests are part of the installed suite. Closure still reports edit, proposal, commit, preview, save, and reopen separately. Python save is part of that measurement. A screen-reader result has to come from a supported screen reader. WSL with Python older than 3.11 is not a second operating system. If that system is unavailable, say so and leave the portability capability at most 9. Leave Issue 3 open. Do not merge this branch as part of the qualification.
 
-Measurements for this candidate are in the Foundational Excellence 3.0 appendix of `QUALIFICATION.md`.
+Measurements for this candidate are in the Foundational Excellence 3.0 appendix of `docs/qualification/ENGINEERING-HISTORY.md`.
 
 ## Defined domain
 
@@ -52,7 +52,7 @@ Apply the gates below. A gate is met only by a measurement you ran, on the commi
 - 9. Every 8-gate and every 9-gate holds. A 9 is exceptional quality you can show: the behavior a careful reader would copy. Repeating the same operating system is not a 9. Disabling a check, widening a hash, or dropping a test is not a 9.
 - 10. Every 9-gate and every 10-gate holds. A 10 is reference quality inside the defined domain: another implementation can be checked against these gates. Your judgment does not add a gate, and it does not waive one.
 
-`QUALIFICATION.md` is the implementer's history. It is not your score.
+`docs/qualification/ENGINEERING-HISTORY.md` is the implementer's history. It is not your score.
 
 ## Theme identity
 
@@ -113,7 +113,7 @@ Theme gallery pages insert one labeled series-color list before the first `</mai
 
 Open the generated gallery in a browser at 1280×800 and at 390×844 with device scale 1. On the financial example, `$1,250.50` remains inside the 390 viewport and the blank fee amount stays blank. On the scientific example, the body contains `1.20 (1.00, 1.40)` and the missing cell's accessible name is `missing`. From the scroll region, ArrowDown, ArrowRight, ArrowDown, ArrowUp, and End reach the header and body cells, and a 720px column scrolls until the focused header's right edge is inside the 390 viewport. Wait for the smooth scroll, about 1,200 ms, unless `prefers-reduced-motion` is set. Record `scrollLeft`, `scrollWidth`, `clientWidth`, and the focused cell's right edge from your own session.
 
-For first use, follow the README from a fresh session without reading the implementation. `Table`, `Inspect`, a theme name, `Save`, `Open`, `construction_defaults`, and `layout_default_status` are discoverable from the help index, `SIGNATURES.md`, and `engine_capabilities()`.
+For first use, follow the README from a fresh session without reading the implementation. `Table`, `Inspect`, a theme name, `Save`, `Open`, `construction_defaults`, and `layout_default_status` are discoverable from the help index, `docs/api/SIGNATURES.md`, and `engine_capabilities()`.
 
 ## Memory
 
@@ -156,7 +156,7 @@ Each gate applies to the capability named. Where a gate says "both", it applies 
 **First-use usability.**
 
 - 8, both. The README fences for Default, Inspect, and Customize run from the install via `checks/documentation-examples.py`. You can complete the ordinary sequence and the authoring sequence in the section above without reading `R/` or `python/tableengine/`.
-- 9, both. From a fresh session you find `Table`, `Inspect`, one theme name, `Save`, `Open`, `construction_defaults`, and `layout_default_status` using only the README, the help index, and `SIGNATURES.md`.
+- 9, both. From a fresh session you find `Table`, `Inspect`, one theme name, `Save`, `Open`, `construction_defaults`, and `layout_default_status` using only the README, the help index, and `docs/api/SIGNATURES.md`.
 - 10, both. The 9-gate holds, and the same session distinguishes the table theme `nocturne` from the governed style theme `light` without being told which file implements them. `layout.supplied` is explained where `explicit_presentation` is explained.
 
 **IDE discoverability.**
@@ -223,7 +223,7 @@ Each gate applies to the capability named. Where a gate says "both", it applies 
 
 **Maintainability.**
 
-- 8, both. Public names and schema versions above stay stable. New evidence is appended or written to new files. Historical `QUALIFICATION.md` paragraphs stay in place. `clear_runtime_cache()` remains the supported reset.
+- 8, both. Public names and schema versions above stay stable. New evidence is appended or written to new files. Historical `docs/qualification/ENGINEERING-HISTORY.md` paragraphs stay in place. `clear_runtime_cache()` remains the supported reset.
 - 9, both. The R and Python schema files are byte-identical. A test, not a comment, refuses a forged `layout.supplied` and refuses `LAYOUT_ONLY` when a caller tries to set it.
 - 10, both. The 9-gate holds, and the installed suite is the suite in this document, with `stop_on_warning` for R. A skipped corpus test is not a pass. The acceptor can rebuild the candidate from the recorded commit without a private patch.
 
@@ -233,6 +233,6 @@ Return the commit and tree you installed, the R and Python versions, both checko
 
 ## Implementer record
 
-Measurements for commit `7ef3f554afbfd09f35990dc022460f507a6ea0ef` are in the Foundational 2.0.0 appendix of `QUALIFICATION.md`. That appendix does not assign a score. An acceptor remeasures against the gates above and scores ordinary presentation and sophisticated authoring separately. A later commit that only adds this handoff and that appendix installs the same product.
+Measurements for commit `7ef3f554afbfd09f35990dc022460f507a6ea0ef` are in the Foundational 2.0.0 appendix of `docs/qualification/ENGINEERING-HISTORY.md`. That appendix does not assign a score. An acceptor remeasures against the gates above and scores ordinary presentation and sophisticated authoring separately. A later commit that only adds this handoff and that appendix installs the same product.
 
-Measurements for the engineering after `7ba3342` are in the Foundational Excellence 3.0 appendix of `QUALIFICATION.md`. The installed commit is `6be6862370f47feba506dd8c4264dfbbe386cf20`, tree `75802d31f853a6c03a6d171264be4554c3f76bdb`. That appendix does not assign a score. The gates above are unchanged.
+Measurements for the engineering after `7ba3342` are in the Foundational Excellence 3.0 appendix of `docs/qualification/ENGINEERING-HISTORY.md`. The installed commit is `6be6862370f47feba506dd8c4264dfbbe386cf20`, tree `75802d31f853a6c03a6d171264be4554c3f76bdb`. That appendix does not assign a score. The gates above are unchanged.

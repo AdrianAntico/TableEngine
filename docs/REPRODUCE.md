@@ -4,7 +4,7 @@ The images are actual browser screenshots of the separate, authorized SC native 
 
 ## Install and generate
 
-Use an authenticated private checkout or verified source archive. Follow [TESTING.md](../TESTING.md) for isolated R/Python installation; no UI dependencies are needed for generation. Do not run from a source directory that accidentally shadows the installed Python package. Choose fresh output directories.
+Use an authenticated private checkout or verified source archive. Follow [TESTING.md](guides/TESTING.md) for isolated R/Python installation; no UI dependencies are needed for generation. Do not run from a source directory that accidentally shadows the installed Python package. Choose fresh output directories.
 
 ```sh
 python -m tableengine.gallery_examples --output gallery-python
@@ -62,7 +62,7 @@ Obtain the **separate authorized SC bundle** from its owner. Its private canonic
 Rscript examples/render-gallery.R AUTHORIZED_SC_ROOT gallery-r/pivot.json saved-pivot.json 8765
 ```
 
-Open `http://127.0.0.1:8765`. The same renderer accepts a Python-generated document. To inspect nested detail, use `gallery-r/nested-detail.json`; for keyboard authoring use `gallery-r/agent-saved.json`. Focus the evidence column's width slider, press Right, Preview, Apply, then Undo. This changes layout only. Data edits require owner callbacks, documented separately in [OWNER-WORKFLOW.md](../OWNER-WORKFLOW.md).
+Open `http://127.0.0.1:8765`. The same renderer accepts a Python-generated document. To inspect nested detail, use `gallery-r/nested-detail.json`; for keyboard authoring use `gallery-r/agent-saved.json`. Focus the evidence column's width slider, press Right, Preview, Apply, then Undo. This changes layout only. Data edits require owner callbacks, documented separately in [OWNER-WORKFLOW.md](guides/OWNER-WORKFLOW.md).
 
 For exact screenshots, use the optional [capture script](../checks/capture-gallery.py), which requires Python Playwright and an already installed Edge browser. It starts the authorized native adapter, captures `#studio` directly, and records actual browser outcomes. It does not download browsers or change permissions. Run only on a workstation where that route is supported.
 

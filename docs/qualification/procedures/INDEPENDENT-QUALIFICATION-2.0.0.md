@@ -1,6 +1,6 @@
 # Independent qualification of the current TableEngine 2.0.0 candidate
 
-This is the procedure for the candidate you install. It is not a score, and it is not a renamed copy of `checks/INDEPENDENT-QUALIFICATION-1.2.0.md` or `checks/INDEPENDENT-QUALIFICATION-2.0.md`. Those files remain the historical procedures for the commits they name. Do not apply their commit names, their published timings, or their appendices to this candidate.
+This is the procedure for the candidate you install. It is not a score, and it is not a renamed copy of `docs/qualification/procedures/INDEPENDENT-QUALIFICATION-1.2.0.md` or `docs/qualification/procedures/INDEPENDENT-QUALIFICATION-2.0.md`. Those files remain the historical procedures for the commits they name. Do not apply their commit names, their published timings, or their appendices to this candidate.
 
 The implementer does not award Product-Ready 10. A score is valid only when you record it from runs you performed on the commit you name.
 
@@ -33,7 +33,7 @@ A language-private proposal fingerprint is a limit: the saved document is the cr
 
 Use a clean library. Name the R and Python versions you actually run. Create the R library directory before `R CMD INSTALL`. Import `tableengine` from the install target, not from the source tree.
 
-Published install, from `TESTING.md`:
+Published install, from `docs/guides/TESTING.md`:
 
 ```text
 python -m pip install --no-cache-dir --no-deps --no-build-isolation --target <fresh-python-target> <checkout>
@@ -75,7 +75,7 @@ These calls are the ordinary contract. Confirm them from the install, without re
 - `Authoring=` builds a governed document beside the table. `Update(data=)` raises `AUTHORING_DATA` while authoring is set.
 - R input is a data.table or a named list of atomics. Python input is a Polars frame or a column dict.
 
-`SIGNATURES.md`, `help(package="TableEngine")`, and `engine_capabilities()` are the discoverable index. The README examples are executed by `checks/documentation-examples.py`. An example that needs an unpublished environment variable or a private object is a failure of this section.
+`docs/api/SIGNATURES.md`, `help(package="TableEngine")`, and `engine_capabilities()` are the discoverable index. The README examples are executed by `checks/documentation-examples.py`. An example that needs an unpublished environment variable or a private object is a failure of this section.
 
 ## Snapshot ownership
 
@@ -118,7 +118,7 @@ Theme identity is the LF byte image of the PlotEngine catalog. Catalog size 517,
 
 ## Performance
 
-Keep admission, render, export, and the process working set separate. Do not call `gc()` inside a timed section. Do not adopt a number from `QUALIFICATION.md` or from an older appendix. Remeasure.
+Keep admission, render, export, and the process working set separate. Do not call `gc()` inside a timed section. Do not adopt a number from `docs/qualification/ENGINEERING-HISTORY.md` or from an older appendix. Remeasure.
 
 Plain shape, 0-based index `i`:
 
@@ -156,4 +156,4 @@ These are DOM and keyboard checks. They are not a screen-reader qualification. R
 
 Score ordinary presentation and governed authoring separately where a behavior belongs to both. The lower result is the one you report. A limit you accept has to be named. An unnamed limit is not an 8. Disabling a check, widening a hash, or dropping a test is not a higher score.
 
-Write your own totals: commit, tree, parent, R version, Python version, Polars version, install paths, test counts, documentation-example counts, theme digest, the plain-table byte sizes, and the admission, render, export, and working-set figures you measured. `QUALIFICATION.md` is the implementer's history. It is not your score.
+Write your own totals: commit, tree, parent, R version, Python version, Polars version, install paths, test counts, documentation-example counts, theme digest, the plain-table byte sizes, and the admission, render, export, and working-set figures you measured. `docs/qualification/ENGINEERING-HISTORY.md` is the implementer's history. It is not your score.

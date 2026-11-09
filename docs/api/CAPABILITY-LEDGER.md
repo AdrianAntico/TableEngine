@@ -18,4 +18,4 @@ This ledger distinguishes TI core capabilities from separately supplied SC/RI in
 | Integration | TI core, SC UI/transport, RI exports, TI authorized pivot transformations and upstream scientific estimates remain separate | Private SC destination pending; TI core is published; no public SC edits or infrastructure-based new gate |
 
 
-Computational pivot API: `pivot_measure` / `pivot_measure`, `propose_pivot` / `propose_pivot`, `pivot_discover` / `pivot_discover`. See [PIVOT.md](PIVOT.md) for explicit authority, missingness, binary64 precision and supplied-aggregate limits. SC designer currently renders flat composite Community-grid headers; grouped-column transport and hierarchy expansion remain work in progress.
+Computational pivot API: `pivot_measure` / `pivot_measure`, `propose_pivot` / `propose_pivot`, `pivot_discover` / `pivot_discover`. See [PIVOT.md](../guides/PIVOT.md) for explicit authority, missingness, binary64 precision and supplied-aggregate limits. SC designer currently renders flat composite Community-grid headers; grouped-column transport and hierarchy expansion remain work in progress.

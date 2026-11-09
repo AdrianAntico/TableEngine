@@ -32,4 +32,4 @@ commit_proposal(document, proposal)
 \item{proposal}{Portable proposal returned by propose or propose_branch.}
 }
 \value{Recommendations, a reviewable proposal, or a new document; inputs remain unchanged.}
-\details{Commit refuses stale revisions and changed base fingerprints. Checksum is not authentication. Owners retain analytical calculations and transaction authority. Read the installed INTENT-AUTHORING.md guide.}
+\details{Commit refuses stale revisions and changed base fingerprints. Checksum is not authentication. Owners retain analytical calculations and transaction authority. Read the installed docs/guides/INTENT-AUTHORING.md guide.}

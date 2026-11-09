@@ -5,7 +5,7 @@ Usage, from the repository root:
     python checks/capture-readme.py
 
 Playwright drives headless Edge. The script writes docs/images/readme/ and
-does not touch docs/images/ag-grid/ or docs/AG-GRID-LEDGER.json.
+does not touch docs/images/ag-grid/ or docs/qualification/AG-GRID-LEDGER.json.
 """
 from __future__ import annotations
 

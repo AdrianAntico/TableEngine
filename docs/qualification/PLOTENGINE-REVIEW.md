@@ -14,7 +14,7 @@ pe.Lines(data, x="Month", y="Revenue", title=pe.title(text="Revenue"), lineStyle
 
 `title`, `legend`, `tooltip`, `toolbox`, `dataZoom`, `markLine`, `series`, and `axis` are real exported constructors. `dir(plotengine)` contains no public name ending in `Params`. The predecessor `Style` aliases are not exported. Python `global_` is the documented keyword exception for native `global`.
 
-That is a different convention from a PascalCase `SomethingParams` suffix. It is the convention that survived PlotEngine's generator. TableEngine's mapping is in [API-DESIGN-2.0.md](API-DESIGN-2.0.md).
+That is a different convention from a PascalCase `SomethingParams` suffix. It is the convention that survived PlotEngine's generator. TableEngine's mapping is in [API-DESIGN-2.0.md](../API-DESIGN-2.0.md).
 
 ## What ordinary calls did
 

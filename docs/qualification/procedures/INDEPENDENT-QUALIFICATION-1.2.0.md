@@ -19,9 +19,9 @@ Bands:
 - Below 8. The installed contract fails, a required behavior is absent, or a limitation contradicts the claim under review. That is a blocking gap.
 - 8. The installed contract holds on the machine you used, and every limitation you accept at this band is named in your report.
 - 9. The dimension is an 8, and you add one of these: the same installed check repeated on a second operating system, or closure of one named gap in that dimension, with your own record of the repeat or the closure.
-- 10. The dimension is a 9, and you judge that the requirement set for that dimension is complete. Completeness is your judgment. Do not inherit it from this document or from `QUALIFICATION.md`.
+- 10. The dimension is a 9, and you judge that the requirement set for that dimension is complete. Completeness is your judgment. Do not inherit it from this document or from `docs/qualification/ENGINEERING-HISTORY.md`.
 
-`QUALIFICATION.md` keeps the historical implementer notes, including earlier candidate language and the single `SCHEMA: sources` failure recorded before source proofs were pinned to the live document. Those paragraphs are evidence history. They are not your scores. Write new timings to new files. Do not overwrite `checks/evidence/performance/` or `checks/evidence/presentation/`.
+`docs/qualification/ENGINEERING-HISTORY.md` keeps the historical implementer notes, including earlier candidate language and the single `SCHEMA: sources` failure recorded before source proofs were pinned to the live document. Those paragraphs are evidence history. They are not your scores. Write new timings to new files. Do not overwrite `checks/evidence/performance/` or `checks/evidence/presentation/`.
 
 ## Two checkouts
 
@@ -84,7 +84,7 @@ Open the generated gallery in a browser at 1280×800 and at 390×844 with device
 
 Run one pass with a screen reader, or record that you did not. Keyboard focus and contrast measurements do not substitute for that pass. UIV does not reach 9 without a screen-reader record or an explicit written limit at 8.
 
-For first use, follow the README from a fresh session without reading the implementation. Record whether `Table`, `Inspect`, a theme name, `Save`, and `Open` are discoverable from the help index, `SIGNATURES.md`, and `engine_capabilities()`. That exercise is part of UXC.
+For first use, follow the README from a fresh session without reading the implementation. Record whether `Table`, `Inspect`, a theme name, `Save`, and `Open` are discoverable from the help index, `docs/api/SIGNATURES.md`, and `engine_capabilities()`. That exercise is part of UXC.
 
 ## Fresh-process memory
 
@@ -123,7 +123,7 @@ A kill during `MoveFileExW` has not been run. REL does not treat native crash-at
 
 **BRD.** Both capabilities complete their installed path: ordinary Default, Inspect, Customize, Update, Save, Open, Export; authoring command, proposal, commit, undo, save, and reopen. Authorized aggregation, suppression, supplied subtotals, windows, stale revision, and the gallery views hold. Missingness stays distinct from zero. A theme update does not change analytical values.
 
-**UXC.** A new reader finds the ordinary constructor and the authoring opt-in from the README, the help index, and `SIGNATURES.md`. Explicit values equal to defaults remain visible as supplied on the table presentation record. The missing omission record for layout fields outside `presentation` is scored here. Unqualified R names follow attachment order; qualified calls are the supported mixed-session form. IDE discoverability is part of this score.
+**UXC.** A new reader finds the ordinary constructor and the authoring opt-in from the README, the help index, and `docs/api/SIGNATURES.md`. Explicit values equal to defaults remain visible as supplied on the table presentation record. The missing omission record for layout fields outside `presentation` is scored here. Unqualified R names follow attachment order; qualified calls are the supported mixed-session form. IDE discoverability is part of this score.
 
 **UIV.** You inspect the 32 theme pages and the family pages at desktop and mobile widths. You check keyboard order, the in-viewport wide column, contrast, missing and suppressed text, and visual coherence with the five PlotEngine comparison themes (nocturne, studio, editorial, journal, clinical). Chart chrome on the PlotEngine side is expected. Table pages do not copy it. Screen-reader behavior is required for a 9.
 
@@ -137,7 +137,7 @@ A kill during `MoveFileExW` has not been run. REL does not treat native crash-at
 
 **PRF.** Report your own medians and working sets for ordinary presentation, authoring construction, and closure reopen at 100,000 rows. Ordinary speed does not lift the authoring score. You may place the governed document below 8. Say which one you did.
 
-**MNT.** The public names and schema versions above stay stable. `clear_runtime_cache()` remains the supported reset. New evidence is appended or written to new files. Historical `QUALIFICATION.md` paragraphs stay in place. The handoff you were given is this file.
+**MNT.** The public names and schema versions above stay stable. `clear_runtime_cache()` remains the supported reset. New evidence is appended or written to new files. Historical `docs/qualification/ENGINEERING-HISTORY.md` paragraphs stay in place. The handoff you were given is this file.
 
 **R/Python portability.** Tokens, one integer archive, its HTML, and the 37-page gallery are byte-equal and free of CR. The digests above match. Proposal fingerprints may stay language-private; cross-language identity is the saved document. The design identity is the LF byte image `bc624463…`. The CRLF transport hash `ad9a548e…` is not an identity. Both installs must accept their catalog bytes and refuse a modified catalog. Qualified coexistence with PlotEngine holds in R. Python calls are already module-qualified.
 

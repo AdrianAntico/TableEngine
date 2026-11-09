@@ -153,7 +153,7 @@ Python 100,000-row cold reopen moved from 2.614 s to 1.967 s (trials 1.960, 1.96
 
 **UIV.** The fresh-clone pivot and records sessions are the visual evidence for this commit. Leaf-header sorting did not operate. Analytical sort, keyboard focus, and the 390×844 layout did. Interaction latencies are from one session.
 
-**UXC.** README steps 1–10 use `field`, `column_state`, `header`, `pivot_measure`, and `style_table` arguments. `layout_options`, `source_field_options`, and `style_options` return the schema constraints. `SIGNATURES.md` lists constructor formals and accepted values. Callers still pass `field_metadata` and may pass `changes` when they are replaying a stored operation. Discovery names the pivot host and the records host that were launched.
+**UXC.** README steps 1–10 use `field`, `column_state`, `header`, `pivot_measure`, and `style_table` arguments. `layout_options`, `source_field_options`, and `style_options` return the schema constraints. `docs/api/SIGNATURES.md` lists constructor formals and accepted values. Callers still pass `field_metadata` and may pass `changes` when they are replaying a stored operation. Discovery names the pivot host and the records host that were launched.
 
 **PKG.** Installed R and Python suites passed on `te-rlib-114` and `te-py-114`, including signature tests and the new row-admission tests. Version 1.1.0 is the package version under test. The four R masks are documented and tested.
 
@@ -185,7 +185,7 @@ Python 100,000-row cold reopen moved from 2.614 s to 1.967 s (trials 1.960, 1.96
 
 ## Core finish line
 
-Base is `f5e02bcc0484e4ac61a7cfd13c485659fd3755c1`, tree `560e4fc8dbdd93880e92b95cd69cbedd81a5340d`. The gap list is commit `0700fa25087edba41ba00ffc249c74c83c02ce30`, tree `cb0415e6f414c2d67eccf4d0eb02cf4d74a7f4ca`, file `CORE-GAPS.md` only. The behavior commit is `786b00c91d5f85b9f52ffec6a6f40551d1d34a5e`, tree `0d2fa24406d3be9d4b9089faf902c2234ca925ad`, immediately after `0700fa2` on `grok/core-finish-line`. That branch is for review. `origin/main` stays at `f5e02bc`. This paragraph is the only change in the following evidence note. Studio, ReportIntelligence, PlotEngine, and the published ShinyCapabilities adapter `4abada4` were not modified.
+Base is `f5e02bcc0484e4ac61a7cfd13c485659fd3755c1`, tree `560e4fc8dbdd93880e92b95cd69cbedd81a5340d`. The gap list is commit `0700fa25087edba41ba00ffc249c74c83c02ce30`, tree `cb0415e6f414c2d67eccf4d0eb02cf4d74a7f4ca`, file `docs/history/CORE-GAPS.md` only. The behavior commit is `786b00c91d5f85b9f52ffec6a6f40551d1d34a5e`, tree `0d2fa24406d3be9d4b9089faf902c2234ca925ad`, immediately after `0700fa2` on `grok/core-finish-line`. That branch is for review. `origin/main` stays at `f5e02bc`. This paragraph is the only change in the following evidence note. Studio, ReportIntelligence, PlotEngine, and the published ShinyCapabilities adapter `4abada4` were not modified.
 
 Package version remains 1.1.0. Document schema versions remain `0.1` and `0.2`. Proposal version remains `1`, with one added binding key.
 
@@ -195,7 +195,7 @@ Package version remains 1.1.0. Document schema versions remain `0.1` and `0.2`. 
 
 Python `__all__` includes `window_document`, `window_fetch`, `window_studio`, `annotate_source`, `suppressed`, `pivot_measure`, `pivot_contract`, `pivot_discover`, `propose_pivot`, `propose_pivot_view`, `construction_defaults`, and `layout_default_status`. The installed signature test rejects the four old names. `tests/testthat/test-signatures.R` checks `identical(filter, stats::filter)`, `identical(load, base::load)`, `identical(save, base::save)`, and `identical(capabilities, base::capabilities)` after `library(TableEngine)`.
 
-`command`, `propose`, `commit_proposal`, `style_table`, `propose_pivot`, `recommend`, and `discover` stay the public verbs. `SIGNATURES.md` lists the formals. `PORTABLE-SCHEMA.md` states the shared JSON rules.
+`command`, `propose`, `commit_proposal`, `style_table`, `propose_pivot`, `recommend`, and `discover` stay the public verbs. `docs/api/SIGNATURES.md` lists the formals. `docs/api/PORTABLE-SCHEMA.md` states the shared JSON rules.
 
 ### Portability and science
 
@@ -346,7 +346,7 @@ This is the implementer's reading of the measurements in this section. A Product
 
 **BRD.** The installed path is prepared rows, `dataset`, `document`, inspect defaults, one presentation change, preview, propose, commit, undo, save, replace, and reopen. Authorized pivot, suppression, supplied subtotals, windows, stale revision, and the eight gallery views passed on the installed packages. The evidence supports an 8 candidate for that core contract. A 9 or 10 requires an acceptor to confirm the requirement set is complete. Studio and ReportIntelligence are a separate scope.
 
-**UXC.** README Default, Inspect, and Customize ran from the installed packages. `explicit_presentation` records supplied presentation keys, including a value equal to the default. `portable_digest` is in the discoverability list, the help index, and `SIGNATURES.md`. The evidence supports an 8 candidate for the core API. A 9 or 10 would record supplied-versus-omitted for stored layout fields outside presentation. That needs a schema field, and this candidate leaves the schema versions at `0.1` and `0.2`. Proposal checksums stay language-private. Cross-language identity is the saved document.
+**UXC.** README Default, Inspect, and Customize ran from the installed packages. `explicit_presentation` records supplied presentation keys, including a value equal to the default. `portable_digest` is in the discoverability list, the help index, and `docs/api/SIGNATURES.md`. The evidence supports an 8 candidate for the core API. A 9 or 10 would record supplied-versus-omitted for stored layout fields outside presentation. That needs a schema field, and this candidate leaves the schema versions at `0.1` and `0.2`. Proposal checksums stay language-private. Cross-language identity is the saved document.
 
 **PKG.** The installed suites above are the package evidence, on Windows, R 4.5.2 and Python 3.12.6, version 1.1.0. The evidence supports an 8 candidate on this machine. A 9 or 10 requires the same suites on another operating system and a repeat by an acceptor.
 
@@ -449,7 +449,7 @@ The 1.2.0 appendix above records both catalog copies as the 538,465-byte file wh
 
 ## Foundational 2.0.0 implementer evidence
 
-This appendix is the implementer's record for package 2.0.0. It does not assign an 8, a 9, or a 10. The gates an acceptor uses are in `checks/INDEPENDENT-QUALIFICATION-2.0.md`. Ordinary presentation and sophisticated authoring are measured separately. The product commit is `7ef3f554afbfd09f35990dc022460f507a6ea0ef`, tree `8663eeafa2c45d15ccb79495bfca75e34ca8118c`. The commit that adds this appendix and that handoff changes neither `R/`, `src/`, `python/tableengine/`, `inst/`, `tests/`, nor `fixtures/`. Document schema versions stay `0.1` and `0.2`. Proposal version stays `1`.
+This appendix is the implementer's record for package 2.0.0. It does not assign an 8, a 9, or a 10. The gates an acceptor uses are in `docs/qualification/procedures/INDEPENDENT-QUALIFICATION-2.0.md`. Ordinary presentation and sophisticated authoring are measured separately. The product commit is `7ef3f554afbfd09f35990dc022460f507a6ea0ef`, tree `8663eeafa2c45d15ccb79495bfca75e34ca8118c`. The commit that adds this appendix and that handoff changes neither `R/`, `src/`, `python/tableengine/`, `inst/`, `tests/`, nor `fixtures/`. Document schema versions stay `0.1` and `0.2`. Proposal version stays `1`.
 
 The host is Windows. R is 4.5.2, built with gcc 14.3.0. Python is 3.12.6. The isolated Python target uses polars 2.1.0 and jsonschema 4.26.0. The user-site polars package was left at 1.35.2. Installed R companions used by the checks are testthat 3.3.1, jsonlite 2.0.0, data.table 1.17.8, and digest 0.6.39. PlotEngine 0.3.0 was loaded only for `checks/coexistence.R`, from `C:\Users\Bizon\AppData\Local\Temp\te-pelib`. PlotEngine, TextEngine, SLI, ForecastIntelligence, ReportIntelligence, and Studio were not modified. Issue 3 stays open.
 
@@ -522,7 +522,7 @@ R keeps an address receipt until `clear_runtime_cache()`. Python drops the recei
 
 ## Foundational Excellence 3.0 implementer evidence
 
-This appendix records the engineering after the 2.0.0 measurements. It does not assign an 8, a 9, or a 10. The gates in `checks/INDEPENDENT-QUALIFICATION-2.0.md` are unchanged. Ordinary presentation and sophisticated authoring stay separate. Package version stays 2.0.0. Document schema versions stay `0.1` and `0.2`. Proposal version stays `1`.
+This appendix records the engineering after the 2.0.0 measurements. It does not assign an 8, a 9, or a 10. The gates in `docs/qualification/procedures/INDEPENDENT-QUALIFICATION-2.0.md` are unchanged. Ordinary presentation and sophisticated authoring stay separate. Package version stays 2.0.0. Document schema versions stay `0.1` and `0.2`. Proposal version stays `1`.
 
 The installed product commit is `6be6862370f47feba506dd8c4264dfbbe386cf20`, tree `75802d31f853a6c03a6d171264be4554c3f76bdb`. Its parent is `8501af0e95bbb7685c3053bd012c4001ff718912`.
 
@@ -605,7 +605,7 @@ A second operating system was not available. A screen reader was not used. The i
 
 ## Final engineering closure
 
-This section records the ownership and handoff work on package 2.0.0. It does not assign an 8, a 9, or a 10. The procedure for an acceptor is `checks/INDEPENDENT-QUALIFICATION-2.0.0.md`. The older qualification files stay the procedures for the commits they name.
+This section records the ownership and handoff work on package 2.0.0. It does not assign an 8, a 9, or a 10. The procedure for an acceptor is `docs/qualification/procedures/INDEPENDENT-QUALIFICATION-2.0.0.md`. The older qualification files stay the procedures for the commits they name.
 
 The commit that contains this section is the candidate. Record `git rev-parse HEAD`, the tree, and the parent from that commit. Do not reuse the commit names in the 1.2.0 or earlier 2.0 procedures.
 
@@ -651,7 +651,7 @@ A headless Edge session, not a screen reader, opened one current page at 1280×8
 
 ## Admitted values
 
-This note records the value-preservation repairs on package 2.0.0. It does not assign a score. The procedure remains `checks/INDEPENDENT-QUALIFICATION-2.0.0.md`.
+This note records the value-preservation repairs on package 2.0.0. It does not assign a score. The procedure remains `docs/qualification/procedures/INDEPENDENT-QUALIFICATION-2.0.0.md`.
 
 `Save` and `Open` keep supported binary64 values. The JSON number is the shortest decimal that round-trips, and negative zero is the token `-0.0`. Distinct values keep distinct `values_digest` results. The locked number-column digest is `08054bbea0875bbc86c1c36e7dd2ded455d6d048074d01fb342254a82a65650b`. Integers the receiving type can hold stay exact. A value that is not an exact binary64 integer is stored as decimal text, and percent or scientific formatting of that value raises `INTEGER_RANGE`. Python keeps its own int, including the signed 64-bit minimum. An R `integer64` value that this host's bit64 can construct is an integer when it fits a 32-bit integer and otherwise exact decimal text. `POSIXct` keeps six fractional digits and the column zone. Python datetimes keep `isoformat` with the offset they were admitted with.
 

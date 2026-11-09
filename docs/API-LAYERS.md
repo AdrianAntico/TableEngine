@@ -93,7 +93,7 @@ Python core requires Polars/jsonschema; R core requires data.table/jsonlite/dige
 
 `studio(document, adapter=..., save_path=...)` and `studio(document, adapter, save_path)` invoke an explicitly supplied owner adapter. The native R pivot entry is `sc_pivot_studio` in the ShinyCapabilities adapter. Grouped records and source-cell edits are `sc_records_studio`. The [reproduction script](../examples/render-gallery.R) opens a pivot document through `sc_pivot_studio`. Python-hosted and native R adapter features differ; the screenshots specifically qualify native R rendering.
 
-RI receives a validated TableSpec and a supplied-value plan through its separate adapter. RI owns table placement and exports. Preserve typed source identity, all qualifications, subtotal authority and child completeness; do not reinterpret totals as observations. See [the consumer contract](../SUBTOTAL-EXPORT.md). No direct TI `export_xlsx` API is advertised.
+RI receives a validated TableSpec and a supplied-value plan through its separate adapter. RI owns table placement and exports. Preserve typed source identity, all qualifications, subtotal authority and child completeness; do not reinterpret totals as observations. See [the consumer contract](guides/SUBTOTAL-EXPORT.md). No direct TI `export_xlsx` API is advertised.
 
 ## Discovery uses flags; recommendation uses a goal
 

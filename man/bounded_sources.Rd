@@ -32,5 +32,5 @@ suppressed(reason)
 \item{subtotal}{Supplied records with id, label, authority, scope, qualifications and typed values.}
 \item{reason}{Nonempty explanation for a suppressed value.}
 }
-\details{Remote records support saved projection, exact typed filters and deterministic sort plus identity tie-break. Missing or stale resolver bindings refuse. Resident pinned_rows are typed identities and apply only to visible matching observations. Supplied subtotals remain separate from observations and are not recomputed when filtering. Source provider memory and query work are not bounded by page transfer. See BOUNDED.md for native Shiny and Python Studio examples and declared limitations.}
+\details{Remote records support saved projection, exact typed filters and deterministic sort plus identity tie-break. Missing or stale resolver bindings refuse. Resident pinned_rows are typed identities and apply only to visible matching observations. Supplied subtotals remain separate from observations and are not recomputed when filtering. Source provider memory and query work are not bounded by page transfer. See docs/guides/BOUNDED.md for native Shiny and Python Studio examples and declared limitations.}
 \value{A TableSpec, bounded response, adapter handle, copied annotated source, or typed suppressed scalar respectively.}

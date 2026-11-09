@@ -53,7 +53,7 @@ save_document(changed, 'continued-r.json')
 
 ![Native SC after keyboard resize, Preview and Apply](images/interactive-width.png)
 
-In the native adapter the evidence-column slider receives keyboard focus; Right increases width from 300 to 310. Preview leaves the saved design unchanged, Apply commits the revision, and Undo restores 300. This is design editing. Analytical data editing requires an explicit owner callback and follows the separate [owner workflow](../OWNER-WORKFLOW.md).
+In the native adapter the evidence-column slider receives keyboard focus; Right increases width from 300 to 310. Preview leaves the saved design unchanged, Apply commits the revision, and Undo restores 300. This is design editing. Analytical data editing requires an explicit owner callback and follows the separate [owner workflow](guides/OWNER-WORKFLOW.md).
 
 ![Undo restores the human layout](images/undo.png)
 

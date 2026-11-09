@@ -21,7 +21,7 @@ import tableengine as te
 ROOT = Path(__file__).resolve().parents[1]
 GALLERY = ROOT / "docs" / "images" / "ag-grid"
 STANDARD = ROOT / "docs" / "images" / "themes" / "standard"
-LEDGER = ROOT / "docs" / "AG-GRID-LEDGER.json"
+LEDGER = ROOT / 'docs/qualification' / 'AG-GRID-LEDGER.json'
 ASSET = ROOT / "python" / "tableengine" / "assets" / "ag-grid-community.min.js"
 STATES = ("nocturne", "editorial", "journal", "studio", "clinical", "ember")
 

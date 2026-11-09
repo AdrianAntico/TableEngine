@@ -14,6 +14,8 @@ R uses data.table. Python uses Polars. TableEngine admits the values you prepare
 
 [First table](#a-table-before-you-configure-one) Â· [Search](#search-filter-and-select) Â· [Hierarchy](#hierarchy) Â· [Groups](#grouped-columns) Â· [Columns](#pin-hide-and-find-a-column) Â· [Wide tables](#wide-tables) Â· [Visible rows](#visible-rows) Â· [Pagination](#pagination) Â· [Scientific](#scientific-and-financial-values) Â· [Themes](#themes) Â· [Customize](#customize) Â· [Save](#save-open-and-embed) Â· [API](#discover-the-api)
 
+[Documentation index](docs/README.md) | [API reference](docs/api/SIGNATURES.md) | [Integration contract](docs/GRID-CONTRACT.md) | [Examples and galleries](#reproduce-the-entire-gallery) | [Current limitations](docs/DISCOVERABILITY.md)
+
 ## Install
 
 Python needs Polars, jsonschema, and PyArrow. R needs data.table, jsonlite, and digest. The grid library is inside the package. A page does not call a CDN.
@@ -1431,7 +1433,7 @@ length(preview(sectioned)$sections)
 
 </details>
 
-`command` applies a layout change immediately. `window_source` pages a large record source. It does not serve a remote pivot. `EditSession` commits a registered field edit through an owner callback. [Bounded records](BOUNDED.md). [Owner workflow](OWNER-WORKFLOW.md). [Collaboration](docs/COLLABORATION.md).
+`command` applies a layout change immediately. `window_source` pages a large record source. It does not serve a remote pivot. `EditSession` commits a registered field edit through an owner callback. [Bounded records](docs/guides/BOUNDED.md). [Owner workflow](docs/guides/OWNER-WORKFLOW.md). [Collaboration](docs/COLLABORATION.md).
 
 | You want | Call | Owner |
 | --- | --- | --- |
@@ -1457,13 +1459,13 @@ length(preview(sectioned)$sections)
 
 The library is AG Grid Community 36.3.0, MIT, Copyright 2015-2026 AG GRID LTD. The LF-normalized file is 1,883,583 bytes. Its SHA-256 is `5fc8736cc0726dcd2e2901681180462fe4d1a519b31a2b4ab7268a97a52a3532`. The same files ship in `inst/assets/` and `python/tableengine/assets/`.
 
-Independent Product-Ready 10 qualification of this renderer is still pending. Earlier notes describe their own commits. [Evidence for review](docs/AG-GRID-CANDIDATE.md). [Earlier product notes](docs/PRODUCT-READY-10.md).
+Independent Product-Ready 10 qualification of this renderer is still pending. Earlier notes describe their own commits. [Evidence for review](docs/qualification/AG-GRID-CANDIDATE.md). [Earlier product notes](docs/qualification/PRODUCT-READY-10.md).
 
 ## Discover the API
 
 Use IDE signatures and `help(ColumnStyleParams)` / `?ColumnStyleParams` for named settings. Invalid widths name the supported 48 to 1200 pixel range. For other refusals, `explain_agent_error(message)` returns the constraint and a supported alternative; `table_discover()` searches interactive capabilities, while `discover()` advises governed representations.
 
-Ordinary parameters use simple names: `theme = "nocturne"`. Structured configuration uses a PascalCase argument that matches its constructor: `ColumnStyleParams = ColumnStyleParams(...)`. In R, `?Table` opens the installed help. In Python, the same names have signatures and docstrings. The naming record is [API Design 2.0](docs/API-DESIGN-2.0.md) and [SIGNATURES.md](SIGNATURES.md).
+Ordinary parameters use simple names: `theme = "nocturne"`. Structured configuration uses a PascalCase argument that matches its constructor: `ColumnStyleParams = ColumnStyleParams(...)`. In R, `?Table` opens the installed help. In Python, the same names have signatures and docstrings. The naming record is [API Design 2.0](docs/API-DESIGN-2.0.md) and [SIGNATURES.md](docs/api/SIGNATURES.md).
 
 Agents changing this repository read `AGENTS.md`. Agents using the package read `skills/tableengine/SKILL.md`. `table_discover()` searches the interactive table. `discover()` still chooses a governed representation. The generated execution reference is `docs/TABLEENGINE-AGENT-CHEATSHEET.md` and the topic index is `docs/AGENT-CAPABILITY-ROUTES.md`. The optional local MCP server is not required to install or call `Table()`.
 
@@ -1547,21 +1549,21 @@ Both refuse an existing output directory. Optional Studio capture is [docs/REPRO
 | Which picture uses which call | [Coverage matrix](docs/COVERAGE.md) |
 | Why the constructors are named Params | [API Design 2.0](docs/API-DESIGN-2.0.md) |
 | What the grid host must call | [Grid contract](docs/GRID-CONTRACT.md) |
-| What the earlier Edge run recorded | [AG Grid ledger](docs/AG-GRID-LEDGER.json) |
-| Evidence, without a score | [AG Grid candidate notes](docs/AG-GRID-CANDIDATE.md) |
-| Earlier product notes, for their own commits | [Product-Ready 10 notes](docs/PRODUCT-READY-10.md) |
-| PlotEngine review, without a score | [Independent review](docs/PLOTENGINE-REVIEW.md) |
+| What the earlier Edge run recorded | [AG Grid ledger](docs/qualification/AG-GRID-LEDGER.json) |
+| Evidence, without a score | [AG Grid candidate notes](docs/qualification/AG-GRID-CANDIDATE.md) |
+| Earlier product notes, for their own commits | [Product-Ready 10 notes](docs/qualification/PRODUCT-READY-10.md) |
+| PlotEngine review, without a score | [Independent review](docs/qualification/PLOTENGINE-REVIEW.md) |
 | What is awkward to discover | [Discoverability notes](docs/DISCOVERABILITY.md) |
-| Argument-by-argument constructors | [Signatures](SIGNATURES.md), `?Table` |
+| Argument-by-argument constructors | [Signatures](docs/api/SIGNATURES.md), `?Table` |
 | Eight Studio views and their recipes | [Gallery](docs/GALLERY.md) |
 | Five API categories, with the same calls | [API layers](docs/API-LAYERS.md) |
 | A longer ordinary-table guide | [Table guide](docs/TABLE.md) |
 | Presentation records and supplied totals | [Presentation](docs/PRESENTATION.md) |
 | Human and agent revisions | [Collaboration](docs/COLLABORATION.md) |
-| Authorized pivots | [Pivot](PIVOT.md) |
-| Flagship documents | [Flagships](FLAGSHIPS.md) |
-| Large record windows | [Bounded records](BOUNDED.md) |
-| What is core, and what belongs to Studio or reports | [Capability ledger](CAPABILITY-LEDGER.md) |
+| Authorized pivots | [Pivot](docs/guides/PIVOT.md) |
+| Flagship documents | [Flagships](docs/guides/FLAGSHIPS.md) |
+| Large record windows | [Bounded records](docs/guides/BOUNDED.md) |
+| What is core, and what belongs to Studio or reports | [Capability ledger](docs/api/CAPABILITY-LEDGER.md) |
 | Exact values, safe reopening, and agent admission | [Scientific integrity](docs/SCIENTIFIC-INTEGRITY.md) |
-| Portable JSON | [Portable schema](PORTABLE-SCHEMA.md) |
-| Tests and installation | [Testing](TESTING.md) |
+| Portable JSON | [Portable schema](docs/api/PORTABLE-SCHEMA.md) |
+| Tests and installation | [Testing](docs/guides/TESTING.md) |

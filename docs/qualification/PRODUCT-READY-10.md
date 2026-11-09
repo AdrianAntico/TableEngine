@@ -15,7 +15,7 @@ A 10 means no meaningful remaining gap against the accepted product standard. It
 7. One configuration must not change a target it does not name. Lists of the same constructor are either defined or refused. Replacement versus merge is stated on `Update`.
 8. Alias layers that duplicate a constructor under a second public name are a gap, not a compatibility feature, once the identity rule holds.
 
-TableEngine's mapping is [API-DESIGN-2.0.md](API-DESIGN-2.0.md). TableEngine spells structured presentation constructors with `Params`. PlotEngine's shipped form of rule 2 still uses native field names. This branch does not modify PlotEngine.
+TableEngine's mapping is [API-DESIGN-2.0.md](../API-DESIGN-2.0.md). TableEngine spells structured presentation constructors with `Params`. PlotEngine's shipped form of rule 2 still uses native field names. This branch does not modify PlotEngine.
 
 ## Seven categories
 
@@ -58,4 +58,4 @@ TableEngine's mapping is [API-DESIGN-2.0.md](API-DESIGN-2.0.md). TableEngine spe
 
 The presentation constructors, the renderer, and the value admission path are the implementation. `theme` selects a catalog name. `ThemeParams` is the theme object. `ChromeParams` paints background, surface, grid, radius, padding, and palette, and those values reach the HTML. Theme column, header, and title styles are defaults. A property on `Table` or `Update` replaces that property, and `None` or `NULL` clears it. The README pictures for this candidate were captured from this implementation. R help is generated from the roxygen comments in `R/table.R`. The namespace file stays hand-written.
 
-The PlotEngine hands-on notes are in [PLOTENGINE-REVIEW.md](PLOTENGINE-REVIEW.md). This branch does not declare Product-Ready 10. Remaining limits are in [DISCOVERABILITY.md](DISCOVERABILITY.md): `sectioned` is a document preview and has no Studio screenshot, spacious density is stored on the document and is not an HTML density, and Studio interaction belongs to a separate adapter. A screen reader was not used. A second operating system was not used. JavaScript callbacks are not a TableEngine capability. Codex's review decides whether any of that blocks the reference standard.
+The PlotEngine hands-on notes are in [PLOTENGINE-REVIEW.md](PLOTENGINE-REVIEW.md). This branch does not declare Product-Ready 10. Remaining limits are in [DISCOVERABILITY.md](../DISCOVERABILITY.md): `sectioned` is a document preview and has no Studio screenshot, spacious density is stored on the document and is not an HTML density, and Studio interaction belongs to a separate adapter. A screen reader was not used. A second operating system was not used. JavaScript callbacks are not a TableEngine capability. Codex's review decides whether any of that blocks the reference standard.
