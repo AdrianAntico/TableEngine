@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 from tableengine.core import TableError
+from tableengine.table import _UNSET
 
 _AG_VERSION = "36.3.0"
 _GRID_ID = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,63}$")
@@ -467,8 +468,14 @@ def _option(value, label, selected) -> str:
     return f'<option value="{value}"{picked}>{label}</option>'
 
 
-def _toolbar(interaction: dict, count: int, ncols: int, grid_id: str) -> str:
+def _toolbar(interaction: dict, count: int, ncols: int, grid_id: str, window: dict | None = None) -> str:
     parts = []
+    if window and window.get("materialization") == "window":
+        parts.append(
+            '<span class="te-window-status" aria-live="polite"></span>'
+            '<button type="button" class="te-window-prev">Previous window</button>'
+            '<button type="button" class="te-window-next">Next window</button>'
+        )
     if interaction["search"]:
         parts.append('<input class="te-search" type="search" aria-label="Search" placeholder="Search">')
     choice = interaction.get("visibleRows", "auto")
@@ -514,7 +521,23 @@ def _scope(css: str, grid_id: str) -> str:
     return css.replace(":root {", host + " {", 1).replace("body {", host + " {", 1)
 
 
-def render_page(table, embed: bool = False, id: str = "te-grid") -> str:
+def grid_payload(table, DataWindowParams=_UNSET):
+    """Grid payload object. A row window contains only the sent rows.
+
+    The omitted argument uses the window stored on the table.
+    ``DataWindowParams=None`` sends every admitted row. ``fullCount`` is a
+    declaration. The payload does not allocate a row the host did not send.
+    """
+    from tableengine.data_window import annotate_window, prepare_window
+
+    if not isinstance(table, dict) or table.get("constructor") != "Table":
+        raise TableError("UPDATE_OBJECT")
+    view, spec = prepare_window(table, DataWindowParams)
+    payload = _payload(view)
+    return annotate_window(payload, view["presentation"], spec)
+
+
+def render_page(table, embed: bool = False, id: str = "te-grid", DataWindowParams=_UNSET) -> str:
     """Standalone page, or an embeddable fragment when ``embed`` is true."""
     from tableengine.table import (
         _annotation_html,
@@ -537,7 +560,7 @@ def render_page(table, embed: bool = False, id: str = "te-grid") -> str:
     title_style = presentation.get("TitleStyleParams") or {}
     title = _visible_text(presentation, "title", "text", layers)
     subtitle = _visible_text(presentation, "subtitle", "subtext", layers)
-    payload = _payload(table)
+    payload = grid_payload(table, DataWindowParams)
     payload["dark"] = bool(tokens.get("dark"))
     payload["theme"] = _theme_name(table)
     payload_json = _canonical_dumps(payload).replace("<", "\\u003c")
@@ -574,11 +597,13 @@ def render_page(table, embed: bool = False, id: str = "te-grid") -> str:
         f'<div class="te-grid-host" id="{id}-host" data-layout="{payload["layout"]}" '
         f'data-renderer="ag-grid-community" data-ag-grid="{_AG_VERSION}" data-dark="{str(payload["dark"]).lower()}" '
         f'data-density="{html.escape(str(payload["density"]))}" data-print="{payload["print"]}" '
-        f'data-rows="{payload["count"]}" data-cols="{len(payload["columns"])}" {_theme_attribute(tokens)}>'
+        f'data-rows="{payload["count"]}" data-full-count="{payload["fullCount"]}" '
+        f'data-materialization="{payload["window"]["materialization"]}" '
+        f'data-cols="{len(payload["columns"])}" {_theme_attribute(tokens)}>'
     )
     body = "".join((
         title_html, subtitle_html, palette_html, annotations, "\n", host,
-        _toolbar(payload["interaction"], payload["count"], len(payload["columns"]), id),
+        _toolbar(payload["interaction"], payload["count"], len(payload["columns"]), id, payload["window"]),
         '<div class="te-hscroll" hidden><div class="te-hscroll-inner"></div></div>',
         f'<div id="{id}" class="te-grid" role="region" aria-label="{escaped_caption}"></div>',
         "</div>\n", footnote_html,

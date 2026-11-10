@@ -78,6 +78,7 @@ When both are supplied, `theme` must be the object's `name` or its `extends` par
 | `UncertaintyStyleParams()` | `UncertaintyStyleParams=` | A supplied estimate and its supplied bounds |
 | `HierarchyStyleParams()` | `HierarchyStyleParams=` | A supplied depth column, or a supplied parent and id |
 | `InteractionParams()` | `InteractionParams=` | Sort, filter, search, selection, resize, reorder, pin, visibility, pagination, keyboard, wrapping, copy, edit, CSV export, and the visible-row window (`auto`, 10, 25, 50, or 100) |
+| `DataWindowParams()` | `DataWindowParams=` | The rows placed in the grid payload: `offset`, `limit`, and declared `fullCount`. This is payload materialization. `visibleRows` and `pagination` only size the painted viewport |
 
 `ThemeParams` accepts `ChromeParams`, `TitleStyleParams`, `TextStyleParams`, `ColumnStyleParams`, and `HeaderStyleParams`. The same name is used at every level.
 

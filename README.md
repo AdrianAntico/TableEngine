@@ -420,7 +420,7 @@ Export(window, "window-table.html")
 
 ![Twelve admitted rows. Rows per page is 5, so this is page 1 of 3](docs/images/readme/pagination.png)
 
-Pagination is off by default. When you turn it on, sort and filter run on the full client frame before the page is cut. The status line reports the page and the row count after filtering. The visible-row control hides, because the page size is the window. A host that queries a server still owns globally correct sort, filter, and export for the rows it did not send.
+Pagination is off by default. When you turn it on, sort and filter run on the rows the browser already holds before the page is cut. The status line reports the page and the row count after filtering. The visible-row control hides, because the page size is the viewport. A host that queries a server still owns globally correct sort, filter, and export for the rows it did not send.
 
 <details>
 <summary>Show pagination</summary>
@@ -455,6 +455,55 @@ paged <- Table(
   InteractionParams = InteractionParams(pagination = TRUE, pageSize = 5L)
 )
 Export(paged, "paged-table.html")
+```
+
+</details>
+
+## Row windows
+
+`visibleRows` and pagination size the painted viewport. They do not remove rows from the payload, and `TableEngineGrid.mount` reads every row that payload contains. `DataWindowParams` is the payload window. `offset` is the 0-based index of the first sent row. `limit` is how many rows this payload contains, from 1 to 10000. `fullCount` is the declared size of the dataset. Omit it when the admitted frame is the whole dataset and this call only slices it. Set it higher than the admitted row count when those rows are already the page the host fetched.
+
+The payload records the difference. `virtualization.paint` is `virtual` when AG Grid paints a viewport, and `document` when the loaded rows use auto height. `virtualization.materialization` is `full` when every admitted row is in the payload, and `window` when only the sent rows are. Unsent rows are not created. Admitted values, including a negative zero and an integer above `2^53`, stay exact. `values_digest` does not change. File CSV still writes every admitted cell. Sort, filter, and browser export of rows that were not sent stay with the host.
+
+Previous window and Next window dispatch `tableengine:window` with the next offset, limit, sort, and filter. The host builds that slice and calls `TableEngineGrid.applyWindow(id, payload)`. `TableEngineGrid.setEditable(id, true)` or `false` changes editing on the mounted grid. It does not rewrite cell values and it does not remount.
+
+<details>
+<summary>Show a two-row window of a four-row frame</summary>
+
+`count` is 2. `fullCount` is 4. `Inspect` still reports 4 rows.
+
+```python
+import polars as pl
+import tableengine as te
+
+frame = pl.DataFrame({
+    "region": ["North", "South", "West", "East"],
+    "visits": [10, 20, 30, 40],
+})
+window = te.DataWindowParams(offset=1, limit=2, fullCount=4)
+table = te.Table(frame, DataWindowParams=window)
+payload = te.grid_payload(table)
+print(payload["count"], payload["fullCount"], payload["ids"])
+print(payload["virtualization"]["materialization"])
+print(te.Inspect(table)["nrow"])
+```
+
+```r
+library(TableEngine)
+library(data.table)
+
+frame <- data.table(
+  region = c("North", "South", "West", "East"),
+  visits = c(10L, 20L, 30L, 40L)
+)
+window <- DataWindowParams(offset = 1L, limit = 2L, fullCount = 4L)
+table <- Table(frame, DataWindowParams = window)
+payload <- grid_payload(table)
+payload$count
+payload$fullCount
+payload$ids
+payload$virtualization$materialization
+Inspect(table)$nrow
 ```
 
 </details>

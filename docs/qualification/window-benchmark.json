@@ -1,0 +1,450 @@
+{
+  "chrome": "/usr/bin/google-chrome-stable",
+  "window_rows": 100,
+  "note": "Cold is the first mount in a fresh browser process. Warm is the second mount after destroy. Heap is usedJSHeapSize when Chrome exposes performance.memory. Page time is paginationGoToPage of the last page when more than one page exists. R timings are payload construction with data.table and do not open a browser.",
+  "cases": [
+    {
+      "rows": 10000,
+      "kind": "window",
+      "admit_seconds": 0.1107,
+      "payload_seconds": 0.0006,
+      "render_seconds": 0.001,
+      "payload_bytes": 5378,
+      "fragment_bytes": 21244,
+      "loaded_rows": 100,
+      "full_count": 10000,
+      "materialization": "window",
+      "paint": "virtual",
+      "html_bytes": 1993394,
+      "browser": {
+        "cold": {
+          "label": "cold",
+          "apiMs": 85.89999999990687,
+          "sortMs": 15.799999999813735,
+          "scrollMs": 11,
+          "pageMs": 0,
+          "nodes": 100,
+          "pages": 1,
+          "displayed": 100,
+          "heap": 9782823,
+          "api": true
+        },
+        "warm": {
+          "label": "warm",
+          "apiMs": 22,
+          "sortMs": 6.600000000093132,
+          "scrollMs": 6.7999999998137355,
+          "pageMs": 0,
+          "nodes": 100,
+          "pages": 1,
+          "displayed": 100,
+          "heap": 12477736,
+          "api": true
+        },
+        "ok": true
+      }
+    },
+    {
+      "rows": 10000,
+      "kind": "host",
+      "admit_seconds": 0.0068,
+      "payload_seconds": 0.0007,
+      "render_seconds": 0.0015,
+      "payload_bytes": 5378,
+      "fragment_bytes": 21244,
+      "loaded_rows": 100,
+      "full_count": 10000,
+      "materialization": "window",
+      "paint": "virtual",
+      "html_bytes": 1993394,
+      "browser": {
+        "cold": {
+          "label": "cold",
+          "apiMs": 78.89999999990687,
+          "sortMs": 11.799999999813735,
+          "scrollMs": 11.399999999906868,
+          "pageMs": 0,
+          "nodes": 100,
+          "pages": 1,
+          "displayed": 100,
+          "heap": 9808369,
+          "api": true
+        },
+        "warm": {
+          "label": "warm",
+          "apiMs": 21.40000000037253,
+          "sortMs": 6.399999999906868,
+          "scrollMs": 6.399999999906868,
+          "pageMs": 0,
+          "nodes": 100,
+          "pages": 1,
+          "displayed": 100,
+          "heap": 12479042,
+          "api": true
+        },
+        "ok": true
+      }
+    },
+    {
+      "rows": 10000,
+      "kind": "full",
+      "admit_seconds": 0.0237,
+      "payload_seconds": 0.0186,
+      "render_seconds": 0.068,
+      "payload_bytes": 498292,
+      "fragment_bytes": 513971,
+      "loaded_rows": 10000,
+      "full_count": 10000,
+      "materialization": "full",
+      "paint": "virtual",
+      "html_bytes": 2486121,
+      "browser": {
+        "cold": {
+          "label": "cold",
+          "apiMs": 121,
+          "sortMs": 16.699999999720603,
+          "scrollMs": 8.100000000093132,
+          "pageMs": 7.7999999998137355,
+          "nodes": 10000,
+          "pages": 100,
+          "displayed": 10000,
+          "heap": 20460489,
+          "api": true
+        },
+        "warm": {
+          "label": "warm",
+          "apiMs": 46.200000000186265,
+          "sortMs": 9.899999999906868,
+          "scrollMs": 6.400000000372529,
+          "pageMs": 7.5,
+          "nodes": 10000,
+          "pages": 100,
+          "displayed": 10000,
+          "heap": 25076796,
+          "api": true
+        },
+        "ok": true
+      }
+    },
+    {
+      "rows": 100000,
+      "kind": "window",
+      "admit_seconds": 0.2726,
+      "payload_seconds": 0.0005,
+      "render_seconds": 0.0011,
+      "payload_bytes": 5380,
+      "fragment_bytes": 21247,
+      "loaded_rows": 100,
+      "full_count": 100000,
+      "materialization": "window",
+      "paint": "virtual",
+      "html_bytes": 1993397,
+      "browser": {
+        "cold": {
+          "label": "cold",
+          "apiMs": 98.3000000002794,
+          "sortMs": 13.5,
+          "scrollMs": 10,
+          "pageMs": 0,
+          "nodes": 100,
+          "pages": 1,
+          "displayed": 100,
+          "heap": 9802514,
+          "api": true
+        },
+        "warm": {
+          "label": "warm",
+          "apiMs": 25.800000000279397,
+          "sortMs": 7.5,
+          "scrollMs": 7,
+          "pageMs": 0,
+          "nodes": 100,
+          "pages": 1,
+          "displayed": 100,
+          "heap": 12452651,
+          "api": true
+        },
+        "ok": true
+      }
+    },
+    {
+      "rows": 100000,
+      "kind": "host",
+      "admit_seconds": 0.0013,
+      "payload_seconds": 0.0003,
+      "render_seconds": 0.0011,
+      "payload_bytes": 5380,
+      "fragment_bytes": 21247,
+      "loaded_rows": 100,
+      "full_count": 100000,
+      "materialization": "window",
+      "paint": "virtual",
+      "html_bytes": 1993397,
+      "browser": {
+        "cold": {
+          "label": "cold",
+          "apiMs": 89.89999999990687,
+          "sortMs": 14.5,
+          "scrollMs": 9.100000000093132,
+          "pageMs": 0,
+          "nodes": 100,
+          "pages": 1,
+          "displayed": 100,
+          "heap": 9801144,
+          "api": true
+        },
+        "warm": {
+          "label": "warm",
+          "apiMs": 24.299999999813735,
+          "sortMs": 8.200000000186265,
+          "scrollMs": 6.699999999720603,
+          "pageMs": 0,
+          "nodes": 100,
+          "pages": 1,
+          "displayed": 100,
+          "heap": 12447349,
+          "api": true
+        },
+        "ok": true
+      }
+    },
+    {
+      "rows": 100000,
+      "kind": "full",
+      "admit_seconds": 0.2754,
+      "payload_seconds": 0.2135,
+      "render_seconds": 0.7045,
+      "payload_bytes": 5568297,
+      "fragment_bytes": 5583978,
+      "loaded_rows": 100000,
+      "full_count": 100000,
+      "materialization": "full",
+      "paint": "virtual",
+      "html_bytes": 7556128,
+      "browser": {
+        "cold": {
+          "label": "cold",
+          "apiMs": 348.3000000002794,
+          "sortMs": 59.89999999990687,
+          "scrollMs": 18.899999999906868,
+          "pageMs": 7.300000000279397,
+          "nodes": 100000,
+          "pages": 1000,
+          "displayed": 100000,
+          "heap": 78922897,
+          "api": true
+        },
+        "warm": {
+          "label": "warm",
+          "apiMs": 280.89999999990687,
+          "sortMs": 39.60000000009313,
+          "scrollMs": 8.399999999906868,
+          "pageMs": 8.399999999906868,
+          "nodes": 100000,
+          "pages": 1000,
+          "displayed": 100000,
+          "heap": 130138292,
+          "api": true
+        },
+        "ok": true
+      }
+    },
+    {
+      "rows": 1000000,
+      "kind": "window",
+      "admit_seconds": 2.977,
+      "payload_seconds": 0.0006,
+      "render_seconds": 0.0016,
+      "payload_bytes": 5382,
+      "fragment_bytes": 21250,
+      "loaded_rows": 100,
+      "full_count": 1000000,
+      "materialization": "window",
+      "paint": "virtual",
+      "html_bytes": 1993400,
+      "browser": {
+        "cold": {
+          "label": "cold",
+          "apiMs": 108,
+          "sortMs": 13.700000000186265,
+          "scrollMs": 9.600000000093132,
+          "pageMs": 0,
+          "nodes": 100,
+          "pages": 1,
+          "displayed": 100,
+          "heap": 9798641,
+          "api": true
+        },
+        "warm": {
+          "label": "warm",
+          "apiMs": 25.399999999906868,
+          "sortMs": 7.5,
+          "scrollMs": 6.699999999720603,
+          "pageMs": 0,
+          "nodes": 100,
+          "pages": 1,
+          "displayed": 100,
+          "heap": 12439450,
+          "api": true
+        },
+        "ok": true
+      }
+    },
+    {
+      "rows": 1000000,
+      "kind": "host",
+      "admit_seconds": 0.0013,
+      "payload_seconds": 0.0003,
+      "render_seconds": 0.0016,
+      "payload_bytes": 5382,
+      "fragment_bytes": 21250,
+      "loaded_rows": 100,
+      "full_count": 1000000,
+      "materialization": "window",
+      "paint": "virtual",
+      "html_bytes": 1993400,
+      "browser": {
+        "cold": {
+          "label": "cold",
+          "apiMs": 97.8000000002794,
+          "sortMs": 14.5,
+          "scrollMs": 9.5,
+          "pageMs": 0,
+          "nodes": 100,
+          "pages": 1,
+          "displayed": 100,
+          "heap": 9809539,
+          "api": true
+        },
+        "warm": {
+          "label": "warm",
+          "apiMs": 25.100000000093132,
+          "sortMs": 7.600000000093132,
+          "scrollMs": 6.199999999720603,
+          "pageMs": 0,
+          "nodes": 100,
+          "pages": 1,
+          "displayed": 100,
+          "heap": 12468772,
+          "api": true
+        },
+        "ok": true
+      }
+    },
+    {
+      "rows": 1000000,
+      "kind": "full",
+      "admit_seconds": 2.8453,
+      "payload_seconds": 2.2064,
+      "render_seconds": 7.5452,
+      "payload_bytes": 61668302,
+      "fragment_bytes": 61683985,
+      "loaded_rows": 1000000,
+      "full_count": 1000000,
+      "materialization": "full",
+      "paint": "virtual",
+      "html_bytes": 63656135,
+      "browser": {
+        "cold": {
+          "label": "cold",
+          "apiMs": 3145.1999999997206,
+          "sortMs": 379.60000000009313,
+          "scrollMs": 7.399999999906868,
+          "pageMs": 6.600000000093132,
+          "nodes": 1000000,
+          "pages": 10000,
+          "displayed": 1000000,
+          "heap": 612365325,
+          "api": true
+        },
+        "warm": {
+          "label": "warm",
+          "apiMs": 2741.5,
+          "sortMs": 464.1999999997206,
+          "scrollMs": 6.900000000372529,
+          "pageMs": 6.7999999998137355,
+          "nodes": 1000000,
+          "pages": 10000,
+          "displayed": 1000000,
+          "heap": 1335596393,
+          "api": true
+        },
+        "ok": true
+      }
+    }
+  ],
+  "r_engine": [
+    {
+      "rows": 10000,
+      "kind": "window",
+      "admit_seconds": 0.052,
+      "payload_seconds": 0.00900000000000001,
+      "loaded_rows": 100,
+      "full_count": 10000,
+      "materialization": "window"
+    },
+    {
+      "rows": 10000,
+      "kind": "host",
+      "admit_seconds": 0.001,
+      "payload_seconds": 0.001,
+      "loaded_rows": 100,
+      "full_count": 10000,
+      "materialization": "window"
+    },
+    {
+      "rows": 10000,
+      "kind": "full",
+      "admit_seconds": 0.04,
+      "payload_seconds": 0.026,
+      "loaded_rows": 10000,
+      "full_count": 10000,
+      "materialization": "full"
+    },
+    {
+      "rows": 100000,
+      "kind": "window",
+      "admit_seconds": 0.291,
+      "payload_seconds": 0.001,
+      "loaded_rows": 100,
+      "full_count": 100000,
+      "materialization": "window"
+    },
+    {
+      "rows": 100000,
+      "kind": "host",
+      "admit_seconds": 0.001,
+      "payload_seconds": 0,
+      "loaded_rows": 100,
+      "full_count": 100000,
+      "materialization": "window"
+    },
+    {
+      "rows": 100000,
+      "kind": "full",
+      "admit_seconds": 0.263,
+      "payload_seconds": 0.43,
+      "loaded_rows": 100000,
+      "full_count": 100000,
+      "materialization": "full"
+    },
+    {
+      "rows": 1000000,
+      "kind": "window",
+      "admit_seconds": 4.457,
+      "payload_seconds": 0.00199999999999978,
+      "loaded_rows": 100,
+      "full_count": 1000000,
+      "materialization": "window"
+    },
+    {
+      "rows": 1000000,
+      "kind": "host",
+      "admit_seconds": 0.00199999999999978,
+      "payload_seconds": 0.00100000000000033,
+      "loaded_rows": 100,
+      "full_count": 1000000,
+      "materialization": "window"
+    }
+  ]
+}

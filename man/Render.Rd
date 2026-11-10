@@ -4,7 +4,7 @@
 \alias{Render}
 \title{Standalone HTML for a table, or an embeddable fragment.}
 \usage{
-Render(table, embed = FALSE, id = "te-grid")
+Render(table, embed = FALSE, id = "te-grid", DataWindowParams)
 }
 \arguments{
 \item{table}{A table from \code{\link[=Table]{Table()}}.}
@@ -12,6 +12,8 @@ Render(table, embed = FALSE, id = "te-grid")
 \item{embed}{\code{TRUE} returns a fragment for a host page. The default is a full document.}
 
 \item{id}{Element id. Letters, digits, underscore, and hyphen, up to 64 characters.}
+
+\item{DataWindowParams}{A \code{\link[=DataWindowParams]{DataWindowParams()}} object, or \code{NULL} to send every admitted row.}
 }
 \value{
 A single HTML string.

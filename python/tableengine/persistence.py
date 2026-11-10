@@ -71,7 +71,7 @@ def presentation(p, order, count):
     from . import table as t
     p = _object(p)
     required = set(t._blank_presentation("nocturne"))
-    if not required <= set(p) or set(p) - required - {"InteractionParams"}:
+    if not required <= set(p) or set(p) - required - {"InteractionParams", "DataWindowParams"}:
         raise TableError("TABLE_CONTRACT: presentation keys")
     theme(p["theme"])
     for key in ("title", "subtitle", "caption"):
@@ -79,7 +79,7 @@ def presentation(p, order, count):
             raise TableError("TITLE_TEXT")
     if p["density"] not in ("compact", "comfortable"):
         raise TableError("DENSITY")
-    for name in ("ChromeParams", "TitleStyleParams", "TextStyleParams", "InteractionParams"):
+    for name in ("ChromeParams", "TitleStyleParams", "TextStyleParams", "InteractionParams", "DataWindowParams"):
         if name in p:
             _call(name, p[name])
     for key, slot in _object(p["ColumnStyleParams"]).items():

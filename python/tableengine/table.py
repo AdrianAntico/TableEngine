@@ -767,6 +767,34 @@ def _visible_rows(value):
     return value
 
 
+def _window_bound(value, low, high):
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int) or value < low or value > high:
+        raise TableError("WINDOW_BOUND")
+    return value
+
+
+def DataWindowParams(offset=_UNSET, limit=_UNSET, fullCount=_UNSET):
+    """Describe the rows placed in the grid payload.
+
+    ``offset`` is the 0-based index of the first sent row in the declared
+    dataset. ``limit`` is how many rows this payload contains, from 1 to
+    10000. ``fullCount`` is the declared dataset size. Omit it when the
+    admitted frame is the whole dataset and this window is a slice of it.
+    Set it higher than the admitted row count when those admitted rows are
+    already the host window. ``None`` resets that one property. The engine
+    does not create rows that were not sent, and it does not change the
+    admitted values. ``visibleRows`` and ``pagination`` still only size the
+    painted viewport.
+    """
+    return _style("DataWindowParams", (
+        ("offset", _UNSET if offset is _UNSET else _window_bound(offset, 0, 2**31 - 1)),
+        ("limit", _UNSET if limit is _UNSET else _window_bound(limit, 1, 10000)),
+        ("fullCount", _UNSET if fullCount is _UNSET else _window_bound(fullCount, 1, 2**31 - 1)),
+    ))
+
+
 def InteractionParams(sorting=_UNSET, filtering=_UNSET, search=_UNSET, selection=_UNSET, resizing=_UNSET, reordering=_UNSET, pinning=_UNSET, columnVisibility=_UNSET, pagination=_UNSET, pageSize=_UNSET, keyboard=_UNSET, wrapping=_UNSET, copy=_UNSET, editable=_UNSET, export=_UNSET, visibleRows=_UNSET):
     """Override one interaction default. Omitted arguments keep the default.
 
@@ -1313,6 +1341,15 @@ def _apply_styles(presentation, styles):
                     slot[key] = value
             if not slot:
                 presentation.pop("InteractionParams", None)
+        elif name == "DataWindowParams":
+            slot = presentation.setdefault("DataWindowParams", {})
+            for key, value in supplied.items():
+                if value is None:
+                    slot.pop(key, None)
+                else:
+                    slot[key] = value
+            if not slot:
+                presentation.pop("DataWindowParams", None)
         else:
             raise TableError("STYLE_OBJECT")
 
@@ -1694,7 +1731,7 @@ def _refuse_chrome_conflict(text_style, chrome, stored_text=None):
             raise TableError("CHROME_CONFLICT")
 
 
-def Table(data, theme: str | None = None, ThemeParams: dict | None = None, title: str | None = None, subtitle: str | None = None, caption: str | None = None, density: str = "comfortable", footnotes=None, ChromeParams=_UNSET, TitleStyleParams=_UNSET, TextStyleParams=_UNSET, ColumnStyleParams=_UNSET, HeaderPathParams=_UNSET, HeaderStyleParams=_UNSET, CellStyleParams=_UNSET, ConditionalStyleParams=_UNSET, FootnoteStyleParams=_UNSET, AnnotationStyleParams=_UNSET, UncertaintyStyleParams=_UNSET, HierarchyStyleParams=_UNSET, InteractionParams=_UNSET, Authoring=None):
+def Table(data, theme: str | None = None, ThemeParams: dict | None = None, title: str | None = None, subtitle: str | None = None, caption: str | None = None, density: str = "comfortable", footnotes=None, ChromeParams=_UNSET, TitleStyleParams=_UNSET, TextStyleParams=_UNSET, ColumnStyleParams=_UNSET, HeaderPathParams=_UNSET, HeaderStyleParams=_UNSET, CellStyleParams=_UNSET, ConditionalStyleParams=_UNSET, FootnoteStyleParams=_UNSET, AnnotationStyleParams=_UNSET, UncertaintyStyleParams=_UNSET, HierarchyStyleParams=_UNSET, InteractionParams=_UNSET, DataWindowParams=_UNSET, Authoring=None):
     """Admit a Polars frame or column dict.
 
     ``theme`` is a name from ``theme_names()``. The default is nocturne.
@@ -1709,6 +1746,8 @@ def Table(data, theme: str | None = None, ThemeParams: dict | None = None, title
     is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
     ``TitleStyleParams(text=)`` must agree when both are supplied.
     ``Authoring`` stores a governed document. It does not choose an aggregate.
+    ``DataWindowParams`` selects the rows placed in a later grid payload. It
+    does not drop admitted rows.
     """
     _refuse_title_conflict(title, subtitle, TitleStyleParams)
     _refuse_chrome_conflict(TextStyleParams, ChromeParams)
@@ -1722,7 +1761,7 @@ def Table(data, theme: str | None = None, ThemeParams: dict | None = None, title
     presentation["subtitle"] = subtitle
     presentation["caption"] = caption
     presentation["density"] = density
-    for group in (ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams):
+    for group in (ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams, DataWindowParams):
         parsed = _styles_of(group)
         if parsed:
             _apply_styles(presentation, parsed)
@@ -1736,7 +1775,7 @@ def Table(data, theme: str | None = None, ThemeParams: dict | None = None, title
     return _finish(columns, types, order, {}, presentation, _authoring_document(frame, Authoring), native=_own_frame(frame))
 
 
-def Update(table, data=_UNSET, theme=_UNSET, ThemeParams=_UNSET, title=_UNSET, subtitle=_UNSET, caption=_UNSET, density=_UNSET, ChromeParams=_UNSET, TitleStyleParams=_UNSET, TextStyleParams=_UNSET, ColumnStyleParams=_UNSET, HeaderPathParams=_UNSET, HeaderStyleParams=_UNSET, CellStyleParams=_UNSET, ConditionalStyleParams=_UNSET, FootnoteStyleParams=_UNSET, AnnotationStyleParams=_UNSET, UncertaintyStyleParams=_UNSET, HierarchyStyleParams=_UNSET, InteractionParams=_UNSET):
+def Update(table, data=_UNSET, theme=_UNSET, ThemeParams=_UNSET, title=_UNSET, subtitle=_UNSET, caption=_UNSET, density=_UNSET, ChromeParams=_UNSET, TitleStyleParams=_UNSET, TextStyleParams=_UNSET, ColumnStyleParams=_UNSET, HeaderPathParams=_UNSET, HeaderStyleParams=_UNSET, CellStyleParams=_UNSET, ConditionalStyleParams=_UNSET, FootnoteStyleParams=_UNSET, AnnotationStyleParams=_UNSET, UncertaintyStyleParams=_UNSET, HierarchyStyleParams=_UNSET, InteractionParams=_UNSET, DataWindowParams=_UNSET):
     """Change presentation or replace the admitted frame.
 
     A style-only change keeps ``values_digest``. ``theme`` selects a catalog
@@ -1747,8 +1786,9 @@ def Update(table, data=_UNSET, theme=_UNSET, ThemeParams=_UNSET, title=_UNSET, s
     the same column, comparison, and value. Footnotes, the uncertainty
     specification, and the hierarchy column are replaced. Annotations are
     appended. ``title=None`` drops the table title and the theme title returns.
-    ``TitleStyleParams(show=False)`` hides the title. ``InteractionParams=None``
-    restores every interaction default.
+    ``TitleStyleParams(show=False)`` hides the title.     ``InteractionParams=None``
+    restores every interaction default. ``DataWindowParams=None`` clears a
+    stored row window so the next render sends every admitted row.
     A table created with ``Authoring`` refuses ``data=``.
     """
     _refuse_title_conflict(title, subtitle, TitleStyleParams)
@@ -1795,12 +1835,15 @@ def Update(table, data=_UNSET, theme=_UNSET, ThemeParams=_UNSET, title=_UNSET, s
         ("HeaderPathParams", HeaderPathParams), ("HeaderStyleParams", HeaderStyleParams), ("CellStyleParams", CellStyleParams),
         ("ConditionalStyleParams", ConditionalStyleParams), ("AnnotationStyleParams", AnnotationStyleParams),
         ("UncertaintyStyleParams", UncertaintyStyleParams), ("HierarchyStyleParams", HierarchyStyleParams),
-        ("InteractionParams", InteractionParams),
+        ("InteractionParams", InteractionParams), ("DataWindowParams", DataWindowParams),
     ):
         if group is _UNSET:
             continue
         if group is None and name == "InteractionParams":
             presentation.pop("InteractionParams", None)
+            continue
+        if group is None and name == "DataWindowParams":
+            presentation.pop("DataWindowParams", None)
             continue
         if group is None and name == "HeaderPathParams":
             _clear_paths(presentation)
@@ -2583,15 +2626,17 @@ def _columnar_body(table):
     return _join_rows(cells)
 
 
-def Render(table, embed: bool = False, id: str = "te-grid"):
+def Render(table, embed: bool = False, id: str = "te-grid", DataWindowParams=_UNSET):
     """Standalone HTML, or an embeddable fragment when ``embed`` is true.
 
     AG Grid Community draws the table. ``id`` names the grid element. The
     default is ``te-grid``. Ordinary calls already sort, filter, search, and
     select. Configuration alone is not the rendered table.
+    ``DataWindowParams`` overrides the stored row window for this render.
+    ``None`` sends every admitted row. The admitted frame is unchanged.
     """
     from tableengine.grid import render_page
-    return render_page(table, embed=embed, id=id)
+    return render_page(table, embed=embed, id=id, DataWindowParams=DataWindowParams)
 
 
 def _canonical(table):

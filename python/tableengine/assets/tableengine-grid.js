@@ -324,7 +324,9 @@
       autoHeaderHeight: true,
       wrapText: interaction.wrapping === true && payload.layout === "autoHeight",
       autoHeight: interaction.wrapping === true && payload.layout === "autoHeight",
-      editable: interaction.editable === true,
+      editable: function () {
+        return !!(holder && holder.payload && holder.payload.interaction && holder.payload.interaction.editable === true);
+      },
       cellRenderer: renderCell,
       cellClass: function (params) {
         var classes = ["te-cell-" + index];
@@ -436,8 +438,27 @@
     return root;
   }
 
-  function materialize(payload) {
+  function windowShape(payload) {
     var count = payload.count;
+    if (typeof count !== "number" || count < 0 || count !== Math.floor(count)) throw new Error("WINDOW_BOUND");
+    var full = payload.fullCount == null ? count : payload.fullCount;
+    if (typeof full !== "number" || full < count) throw new Error("WINDOW_BOUND");
+    var columns = payload.columns || [];
+    for (var index = 0; index < columns.length; index++) {
+      var id = columns[index].id;
+      var text = payload.text && payload.text[id];
+      if (!text || text.length !== count) throw new Error("WINDOW_BOUND");
+      if (payload.sort && payload.sort[id] && payload.sort[id].length !== count) throw new Error("WINDOW_BOUND");
+    }
+    if (payload.ids && payload.ids.length !== count) throw new Error("WINDOW_BOUND");
+    if (payload.window && payload.window.materialization === "window" && payload.window.fullCount != null && payload.window.fullCount !== full) {
+      throw new Error("WINDOW_BOUND");
+    }
+    return count;
+  }
+
+  function materialize(payload) {
+    var count = windowShape(payload);
     var columns = payload.columns;
     var suppressed = payload.suppressed || {};
     var hidden = {};
@@ -973,9 +994,14 @@
     pop.appendChild(actions);
     function refresh() {
       var search = host.querySelector(".te-search");
+      var windowed = holder.payload.window && holder.payload.window.materialization === "window";
+      if (windowed) {
+        note.textContent = "Visible columns, current order. This file is the loaded window, not rows the host did not send. Numbers use supplied scientific values. Formula-like character values receive a leading apostrophe.";
+      }
       controls.forEach(function (item) {
         var count = rowsForScope(api, holder.payload, item.scope, search ? search.value : "").length;
-        item.button.textContent = item.label + " (" + count + ")";
+        var label = windowed && item.scope === "all" ? "Loaded window" : item.label;
+        item.button.textContent = label + " (" + count + ")";
         item.button.disabled = count === 0;
       });
     }
@@ -1204,6 +1230,52 @@
     var pages = Math.max(1, api.paginationGetTotalPages());
     var filtered = api.paginationGetRowCount ? api.paginationGetRowCount() : payload.count;
     status.textContent = "Page " + page + " of " + pages + " \u00b7 " + filtered + " rows after filter";
+    if (payload.window && payload.window.materialization === "window") {
+      status.textContent += " \u00b7 loaded window, not the full " + payload.window.fullCount;
+    }
+  }
+
+  function isWindowPayload(payload) {
+    return !!(payload && payload.window && payload.window.materialization === "window");
+  }
+
+  function rememberEdit(holder, event) {
+    if (!event || !event.data || !event.colDef || !event.colDef.field) return;
+    var rowId = String(event.data.id);
+    if (!holder.edits) holder.edits = Object.create(null);
+    if (!holder.edits[rowId]) holder.edits[rowId] = Object.create(null);
+    holder.edits[rowId][event.colDef.field] = event.newValue == null ? "" : String(event.newValue);
+  }
+
+  function applyEdits(rows, edits) {
+    if (!edits) return;
+    rows.forEach(function (row) {
+      var saved = edits[String(row.id)];
+      if (!saved) return;
+      Object.keys(saved).forEach(function (field) {
+        var cell = row[field];
+        if (!cell) return;
+        cell.t = saved[field];
+        cell.k = "v";
+      });
+    });
+  }
+
+  function refreshWindow(host, holder) {
+    var spec = holder.payload.window;
+    var status = host.querySelector(".te-window-status");
+    var prev = host.querySelector(".te-window-prev");
+    var next = host.querySelector(".te-window-next");
+    if (!spec || spec.materialization !== "window") {
+      if (status) status.textContent = "";
+      if (prev) prev.disabled = true;
+      if (next) next.disabled = true;
+      return;
+    }
+    var end = spec.offset + holder.payload.count;
+    if (status) status.textContent = holder.payload.count ? ("Rows " + (spec.offset + 1) + "\u2013" + end + " of " + spec.fullCount + " \u00b7 loaded window") : ("Loaded window of " + spec.fullCount);
+    if (prev) prev.disabled = spec.offset <= 0;
+    if (next) next.disabled = end >= spec.fullCount;
   }
 
   function announce(host, text) {
@@ -1383,8 +1455,25 @@
         refreshStatus(host, api, holder.payload);
       }, { signal: signal });
     }
+    var prev = host.querySelector(".te-window-prev");
+    if (prev) prev.addEventListener("click", function () {
+      if (prev.disabled) return;
+      try { requestWindow(holder.id, { reason: "previous" }); }
+      catch (error) { announce(host, error.message); }
+    }, { signal: signal });
+    var next = host.querySelector(".te-window-next");
+    if (next) next.addEventListener("click", function () {
+      if (next.disabled) return;
+      try { requestWindow(holder.id, { reason: "next" }); }
+      catch (error) { announce(host, error.message); }
+    }, { signal: signal });
     ["filterChanged", "selectionChanged", "sortChanged", "cellValueChanged", "columnMoved", "columnResized"].forEach(function (name) {
-      api.addEventListener(name, function () {
+      api.addEventListener(name, function (event) {
+        if (name === "cellValueChanged") rememberEdit(holder, event);
+        if (holder.ready && !holder.applying && isWindowPayload(holder.payload) && (name === "sortChanged" || name === "filterChanged")) {
+          var current = holder.payload.window;
+          requestWindow(holder.id, { reason: name === "sortChanged" ? "sort" : "filter", offset: current.offset, limit: current.limit });
+        }
         host.dispatchEvent(new CustomEvent("tableengine:change", { bubbles: true, detail: { id: host.querySelector(".te-grid").id, reason: name } }));
       });
     });
@@ -1448,7 +1537,7 @@
       if (previous.api && previous.api.destroy) previous.api.destroy();
     }
     var payload = JSON.parse(slot.textContent);
-    var holder = { api: null, bridge: { tree: null }, payload: payload, baseline: null, context: null, syncScroll: null, lastCsv: "" };
+    var holder = { id: id, api: null, bridge: { tree: null }, payload: payload, baseline: null, context: null, syncScroll: null, lastCsv: "", edits: Object.create(null), ready: false, applying: false };
     var rows = materialize(payload);
     var built = optionsFor(host, payload, rows, holder);
     holder.context = built.context;
@@ -1473,7 +1562,116 @@
       }, { signal: controller.signal });
     }
     refreshStatus(host, api, payload);
+    refreshWindow(host, holder);
+    holder.ready = true;
     host.dataset.teReady = "1";
+    host.dataset.teEditable = payload.interaction && payload.interaction.editable === true ? "true" : "false";
+    return api;
+  }
+
+  function columnSort(api) {
+    var state = api.getColumnState ? api.getColumnState() : [];
+    var sort = [];
+    for (var index = 0; index < state.length; index++) {
+      if (state[index].sort === "asc" || state[index].sort === "desc") sort.push({ colId: state[index].colId, sort: state[index].sort });
+    }
+    return sort;
+  }
+
+  function requestWindow(id, spec) {
+    spec = spec || {};
+    var key = id || "te-grid";
+    var holder = instances.get(key);
+    if (!holder) throw new Error("GRID_NOT_MOUNTED: Mount the table before requesting a window.");
+    var current = holder.payload.window || {
+      offset: 0,
+      limit: holder.payload.count,
+      fullCount: holder.payload.fullCount == null ? holder.payload.count : holder.payload.fullCount,
+      materialization: "full"
+    };
+    var limit = spec.limit == null ? current.limit : spec.limit;
+    if (spec.limit == null && (!limit || limit < 1)) {
+      limit = holder.payload.interaction && holder.payload.interaction.pageSize ? holder.payload.interaction.pageSize : 100;
+    }
+    var offset = spec.offset == null ? current.offset : spec.offset;
+    var reason = spec.reason || "request";
+    if (reason === "next") offset = current.offset + (current.limit || 0);
+    if (reason === "previous") offset = current.offset - (limit || current.limit || 0);
+    if (typeof offset !== "number" || typeof limit !== "number" || limit < 1 || offset < 0 || offset >= current.fullCount) throw new Error("WINDOW_BOUND");
+    if (offset + limit > current.fullCount) limit = current.fullCount - offset;
+    var detail = {
+      id: key,
+      reason: reason,
+      offset: offset,
+      limit: limit,
+      fullCount: current.fullCount,
+      materialization: current.materialization,
+      sort: columnSort(holder.api),
+      filter: JSON.parse(JSON.stringify(holder.api.getFilterModel ? holder.api.getFilterModel() : {}))
+    };
+    var host = document.getElementById(key + "-host");
+    if (host) host.dispatchEvent(new CustomEvent("tableengine:window", { bubbles: true, detail: detail }));
+    return detail;
+  }
+
+  function setEditable(id, editable) {
+    var key = id || "te-grid";
+    var holder = instances.get(key);
+    if (!holder) throw new Error("GRID_NOT_MOUNTED: Mount the table before changing editability.");
+    if (editable !== true && editable !== false) throw new Error("EDITABLE");
+    if (holder.api.stopEditing) holder.api.stopEditing(false);
+    holder.payload.interaction.editable = editable;
+    var host = document.getElementById(key + "-host");
+    if (host) {
+      host.dataset.teEditable = editable ? "true" : "false";
+      host.dispatchEvent(new CustomEvent("tableengine:change", { bubbles: true, detail: { id: key, reason: "editable" } }));
+    }
+    return holder.api;
+  }
+
+  function applyWindow(id, payload) {
+    var key = id || "te-grid";
+    var holder = instances.get(key);
+    if (!holder) throw new Error("GRID_NOT_MOUNTED: Mount the table before applying a window.");
+    if (!payload || payload.contract !== "tableengine.grid") throw new Error("GRID_PAYLOAD");
+    if (!sameColumns(holder.payload, payload)) throw new Error("GRID_COLUMNS");
+    var rows = materialize(payload);
+    applyEdits(rows, holder.edits);
+    var api = holder.api;
+    var selected = [];
+    api.forEachNode(function (node) { if (node.isSelected && node.isSelected()) selected.push(String(node.data.id)); });
+    var state = api.getColumnState();
+    var groups = api.getColumnGroupState ? api.getColumnGroupState() : null;
+    if (payload.tree) holder.bridge.tree = indexTree(rows);
+    else holder.bridge.tree = null;
+    holder.applying = true;
+    api.setGridOption("rowData", rows);
+    api.applyColumnState({ state: state, applyOrder: true });
+    if (groups && api.setColumnGroupState) api.setColumnGroupState(groups);
+    var keep = Object.create(null);
+    selected.forEach(function (rowId) { keep[rowId] = true; });
+    api.forEachNode(function (node) {
+      if (node.data && keep[String(node.data.id)]) node.setSelected(true);
+    });
+    holder.payload = payload;
+    if (holder.context) {
+      rows.forEach(function (row) {
+        if (holder.context.expanded[row.id] == null) holder.context.expanded[row.id] = true;
+      });
+      holder.context.parents = parentMap(payload);
+    }
+    var host = document.getElementById(key + "-host");
+    if (host) {
+      var search = host.querySelector(".te-search");
+      if (search) api.setGridOption("quickFilterText", search.value);
+      api.onFilterChanged();
+      var choice = host.querySelector(".te-visible-rows");
+      applyViewport(host, api, payload, choice ? choice.value : payload.interaction.visibleRows);
+      refreshStatus(host, api, payload);
+      refreshWindow(host, holder);
+      if (holder.syncScroll) holder.syncScroll();
+    }
+    holder.applying = false;
     return api;
   }
 
@@ -1488,6 +1686,7 @@
   function update(id, payload) {
     var holder = instances.get(id);
     if (!holder || !sameColumns(holder.payload, payload)) return mount(id);
+    if (isWindowPayload(holder.payload) || isWindowPayload(payload)) return applyWindow(id, payload);
     var api = holder.api;
     var selected = [];
     api.forEachNode(function (node) { if (node.isSelected()) selected.push(node.data.id); });
@@ -1538,9 +1737,15 @@
   function inspect(id) {
     var holder = instances.get(id || "te-grid");
     if (!holder) throw new Error("GRID_NOT_MOUNTED: Mount the table before inspecting it.");
+    var spec = holder.payload.window || null;
     return {
-      totalRows: holder.payload.count,
+      totalRows: spec ? spec.fullCount : holder.payload.count,
+      loadedRows: holder.payload.count,
       displayedRows: holder.api.getDisplayedRowCount(),
+      materialization: spec ? spec.materialization : "full",
+      paint: spec ? spec.paint : null,
+      window: spec ? { offset: spec.offset, limit: spec.limit, fullCount: spec.fullCount } : null,
+      editable: holder.payload.interaction.editable === true,
       selectedIds: holder.api.getSelectedNodes().map(function (node) { return node.data.id; }),
       filters: JSON.parse(JSON.stringify(holder.api.getFilterModel())),
       columns: holder.api.getColumnState()
@@ -1560,6 +1765,9 @@
   global.TableEngineGrid = {
     mount: mount,
     update: update,
+    applyWindow: applyWindow,
+    requestWindow: requestWindow,
+    setEditable: setEditable,
     inspect: inspect,
     destroy: destroy,
     instances: function () { return instances.size; },

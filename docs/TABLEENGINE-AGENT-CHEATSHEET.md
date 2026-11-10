@@ -68,7 +68,7 @@ Scientific decisions that are never inferred:
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
 ```
 
 - `data`: required
@@ -92,6 +92,7 @@ Scientific decisions that are never inferred:
 - `UncertaintyStyleParams`: optional; omitted inherits; None resets that property
 - `HierarchyStyleParams`: optional; omitted inherits; None resets that property
 - `InteractionParams`: optional; omitted inherits; None resets that property
+- `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
 
 Admit a Polars frame or column dict.
@@ -108,11 +109,13 @@ surface, palette, grid, radius, and padding. ``density`` is
 is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``TitleStyleParams(text=)`` must agree when both are supplied.
 ``Authoring`` stores a governed document. It does not choose an aggregate.
+``DataWindowParams`` selects the rows placed in a later grid payload. It
+does not drop admitted rows.
 
 ### `Update`
 
 ```text
-(table, data=<omitted>, theme=<omitted>, ThemeParams=<omitted>, title=<omitted>, subtitle=<omitted>, caption=<omitted>, density=<omitted>, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>)
+(table, data=<omitted>, theme=<omitted>, ThemeParams=<omitted>, title=<omitted>, subtitle=<omitted>, caption=<omitted>, density=<omitted>, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>)
 ```
 
 - `table`: required
@@ -136,6 +139,7 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 - `UncertaintyStyleParams`: optional; omitted inherits; None resets that property
 - `HierarchyStyleParams`: optional; omitted inherits; None resets that property
 - `InteractionParams`: optional; omitted inherits; None resets that property
+- `DataWindowParams`: optional; omitted inherits; None resets that property
 
 Change presentation or replace the admitted frame.
 
@@ -147,8 +151,9 @@ that property to the theme or built-in default. Conditional rules replace
 the same column, comparison, and value. Footnotes, the uncertainty
 specification, and the hierarchy column are replaced. Annotations are
 appended. ``title=None`` drops the table title and the theme title returns.
-``TitleStyleParams(show=False)`` hides the title. ``InteractionParams=None``
-restores every interaction default.
+``TitleStyleParams(show=False)`` hides the title.     ``InteractionParams=None``
+restores every interaction default. ``DataWindowParams=None`` clears a
+stored row window so the next render sends every admitted row.
 A table created with ``Authoring`` refuses ``data=``.
 
 ### `Inspect`
@@ -167,18 +172,36 @@ when the theme is derived.
 ### `Render`
 
 ```text
-(table, embed=False, id='te-grid')
+(table, embed=False, id='te-grid', DataWindowParams=<omitted>)
 ```
 
 - `table`: required
 - `embed`: optional; default False
 - `id`: optional; default 'te-grid'
+- `DataWindowParams`: optional; omitted inherits; None resets that property
 
 Standalone HTML, or an embeddable fragment when ``embed`` is true.
 
 AG Grid Community draws the table. ``id`` names the grid element. The
 default is ``te-grid``. Ordinary calls already sort, filter, search, and
 select. Configuration alone is not the rendered table.
+``DataWindowParams`` overrides the stored row window for this render.
+``None`` sends every admitted row. The admitted frame is unchanged.
+
+### `grid_payload`
+
+```text
+(table, DataWindowParams=<omitted>)
+```
+
+- `table`: required
+- `DataWindowParams`: optional; omitted inherits; None resets that property
+
+Grid payload object. A row window contains only the sent rows.
+
+The omitted argument uses the window stored on the table.
+``DataWindowParams=None`` sends every admitted row. ``fullCount`` is a
+declaration. The payload does not allocate a row the host did not send.
 
 ### `Save`
 
@@ -524,6 +547,28 @@ pagination window, used only when pagination is on, and is an integer from
 5 to 500. ``editable`` is off and never writes admitted values back.
 ``selection`` is ``False``, ``True``, ``"single"``, ``"multiple"``, or
 ``"none"``. ``None`` resets that one switch to the default.
+
+### `DataWindowParams`
+
+```text
+(offset=<omitted>, limit=<omitted>, fullCount=<omitted>)
+```
+
+- `offset`: optional; omitted inherits; None resets that property
+- `limit`: optional; omitted inherits; None resets that property
+- `fullCount`: optional; omitted inherits; None resets that property
+
+Describe the rows placed in the grid payload.
+
+``offset`` is the 0-based index of the first sent row in the declared
+dataset. ``limit`` is how many rows this payload contains, from 1 to
+10000. ``fullCount`` is the declared dataset size. Omit it when the
+admitted frame is the whole dataset and this window is a slice of it.
+Set it higher than the admitted row count when those admitted rows are
+already the host window. ``None`` resets that one property. The engine
+does not create rows that were not sent, and it does not change the
+admitted values. ``visibleRows`` and ``pagination`` still only size the
+painted viewport.
 
 ### `Authoring`
 
@@ -1274,6 +1319,72 @@ library(data.table)
 frame <- data.table(region = rep(c("North", "South", "West"), 4), visits = 0:11)
 table <- Table(frame, InteractionParams = InteractionParams(pagination = TRUE, pageSize = 5))
 Inspect(table)$nrow
+```
+
+
+### `table.data_window` — Host row window
+
+Status: `implemented`.
+
+DataWindowParams sends one window, declares fullCount, and does not materialize the unsent rows. visibleRows and pagination only size the painted viewport.
+
+Python: `DataWindowParams`, `grid_payload`, `Table`, `Render`
+R: `DataWindowParams`, `grid_payload`, `Table`, `Render`
+Constructors: `DataWindowParams`
+Required: none.
+Config: `offset`, `limit`, `fullCount`
+Unsupported: silently dropping admitted rows; inventing rows that were not sent; slicing an admitted hierarchy
+Output: The grid payload count is the loaded window. fullCount is the declaration. materialization is window or full.
+Documentation: `skills/tableengine/references/interaction.md`
+Installed examples: `22_window`
+Limitations: Browser sort and filter of a window cover the loaded rows. The host owns sort, filter, and export for rows it did not send.
+
+```python
+import polars as pl
+import tableengine as te
+
+frame = pl.DataFrame({"region": ["North", "South", "West", "East"], "visits": [10, 20, 30, 40]})
+table = te.Table(frame, DataWindowParams=te.DataWindowParams(offset=1, limit=2, fullCount=4))
+te.grid_payload(table)["count"]
+```
+
+```r
+library(TableEngine)
+library(data.table)
+
+frame <- data.table(region = c("North", "South", "West", "East"), visits = c(10L, 20L, 30L, 40L))
+table <- Table(frame, DataWindowParams = DataWindowParams(offset = 1L, limit = 2L, fullCount = 4L))
+grid_payload(table)$count
+```
+
+
+### `table.live_edit` — Live editability
+
+Status: `implemented`.
+
+TableEngineGrid.setEditable changes editing on a mounted grid. It does not rewrite cell values or remount.
+
+Python: `InteractionParams`, `Render`
+R: `InteractionParams`, `Render`
+Constructors: `InteractionParams`
+Required: none.
+Config: `editable`
+Unsupported: browser editing that writes admitted values back; changing editable by replacing every cell
+Output: The mounted grid reads editable from the live flag. Cell text stays in place.
+Documentation: `skills/tableengine/references/interaction.md`
+Installed examples: none.
+Limitations: setEditable is a browser call. Update still returns a new table object and does not push the flag by itself.
+
+```python
+import tableengine as te
+
+"setEditable" in open(te.grid_assets()["boot"], encoding="utf-8").read()
+```
+
+```r
+library(TableEngine)
+
+grep("setEditable", readChar(grid_assets()$boot, file.info(grid_assets()$boot)$size), fixed = TRUE)
 ```
 
 
@@ -2459,6 +2570,36 @@ width must be an integer from 48 to 1200.
 Accepted: 48, 160, 1200.
 Alternative: Set ColumnStyleParams(width=) in that range.
 Example: `06_columns`.
+
+### `WINDOW_BOUND`
+
+Class: `invalid_target`.
+
+A row window offset, limit, or fullCount is outside the supported range, or the window does not fit the admitted rows.
+
+Accepted: offset at least 0, limit from 1 to 10000 for a partial window, fullCount at least the admitted row count, offset plus the sent rows not past fullCount.
+Alternative: Send one page with DataWindowParams, or omit it to send every admitted row.
+Example: `22_window`.
+
+### `WINDOW_COUNT`
+
+Class: `invalid_target`.
+
+fullCount is smaller than the admitted frame. That would hide admitted rows.
+
+Accepted: fullCount omitted, meaning the admitted frame is the dataset, fullCount equal to the admitted row count, fullCount greater than the admitted row count when those rows are already one host window.
+Alternative: Admit only the rows you intend to send, and set fullCount to the declared dataset size.
+Example: `22_window`.
+
+### `WINDOW_HIERARCHY`
+
+Class: `unsupported_capability`.
+
+A slice of an admitted hierarchy would drop parents that the tree still needs.
+
+Accepted: the full admitted hierarchy, a host window whose admitted rows are already the tree fragment, with fullCount greater than that row count.
+Alternative: Send the hierarchy rows you want as the admitted frame and declare fullCount, or render the whole hierarchy.
+Example: `22_window`.
 
 ## Limitations
 

@@ -4,7 +4,7 @@
 \alias{Table}
 \title{Build a standalone table from a data.table or a named list of columns.}
 \usage{
-Table(data, theme = NULL, ThemeParams, title = NULL, subtitle = NULL, caption = NULL, density = "comfortable", footnotes = NULL, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams, Authoring = NULL)
+Table(data, theme = NULL, ThemeParams, title = NULL, subtitle = NULL, caption = NULL, density = "comfortable", footnotes = NULL, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams, DataWindowParams, Authoring = NULL)
 }
 \arguments{
 \item{data}{A data.table, or a named list of atomic columns.}
@@ -19,7 +19,7 @@ Table(data, theme = NULL, ThemeParams, title = NULL, subtitle = NULL, caption = 
 
 \item{footnotes}{Character vector of notes, or \code{NULL}. Mutually exclusive with \code{FootnoteStyleParams}.}
 
-\item{ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams}{Objects from the constructors of the same names.}
+\item{ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams, DataWindowParams}{Objects from the constructors of the same names.}
 
 \item{Authoring}{An \code{\link[=Authoring]{Authoring()}} object. It stores a governed document and does not choose an aggregate.}
 }

@@ -4,7 +4,7 @@
 \alias{Update}
 \title{Change presentation, or replace the admitted frame.}
 \usage{
-Update(table, data, theme, ThemeParams, title, subtitle, caption, density, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams)
+Update(table, data, theme, ThemeParams, title, subtitle, caption, density, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams, DataWindowParams)
 }
 \arguments{
 \item{table}{An object returned by \code{\link[=Table]{Table()}}.}
@@ -19,7 +19,7 @@ Update(table, data, theme, ThemeParams, title, subtitle, caption, density, Chrom
 
 \item{density}{\code{"comfortable"} or \code{"compact"}.}
 
-\item{ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams}{Objects from the constructors of the same names. \code{NULL} resets that slot where the constructor allows it.}
+\item{ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams, DataWindowParams}{Objects from the constructors of the same names. \code{NULL} resets that slot where the constructor allows it.}
 }
 \value{
 The updated table.

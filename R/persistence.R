@@ -48,11 +48,11 @@
 .te_saved_presentation <- function(p, order, n) {
   .te_saved_object(p)
   required <- names(.te_blank(.te_empty()))
-  if (length(setdiff(required,names(p))) || length(setdiff(names(p),c(required,"InteractionParams")))) stop("TABLE_CONTRACT: presentation keys",call.=FALSE)
+  if (length(setdiff(required,names(p))) || length(setdiff(names(p),c(required,"InteractionParams","DataWindowParams")))) stop("TABLE_CONTRACT: presentation keys",call.=FALSE)
   .te_saved_theme(p$theme)
   for (key in c("title","subtitle","caption")) if (!is.null(p[[key]]) && (!is.character(p[[key]]) || length(p[[key]])!=1L)) stop("TITLE_TEXT",call.=FALSE)
   if (!is.character(p$density) || length(p$density)!=1L || !(p$density %in% c("compact","comfortable"))) stop("DENSITY",call.=FALSE)
-  for (name in c("ChromeParams","TitleStyleParams","TextStyleParams","InteractionParams")) if (name %in% names(p)) .te_saved_call(name,p[[name]])
+  for (name in c("ChromeParams","TitleStyleParams","TextStyleParams","InteractionParams","DataWindowParams")) if (name %in% names(p)) .te_saved_call(name,p[[name]])
   .te_saved_object(p$ColumnStyleParams)
   for (key in names(p$ColumnStyleParams)) {
     slot <- p$ColumnStyleParams[[key]]

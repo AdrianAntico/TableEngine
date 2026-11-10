@@ -57,9 +57,13 @@ SYNONYMS = {
     "conflicting": ("refusal",),
     "disk": ("save",),
     "reopen": ("save",),
-    "viewport": ("visible",),
-    "sideways": ("pin",),
-}
+        "viewport": ("visible",),
+        "sideways": ("pin",),
+        "fullcount": ("datawindow", "window"),
+        "unsent": ("datawindow", "window"),
+        "materialization": ("datawindow",),
+        "seteditable": ("editable", "mounted"),
+    }
 
 # Discriminative adjustments for requests that name two confusable intents.
 # Each clause matches if any listed token or contiguous phrase is present.
@@ -114,6 +118,22 @@ CONTRAST_RULES = (
         ),
         "boost": {"table.visible_rows": 8},
         "penalize": {"table.pagination": 5},
+    },
+    {
+        "id": "host_payload_window",
+        "when": (
+            {"any_tokens": ["fullcount", "materialization", "unsent", "datawindow"], "any_phrase": ["full row count", "next window", "did not send", "without sending"]},
+        ),
+        "boost": {"table.data_window": 12},
+        "penalize": {"table.visible_rows": 8, "table.pagination": 6},
+    },
+    {
+        "id": "mounted_editability",
+        "when": (
+            {"any_phrase": ["already mounted", "mounted grid", "without rewriting", "without remounting"]},
+        ),
+        "boost": {"table.live_edit": 12},
+        "penalize": {"table.interaction": 6},
     },
     {
         "id": "write_file_and_read_back",
@@ -179,12 +199,12 @@ LIMITATIONS = [
 ]
 
 PARAMETER_FUNCTIONS = (
-    "Table", "Update", "Inspect", "Render", "Save", "Open", "Export",
+    "Table", "Update", "Inspect", "Render", "grid_payload", "Save", "Open", "Export",
     "ThemeParams", "ChromeParams", "TitleStyleParams", "TextStyleParams",
     "ColumnStyleParams", "HeaderPathParams", "HeaderStyleParams",
     "CellStyleParams", "ConditionalStyleParams", "FootnoteStyleParams",
     "AnnotationStyleParams", "UncertaintyStyleParams", "HierarchyStyleParams",
-    "InteractionParams", "Authoring", "theme_names", "theme_tokens", "table_defaults",
+    "InteractionParams", "DataWindowParams", "Authoring", "theme_names", "theme_tokens", "table_defaults",
 )
 
 ERRORS = {
@@ -587,6 +607,27 @@ ERRORS = {
         "alternative": "Install the missing language package. A Python result is not a substitute for an R result.",
         "example": "10_exact",
     },
+    "WINDOW_BOUND": {
+        "error_class": "invalid_target",
+        "why": "A row window offset, limit, or fullCount is outside the supported range, or the window does not fit the admitted rows.",
+        "accepted": ["offset at least 0", "limit from 1 to 10000 for a partial window", "fullCount at least the admitted row count", "offset plus the sent rows not past fullCount"],
+        "alternative": "Send one page with DataWindowParams, or omit it to send every admitted row.",
+        "example": "22_window",
+    },
+    "WINDOW_COUNT": {
+        "error_class": "invalid_target",
+        "why": "fullCount is smaller than the admitted frame. That would hide admitted rows.",
+        "accepted": ["fullCount omitted, meaning the admitted frame is the dataset", "fullCount equal to the admitted row count", "fullCount greater than the admitted row count when those rows are already one host window"],
+        "alternative": "Admit only the rows you intend to send, and set fullCount to the declared dataset size.",
+        "example": "22_window",
+    },
+    "WINDOW_HIERARCHY": {
+        "error_class": "unsupported_capability",
+        "why": "A slice of an admitted hierarchy would drop parents that the tree still needs.",
+        "accepted": ["the full admitted hierarchy", "a host window whose admitted rows are already the tree fragment, with fullCount greater than that row count"],
+        "alternative": "Send the hierarchy rows you want as the admitted frame and declare fullCount, or render the whole hierarchy.",
+        "example": "22_window",
+    },
     "EXAMPLE_UNKNOWN": {
         "error_class": "invalid_target",
         "why": "The example id is not in the packaged example index.",
@@ -959,6 +1000,58 @@ CAPABILITIES = [
         documentation="skills/tableengine/references/interaction.md",
         python="import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"region\": [\"North\", \"South\", \"West\"] * 4, \"visits\": list(range(12))})\ntable = te.Table(frame, InteractionParams=te.InteractionParams(pagination=True, pageSize=5))\nte.Inspect(table)[\"nrow\"]\n",
         r="library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(region = rep(c(\"North\", \"South\", \"West\"), 4), visits = 0:11)\ntable <- Table(frame, InteractionParams = InteractionParams(pagination = TRUE, pageSize = 5))\nInspect(table)$nrow\n",
+    ),
+    _cap(
+        id="table.data_window",
+        name="Host row window",
+        status="implemented",
+        description="DataWindowParams sends one window, declares fullCount, and does not materialize the unsent rows. visibleRows and pagination only size the painted viewport.",
+        questions=[
+            "How do I send one window and declare the full row count?",
+            "How do I request the next window without sending every row?",
+        ],
+        keywords="DataWindowParams fullCount offset limit window materialization unsent payload grid_payload applyWindow",
+        phrases=["full row count", "next window", "did not send"],
+        r_entry=["DataWindowParams", "grid_payload", "Table", "Render"],
+        python_entry=["DataWindowParams", "grid_payload", "Table", "Render"],
+        constructors=["DataWindowParams"],
+        required=[],
+        config=["offset", "limit", "fullCount"],
+        unsupported=["silently dropping admitted rows", "inventing rows that were not sent", "slicing an admitted hierarchy"],
+        scientific_ownership="admitted values stay exact; a window is not the whole dataset",
+        output="The grid payload count is the loaded window. fullCount is the declaration. materialization is window or full.",
+        examples=["22_window"],
+        verification=["tests/test_data_window.py", "tests/testthat/test-data-window.R"],
+        limitations=["Browser sort and filter of a window cover the loaded rows. The host owns sort, filter, and export for rows it did not send."],
+        documentation="skills/tableengine/references/interaction.md",
+        python="import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"region\": [\"North\", \"South\", \"West\", \"East\"], \"visits\": [10, 20, 30, 40]})\ntable = te.Table(frame, DataWindowParams=te.DataWindowParams(offset=1, limit=2, fullCount=4))\nte.grid_payload(table)[\"count\"]\n",
+        r="library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(region = c(\"North\", \"South\", \"West\", \"East\"), visits = c(10L, 20L, 30L, 40L))\ntable <- Table(frame, DataWindowParams = DataWindowParams(offset = 1L, limit = 2L, fullCount = 4L))\ngrid_payload(table)$count\n",
+    ),
+    _cap(
+        id="table.live_edit",
+        name="Live editability",
+        status="implemented",
+        description="TableEngineGrid.setEditable changes editing on a mounted grid. It does not rewrite cell values or remount.",
+        questions=[
+            "How do I turn editing on for a grid that is already mounted?",
+            "How do I change editable without rewriting the cell values?",
+        ],
+        keywords="setEditable editable mounted live editing without remounting",
+        phrases=["already mounted", "mounted grid", "without rewriting", "without remounting"],
+        r_entry=["InteractionParams", "Render"],
+        python_entry=["InteractionParams", "Render"],
+        constructors=["InteractionParams"],
+        required=[],
+        config=["editable"],
+        unsupported=["browser editing that writes admitted values back", "changing editable by replacing every cell"],
+        scientific_ownership="interaction only; edits do not change the admitted frame",
+        output="The mounted grid reads editable from the live flag. Cell text stays in place.",
+        examples=[],
+        verification=["tests/test_data_window.py"],
+        limitations=["setEditable is a browser call. Update still returns a new table object and does not push the flag by itself."],
+        documentation="skills/tableengine/references/interaction.md",
+        python="import tableengine as te\n\n\"setEditable\" in open(te.grid_assets()[\"boot\"], encoding=\"utf-8\").read()\n",
+        r="library(TableEngine)\n\ngrep(\"setEditable\", readChar(grid_assets()$boot, file.info(grid_assets()$boot)$size), fixed = TRUE)\n",
     ),
     _cap(
         id="table.export",

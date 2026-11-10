@@ -25,7 +25,7 @@ The same files ship in `inst/assets/` and `python/tableengine/assets/`. `PROVENA
 - Formatting, missingness, suppression, and supplied uncertainty.
 - The grid payload, `tableengine-grid.js`, and `tableengine-grid.css`.
 - `grid_assets()` for a host that loads the library once.
-- `TableEngineGrid.mount(id)` and `TableEngineGrid.update(id, payload)`.
+- `TableEngineGrid.mount(id)`, `TableEngineGrid.update(id, payload)`, `TableEngineGrid.applyWindow(id, payload)`, `TableEngineGrid.requestWindow(id, spec)`, and `TableEngineGrid.setEditable(id, editable)`.
 
 ## What a host owns
 
@@ -45,7 +45,11 @@ te.Render(table, embed=True, id="clinic")
 
 `embed = TRUE` returns a `<style>` block, a `<section class="te-wrap">`, and a JSON payload. It does not include the AG Grid library. The host page loads `grid_assets()` once. Each table has its own id matching `^[A-Za-z][A-Za-z0-9_-]{0,63}$`. The mount call is `TableEngineGrid.mount("clinic")`.
 
-`TableEngineGrid.update(id, payload)` keeps the column state, column-group open state, selection, quick-filter text, visible-row choice, pagination page, and the first displayed row when the column ids are unchanged. A column-id change mounts again. The payload is the object stored in `<script type="application/json" id="{id}-payload">`. Its `contract` is `tableengine.grid` and its `version` is 1. `TableEngineGrid.api(id)` returns the live grid API. `TableEngineGrid.lastCsv(id)` returns the last browser CSV.
+`TableEngineGrid.update(id, payload)` keeps the column state, column-group open state, selection, quick-filter text, visible-row choice, pagination page, and the first displayed row when the column ids are unchanged and both payloads are full materializations. A column-id change mounts again. A payload whose `window.materialization` is `window` is applied with `applyWindow` instead of a transaction that could retain rows the new payload did not send. The payload is the object stored in `<script type="application/json" id="{id}-payload">`, or the object returned by `grid_payload()`. Its `contract` is `tableengine.grid` and its `version` is 1. `TableEngineGrid.api(id)` returns the live grid API. `TableEngineGrid.lastCsv(id)` returns the last browser CSV.
+
+`TableEngineGrid.applyWindow(id, payload)` replaces the loaded rows with that payload and does not allocate the unsent rows. Column state stays. Selection stays for row ids that are still present. Browser edits recorded for a row id are put back onto that row's display text when the id returns. Sort tokens are not rewritten. `TableEngineGrid.requestWindow(id, spec)` does not fetch rows. It dispatches `tableengine:window` on the host with `offset`, `limit`, `fullCount`, `reason`, `sort`, and `filter`. `reason` is `request`, `next`, `previous`, `sort`, or `filter`. `spec.reason` of `next` or `previous` moves by the current limit. An offset outside the declared count is `WINDOW_BOUND`.
+
+`TableEngineGrid.setEditable(id, true)` or `false` changes the live editable flag. Column definitions read that flag when an edit starts. The call does not replace row data, does not remount, and does not rewrite cell values. An in-progress edit is committed through the existing value setter, which changes browser display text only. Admitted values are unchanged. `editable` must be boolean or the call throws `EDITABLE`. A missing grid throws `GRID_NOT_MOUNTED`.
 
 ## Payload rules
 
@@ -55,6 +59,11 @@ te.Render(table, embed=True, id="clinic")
 - `aggregation` is `false`. The grid does not compute a subtotal, a mean, or an interval.
 - `layout` is `autoHeight` when pagination is off and the row count fits the visible-row choice. `auto` fits 18 rows or fewer. A choice of 10, 25, 50, or 100 fits that many rows and does not drop observations. A larger count uses `normal`. A numeric choice then sizes the viewport to about that many rows. Pagination uses `normal`.
 - `print` is `fit` at 200 rows or fewer. Above that it is `bounded`, and the print path does not materialize the full table.
+- `count` is the number of rows in this payload. `fullCount` is the declared dataset size. When no `DataWindowParams` is set they are equal.
+- `virtualization.paint` is `virtual` when the layout is `normal` and AG Grid paints a viewport of the loaded rows. It is `document` when the layout is `autoHeight` and those loaded rows are painted. Paint virtualization does not remove rows from the payload.
+- `virtualization.materialization` is `full` when every admitted row is in the payload. It is `window` when `DataWindowParams` sent one slice or one host page. `mount` parses and retains `count` rows. It does not allocate a row for `fullCount - count`.
+- `window.offset` is the 0-based index of the first loaded row. `window.limit` is `count`. `window.sort`, `window.filter`, and `window.export` are `client` / `admitted` for a full payload. For a window they are `host`: the browser can sort, filter, and export the loaded rows, and the host still owns those operations for rows it did not send.
+- Row ids for a window without a hierarchy id column are `r{offset+1}` onward, so a later page does not reuse an earlier id. A hierarchy id column keeps the supplied ids. Slicing an admitted hierarchy is refused (`WINDOW_HIERARCHY`). A host window whose admitted rows are already the tree fragment is allowed.
 - The first column is pinned only when the table has at least eight columns and pinning is on.
 
 ## Community boundaries
@@ -134,7 +143,8 @@ document.getElementById("left-host").remove();
 // The right grid remains active. Repeated destroy returns false.
 ```
 
-`inspect` throws `GRID_NOT_MOUNTED` for an absent instance. Returned state is detached.
+`inspect` throws `GRID_NOT_MOUNTED` for an absent instance. Returned state is detached. `totalRows` is `fullCount`. `loadedRows` is the payload count. For a full payload those two numbers are equal. `materialization` and `paint` repeat the payload virtualization fields. `editable` is the live flag.
+
 `destroy` aborts resize observers and DOM listeners, destroys the native grid and
 removes its instance entry. It does not remove the host's fragment or payload.
 TableEngine styles are scoped to `.te-grid-host`; unrelated grids and toolbars are

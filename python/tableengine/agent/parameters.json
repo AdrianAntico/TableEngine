@@ -336,6 +336,29 @@
       ],
       "summary": "Mark cells by an explicit comparison. The comparison does not infer a threshold."
     },
+    "DataWindowParams": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "offset",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "limit",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "fullCount",
+          "omitted": true,
+          "required": false
+        }
+      ],
+      "summary": "Describe the rows placed in the grid payload."
+    },
     "Export": {
       "parameters": [
         {
@@ -599,6 +622,12 @@
           "name": "id",
           "omitted": false,
           "required": false
+        },
+        {
+          "default": null,
+          "name": "DataWindowParams",
+          "omitted": true,
+          "required": false
         }
       ],
       "summary": "Standalone HTML, or an embeddable fragment when ``embed`` is true."
@@ -745,6 +774,12 @@
         {
           "default": null,
           "name": "InteractionParams",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "DataWindowParams",
           "omitted": true,
           "required": false
         },
@@ -1036,9 +1071,32 @@
           "name": "InteractionParams",
           "omitted": true,
           "required": false
+        },
+        {
+          "default": null,
+          "name": "DataWindowParams",
+          "omitted": true,
+          "required": false
         }
       ],
       "summary": "Change presentation or replace the admitted frame."
+    },
+    "grid_payload": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "table",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "DataWindowParams",
+          "omitted": true,
+          "required": false
+        }
+      ],
+      "summary": "Grid payload object. A row window contains only the sent rows."
     },
     "table_defaults": {
       "parameters": [],

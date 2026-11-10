@@ -909,6 +909,31 @@ HierarchyStyleParams <- function(column, parent=.te_unset, id=.te_unset) {
   if (is.logical(value) || !is.numeric(value) || length(value) != 1L || is.na(value) || !(as.integer(value) %in% c(10L, 25L, 50L, 100L)) || value != as.integer(value)) stop("VISIBLE_ROWS", call.=FALSE)
   as.integer(value)
 }
+#' Describe the rows placed in the grid payload.
+#'
+#' `offset` is the 0-based index of the first sent row. `limit` is how many
+#' rows this payload contains, from 1 to 10000. `fullCount` is the declared
+#' dataset size. Omit it when the admitted frame is the whole dataset and this
+#' window is a slice. Set it higher than the admitted row count when those
+#' rows are already the host window. `NULL` resets that one property. The
+#' engine does not create rows that were not sent and does not change admitted
+#' values. `visibleRows` and pagination still only size the painted viewport.
+#'
+#' @param offset Integer, zero or greater, or `NULL`.
+#' @param limit Integer from 1 to 10000, or `NULL`.
+#' @param fullCount Integer from 1 to `.Machine$integer.max`, or `NULL`.
+#' @return A data-window object.
+#' @usage DataWindowParams(offset, limit, fullCount)
+#' @seealso [Table()], [grid_payload()]
+#' @examples
+#' DataWindowParams(offset = 0L, limit = 100L, fullCount = 100000L)
+DataWindowParams <- function(offset=.te_unset, limit=.te_unset, fullCount=.te_unset) {
+  .te_supplied("DataWindowParams", list(
+    offset=.te_optional(offset, function(value) if (is.null(value)) NULL else .te_as_window_int(value, 0L, .Machine$integer.max)),
+    limit=.te_optional(limit, function(value) if (is.null(value)) NULL else .te_as_window_int(value, 1L, .te_window_max)),
+    fullCount=.te_optional(fullCount, function(value) if (is.null(value)) NULL else .te_as_window_int(value, 1L, .Machine$integer.max))
+  ))
+}
 #' Override one interaction default. Omitted arguments keep the default.
 #'
 #' Defaults already sort, filter, search, select one row, resize, reorder,
@@ -1441,6 +1466,14 @@ ChromeParams <- function(background=.te_unset, surface=.te_unset, foreground=.te
       }
       if (!length(slot)) presentation$InteractionParams <- NULL else presentation$InteractionParams <- slot
     }
+    else if (identical(style$constructor, "DataWindowParams")) {
+      slot <- presentation$DataWindowParams
+      if (is.null(slot)) slot <- .te_empty()
+      for (key in names(supplied)) {
+        if (is.null(supplied[[key]])) slot[[key]] <- NULL else slot <- .te_put(slot, key, supplied[[key]])
+      }
+      if (!length(slot)) presentation$DataWindowParams <- NULL else presentation$DataWindowParams <- slot
+    }
     else stop("STYLE_OBJECT", call.=FALSE)
   }
   presentation
@@ -1581,15 +1614,15 @@ ChromeParams <- function(background=.te_unset, surface=.te_unset, foreground=.te
 #' @param title,subtitle,caption Character strings. `title = NULL` is the ordinary omission and does not conflict with a title style.
 #' @param density `"comfortable"` or `"compact"`.
 #' @param footnotes Character vector of notes, or `NULL`. Mutually exclusive with `FootnoteStyleParams`.
-#' @param ChromeParams,TitleStyleParams,TextStyleParams,ColumnStyleParams,HeaderPathParams,HeaderStyleParams,CellStyleParams,ConditionalStyleParams,FootnoteStyleParams,AnnotationStyleParams,UncertaintyStyleParams,HierarchyStyleParams,InteractionParams Objects from the constructors of the same names.
+#' @param ChromeParams,TitleStyleParams,TextStyleParams,ColumnStyleParams,HeaderPathParams,HeaderStyleParams,CellStyleParams,ConditionalStyleParams,FootnoteStyleParams,AnnotationStyleParams,UncertaintyStyleParams,HierarchyStyleParams,InteractionParams,DataWindowParams Objects from the constructors of the same names.
 #' @param Authoring An [Authoring()] object. It stores a governed document and does not choose an aggregate.
 #' @return A table object for [Render()], [Update()], and [Save()].
-#' @usage Table(data, theme = NULL, ThemeParams, title = NULL, subtitle = NULL, caption = NULL, density = "comfortable", footnotes = NULL, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams, Authoring = NULL)
+#' @usage Table(data, theme = NULL, ThemeParams, title = NULL, subtitle = NULL, caption = NULL, density = "comfortable", footnotes = NULL, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams, DataWindowParams, Authoring = NULL)
 #' @seealso [Update()], [Render()], [ChromeParams()], [ColumnStyleParams()]
 #' @examples
 #' frame <- data.table::data.table(region = "North", visits = 18420L)
 #' Table(frame, title = "Visits", theme = "journal", ColumnStyleParams = ColumnStyleParams("visits", digits = 0L, grouping = TRUE))
-Table <- function(data, theme=NULL, ThemeParams=.te_unset, title=NULL, subtitle=NULL, caption=NULL, density="comfortable", footnotes=NULL, ChromeParams=.te_unset, TitleStyleParams=.te_unset, TextStyleParams=.te_unset, ColumnStyleParams=.te_unset, HeaderPathParams=.te_unset, HeaderStyleParams=.te_unset, CellStyleParams=.te_unset, ConditionalStyleParams=.te_unset, FootnoteStyleParams=.te_unset, AnnotationStyleParams=.te_unset, UncertaintyStyleParams=.te_unset, HierarchyStyleParams=.te_unset, InteractionParams=.te_unset, Authoring=NULL) {
+Table <- function(data, theme=NULL, ThemeParams=.te_unset, title=NULL, subtitle=NULL, caption=NULL, density="comfortable", footnotes=NULL, ChromeParams=.te_unset, TitleStyleParams=.te_unset, TextStyleParams=.te_unset, ColumnStyleParams=.te_unset, HeaderPathParams=.te_unset, HeaderStyleParams=.te_unset, CellStyleParams=.te_unset, ConditionalStyleParams=.te_unset, FootnoteStyleParams=.te_unset, AnnotationStyleParams=.te_unset, UncertaintyStyleParams=.te_unset, HierarchyStyleParams=.te_unset, InteractionParams=.te_unset, DataWindowParams=.te_unset, Authoring=NULL) {
   .te_refuse_title(title, subtitle, TitleStyleParams)
   .te_refuse_chrome(TextStyleParams, ChromeParams)
   if (!(density %in% c("comfortable", "compact"))) stop("DENSITY", call.=FALSE)
@@ -1600,7 +1633,7 @@ Table <- function(data, theme=NULL, ThemeParams=.te_unset, title=NULL, subtitle=
   presentation <- .te_put(presentation, "subtitle", subtitle)
   presentation <- .te_put(presentation, "caption", caption)
   presentation$density <- density
-  for (group in list(ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams)) {
+  for (group in list(ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams, DataWindowParams)) {
     parsed <- .te_styles_of(group)
     if (length(parsed)) presentation <- .te_apply(presentation, parsed)
   }
@@ -1624,7 +1657,8 @@ Table <- function(data, theme=NULL, ThemeParams=.te_unset, title=NULL, subtitle=
 #' chrome styles merge by target. `NULL` resets that property to the theme or
 #' built-in default. `title = NULL` drops the table title and the theme title
 #' returns. `TitleStyleParams(show = FALSE)` hides the title.
-#' `InteractionParams = NULL` restores every interaction default. Conditional
+#' `InteractionParams = NULL` restores every interaction default.
+#' `DataWindowParams = NULL` clears a stored row window. Conditional
 #' rules replace the same column, comparison, and value. Footnotes, the
 #' uncertainty specification, and the hierarchy column are replaced.
 #' Annotations are appended.
@@ -1639,11 +1673,11 @@ Table <- function(data, theme=NULL, ThemeParams=.te_unset, title=NULL, subtitle=
 #' @param ThemeParams A [ThemeParams()] object, or `NULL` to drop derived styles.
 #' @param title,subtitle,caption Character strings, or `NULL` to reset.
 #' @param density `"comfortable"` or `"compact"`.
-#' @param ChromeParams,TitleStyleParams,TextStyleParams,ColumnStyleParams,HeaderPathParams,HeaderStyleParams,CellStyleParams,ConditionalStyleParams,FootnoteStyleParams,AnnotationStyleParams,UncertaintyStyleParams,HierarchyStyleParams,InteractionParams Objects from the constructors of the same names. `NULL` resets that slot where the constructor allows it.
+#' @param ChromeParams,TitleStyleParams,TextStyleParams,ColumnStyleParams,HeaderPathParams,HeaderStyleParams,CellStyleParams,ConditionalStyleParams,FootnoteStyleParams,AnnotationStyleParams,UncertaintyStyleParams,HierarchyStyleParams,InteractionParams,DataWindowParams Objects from the constructors of the same names. `NULL` resets that slot where the constructor allows it.
 #' @return The updated table.
-#' @usage Update(table, data, theme, ThemeParams, title, subtitle, caption, density, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams)
+#' @usage Update(table, data, theme, ThemeParams, title, subtitle, caption, density, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams, DataWindowParams)
 #' @seealso [Table()], [Render()]
-Update <- function(table, data=.te_unset, theme=.te_unset, ThemeParams=.te_unset, title=.te_unset, subtitle=.te_unset, caption=.te_unset, density=.te_unset, ChromeParams=.te_unset, TitleStyleParams=.te_unset, TextStyleParams=.te_unset, ColumnStyleParams=.te_unset, HeaderPathParams=.te_unset, HeaderStyleParams=.te_unset, CellStyleParams=.te_unset, ConditionalStyleParams=.te_unset, FootnoteStyleParams=.te_unset, AnnotationStyleParams=.te_unset, UncertaintyStyleParams=.te_unset, HierarchyStyleParams=.te_unset, InteractionParams=.te_unset) {
+Update <- function(table, data=.te_unset, theme=.te_unset, ThemeParams=.te_unset, title=.te_unset, subtitle=.te_unset, caption=.te_unset, density=.te_unset, ChromeParams=.te_unset, TitleStyleParams=.te_unset, TextStyleParams=.te_unset, ColumnStyleParams=.te_unset, HeaderPathParams=.te_unset, HeaderStyleParams=.te_unset, CellStyleParams=.te_unset, ConditionalStyleParams=.te_unset, FootnoteStyleParams=.te_unset, AnnotationStyleParams=.te_unset, UncertaintyStyleParams=.te_unset, HierarchyStyleParams=.te_unset, InteractionParams=.te_unset, DataWindowParams=.te_unset) {
   .te_refuse_title(title, subtitle, TitleStyleParams)
   stored_text <- if (is.list(table) && is.list(table$presentation)) table$presentation$TextStyleParams else NULL
   .te_refuse_chrome(TextStyleParams, ChromeParams, stored_text)
@@ -1684,10 +1718,14 @@ Update <- function(table, data=.te_unset, theme=.te_unset, ThemeParams=.te_unset
     if (!(density %in% c("comfortable", "compact"))) stop("DENSITY", call.=FALSE)
     presentation$density <- density
   }
-  groups <- list(ChromeParams=ChromeParams, TitleStyleParams=TitleStyleParams, TextStyleParams=TextStyleParams, ColumnStyleParams=ColumnStyleParams, HeaderPathParams=HeaderPathParams, HeaderStyleParams=HeaderStyleParams, CellStyleParams=CellStyleParams, ConditionalStyleParams=ConditionalStyleParams, AnnotationStyleParams=AnnotationStyleParams, UncertaintyStyleParams=UncertaintyStyleParams, HierarchyStyleParams=HierarchyStyleParams, InteractionParams=InteractionParams)
+  groups <- list(ChromeParams=ChromeParams, TitleStyleParams=TitleStyleParams, TextStyleParams=TextStyleParams, ColumnStyleParams=ColumnStyleParams, HeaderPathParams=HeaderPathParams, HeaderStyleParams=HeaderStyleParams, CellStyleParams=CellStyleParams, ConditionalStyleParams=ConditionalStyleParams, AnnotationStyleParams=AnnotationStyleParams, UncertaintyStyleParams=UncertaintyStyleParams, HierarchyStyleParams=HierarchyStyleParams, InteractionParams=InteractionParams, DataWindowParams=DataWindowParams)
   for (name in names(groups)) {
     group <- groups[[name]]
     if (identical(group, .te_unset)) next
+    if (is.null(group) && identical(name, "DataWindowParams")) {
+      presentation$DataWindowParams <- NULL
+      next
+    }
     if (is.null(group) && identical(name, "InteractionParams")) {
       presentation$InteractionParams <- NULL
       next
@@ -1987,16 +2025,18 @@ Inspect <- function(table) {
 #' AG Grid Community draws the table. Ordinary calls already sort, filter,
 #' search, and select. `embed = TRUE` returns a fragment and does not inline
 #' the library. `id` names the grid element. The default is `te-grid`.
-#' Configuration alone is not the rendered table.
+#' Configuration alone is not the rendered table. `DataWindowParams` overrides
+#' the stored row window for this render. `NULL` sends every admitted row.
 #'
 #' @param table A table from [Table()].
 #' @param embed `TRUE` returns a fragment for a host page. The default is a full document.
 #' @param id Element id. Letters, digits, underscore, and hyphen, up to 64 characters.
+#' @param DataWindowParams A [DataWindowParams()] object, or `NULL` to send every admitted row.
 #' @return A single HTML string.
-#' @usage Render(table, embed = FALSE, id = "te-grid")
-#' @seealso [Export()], [Inspect()], [grid_assets()]
-Render <- function(table, embed=FALSE, id="te-grid") {
-  .te_render_grid(table, embed=embed, id=id)
+#' @usage Render(table, embed = FALSE, id = "te-grid", DataWindowParams)
+#' @seealso [Export()], [Inspect()], [grid_assets()], [grid_payload()]
+Render <- function(table, embed=FALSE, id="te-grid", DataWindowParams=.te_unset) {
+  .te_render_grid(table, embed=embed, id=id, DataWindowParams=DataWindowParams)
 }
 .te_canonical <- function(table) {
   payload <- list(authoring=table$authoring, columns=.te_portable_columns(table$columns, table$types), contract="tableengine.table", order=as.list(table$order), presentation=table$presentation, suppressed=if (length(table$suppressed)) table$suppressed else .te_empty(), types=table$types, version="1")

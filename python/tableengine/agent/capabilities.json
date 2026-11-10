@@ -805,6 +805,111 @@
     },
     {
       "config": [
+        "offset",
+        "limit",
+        "fullCount"
+      ],
+      "constructors": [
+        "DataWindowParams"
+      ],
+      "description": "DataWindowParams sends one window, declares fullCount, and does not materialize the unsent rows. visibleRows and pagination only size the painted viewport.",
+      "documentation": "skills/tableengine/references/interaction.md",
+      "examples": [
+        "22_window"
+      ],
+      "id": "table.data_window",
+      "keywords": "DataWindowParams fullCount offset limit window materialization unsent payload grid_payload applyWindow",
+      "limitations": [
+        "Browser sort and filter of a window cover the loaded rows. The host owns sort, filter, and export for rows it did not send."
+      ],
+      "name": "Host row window",
+      "output": "The grid payload count is the loaded window. fullCount is the declaration. materialization is window or full.",
+      "phrases": [
+        "full row count",
+        "next window",
+        "did not send"
+      ],
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"region\": [\"North\", \"South\", \"West\", \"East\"], \"visits\": [10, 20, 30, 40]})\ntable = te.Table(frame, DataWindowParams=te.DataWindowParams(offset=1, limit=2, fullCount=4))\nte.grid_payload(table)[\"count\"]\n",
+      "python_entry": [
+        "DataWindowParams",
+        "grid_payload",
+        "Table",
+        "Render"
+      ],
+      "questions": [
+        "How do I send one window and declare the full row count?",
+        "How do I request the next window without sending every row?"
+      ],
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(region = c(\"North\", \"South\", \"West\", \"East\"), visits = c(10L, 20L, 30L, 40L))\ntable <- Table(frame, DataWindowParams = DataWindowParams(offset = 1L, limit = 2L, fullCount = 4L))\ngrid_payload(table)$count\n",
+      "r_entry": [
+        "DataWindowParams",
+        "grid_payload",
+        "Table",
+        "Render"
+      ],
+      "required": [],
+      "scientific_ownership": "admitted values stay exact; a window is not the whole dataset",
+      "status": "implemented",
+      "unsupported": [
+        "silently dropping admitted rows",
+        "inventing rows that were not sent",
+        "slicing an admitted hierarchy"
+      ],
+      "verification": [
+        "tests/test_data_window.py",
+        "tests/testthat/test-data-window.R"
+      ]
+    },
+    {
+      "config": [
+        "editable"
+      ],
+      "constructors": [
+        "InteractionParams"
+      ],
+      "description": "TableEngineGrid.setEditable changes editing on a mounted grid. It does not rewrite cell values or remount.",
+      "documentation": "skills/tableengine/references/interaction.md",
+      "examples": [],
+      "id": "table.live_edit",
+      "keywords": "setEditable editable mounted live editing without remounting",
+      "limitations": [
+        "setEditable is a browser call. Update still returns a new table object and does not push the flag by itself."
+      ],
+      "name": "Live editability",
+      "output": "The mounted grid reads editable from the live flag. Cell text stays in place.",
+      "phrases": [
+        "already mounted",
+        "mounted grid",
+        "without rewriting",
+        "without remounting"
+      ],
+      "python": "import tableengine as te\n\n\"setEditable\" in open(te.grid_assets()[\"boot\"], encoding=\"utf-8\").read()\n",
+      "python_entry": [
+        "InteractionParams",
+        "Render"
+      ],
+      "questions": [
+        "How do I turn editing on for a grid that is already mounted?",
+        "How do I change editable without rewriting the cell values?"
+      ],
+      "r": "library(TableEngine)\n\ngrep(\"setEditable\", readChar(grid_assets()$boot, file.info(grid_assets()$boot)$size), fixed = TRUE)\n",
+      "r_entry": [
+        "InteractionParams",
+        "Render"
+      ],
+      "required": [],
+      "scientific_ownership": "interaction only; edits do not change the admitted frame",
+      "status": "implemented",
+      "unsupported": [
+        "browser editing that writes admitted values back",
+        "changing editable by replacing every cell"
+      ],
+      "verification": [
+        "tests/test_data_window.py"
+      ]
+    },
+    {
+      "config": [
         "format"
       ],
       "constructors": [],
@@ -1584,6 +1689,51 @@
     },
     {
       "boost": {
+        "table.data_window": 12
+      },
+      "id": "host_payload_window",
+      "penalize": {
+        "table.pagination": 6,
+        "table.visible_rows": 8
+      },
+      "when": [
+        {
+          "any_phrase": [
+            "full row count",
+            "next window",
+            "did not send",
+            "without sending"
+          ],
+          "any_tokens": [
+            "fullcount",
+            "materialization",
+            "unsent",
+            "datawindow"
+          ]
+        }
+      ]
+    },
+    {
+      "boost": {
+        "table.live_edit": 12
+      },
+      "id": "mounted_editability",
+      "penalize": {
+        "table.interaction": 6
+      },
+      "when": [
+        {
+          "any_phrase": [
+            "already mounted",
+            "mounted grid",
+            "without rewriting",
+            "without remounting"
+          ]
+        }
+      ]
+    },
+    {
+      "boost": {
         "table.save": 10
       },
       "id": "write_file_and_read_back",
@@ -2336,6 +2486,39 @@
       "error_class": "wrong_type",
       "example": "06_columns",
       "why": "width must be an integer from 48 to 1200."
+    },
+    "WINDOW_BOUND": {
+      "accepted": [
+        "offset at least 0",
+        "limit from 1 to 10000 for a partial window",
+        "fullCount at least the admitted row count",
+        "offset plus the sent rows not past fullCount"
+      ],
+      "alternative": "Send one page with DataWindowParams, or omit it to send every admitted row.",
+      "error_class": "invalid_target",
+      "example": "22_window",
+      "why": "A row window offset, limit, or fullCount is outside the supported range, or the window does not fit the admitted rows."
+    },
+    "WINDOW_COUNT": {
+      "accepted": [
+        "fullCount omitted, meaning the admitted frame is the dataset",
+        "fullCount equal to the admitted row count",
+        "fullCount greater than the admitted row count when those rows are already one host window"
+      ],
+      "alternative": "Admit only the rows you intend to send, and set fullCount to the declared dataset size.",
+      "error_class": "invalid_target",
+      "example": "22_window",
+      "why": "fullCount is smaller than the admitted frame. That would hide admitted rows."
+    },
+    "WINDOW_HIERARCHY": {
+      "accepted": [
+        "the full admitted hierarchy",
+        "a host window whose admitted rows are already the tree fragment, with fullCount greater than that row count"
+      ],
+      "alternative": "Send the hierarchy rows you want as the admitted frame and declare fullCount, or render the whole hierarchy.",
+      "error_class": "unsupported_capability",
+      "example": "22_window",
+      "why": "A slice of an admitted hierarchy would drop parents that the tree still needs."
     }
   },
   "generated_from": "python/tableengine/agent/catalog.py",
@@ -2483,6 +2666,10 @@
       "pin",
       "pinning"
     ],
+    "fullcount": [
+      "datawindow",
+      "window"
+    ],
     "hierarchy": [
       "hierarchy"
     ],
@@ -2501,6 +2688,9 @@
     ],
     "mark": [
       "selection"
+    ],
+    "materialization": [
+      "datawindow"
     ],
     "money": [
       "currency"
@@ -2551,6 +2741,10 @@
     "reopen": [
       "save"
     ],
+    "seteditable": [
+      "editable",
+      "mounted"
+    ],
     "sideways": [
       "pin"
     ],
@@ -2567,6 +2761,10 @@
     ],
     "tick": [
       "selection"
+    ],
+    "unsent": [
+      "datawindow",
+      "window"
     ],
     "viewport": [
       "visible"

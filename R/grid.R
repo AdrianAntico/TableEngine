@@ -275,8 +275,11 @@ grid_assets <- function() {
   picked <- if (identical(as.character(value), as.character(selected))) " selected" else ""
   paste0("<option value=\"", value, "\"", picked, ">", label, "</option>")
 }
-.te_toolbar <- function(interaction, count, ncols, id) {
+.te_toolbar <- function(interaction, count, ncols, id, window=NULL) {
   parts <- character()
+  if (!is.null(window) && identical(window$materialization, "window")) {
+    parts <- c(parts, "<span class=\"te-window-status\" aria-live=\"polite\"></span><button type=\"button\" class=\"te-window-prev\">Previous window</button><button type=\"button\" class=\"te-window-next\">Next window</button>")
+  }
   if (isTRUE(interaction$search)) parts <- c(parts, "<input class=\"te-search\" type=\"search\" aria-label=\"Search\" placeholder=\"Search\">")
   show_window <- !isTRUE(interaction$pagination) && (count > 18L || !identical(as.character(interaction$visibleRows), "auto"))
   if (isTRUE(show_window)) {
@@ -316,7 +319,14 @@ grid_assets <- function() {
   sub("body {", host, css, fixed=TRUE)
 }
 
-.te_grid_payload <- function(table) {
+.te_grid_payload <- function(table, window_override=.te_unset) {
+  spec <- .te_resolve_window(table, window_override)
+  prepared <- .te_prepare_window(table, spec)
+  payload <- .te_grid_payload_body(prepared)
+  .te_annotate_window(payload, prepared$presentation, spec)
+}
+
+.te_grid_payload_body <- function(table) {
   presentation <- table$presentation
   order <- unlist(table$order, use.names=FALSE)
   count <- if (length(order)) length(table$columns[[order[[1]]]]) else 0L
@@ -424,7 +434,23 @@ grid_assets <- function() {
   }
   attr
 }
-.te_render_grid <- function(table, embed=FALSE, id="te-grid") {
+#' The grid payload object. A row window contains only the sent rows.
+#'
+#' The omitted argument uses the window stored on the table.
+#' `DataWindowParams = NULL` sends every admitted row. `fullCount` is a
+#' declaration. The payload does not allocate a row the host did not send.
+#'
+#' @param table A table from [Table()].
+#' @param DataWindowParams A [DataWindowParams()] object, or `NULL` for every admitted row.
+#' @return The payload list. `contract` is `tableengine.grid`.
+#' @usage grid_payload(table, DataWindowParams)
+#' @seealso [Render()], [DataWindowParams()]
+grid_payload <- function(table, DataWindowParams=.te_unset) {
+  if (!is.list(table) || !identical(table$constructor, "Table")) stop("UPDATE_OBJECT", call.=FALSE)
+  .te_grid_payload(table, DataWindowParams)
+}
+
+.te_render_grid <- function(table, embed=FALSE, id="te-grid", DataWindowParams=.te_unset) {
   if (!is.list(table) || !identical(table$constructor, "Table")) stop("UPDATE_OBJECT", call.=FALSE)
   if (!is.logical(embed) || length(embed) != 1L || is.na(embed)) stop("GRID_ID", call.=FALSE)
   if (!is.character(id) || length(id) != 1L || is.na(id) || !grepl(.te_grid_id, id)) stop("GRID_ID", call.=FALSE)
@@ -435,7 +461,7 @@ grid_assets <- function() {
   if (is.null(title_style)) title_style <- .te_empty()
   title <- .te_visible_text(presentation, "title", "text", layers)
   subtitle <- .te_visible_text(presentation, "subtitle", "subtext", layers)
-  payload <- .te_grid_payload(table)
+  payload <- .te_grid_payload(table, DataWindowParams)
   payload$dark <- isTRUE(tokens$dark)
   payload$theme <- .te_catalog_theme(tokens)
   payload_json <- .te_grid_json(payload)
@@ -470,10 +496,10 @@ grid_assets <- function() {
     "<div class=\"te-grid-host\" id=\"", id, "-host\" data-layout=\"", payload$layout, "\" ",
     "data-renderer=\"ag-grid-community\" data-ag-grid=\"", .te_ag_version, "\" data-dark=\"", if (isTRUE(payload$dark)) "true" else "false", "\" ",
     "data-density=\"", .te_py_escape(payload$density), "\" data-print=\"", payload$print, "\" ",
-    "data-rows=\"", payload$count, "\" data-cols=\"", length(payload$columns), "\" ", .te_data_theme(tokens), ">"
+    "data-rows=\"", payload$count, "\" data-full-count=\"", payload$fullCount, "\" data-materialization=\"", payload$window$materialization, "\" data-cols=\"", length(payload$columns), "\" ", .te_data_theme(tokens), ">"
   )
   body <- paste0(
-    title_html, subtitle_html, palette_html, annotations, "\n", host, .te_toolbar(payload$interaction, payload$count, length(payload$columns), id),
+    title_html, subtitle_html, palette_html, annotations, "\n", host, .te_toolbar(payload$interaction, payload$count, length(payload$columns), id, payload$window),
     "<div class=\"te-hscroll\" hidden><div class=\"te-hscroll-inner\"></div></div>",
     "<div id=\"", id, "\" class=\"te-grid\" role=\"region\" aria-label=\"", escaped_caption, "\"></div>",
     "</div>\n", footnote_html

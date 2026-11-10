@@ -11,7 +11,7 @@
 :where(.te-grid-host) .te-jump { min-width: 9rem; max-width: 16rem; }
 :where(.te-grid-host) .te-visible, :where(.te-grid-host) .te-page, :where(.te-grid-host) .te-jump-label { display: inline-flex; align-items: center; gap: 6px; color: var(--te-label); font-size: 0.92em; white-space: nowrap; }
 :where(.te-grid-host) .te-toolbar select, :where(.te-grid-host) .te-pin-select { font: inherit; color: var(--te-foreground); background: var(--te-background); border: 1px solid var(--te-border); border-radius: 999px; padding: 6px 10px; }
-:where(.te-grid-host) .te-page-status, :where(.te-grid-host) .te-column-note { color: var(--te-muted); font-size: 0.85em; }
+:where(.te-grid-host) .te-page-status, :where(.te-grid-host) .te-window-status, :where(.te-grid-host) .te-column-note { color: var(--te-muted); font-size: 0.85em; }
 :where(.te-grid-host) .te-search:focus-visible, :where(.te-grid-host) .te-jump:focus-visible, :where(.te-grid-host) .te-column-search:focus-visible, :where(.te-grid-host) .te-toolbar button:focus-visible, :where(.te-grid-host) .te-toolbar select:focus-visible, :where(.te-grid-host) .te-expand:focus-visible, :where(.te-grid-host) .te-export-pop button:focus-visible, :where(.te-grid-host) .te-columns-pop button:focus-visible { outline: 2px solid var(--te-focus); outline-offset: 2px; }
 :where(.te-grid-host) .te-toolbar button, :where(.te-grid-host) .te-columns-actions button, :where(.te-grid-host) .te-export-pop button { font: inherit; color: var(--te-foreground); background: transparent; border: 1px solid var(--te-border); border-radius: 999px; padding: 6px 12px; }
 :where(.te-grid-host) .te-columns-menu, :where(.te-grid-host) .te-export-menu { position: relative; z-index: 5; }

@@ -67,6 +67,7 @@
     "UncertaintyStyleParams",
     "HierarchyStyleParams",
     "InteractionParams",
+    "DataWindowParams",
     "Authoring",
     "theme_names",
     "theme_tokens",
@@ -77,6 +78,7 @@
     "values_digest",
     "presentation_gallery",
     "grid_assets",
+    "grid_payload",
     "table_discover",
     "agent_manifest",
     "explain_agent_error",
@@ -172,7 +174,9 @@
     "UncertaintyStyleParams",
     "HierarchyStyleParams",
     "InteractionParams",
+    "DataWindowParams",
     "grid_assets",
+    "grid_payload",
     "Authoring",
     "theme_names",
     "theme_tokens",
@@ -229,12 +233,12 @@
     "validate_table"
   ],
   "totals": {
-    "capabilities": 29,
-    "covered": 29,
+    "capabilities": 31,
+    "covered": 31,
     "mcp_tools": 10,
-    "public_python": 91,
-    "public_r": 90,
-    "direct_alternatives": 10
+    "public_python": 93,
+    "public_r": 92,
+    "direct_alternatives": 12
   },
   "capabilities": [
     {
@@ -942,6 +946,91 @@
       "limitations": [
         "A remote governed window is a different API. One page of it is not the whole source.",
         "pageSize is 5 to 500 and applies only when pagination is true."
+      ]
+    },
+    {
+      "capability_id": "table.data_window",
+      "public_api": {
+        "python": [
+          "DataWindowParams",
+          "grid_payload",
+          "Table",
+          "Render"
+        ],
+        "r": [
+          "DataWindowParams",
+          "grid_payload",
+          "Table",
+          "Render"
+        ],
+        "constructors": [
+          "DataWindowParams"
+        ]
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [],
+      "mcp_alternative": "Direct DataWindowParams, grid_payload, and Render. The runner does not accept a row window in the specification.",
+      "skill": "skills/tableengine/references/interaction.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/interaction.md"
+      ],
+      "executable_example": [
+        "22_window"
+      ],
+      "deterministic_test": [
+        "tests/test_data_window.py",
+        "tests/testthat/test-data-window.R",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "not applicable",
+      "status": "covered",
+      "limitations": [
+        "Browser sort and filter of a window cover the loaded rows. The host owns sort, filter, and export for rows it did not send.",
+        "A window payload is not the admitted dataset. File CSV still writes every admitted cell."
+      ]
+    },
+    {
+      "capability_id": "table.live_edit",
+      "public_api": {
+        "python": [
+          "InteractionParams",
+          "Render"
+        ],
+        "r": [
+          "InteractionParams",
+          "Render"
+        ],
+        "constructors": [
+          "InteractionParams"
+        ]
+      },
+      "r_support": "yes",
+      "python_support": "yes",
+      "mcp": [],
+      "mcp_alternative": "TableEngineGrid.setEditable on the mounted page. InteractionParams(editable=) is the value used at the next render.",
+      "skill": "skills/tableengine/references/interaction.md",
+      "documentation": [
+        "docs/TABLEENGINE-AGENT-CHEATSHEET.md",
+        "docs/AGENT-CAPABILITY-ROUTES.md",
+        "docs/MCP.md",
+        "skills/tableengine/references/interaction.md"
+      ],
+      "executable_example": [
+        "catalog snippet"
+      ],
+      "deterministic_test": [
+        "tests/test_data_window.py",
+        "tests/test_agent_coverage.py"
+      ],
+      "browser_verification": "not applicable",
+      "status": "covered",
+      "limitations": [
+        "setEditable is a browser call. Update still returns a new table object and does not push the flag by itself.",
+        "setEditable does not rewrite cell values and does not remount."
       ]
     },
     {

@@ -124,6 +124,10 @@ These questions are the catalog's own questions. The capability id is the search
 | How do I change the visible row window? | `table.visible_rows` | `InteractionParams, Table` |
 | How do I page through rows? | `table.pagination` | `InteractionParams, Table` |
 | How do I show 5 rows per page? | `table.pagination` | `InteractionParams, Table` |
+| How do I send one window and declare the full row count? | `table.data_window` | `DataWindowParams, grid_payload, Table, Render` |
+| How do I request the next window without sending every row? | `table.data_window` | `DataWindowParams, grid_payload, Table, Render` |
+| How do I turn editing on for a grid that is already mounted? | `table.live_edit` | `InteractionParams, Render` |
+| How do I change editable without rewriting the cell values? | `table.live_edit` | `InteractionParams, Render` |
 | How do I export a CSV? | `table.export` | `Export, Render` |
 | How do I export selected observations? | `table.export` | `Export, Render` |
 | How do I update a table? | `table.update` | `Update, values_digest, Inspect` |
