@@ -84,6 +84,10 @@
     "21_discover": {
       "python": "import tableengine as te\n\nprint(te.theme_names())\nprint(sorted(te.table_defaults()))\nprint(te.layout_options()[\"mode\"])\nprint(sorted(te.style_options()))\nprint(te.grid_assets()[\"version\"], te.grid_assets()[\"enterprise\"])\n",
       "r": "library(TableEngine)\n\ntheme_names()\nnames(table_defaults())\nlayout_options()$mode\nnames(style_options())\ngrid_assets()[c(\"version\", \"enterprise\")]\n"
+    },
+    "22_window": {
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\n    \"region\": [\"North\", \"South\", \"West\", \"East\"],\n    \"visits\": [10, 20, 30, 40],\n})\nwindow = te.DataWindowParams(offset=1, limit=2, fullCount=4)\ntable = te.Table(frame, DataWindowParams=window)\npayload = te.grid_payload(table)\nprint(payload[\"count\"], payload[\"fullCount\"], payload[\"ids\"])\nprint(payload[\"virtualization\"][\"materialization\"])\nprint(te.Inspect(table)[\"nrow\"])\n",
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(\n  region = c(\"North\", \"South\", \"West\", \"East\"),\n  visits = c(10L, 20L, 30L, 40L)\n)\nwindow <- DataWindowParams(offset = 1L, limit = 2L, fullCount = 4L)\ntable <- Table(frame, DataWindowParams = window)\npayload <- grid_payload(table)\npayload$count\npayload$fullCount\npayload$ids\npayload$virtualization$materialization\nInspect(table)$nrow\n"
     }
   }
 }
