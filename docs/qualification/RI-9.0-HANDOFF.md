@@ -1,6 +1,6 @@
 # TableEngine RI 9.0 handoff
 
-Base: `77e38996bd96f3808de84554e8789543ab167d28` (tree `9fc26f14cdf4ba16cafd16decae9db32089c812f`). `origin/main` matched that commit when this branch was created. Branch: `grok/ri90-a11y-widths-slides`. The commit that adds this file is the branch head; record `git rev-parse HEAD` and `git rev-parse HEAD^{tree}` after checkout.
+Base: `77e38996bd96f3808de84554e8789543ab167d28` (tree `9fc26f14cdf4ba16cafd16decae9db32089c812f`). `origin/main` matched that commit when this branch was created. Branch: `grok/ri90-a11y-widths-slides`. Implementation commit: `5d940811e1e14385f289f2af6e7b49fe78820116` (tree `02ad8b43112a33b402f07bf06c6903f750c294e6`). This handoff revision is the commit after that one; use `git rev-parse HEAD` on the branch.
 
 ## Done
 
