@@ -33,7 +33,8 @@ _SPEC_KEYS = {
 _KIND = {"integer", "number", "character", "logical"}
 _STYLE_KEYS = {
     "column", "digits", "percent", "scientific", "date", "grouping", "width",
-    "align", "header", "fontFamily", "fontSize", "color", "currency", "group", "groupShow",
+    "minWidth", "maxWidth", "align", "header", "fontFamily", "fontSize", "color",
+    "currency", "group", "groupShow",
 }
 _INTERACTION_KEYS = {
     "sorting", "filtering", "search", "selection", "resizing", "reordering",

@@ -1,5 +1,34 @@
 {
   "constructors": {
+    "AddToSlide": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "component",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "slide",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "PptxFrameParams",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "SlideExportParams",
+          "omitted": false,
+          "required": false
+        }
+      ],
+      "summary": "Write one native editable table into an existing slide."
+    },
     "AnnotationStyleParams": {
       "parameters": [
         {
@@ -246,6 +275,18 @@
         },
         {
           "default": null,
+          "name": "minWidth",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "maxWidth",
+          "omitted": true,
+          "required": false
+        },
+        {
+          "default": null,
           "name": "align",
           "omitted": true,
           "required": false
@@ -378,9 +419,21 @@
           "name": "format",
           "omitted": false,
           "required": false
+        },
+        {
+          "default": null,
+          "name": "PptxFrameParams",
+          "omitted": false,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "SlideExportParams",
+          "omitted": false,
+          "required": false
         }
       ],
-      "summary": "Write the rendered HTML or a CSV of the admitted cells."
+      "summary": "Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table."
     },
     "FootnoteStyleParams": {
       "parameters": [
@@ -603,6 +656,35 @@
       ],
       "summary": "Read a table or theme written by Save. Binary64 values and exact integers are restored."
     },
+    "PptxFrameParams": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "left",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "top",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "width",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "height",
+          "omitted": false,
+          "required": true
+        }
+      ],
+      "summary": "Component box in English Metric Units."
+    },
     "Render": {
       "parameters": [
         {
@@ -648,6 +730,70 @@
         }
       ],
       "summary": "Write canonical JSON for a table or a theme. Finite numbers and large integers stay exact."
+    },
+    "SlideExportParams": {
+      "parameters": [
+        {
+          "default": "picture",
+          "name": "fallback",
+          "omitted": false,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "picture",
+          "omitted": false,
+          "required": false
+        },
+        {
+          "default": false,
+          "name": "title",
+          "omitted": false,
+          "required": false
+        },
+        {
+          "default": false,
+          "name": "caption",
+          "omitted": false,
+          "required": false
+        },
+        {
+          "default": null,
+          "name": "alt_text",
+          "omitted": false,
+          "required": false
+        },
+        {
+          "default": "display",
+          "name": "values",
+          "omitted": false,
+          "required": false
+        },
+        {
+          "default": true,
+          "name": "sidecar",
+          "omitted": false,
+          "required": false
+        }
+      ],
+      "summary": "How one table is placed on a slide."
+    },
+    "SlideTargetParams": {
+      "parameters": [
+        {
+          "default": null,
+          "name": "path",
+          "omitted": false,
+          "required": true
+        },
+        {
+          "default": null,
+          "name": "index",
+          "omitted": false,
+          "required": true
+        }
+      ],
+      "summary": "An existing ``.pptx`` file and a 0-based slide index."
     },
     "Table": {
       "parameters": [

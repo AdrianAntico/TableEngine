@@ -143,14 +143,19 @@ when the theme is derived.
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.construct` — Ordinary table
 
@@ -375,14 +380,19 @@ when the theme is derived.
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.construct` — Ordinary table
 
@@ -621,14 +631,19 @@ when the theme is derived.
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.construct` — Ordinary table
 
@@ -820,7 +835,7 @@ does not drop admitted rows.
 ### `ColumnStyleParams`
 
 ```text
-(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
+(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, minWidth=<omitted>, maxWidth=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
 ```
 
 - `column`: required
@@ -830,6 +845,8 @@ does not drop admitted rows.
 - `date`: optional; omitted inherits; None resets that property
 - `grouping`: optional; omitted inherits; None resets that property
 - `width`: optional; omitted inherits; None resets that property
+- `minWidth`: optional; omitted inherits; None resets that property
+- `maxWidth`: optional; omitted inherits; None resets that property
 - `align`: optional; omitted inherits; None resets that property
 - `header`: optional; omitted inherits; None resets that property
 - `fontFamily`: optional; omitted inherits; None resets that property
@@ -845,8 +862,12 @@ One call addresses every named column. A scalar applies to each targeted
 column. A dict changes only the columns it names. A list must contain one
 value per targeted column, in order, including a one-element list.
 ``digits`` is an integer from 0 to 12. ``percent``, ``scientific``,
-``date``, and ``grouping`` are booleans. ``width`` is an integer from 48
-to 1200. ``align`` is ``left``, ``right``, or ``center``. ``currency`` is
+``date``, and ``grouping`` are booleans. ``width``, ``minWidth``, and
+``maxWidth`` are integers from 48 to 1200. ``width`` alone fixes the
+column. ``minWidth`` and ``maxWidth`` are independent bounds, and ``None``
+resets one of them. ``minWidth`` greater than ``maxWidth``, or a ``width``
+outside those bounds, raises ``WIDTH_BOUNDS``. ``align`` is ``left``,
+``right``, or ``center``. ``currency`` is
 ``USD``, ``EUR``, or ``GBP``. ``group`` is one header-band label.
 ``groupShow`` is ``open``, ``closed``, or ``always`` for a column inside a
 header group. ``closed`` is the supplied column that stays visible when
@@ -874,14 +895,19 @@ when the theme is derived.
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.financial` — Financial groups
 
@@ -950,13 +976,13 @@ Export(table, "ledger.csv", format = "csv")
 
 Status: `implemented`.
 
-ColumnStyleParams sets currency, percent, digits, scientific notation, and grouping. Currency and percent cannot share a column. File CSV keeps the admitted value.
+ColumnStyleParams sets currency, percent, digits, scientific notation, grouping, and column width. width alone fixes the column. minWidth and maxWidth are independent bounds. Currency and percent cannot share a column. File CSV keeps the admitted value.
 
 Python: `ColumnStyleParams`, `Table`, `Update`
 R: `ColumnStyleParams`, `Table`, `Update`
 Constructors: `ColumnStyleParams`
 Required: `column`
-Config: `digits`, `percent`, `scientific`, `grouping`, `currency`, `align`, `header`, `width`
+Config: `digits`, `percent`, `scientific`, `grouping`, `currency`, `align`, `header`, `width`, `minWidth`, `maxWidth`
 Unsupported: currency and percent on the same column; infer currency from the column name
 Output: HTML shows the format. Export(format='csv') writes admitted values.
 Documentation: `skills/tableengine/references/formatting.md`
@@ -1129,7 +1155,7 @@ does not drop admitted rows.
 ### `ColumnStyleParams`
 
 ```text
-(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
+(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, minWidth=<omitted>, maxWidth=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
 ```
 
 - `column`: required
@@ -1139,6 +1165,8 @@ does not drop admitted rows.
 - `date`: optional; omitted inherits; None resets that property
 - `grouping`: optional; omitted inherits; None resets that property
 - `width`: optional; omitted inherits; None resets that property
+- `minWidth`: optional; omitted inherits; None resets that property
+- `maxWidth`: optional; omitted inherits; None resets that property
 - `align`: optional; omitted inherits; None resets that property
 - `header`: optional; omitted inherits; None resets that property
 - `fontFamily`: optional; omitted inherits; None resets that property
@@ -1154,8 +1182,12 @@ One call addresses every named column. A scalar applies to each targeted
 column. A dict changes only the columns it names. A list must contain one
 value per targeted column, in order, including a one-element list.
 ``digits`` is an integer from 0 to 12. ``percent``, ``scientific``,
-``date``, and ``grouping`` are booleans. ``width`` is an integer from 48
-to 1200. ``align`` is ``left``, ``right``, or ``center``. ``currency`` is
+``date``, and ``grouping`` are booleans. ``width``, ``minWidth``, and
+``maxWidth`` are integers from 48 to 1200. ``width`` alone fixes the
+column. ``minWidth`` and ``maxWidth`` are independent bounds, and ``None``
+resets one of them. ``minWidth`` greater than ``maxWidth``, or a ``width``
+outside those bounds, raises ``WIDTH_BOUNDS``. ``align`` is ``left``,
+``right``, or ``center``. ``currency`` is
 ``USD``, ``EUR``, or ``GBP``. ``group`` is one header-band label.
 ``groupShow`` is ``open``, ``closed``, or ``always`` for a column inside a
 header group. ``closed`` is the supplied column that stays visible when
@@ -1183,14 +1215,19 @@ when the theme is derived.
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.financial` — Financial groups
 
@@ -1259,13 +1296,13 @@ Export(table, "ledger.csv", format = "csv")
 
 Status: `implemented`.
 
-ColumnStyleParams sets currency, percent, digits, scientific notation, and grouping. Currency and percent cannot share a column. File CSV keeps the admitted value.
+ColumnStyleParams sets currency, percent, digits, scientific notation, grouping, and column width. width alone fixes the column. minWidth and maxWidth are independent bounds. Currency and percent cannot share a column. File CSV keeps the admitted value.
 
 Python: `ColumnStyleParams`, `Table`, `Update`
 R: `ColumnStyleParams`, `Table`, `Update`
 Constructors: `ColumnStyleParams`
 Required: `column`
-Config: `digits`, `percent`, `scientific`, `grouping`, `currency`, `align`, `header`, `width`
+Config: `digits`, `percent`, `scientific`, `grouping`, `currency`, `align`, `header`, `width`, `minWidth`, `maxWidth`
 Unsupported: currency and percent on the same column; infer currency from the column name
 Output: HTML shows the format. Export(format='csv') writes admitted values.
 Documentation: `skills/tableengine/references/formatting.md`
@@ -1452,7 +1489,7 @@ does not drop admitted rows.
 ### `ColumnStyleParams`
 
 ```text
-(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
+(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, minWidth=<omitted>, maxWidth=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
 ```
 
 - `column`: required
@@ -1462,6 +1499,8 @@ does not drop admitted rows.
 - `date`: optional; omitted inherits; None resets that property
 - `grouping`: optional; omitted inherits; None resets that property
 - `width`: optional; omitted inherits; None resets that property
+- `minWidth`: optional; omitted inherits; None resets that property
+- `maxWidth`: optional; omitted inherits; None resets that property
 - `align`: optional; omitted inherits; None resets that property
 - `header`: optional; omitted inherits; None resets that property
 - `fontFamily`: optional; omitted inherits; None resets that property
@@ -1477,8 +1516,12 @@ One call addresses every named column. A scalar applies to each targeted
 column. A dict changes only the columns it names. A list must contain one
 value per targeted column, in order, including a one-element list.
 ``digits`` is an integer from 0 to 12. ``percent``, ``scientific``,
-``date``, and ``grouping`` are booleans. ``width`` is an integer from 48
-to 1200. ``align`` is ``left``, ``right``, or ``center``. ``currency`` is
+``date``, and ``grouping`` are booleans. ``width``, ``minWidth``, and
+``maxWidth`` are integers from 48 to 1200. ``width`` alone fixes the
+column. ``minWidth`` and ``maxWidth`` are independent bounds, and ``None``
+resets one of them. ``minWidth`` greater than ``maxWidth``, or a ``width``
+outside those bounds, raises ``WIDTH_BOUNDS``. ``align`` is ``left``,
+``right``, or ``center``. ``currency`` is
 ``USD``, ``EUR``, or ``GBP``. ``group`` is one header-band label.
 ``groupShow`` is ``open``, ``closed``, or ``always`` for a column inside a
 header group. ``closed`` is the supplied column that stays visible when
@@ -1506,14 +1549,19 @@ when the theme is derived.
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.financial` — Financial groups
 
@@ -1582,13 +1630,13 @@ Export(table, "ledger.csv", format = "csv")
 
 Status: `implemented`.
 
-ColumnStyleParams sets currency, percent, digits, scientific notation, and grouping. Currency and percent cannot share a column. File CSV keeps the admitted value.
+ColumnStyleParams sets currency, percent, digits, scientific notation, grouping, and column width. width alone fixes the column. minWidth and maxWidth are independent bounds. Currency and percent cannot share a column. File CSV keeps the admitted value.
 
 Python: `ColumnStyleParams`, `Table`, `Update`
 R: `ColumnStyleParams`, `Table`, `Update`
 Constructors: `ColumnStyleParams`
 Required: `column`
-Config: `digits`, `percent`, `scientific`, `grouping`, `currency`, `align`, `header`, `width`
+Config: `digits`, `percent`, `scientific`, `grouping`, `currency`, `align`, `header`, `width`, `minWidth`, `maxWidth`
 Unsupported: currency and percent on the same column; infer currency from the column name
 Output: HTML shows the format. Export(format='csv') writes admitted values.
 Documentation: `skills/tableengine/references/formatting.md`
@@ -1795,7 +1843,7 @@ estimate stays missing. ``Update`` replaces the interval specification.
 ### `ColumnStyleParams`
 
 ```text
-(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
+(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, minWidth=<omitted>, maxWidth=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
 ```
 
 - `column`: required
@@ -1805,6 +1853,8 @@ estimate stays missing. ``Update`` replaces the interval specification.
 - `date`: optional; omitted inherits; None resets that property
 - `grouping`: optional; omitted inherits; None resets that property
 - `width`: optional; omitted inherits; None resets that property
+- `minWidth`: optional; omitted inherits; None resets that property
+- `maxWidth`: optional; omitted inherits; None resets that property
 - `align`: optional; omitted inherits; None resets that property
 - `header`: optional; omitted inherits; None resets that property
 - `fontFamily`: optional; omitted inherits; None resets that property
@@ -1820,8 +1870,12 @@ One call addresses every named column. A scalar applies to each targeted
 column. A dict changes only the columns it names. A list must contain one
 value per targeted column, in order, including a one-element list.
 ``digits`` is an integer from 0 to 12. ``percent``, ``scientific``,
-``date``, and ``grouping`` are booleans. ``width`` is an integer from 48
-to 1200. ``align`` is ``left``, ``right``, or ``center``. ``currency`` is
+``date``, and ``grouping`` are booleans. ``width``, ``minWidth``, and
+``maxWidth`` are integers from 48 to 1200. ``width`` alone fixes the
+column. ``minWidth`` and ``maxWidth`` are independent bounds, and ``None``
+resets one of them. ``minWidth`` greater than ``maxWidth``, or a ``width``
+outside those bounds, raises ``WIDTH_BOUNDS``. ``align`` is ``left``,
+``right``, or ``center``. ``currency`` is
 ``USD``, ``EUR``, or ``GBP``. ``group`` is one header-band label.
 ``groupShow`` is ``open``, ``closed``, or ``always`` for a column inside a
 header group. ``closed`` is the supplied column that stays visible when
@@ -1836,14 +1890,19 @@ Currency and percent together on one column are refused. The error is
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.uncertainty` — Supplied interval
 
@@ -2025,7 +2084,7 @@ estimate stays missing. ``Update`` replaces the interval specification.
 ### `ColumnStyleParams`
 
 ```text
-(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
+(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, minWidth=<omitted>, maxWidth=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
 ```
 
 - `column`: required
@@ -2035,6 +2094,8 @@ estimate stays missing. ``Update`` replaces the interval specification.
 - `date`: optional; omitted inherits; None resets that property
 - `grouping`: optional; omitted inherits; None resets that property
 - `width`: optional; omitted inherits; None resets that property
+- `minWidth`: optional; omitted inherits; None resets that property
+- `maxWidth`: optional; omitted inherits; None resets that property
 - `align`: optional; omitted inherits; None resets that property
 - `header`: optional; omitted inherits; None resets that property
 - `fontFamily`: optional; omitted inherits; None resets that property
@@ -2050,8 +2111,12 @@ One call addresses every named column. A scalar applies to each targeted
 column. A dict changes only the columns it names. A list must contain one
 value per targeted column, in order, including a one-element list.
 ``digits`` is an integer from 0 to 12. ``percent``, ``scientific``,
-``date``, and ``grouping`` are booleans. ``width`` is an integer from 48
-to 1200. ``align`` is ``left``, ``right``, or ``center``. ``currency`` is
+``date``, and ``grouping`` are booleans. ``width``, ``minWidth``, and
+``maxWidth`` are integers from 48 to 1200. ``width`` alone fixes the
+column. ``minWidth`` and ``maxWidth`` are independent bounds, and ``None``
+resets one of them. ``minWidth`` greater than ``maxWidth``, or a ``width``
+outside those bounds, raises ``WIDTH_BOUNDS``. ``align`` is ``left``,
+``right``, or ``center``. ``currency`` is
 ``USD``, ``EUR``, or ``GBP``. ``group`` is one header-band label.
 ``groupShow`` is ``open``, ``closed``, or ``always`` for a column inside a
 header group. ``closed`` is the supplied column that stays visible when
@@ -2066,14 +2131,19 @@ Currency and percent together on one column are refused. The error is
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.uncertainty` — Supplied interval
 
@@ -2269,7 +2339,7 @@ estimate stays missing. ``Update`` replaces the interval specification.
 ### `ColumnStyleParams`
 
 ```text
-(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
+(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, minWidth=<omitted>, maxWidth=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
 ```
 
 - `column`: required
@@ -2279,6 +2349,8 @@ estimate stays missing. ``Update`` replaces the interval specification.
 - `date`: optional; omitted inherits; None resets that property
 - `grouping`: optional; omitted inherits; None resets that property
 - `width`: optional; omitted inherits; None resets that property
+- `minWidth`: optional; omitted inherits; None resets that property
+- `maxWidth`: optional; omitted inherits; None resets that property
 - `align`: optional; omitted inherits; None resets that property
 - `header`: optional; omitted inherits; None resets that property
 - `fontFamily`: optional; omitted inherits; None resets that property
@@ -2294,8 +2366,12 @@ One call addresses every named column. A scalar applies to each targeted
 column. A dict changes only the columns it names. A list must contain one
 value per targeted column, in order, including a one-element list.
 ``digits`` is an integer from 0 to 12. ``percent``, ``scientific``,
-``date``, and ``grouping`` are booleans. ``width`` is an integer from 48
-to 1200. ``align`` is ``left``, ``right``, or ``center``. ``currency`` is
+``date``, and ``grouping`` are booleans. ``width``, ``minWidth``, and
+``maxWidth`` are integers from 48 to 1200. ``width`` alone fixes the
+column. ``minWidth`` and ``maxWidth`` are independent bounds, and ``None``
+resets one of them. ``minWidth`` greater than ``maxWidth``, or a ``width``
+outside those bounds, raises ``WIDTH_BOUNDS``. ``align`` is ``left``,
+``right``, or ``center``. ``currency`` is
 ``USD``, ``EUR``, or ``GBP``. ``group`` is one header-band label.
 ``groupShow`` is ``open``, ``closed``, or ``always`` for a column inside a
 header group. ``closed`` is the supplied column that stays visible when
@@ -2310,14 +2386,19 @@ Currency and percent together on one column are refused. The error is
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.uncertainty` — Supplied interval
 
@@ -2508,14 +2589,19 @@ Parents are not rolled up and no totals are calculated. ``Update`` replaces the 
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.hierarchy` — Hierarchy
 
@@ -2649,14 +2735,19 @@ Parents are not rolled up and no totals are calculated. ``Update`` replaces the 
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.hierarchy` — Hierarchy
 
@@ -2804,14 +2895,19 @@ Parents are not rolled up and no totals are calculated. ``Update`` replaces the 
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.hierarchy` — Hierarchy
 
@@ -2962,7 +3058,7 @@ per column.
 ### `ColumnStyleParams`
 
 ```text
-(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
+(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, minWidth=<omitted>, maxWidth=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
 ```
 
 - `column`: required
@@ -2972,6 +3068,8 @@ per column.
 - `date`: optional; omitted inherits; None resets that property
 - `grouping`: optional; omitted inherits; None resets that property
 - `width`: optional; omitted inherits; None resets that property
+- `minWidth`: optional; omitted inherits; None resets that property
+- `maxWidth`: optional; omitted inherits; None resets that property
 - `align`: optional; omitted inherits; None resets that property
 - `header`: optional; omitted inherits; None resets that property
 - `fontFamily`: optional; omitted inherits; None resets that property
@@ -2987,8 +3085,12 @@ One call addresses every named column. A scalar applies to each targeted
 column. A dict changes only the columns it names. A list must contain one
 value per targeted column, in order, including a one-element list.
 ``digits`` is an integer from 0 to 12. ``percent``, ``scientific``,
-``date``, and ``grouping`` are booleans. ``width`` is an integer from 48
-to 1200. ``align`` is ``left``, ``right``, or ``center``. ``currency`` is
+``date``, and ``grouping`` are booleans. ``width``, ``minWidth``, and
+``maxWidth`` are integers from 48 to 1200. ``width`` alone fixes the
+column. ``minWidth`` and ``maxWidth`` are independent bounds, and ``None``
+resets one of them. ``minWidth`` greater than ``maxWidth``, or a ``width``
+outside those bounds, raises ``WIDTH_BOUNDS``. ``align`` is ``left``,
+``right``, or ``center``. ``currency`` is
 ``USD``, ``EUR``, or ``GBP``. ``group`` is one header-band label.
 ``groupShow`` is ``open``, ``closed``, or ``always`` for a column inside a
 header group. ``closed`` is the supplied column that stays visible when
@@ -3003,14 +3105,19 @@ Currency and percent together on one column are refused. The error is
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.groups` — Collapsible column groups
 
@@ -3166,7 +3273,7 @@ per column.
 ### `ColumnStyleParams`
 
 ```text
-(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
+(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, minWidth=<omitted>, maxWidth=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
 ```
 
 - `column`: required
@@ -3176,6 +3283,8 @@ per column.
 - `date`: optional; omitted inherits; None resets that property
 - `grouping`: optional; omitted inherits; None resets that property
 - `width`: optional; omitted inherits; None resets that property
+- `minWidth`: optional; omitted inherits; None resets that property
+- `maxWidth`: optional; omitted inherits; None resets that property
 - `align`: optional; omitted inherits; None resets that property
 - `header`: optional; omitted inherits; None resets that property
 - `fontFamily`: optional; omitted inherits; None resets that property
@@ -3191,8 +3300,12 @@ One call addresses every named column. A scalar applies to each targeted
 column. A dict changes only the columns it names. A list must contain one
 value per targeted column, in order, including a one-element list.
 ``digits`` is an integer from 0 to 12. ``percent``, ``scientific``,
-``date``, and ``grouping`` are booleans. ``width`` is an integer from 48
-to 1200. ``align`` is ``left``, ``right``, or ``center``. ``currency`` is
+``date``, and ``grouping`` are booleans. ``width``, ``minWidth``, and
+``maxWidth`` are integers from 48 to 1200. ``width`` alone fixes the
+column. ``minWidth`` and ``maxWidth`` are independent bounds, and ``None``
+resets one of them. ``minWidth`` greater than ``maxWidth``, or a ``width``
+outside those bounds, raises ``WIDTH_BOUNDS``. ``align`` is ``left``,
+``right``, or ``center``. ``currency`` is
 ``USD``, ``EUR``, or ``GBP``. ``group`` is one header-band label.
 ``groupShow`` is ``open``, ``closed``, or ``always`` for a column inside a
 header group. ``closed`` is the supplied column that stays visible when
@@ -3207,14 +3320,19 @@ Currency and percent together on one column are refused. The error is
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.groups` — Collapsible column groups
 
@@ -3384,7 +3502,7 @@ per column.
 ### `ColumnStyleParams`
 
 ```text
-(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
+(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, minWidth=<omitted>, maxWidth=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
 ```
 
 - `column`: required
@@ -3394,6 +3512,8 @@ per column.
 - `date`: optional; omitted inherits; None resets that property
 - `grouping`: optional; omitted inherits; None resets that property
 - `width`: optional; omitted inherits; None resets that property
+- `minWidth`: optional; omitted inherits; None resets that property
+- `maxWidth`: optional; omitted inherits; None resets that property
 - `align`: optional; omitted inherits; None resets that property
 - `header`: optional; omitted inherits; None resets that property
 - `fontFamily`: optional; omitted inherits; None resets that property
@@ -3409,8 +3529,12 @@ One call addresses every named column. A scalar applies to each targeted
 column. A dict changes only the columns it names. A list must contain one
 value per targeted column, in order, including a one-element list.
 ``digits`` is an integer from 0 to 12. ``percent``, ``scientific``,
-``date``, and ``grouping`` are booleans. ``width`` is an integer from 48
-to 1200. ``align`` is ``left``, ``right``, or ``center``. ``currency`` is
+``date``, and ``grouping`` are booleans. ``width``, ``minWidth``, and
+``maxWidth`` are integers from 48 to 1200. ``width`` alone fixes the
+column. ``minWidth`` and ``maxWidth`` are independent bounds, and ``None``
+resets one of them. ``minWidth`` greater than ``maxWidth``, or a ``width``
+outside those bounds, raises ``WIDTH_BOUNDS``. ``align`` is ``left``,
+``right``, or ``center``. ``currency`` is
 ``USD``, ``EUR``, or ``GBP``. ``group`` is one header-band label.
 ``groupShow`` is ``open``, ``closed``, or ``always`` for a column inside a
 header group. ``closed`` is the supplied column that stays visible when
@@ -3425,14 +3549,19 @@ Currency and percent together on one column are refused. The error is
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.groups` — Collapsible column groups
 
@@ -3584,14 +3713,19 @@ does not drop admitted rows.
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.exact` — Exact integers
 
@@ -3732,14 +3866,19 @@ does not drop admitted rows.
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.exact` — Exact integers
 
@@ -3894,14 +4033,19 @@ does not drop admitted rows.
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.exact` — Exact integers
 
@@ -4121,14 +4265,19 @@ Read a table or theme written by Save. Binary64 values and exact integers are re
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `values_digest`
 
@@ -4389,14 +4538,19 @@ Read a table or theme written by Save. Binary64 values and exact integers are re
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `values_digest`
 
@@ -4936,14 +5090,19 @@ pagination window, used only when pagination is on, and is an integer from
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.wide` — Wide-table navigation
 
@@ -5171,14 +5330,19 @@ pagination window, used only when pagination is on, and is an integer from
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.wide` — Wide-table navigation
 
@@ -5420,14 +5584,19 @@ pagination window, used only when pagination is on, and is an integer from
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.wide` — Wide-table navigation
 
@@ -5633,7 +5802,7 @@ does not drop admitted rows.
 ### `ColumnStyleParams`
 
 ```text
-(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
+(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, minWidth=<omitted>, maxWidth=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
 ```
 
 - `column`: required
@@ -5643,6 +5812,8 @@ does not drop admitted rows.
 - `date`: optional; omitted inherits; None resets that property
 - `grouping`: optional; omitted inherits; None resets that property
 - `width`: optional; omitted inherits; None resets that property
+- `minWidth`: optional; omitted inherits; None resets that property
+- `maxWidth`: optional; omitted inherits; None resets that property
 - `align`: optional; omitted inherits; None resets that property
 - `header`: optional; omitted inherits; None resets that property
 - `fontFamily`: optional; omitted inherits; None resets that property
@@ -5658,8 +5829,12 @@ One call addresses every named column. A scalar applies to each targeted
 column. A dict changes only the columns it names. A list must contain one
 value per targeted column, in order, including a one-element list.
 ``digits`` is an integer from 0 to 12. ``percent``, ``scientific``,
-``date``, and ``grouping`` are booleans. ``width`` is an integer from 48
-to 1200. ``align`` is ``left``, ``right``, or ``center``. ``currency`` is
+``date``, and ``grouping`` are booleans. ``width``, ``minWidth``, and
+``maxWidth`` are integers from 48 to 1200. ``width`` alone fixes the
+column. ``minWidth`` and ``maxWidth`` are independent bounds, and ``None``
+resets one of them. ``minWidth`` greater than ``maxWidth``, or a ``width``
+outside those bounds, raises ``WIDTH_BOUNDS``. ``align`` is ``left``,
+``right``, or ``center``. ``currency`` is
 ``USD``, ``EUR``, or ``GBP``. ``group`` is one header-band label.
 ``groupShow`` is ``open``, ``closed``, or ``always`` for a column inside a
 header group. ``closed`` is the supplied column that stays visible when
@@ -5724,13 +5899,13 @@ tryCatch(
 
 Status: `implemented`.
 
-ColumnStyleParams sets currency, percent, digits, scientific notation, and grouping. Currency and percent cannot share a column. File CSV keeps the admitted value.
+ColumnStyleParams sets currency, percent, digits, scientific notation, grouping, and column width. width alone fixes the column. minWidth and maxWidth are independent bounds. Currency and percent cannot share a column. File CSV keeps the admitted value.
 
 Python: `ColumnStyleParams`, `Table`, `Update`
 R: `ColumnStyleParams`, `Table`, `Update`
 Constructors: `ColumnStyleParams`
 Required: `column`
-Config: `digits`, `percent`, `scientific`, `grouping`, `currency`, `align`, `header`, `width`
+Config: `digits`, `percent`, `scientific`, `grouping`, `currency`, `align`, `header`, `width`, `minWidth`, `maxWidth`
 Unsupported: currency and percent on the same column; infer currency from the column name
 Output: HTML shows the format. Export(format='csv') writes admitted values.
 Documentation: `skills/tableengine/references/formatting.md`
@@ -5855,7 +6030,7 @@ does not drop admitted rows.
 ### `ColumnStyleParams`
 
 ```text
-(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
+(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, minWidth=<omitted>, maxWidth=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
 ```
 
 - `column`: required
@@ -5865,6 +6040,8 @@ does not drop admitted rows.
 - `date`: optional; omitted inherits; None resets that property
 - `grouping`: optional; omitted inherits; None resets that property
 - `width`: optional; omitted inherits; None resets that property
+- `minWidth`: optional; omitted inherits; None resets that property
+- `maxWidth`: optional; omitted inherits; None resets that property
 - `align`: optional; omitted inherits; None resets that property
 - `header`: optional; omitted inherits; None resets that property
 - `fontFamily`: optional; omitted inherits; None resets that property
@@ -5880,8 +6057,12 @@ One call addresses every named column. A scalar applies to each targeted
 column. A dict changes only the columns it names. A list must contain one
 value per targeted column, in order, including a one-element list.
 ``digits`` is an integer from 0 to 12. ``percent``, ``scientific``,
-``date``, and ``grouping`` are booleans. ``width`` is an integer from 48
-to 1200. ``align`` is ``left``, ``right``, or ``center``. ``currency`` is
+``date``, and ``grouping`` are booleans. ``width``, ``minWidth``, and
+``maxWidth`` are integers from 48 to 1200. ``width`` alone fixes the
+column. ``minWidth`` and ``maxWidth`` are independent bounds, and ``None``
+resets one of them. ``minWidth`` greater than ``maxWidth``, or a ``width``
+outside those bounds, raises ``WIDTH_BOUNDS``. ``align`` is ``left``,
+``right``, or ``center``. ``currency`` is
 ``USD``, ``EUR``, or ``GBP``. ``group`` is one header-band label.
 ``groupShow`` is ``open``, ``closed``, or ``always`` for a column inside a
 header group. ``closed`` is the supplied column that stays visible when
@@ -5946,13 +6127,13 @@ tryCatch(
 
 Status: `implemented`.
 
-ColumnStyleParams sets currency, percent, digits, scientific notation, and grouping. Currency and percent cannot share a column. File CSV keeps the admitted value.
+ColumnStyleParams sets currency, percent, digits, scientific notation, grouping, and column width. width alone fixes the column. minWidth and maxWidth are independent bounds. Currency and percent cannot share a column. File CSV keeps the admitted value.
 
 Python: `ColumnStyleParams`, `Table`, `Update`
 R: `ColumnStyleParams`, `Table`, `Update`
 Constructors: `ColumnStyleParams`
 Required: `column`
-Config: `digits`, `percent`, `scientific`, `grouping`, `currency`, `align`, `header`, `width`
+Config: `digits`, `percent`, `scientific`, `grouping`, `currency`, `align`, `header`, `width`, `minWidth`, `maxWidth`
 Unsupported: currency and percent on the same column; infer currency from the column name
 Output: HTML shows the format. Export(format='csv') writes admitted values.
 Documentation: `skills/tableengine/references/formatting.md`
@@ -6091,7 +6272,7 @@ does not drop admitted rows.
 ### `ColumnStyleParams`
 
 ```text
-(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
+(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, minWidth=<omitted>, maxWidth=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
 ```
 
 - `column`: required
@@ -6101,6 +6282,8 @@ does not drop admitted rows.
 - `date`: optional; omitted inherits; None resets that property
 - `grouping`: optional; omitted inherits; None resets that property
 - `width`: optional; omitted inherits; None resets that property
+- `minWidth`: optional; omitted inherits; None resets that property
+- `maxWidth`: optional; omitted inherits; None resets that property
 - `align`: optional; omitted inherits; None resets that property
 - `header`: optional; omitted inherits; None resets that property
 - `fontFamily`: optional; omitted inherits; None resets that property
@@ -6116,8 +6299,12 @@ One call addresses every named column. A scalar applies to each targeted
 column. A dict changes only the columns it names. A list must contain one
 value per targeted column, in order, including a one-element list.
 ``digits`` is an integer from 0 to 12. ``percent``, ``scientific``,
-``date``, and ``grouping`` are booleans. ``width`` is an integer from 48
-to 1200. ``align`` is ``left``, ``right``, or ``center``. ``currency`` is
+``date``, and ``grouping`` are booleans. ``width``, ``minWidth``, and
+``maxWidth`` are integers from 48 to 1200. ``width`` alone fixes the
+column. ``minWidth`` and ``maxWidth`` are independent bounds, and ``None``
+resets one of them. ``minWidth`` greater than ``maxWidth``, or a ``width``
+outside those bounds, raises ``WIDTH_BOUNDS``. ``align`` is ``left``,
+``right``, or ``center``. ``currency`` is
 ``USD``, ``EUR``, or ``GBP``. ``group`` is one header-band label.
 ``groupShow`` is ``open``, ``closed``, or ``always`` for a column inside a
 header group. ``closed`` is the supplied column that stays visible when
@@ -6182,13 +6369,13 @@ tryCatch(
 
 Status: `implemented`.
 
-ColumnStyleParams sets currency, percent, digits, scientific notation, and grouping. Currency and percent cannot share a column. File CSV keeps the admitted value.
+ColumnStyleParams sets currency, percent, digits, scientific notation, grouping, and column width. width alone fixes the column. minWidth and maxWidth are independent bounds. Currency and percent cannot share a column. File CSV keeps the admitted value.
 
 Python: `ColumnStyleParams`, `Table`, `Update`
 R: `ColumnStyleParams`, `Table`, `Update`
 Constructors: `ColumnStyleParams`
 Required: `column`
-Config: `digits`, `percent`, `scientific`, `grouping`, `currency`, `align`, `header`, `width`
+Config: `digits`, `percent`, `scientific`, `grouping`, `currency`, `align`, `header`, `width`, `minWidth`, `maxWidth`
 Unsupported: currency and percent on the same column; infer currency from the column name
 Output: HTML shows the format. Export(format='csv') writes admitted values.
 Documentation: `skills/tableengine/references/formatting.md`
@@ -6340,14 +6527,19 @@ Parents are not rolled up and no totals are calculated. ``Update`` replaces the 
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.hierarchy` — Hierarchy
 
@@ -6497,14 +6689,19 @@ Parents are not rolled up and no totals are calculated. ``Update`` replaces the 
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.hierarchy` — Hierarchy
 
@@ -6668,14 +6865,19 @@ Parents are not rolled up and no totals are calculated. ``Update`` replaces the 
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `table.hierarchy` — Hierarchy
 

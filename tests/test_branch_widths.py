@@ -15,3 +15,17 @@ def test_invalid_widths_atomic(state):
  d=ti.load_document(ROOT/'demos/collaboration.json');before=copy.deepcopy(d)
  with pytest.raises(ti.TableError):ti.propose_branch(d,'north_support',{'column_state':state},expected_revision=d['revision'],operation_id='invalid')
  assert d==before
+def test_branch_width_stays_fixed_while_column_style_bounds_are_independent():
+ import polars as pl
+ d=ti.load_document(ROOT/'demos/collaboration.json')
+ p=ti.propose_branch(d,'north_support',{'column_state':{'widths':{'support':280}}},expected_revision=d['revision'],operation_id='still-fixed')
+ x=ti.commit_proposal(d,p)
+ assert ti.preview(x)['branches'][0]['column_state']['widths']=={'support':280}
+ frame=pl.DataFrame({'support':['kept'],'amount':[4]})
+ alone=ti.Table(frame,ColumnStyleParams=ti.ColumnStyleParams('support',width=280))
+ payload=ti.grid_payload(alone)
+ column=next(item for item in payload['columns'] if item['id']=='support')
+ assert (column['width'],column['min'],column['max'])==(280,280,280)
+ bounded=ti.Table(frame,ColumnStyleParams=ti.ColumnStyleParams('amount',minWidth=96,maxWidth=240,width=160))
+ amount=next(item for item in ti.grid_payload(bounded)['columns'] if item['id']=='amount')
+ assert (amount['width'],amount['min'],amount['max'])==(160,96,240)

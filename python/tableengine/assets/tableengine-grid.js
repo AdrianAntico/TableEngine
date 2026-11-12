@@ -953,6 +953,14 @@
     }, { signal: signal });
   }
 
+  var exportSerial = 0;
+
+  function exportScopeName(scope, windowed) {
+    if (scope === "all") return windowed ? "Export loaded window rows" : "Export all rows";
+    if (scope === "filtered") return "Export filtered rows";
+    return "Export selected rows";
+  }
+
   function exportMenu(api, button, payload, host, holder, signal) {
     var menu = button.closest(".te-export-menu");
     var pop;
@@ -964,20 +972,34 @@
       pop = document.createElement("div");
       pop.className = "te-export-pop";
       pop.hidden = true;
-      pop.setAttribute("role", "menu");
-      pop.setAttribute("aria-label", "Export CSV");
       menu.appendChild(pop);
     } else pop = menu.querySelector(".te-export-pop");
+    var serial = ++exportSerial;
     var controls = [];
     var note = document.createElement("p");
+    note.id = "te-export-note-" + serial;
     note.textContent = "Visible columns, current order. Numbers use supplied scientific values, not rounded display text. The current page is not the dataset. Formula-like character values receive a leading apostrophe.";
     pop.replaceChildren(note);
     var actions = document.createElement("div");
     actions.className = "te-export-actions";
+    actions.id = "te-export-menu-" + serial;
+    actions.setAttribute("role", "menu");
+    actions.setAttribute("aria-label", "Export CSV");
+    actions.setAttribute("aria-describedby", note.id);
+    button.setAttribute("aria-controls", actions.id);
     [["all", "All admitted rows"], ["filtered", "Filtered rows"], ["selected", "Selected rows"]].forEach(function (pair) {
       var control = document.createElement("button");
       control.type = "button";
       control.className = "te-export-" + pair[0];
+      control.setAttribute("role", "menuitem");
+      control.tabIndex = -1;
+      control.setAttribute("aria-label", exportScopeName(pair[0], false));
+      control.textContent = pair[1];
+      var count = document.createElement("span");
+      count.className = "te-export-count";
+      count.id = "te-export-count-" + serial + "-" + pair[0];
+      count.textContent = "";
+      control.setAttribute("aria-describedby", count.id);
       control.addEventListener("click", function () {
         var current = holder.payload;
         var search = host.querySelector(".te-search");
@@ -987,11 +1009,50 @@
         downloadCsv("table.csv", text);
         pop.hidden = true;
         button.setAttribute("aria-expanded", "false");
+        button.focus();
       }, { signal: signal });
-      controls.push({ button: control, scope: pair[0], label: pair[1] });
+      controls.push({ button: control, scope: pair[0], label: pair[1], count: count });
       actions.appendChild(control);
+      pop.appendChild(count);
     });
     pop.appendChild(actions);
+    function enabledItems() {
+      return controls.map(function (item) { return item.button; }).filter(function (el) { return !el.disabled; });
+    }
+    function focusItem(step) {
+      var list = enabledItems();
+      if (!list.length) {
+        button.focus();
+        return;
+      }
+      var index = list.indexOf(document.activeElement);
+      if (index < 0) index = step < 0 ? list.length - 1 : 0;
+      else index = (index + step + list.length) % list.length;
+      list[index].focus();
+    }
+    function placeMenu() {
+      pop.style.left = "0";
+      pop.style.right = "auto";
+      var edge = menu.getBoundingClientRect();
+      var width = pop.getBoundingClientRect().width;
+      if (edge.left + width > window.innerWidth - 12) {
+        pop.style.left = "auto";
+        pop.style.right = "0";
+      }
+    }
+    function openMenu() {
+      pop.hidden = false;
+      button.setAttribute("aria-expanded", "true");
+      refresh();
+      placeMenu();
+      var list = enabledItems();
+      if (list.length) list[0].focus();
+    }
+    function closeMenu(restore) {
+      pop.hidden = true;
+      button.setAttribute("aria-expanded", "false");
+      if (restore) button.focus();
+    }
     function refresh() {
       var search = host.querySelector(".te-search");
       var windowed = holder.payload.window && holder.payload.window.materialization === "window";
@@ -1002,34 +1063,55 @@
         var count = rowsForScope(api, holder.payload, item.scope, search ? search.value : "").length;
         var label = windowed && item.scope === "all" ? "Loaded window" : item.label;
         item.button.textContent = label + " (" + count + ")";
+        item.button.setAttribute("aria-label", exportScopeName(item.scope, windowed));
+        item.count.textContent = count === 1 ? "1 row" : count + " rows";
         item.button.disabled = count === 0;
       });
     }
+    refresh();
     ["filterChanged", "selectionChanged", "modelUpdated"].forEach(function (name) {
       var listener = function () { if (!pop.hidden) refresh(); };
       api.addEventListener(name, listener);
       signal.addEventListener("abort", function () { if (!api.isDestroyed()) api.removeEventListener(name, listener); });
     });
     button.addEventListener("click", function () {
-      pop.hidden = !pop.hidden;
-      button.setAttribute("aria-expanded", pop.hidden ? "false" : "true");
-      if (!pop.hidden) {
-        refresh();
-        pop.style.left = "0";
-        pop.style.right = "auto";
-        var edge = menu.getBoundingClientRect();
-        var width = pop.getBoundingClientRect().width;
-        if (edge.left + width > window.innerWidth - 12) {
-          pop.style.left = "auto";
-          pop.style.right = "0";
-        }
+      if (pop.hidden) openMenu();
+      else closeMenu(false);
+    }, { signal: signal });
+    button.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        if (pop.hidden) openMenu();
+        else focusItem(1);
+      } else if (event.key === "Escape" && !pop.hidden) {
+        event.preventDefault();
+        closeMenu(true);
+      }
+    }, { signal: signal });
+    actions.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        focusItem(1);
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        focusItem(-1);
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        var first = enabledItems();
+        if (first.length) first[0].focus();
+      } else if (event.key === "End") {
+        event.preventDefault();
+        var last = enabledItems();
+        if (last.length) last[last.length - 1].focus();
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        closeMenu(true);
+      } else if (event.key === "Tab") {
+        closeMenu(false);
       }
     }, { signal: signal });
     document.addEventListener("pointerdown", function (event) {
-      if (!pop.hidden && !pop.contains(event.target) && event.target !== button) {
-        pop.hidden = true;
-        button.setAttribute("aria-expanded", "false");
-      }
+      if (!pop.hidden && !pop.contains(event.target) && event.target !== button) closeMenu(false);
     }, { signal: signal });
   }
 

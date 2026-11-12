@@ -271,7 +271,7 @@ explain_agent_error <- function(message) {
 .te_agent_column_style <- function(items) {
   columns <- vapply(items, function(item) item$column, "")
   args <- list(column = unname(columns))
-  fields <- c("digits", "percent", "scientific", "date", "grouping", "width", "align", "header", "fontFamily", "fontSize", "color", "currency", "group", "groupShow")
+  fields <- c("digits", "percent", "scientific", "date", "grouping", "width", "minWidth", "maxWidth", "align", "header", "fontFamily", "fontSize", "color", "currency", "group", "groupShow")
   for (field in fields) {
     present <- list()
     for (item in items) if (field %in% names(item)) present[[item$column]] <- item[[field]]
@@ -368,7 +368,7 @@ explain_agent_error <- function(message) {
     if (is.null(x)) next
     if (!is.list(x) || !length(x) || !is.null(names(x))) stop("SPEC_SHAPE: nested configuration", call.=FALSE)
     for (item in x) {
-      if (key == "column_style") object(item, c("column", "digits", "percent", "scientific", "date", "grouping", "width", "align", "header", "fontFamily", "fontSize", "color", "currency", "group", "groupShow"), "column")
+      if (key == "column_style") object(item, c("column", "digits", "percent", "scientific", "date", "grouping", "width", "minWidth", "maxWidth", "align", "header", "fontFamily", "fontSize", "color", "currency", "group", "groupShow"), "column")
       else object(item, c("column", "level"), c("column", "level"))
     }
   }

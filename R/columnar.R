@@ -357,7 +357,12 @@
 
 .te_style_base <- function(style) {
   bits <- character()
-  if (!is.null(style$width)) bits <- c(bits, paste0("width:", style$width, "px;min-width:", style$width, "px"))
+  if (!is.null(style$width) && is.null(style$minWidth) && is.null(style$maxWidth)) bits <- c(bits, paste0("width:", style$width, "px;min-width:", style$width, "px"))
+  else {
+    if (!is.null(style$width)) bits <- c(bits, paste0("width:", as.integer(style$width), "px"))
+    if (!is.null(style$minWidth)) bits <- c(bits, paste0("min-width:", as.integer(style$minWidth), "px"))
+    if (!is.null(style$maxWidth)) bits <- c(bits, paste0("max-width:", as.integer(style$maxWidth), "px"))
+  }
   if (!is.null(style$fontSize)) bits <- c(bits, paste0("font-size:", style$fontSize, "px"))
   if (!is.null(style$fontFamily)) bits <- c(bits, paste0("font-family:", style$fontFamily))
   if (!is.null(style$align)) bits <- c(bits, paste0("text-align:", style$align))

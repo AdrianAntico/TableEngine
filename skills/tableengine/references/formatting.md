@@ -1,6 +1,6 @@
 # Column formatting
 
-One `ColumnStyleParams` call names every column it changes. A dictionary or named list sets only some of them. `digits` is 0 to 12. `currency` is `USD`, `EUR`, or `GBP`. Percent and currency on the same column raise `FORMAT_CONFLICT`.
+One `ColumnStyleParams` call names every column it changes. A dictionary or named list sets only some of them. `digits` is 0 to 12. `currency` is `USD`, `EUR`, or `GBP`. Percent and currency on the same column raise `FORMAT_CONFLICT`. `width`, `minWidth`, and `maxWidth` are integers from 48 to 1200. `width` alone still fixes the column. `minWidth` and `maxWidth` are independent resize bounds. `minWidth` above `maxWidth`, or a `width` outside those bounds, raises `WIDTH_BOUNDS`.
 
 File CSV keeps the admitted number. It does not contain a currency symbol.
 

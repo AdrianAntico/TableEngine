@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 
 from tableengine.core import TableError
-from tableengine.table import _UNSET
+from tableengine.table import _UNSET, _column_widths
 
 _AG_VERSION = "36.3.0"
 _GRID_ID = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,63}$")
@@ -170,13 +170,8 @@ def _bands(paths: list[list[str]]) -> list[dict]:
     return out
 
 
-def _widths(header: str, numeric: bool, explicit):
-    if explicit:
-        width = int(explicit)
-        return width, width, width
-    cap = 280 if numeric else 520
-    floor = 96 if numeric else 120
-    return None, min(cap, max(floor, len(header) * 7 + 36)), cap
+def _widths(header: str, numeric: bool, style, column):
+    return _column_widths(header, numeric, style, column)
 
 
 def _tree(table, order: list[str], count: int):
@@ -274,7 +269,7 @@ def _payload(table) -> dict:
         label = str(style.get("header") or column)
         path = _column_path(style)
         paths.append(path)
-        width, min_width, max_width = _widths(label, numeric, style.get("width"))
+        width, min_width, max_width = _widths(label, numeric, style, column)
         hidden = _hidden(table, column, count)
         shown = list(_column_text(table, column, table["columns"]))
         for row, flag in enumerate(hidden):

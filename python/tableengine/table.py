@@ -286,12 +286,69 @@ def _digits(value):
     return value
 
 
-def _width(value):
+def _width(value, argument="width"):
     if value is None:
         return None
     if isinstance(value, bool) or not isinstance(value, int) or not 48 <= value <= 1200:
-        raise TableError("WIDTH")
+        if argument == "width":
+            raise TableError("WIDTH")
+        raise TableError(f"WIDTH: ColumnStyleParams({argument}=) requires an integer from 48 to 1200 pixels.")
     return value
+
+
+def _column_widths(header, numeric, style, column):
+    """Resolved ``(width, min, max)`` in pixels.
+
+    ``width`` alone keeps a fixed column. ``minWidth`` and ``maxWidth`` are
+    independent. A max below the default minimum clamps that minimum down.
+    A minimum above the default maximum, or a width outside the bounds, refuses.
+    """
+    style = style or {}
+    explicit = style.get("width")
+    min_width = style.get("minWidth")
+    max_width = style.get("maxWidth")
+
+    def refuse(detail):
+        raise TableError(f"WIDTH_BOUNDS: column {column} {detail}")
+
+    if isinstance(min_width, bool) or isinstance(max_width, bool) or isinstance(explicit, bool):
+        raise TableError("WIDTH")
+    if min_width is not None and max_width is not None and int(min_width) > int(max_width):
+        refuse(f"minWidth {int(min_width)} is greater than maxWidth {int(max_width)}")
+    cap = 280 if numeric else 520
+    floor = 96 if numeric else 120
+    default_min = min(cap, max(floor, len(str(header)) * 7 + 36))
+    default_max = cap
+    if explicit and min_width is None and max_width is None:
+        width = int(explicit)
+        return width, width, width
+    resolved_min = default_min if min_width is None else int(min_width)
+    resolved_max = default_max if max_width is None else int(max_width)
+    if max_width is not None and min_width is None and resolved_min > resolved_max:
+        resolved_min = resolved_max
+    if resolved_min > resolved_max:
+        refuse(f"minWidth {resolved_min} is greater than maxWidth {resolved_max}")
+    if explicit:
+        width = int(explicit)
+        if width < resolved_min or width > resolved_max:
+            refuse(f"width {width} is outside {resolved_min} to {resolved_max}")
+        return width, resolved_min, resolved_max
+    return None, resolved_min, resolved_max
+
+
+def _refuse_width_assignment(slot):
+    column = slot.get("column") or "?"
+    min_width = slot.get("minWidth")
+    max_width = slot.get("maxWidth")
+    width = slot.get("width")
+    if isinstance(min_width, int) and not isinstance(min_width, bool) and isinstance(max_width, int) and not isinstance(max_width, bool) and min_width > max_width:
+        raise TableError(f"WIDTH_BOUNDS: column {column} minWidth {min_width} is greater than maxWidth {max_width}")
+    if isinstance(width, int) and not isinstance(width, bool):
+        if isinstance(min_width, int) and not isinstance(min_width, bool) and width < min_width:
+            raise TableError(f"WIDTH_BOUNDS: column {column} width {width} is outside {min_width} to {max_width if isinstance(max_width, int) and not isinstance(max_width, bool) else 'the maximum'}")
+        if isinstance(max_width, int) and not isinstance(max_width, bool) and width > max_width:
+            low = min_width if isinstance(min_width, int) and not isinstance(min_width, bool) else "the minimum"
+            raise TableError(f"WIDTH_BOUNDS: column {column} width {width} is outside {low} to {max_width}")
 
 
 def _align(value):
@@ -357,15 +414,19 @@ def _threshold(comparison, value):
     return value
 
 
-def ColumnStyleParams(column, digits=_UNSET, percent=_UNSET, scientific=_UNSET, date=_UNSET, grouping=_UNSET, width=_UNSET, align=_UNSET, header=_UNSET, fontFamily=_UNSET, fontSize=_UNSET, color=_UNSET, currency=_UNSET, group=_UNSET, groupShow=_UNSET):
+def ColumnStyleParams(column, digits=_UNSET, percent=_UNSET, scientific=_UNSET, date=_UNSET, grouping=_UNSET, width=_UNSET, minWidth=_UNSET, maxWidth=_UNSET, align=_UNSET, header=_UNSET, fontFamily=_UNSET, fontSize=_UNSET, color=_UNSET, currency=_UNSET, group=_UNSET, groupShow=_UNSET):
     """Column header, alignment, width, and explicit numeric format.
 
     One call addresses every named column. A scalar applies to each targeted
     column. A dict changes only the columns it names. A list must contain one
     value per targeted column, in order, including a one-element list.
     ``digits`` is an integer from 0 to 12. ``percent``, ``scientific``,
-    ``date``, and ``grouping`` are booleans. ``width`` is an integer from 48
-    to 1200. ``align`` is ``left``, ``right``, or ``center``. ``currency`` is
+    ``date``, and ``grouping`` are booleans. ``width``, ``minWidth``, and
+    ``maxWidth`` are integers from 48 to 1200. ``width`` alone fixes the
+    column. ``minWidth`` and ``maxWidth`` are independent bounds, and ``None``
+    resets one of them. ``minWidth`` greater than ``maxWidth``, or a ``width``
+    outside those bounds, raises ``WIDTH_BOUNDS``. ``align`` is ``left``,
+    ``right``, or ``center``. ``currency`` is
     ``USD``, ``EUR``, or ``GBP``. ``group`` is one header-band label.
     ``groupShow`` is ``open``, ``closed``, or ``always`` for a column inside a
     header group. ``closed`` is the supplied column that stays visible when
@@ -391,6 +452,10 @@ def ColumnStyleParams(column, digits=_UNSET, percent=_UNSET, scientific=_UNSET, 
         mapped["grouping"] = _checked_map(targets, grouping, _flag)
     if width is not _UNSET:
         mapped["width"] = _checked_map(targets, width, _width)
+    if minWidth is not _UNSET:
+        mapped["minWidth"] = _checked_map(targets, minWidth, lambda value: _width(value, "minWidth"))
+    if maxWidth is not _UNSET:
+        mapped["maxWidth"] = _checked_map(targets, maxWidth, lambda value: _width(value, "maxWidth"))
     if align is not _UNSET:
         mapped["align"] = _checked_map(targets, align, _align)
     if header is not _UNSET:
@@ -407,7 +472,10 @@ def ColumnStyleParams(column, digits=_UNSET, percent=_UNSET, scientific=_UNSET, 
         mapped["group"] = _checked_map(targets, group, _group_label)
     if groupShow is not _UNSET:
         mapped["groupShow"] = _checked_map(targets, groupShow, _group_show)
-    return {"constructor": "ColumnStyleParams", "assignments": _collect(targets, mapped)}
+    assignments = _collect(targets, mapped)
+    for slot in assignments:
+        _refuse_width_assignment(slot)
+    return {"constructor": "ColumnStyleParams", "assignments": assignments}
 
 
 def HeaderPathParams(column, level):
@@ -1653,10 +1721,19 @@ def _refuse_formats(presentation, order):
             raise TableError(f"FORMAT_CONFLICT: column {column} cannot use currency and percent together")
 
 
+def _refuse_widths(columns, types, order, presentation):
+    for column in order:
+        style = _effective_column(presentation, column)
+        header = style.get("header") or column
+        numeric = types[column] in ("integer", "number")
+        _column_widths(str(header), numeric, style, column)
+
+
 def _finish(columns, types, order, suppressed, presentation, authoring, values_digest=None, native=None):
     _expand_column_star(presentation, order)
     _check_columns(presentation, order)
     _refuse_formats(presentation, order)
+    _refuse_widths(columns, types, order, presentation)
     if values_digest is None:
         values_digest = _digest(columns, order, suppressed, types)
     finished = {
@@ -2489,8 +2566,18 @@ def _column_text(table, column, columns):
 
 def _style_base(style):
     bits = []
-    if style.get("width"):
-        bits.append(f"width:{style['width']}px;min-width:{style['width']}px")
+    width = style.get("width")
+    min_width = style.get("minWidth")
+    max_width = style.get("maxWidth")
+    if width and min_width is None and max_width is None:
+        bits.append(f"width:{width}px;min-width:{width}px")
+    else:
+        if width:
+            bits.append(f"width:{int(width)}px")
+        if min_width:
+            bits.append(f"min-width:{int(min_width)}px")
+        if max_width:
+            bits.append(f"max-width:{int(max_width)}px")
     if style.get("fontSize"):
         bits.append(f"font-size:{style['fontSize']}px")
     if style.get("fontFamily"):
@@ -2727,8 +2814,15 @@ def Open(path):
     return table
 
 
-def Export(table, path, format="html"):
-    """Write the rendered HTML or a CSV of the admitted cells."""
+def Export(table, path, format="html", PptxFrameParams=None, SlideExportParams=None):
+    """Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+    ``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+    other formats do not import it.
+    """
+    if format == "pptx":
+        from .slides import export_pptx
+        return export_pptx(table, path, PptxFrameParams, SlideExportParams)
     if format == "html":
         return _atomic_write(path, Render(table))
     if format != "csv":

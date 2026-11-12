@@ -26,7 +26,7 @@
 :where(.te-grid-host) .te-hscroll { overflow-x: auto; overflow-y: hidden; height: 14px; border-bottom: 1px solid var(--te-border); }
 :where(.te-grid-host) .te-hscroll[hidden] { display: none !important; }
 :where(.te-grid-host) .te-hscroll-inner { height: 1px; }
-:where(.te-grid-host) .te-live { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+:where(.te-grid-host) .te-live, :where(.te-grid-host) .te-export-count { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
 :where(.te-grid-host) .te-export-pop p { margin: 0 0 8px; color: var(--te-muted); font-size: 0.85em; }
 :where(.te-grid-host) .ag-root-wrapper { border: 0; border-radius: 0; }
 :where(.te-grid-host) .ag-header { border-bottom: 2px solid var(--te-foreground); background: var(--te-surface); }

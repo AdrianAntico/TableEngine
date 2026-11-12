@@ -1,0 +1,28 @@
+library(TableEngine)
+
+test_that("width alone stays fixed and minWidth and maxWidth are independent", {
+  frame <- data.table::data.table(note = "alpha", amount = 12)
+  fixed <- Table(frame, ColumnStyleParams = ColumnStyleParams("note", width = 180L))
+  note <- Filter(function(column) identical(column$id, "note"), grid_payload(fixed)$columns)[[1]]
+  expect_identical(note$width, 180L)
+  expect_identical(note$min, 180L)
+  expect_identical(note$max, 180L)
+  bounded <- Table(frame, ColumnStyleParams = ColumnStyleParams("note", minWidth = 140L, maxWidth = 360L))
+  path <- tempfile(fileext = ".json")
+  Save(bounded, path)
+  opened <- Open(path)
+  expect_identical(opened$presentation$ColumnStyleParams$note$minWidth, 140L)
+  expect_identical(opened$presentation$ColumnStyleParams$note$maxWidth, 360L)
+  expect_null(opened$presentation$ColumnStyleParams$note$width)
+  html <- TableEngine:::.te_body(bounded)
+  expect_true(grepl('style="min-width:140px;max-width:360px"', html, fixed = TRUE))
+  expect_true(grepl('style="width:180px;min-width:180px"', TableEngine:::.te_body(fixed), fixed = TRUE))
+  column <- Filter(function(item) identical(item$id, "note"), grid_payload(bounded)$columns)[[1]]
+  expect_null(column$width)
+  expect_identical(column$min, 140L)
+  expect_identical(column$max, 360L)
+  expect_error(ColumnStyleParams("note", minWidth = 400L, maxWidth = 120L), "WIDTH_BOUNDS")
+  expect_error(Table(frame, ColumnStyleParams = ColumnStyleParams("amount", width = 400L, maxWidth = 200L)), "WIDTH_BOUNDS")
+  expect_error(ColumnStyleParams("note", minWidth = 20L), "48 to 1200")
+  expect_error(ColumnStyleParams("note", maxWidth = 20.5), "48 to 1200")
+})

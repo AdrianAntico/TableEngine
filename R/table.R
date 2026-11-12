@@ -366,10 +366,45 @@ table_defaults <- function() {
   if (is.logical(value) || !is.numeric(value) || length(value) != 1L || is.na(value) || value != as.integer(value) || value < 0 || value > 12) stop("DIGITS", call.=FALSE)
   as.integer(value)
 }
-.te_width <- function(value) {
+.te_width <- function(value, argument="width") {
   if (is.null(value)) return(NULL)
-  if (is.logical(value) || !is.numeric(value) || length(value) != 1L || is.na(value) || value != as.integer(value) || value < 48 || value > 1200) stop("WIDTH: ColumnStyleParams(width=) requires an integer from 48 to 1200 pixels.", call.=FALSE)
+  if (is.logical(value) || !is.numeric(value) || length(value) != 1L || is.na(value) || value != as.integer(value) || value < 48 || value > 1200) stop(sprintf("WIDTH: ColumnStyleParams(%s=) requires an integer from 48 to 1200 pixels.", argument), call.=FALSE)
   as.integer(value)
+}
+.te_refuse_width_assignment <- function(slot) {
+  column <- if (is.null(slot$column) || !nzchar(slot$column)) "?" else slot$column
+  min_width <- slot$minWidth
+  max_width <- slot$maxWidth
+  width <- slot$width
+  if (!is.null(min_width) && !is.null(max_width) && min_width > max_width) stop(sprintf("WIDTH_BOUNDS: column %s minWidth %s is greater than maxWidth %s", column, min_width, max_width), call.=FALSE)
+  if (!is.null(width) && !is.null(min_width) && width < min_width) stop(sprintf("WIDTH_BOUNDS: column %s width %s is outside %s to %s", column, width, min_width, if (is.null(max_width)) "the maximum" else max_width), call.=FALSE)
+  if (!is.null(width) && !is.null(max_width) && width > max_width) stop(sprintf("WIDTH_BOUNDS: column %s width %s is outside %s to %s", column, width, if (is.null(min_width)) "the minimum" else min_width, max_width), call.=FALSE)
+}
+.te_column_widths <- function(header, numeric, style, column) {
+  if (is.null(style)) style <- .te_empty()
+  explicit <- style$width
+  min_width <- style$minWidth
+  max_width <- style$maxWidth
+  if (!is.null(min_width) && !is.null(max_width) && min_width > max_width) stop(sprintf("WIDTH_BOUNDS: column %s minWidth %s is greater than maxWidth %s", column, as.integer(min_width), as.integer(max_width)), call.=FALSE)
+  cap <- if (isTRUE(numeric)) 280L else 520L
+  floor <- if (isTRUE(numeric)) 96L else 120L
+  default_min <- as.integer(min(cap, max(floor, nchar(header) * 7L + 36L)))
+  default_max <- cap
+  fixed <- !is.null(explicit) && !is.na(explicit) && as.numeric(explicit) != 0 && is.null(min_width) && is.null(max_width)
+  if (fixed) {
+    width <- as.integer(explicit)
+    return(list(width=width, min=width, max=width))
+  }
+  resolved_min <- if (is.null(min_width)) default_min else as.integer(min_width)
+  resolved_max <- if (is.null(max_width)) default_max else as.integer(max_width)
+  if (!is.null(max_width) && is.null(min_width) && resolved_min > resolved_max) resolved_min <- resolved_max
+  if (resolved_min > resolved_max) stop(sprintf("WIDTH_BOUNDS: column %s minWidth %s is greater than maxWidth %s", column, resolved_min, resolved_max), call.=FALSE)
+  if (!is.null(explicit) && !is.na(explicit) && as.numeric(explicit) != 0) {
+    width <- as.integer(explicit)
+    if (width < resolved_min || width > resolved_max) stop(sprintf("WIDTH_BOUNDS: column %s width %s is outside %s to %s", column, width, resolved_min, resolved_max), call.=FALSE)
+    return(list(width=width, min=resolved_min, max=resolved_max))
+  }
+  list(width=NULL, min=resolved_min, max=resolved_max)
 }
 .te_align <- function(value) {
   if (is.null(value)) return(NULL)
@@ -504,7 +539,11 @@ TextStyleParams <- function(fontFamily=.te_unset, fontSize=.te_unset, color=.te_
 #' `COLUMN_UNKNOWN`.
 #'
 #' `digits` is an integer from 0 to 12. `percent`, `scientific`, `date`, and
-#' `grouping` are `TRUE` or `FALSE`. `width` is an integer from 48 to 1200.
+#' `grouping` are `TRUE` or `FALSE`. `width`, `minWidth`, and `maxWidth` are
+#' integers from 48 to 1200. `width` alone fixes the column. `minWidth` and
+#' `maxWidth` are independent bounds. `NULL` resets one of them. `minWidth`
+#' greater than `maxWidth`, or a `width` outside those bounds, raises
+#' `WIDTH_BOUNDS`.
 #' `align` is `"left"`, `"right"`, or `"center"`. `currency` is `"USD"`,
 #' `"EUR"`, or `"GBP"`. `group` is one header-band label. `groupShow` is
 #' `"open"`, `"closed"`, or `"always"` for a column inside a header group.
@@ -518,14 +557,14 @@ TextStyleParams <- function(fontFamily=.te_unset, fontSize=.te_unset, color=.te_
 #' `FORMAT_CONFLICT` and names that column and both formats.
 #'
 #' @param column Column names, or `"*"`.
-#' @param digits,percent,scientific,date,grouping,width,align,header,fontFamily,fontSize,color,currency,group,groupShow Values for the selected columns. See the description for the accepted values.
+#' @param digits,percent,scientific,date,grouping,width,minWidth,maxWidth,align,header,fontFamily,fontSize,color,currency,group,groupShow Values for the selected columns. See the description for the accepted values.
 #' @return A column-style object.
-#' @usage ColumnStyleParams(column, digits, percent, scientific, date, grouping, width, align, header, fontFamily, fontSize, color, currency, group, groupShow)
+#' @usage ColumnStyleParams(column, digits, percent, scientific, date, grouping, width, minWidth, maxWidth, align, header, fontFamily, fontSize, color, currency, group, groupShow)
 #' @seealso [HeaderStyleParams()], [HeaderPathParams()], [CellStyleParams()]
 #' @examples
 #' ColumnStyleParams(column = c("visits", "rate"), digits = c(visits = 0L, rate = 1L), percent = c(rate = TRUE))
 #' ColumnStyleParams("year", groupShow = "closed")
-ColumnStyleParams <- function(column, digits=.te_unset, percent=.te_unset, scientific=.te_unset, date=.te_unset, grouping=.te_unset, width=.te_unset, align=.te_unset, header=.te_unset, fontFamily=.te_unset, fontSize=.te_unset, color=.te_unset, currency=.te_unset, group=.te_unset, groupShow=.te_unset) {
+ColumnStyleParams <- function(column, digits=.te_unset, percent=.te_unset, scientific=.te_unset, date=.te_unset, grouping=.te_unset, width=.te_unset, minWidth=.te_unset, maxWidth=.te_unset, align=.te_unset, header=.te_unset, fontFamily=.te_unset, fontSize=.te_unset, color=.te_unset, currency=.te_unset, group=.te_unset, groupShow=.te_unset) {
   targets <- .te_target_names(column)
   mapped <- list()
   if (!identical(digits, .te_unset)) mapped$digits <- .te_checked_map(targets, digits, .te_digits)
@@ -533,7 +572,9 @@ ColumnStyleParams <- function(column, digits=.te_unset, percent=.te_unset, scien
   if (!identical(scientific, .te_unset)) mapped$scientific <- .te_checked_map(targets, scientific, .te_flag)
   if (!identical(date, .te_unset)) mapped$date <- .te_checked_map(targets, date, .te_flag)
   if (!identical(grouping, .te_unset)) mapped$grouping <- .te_checked_map(targets, grouping, .te_flag)
-  if (!identical(width, .te_unset)) mapped$width <- .te_checked_map(targets, width, .te_width)
+  if (!identical(width, .te_unset)) mapped$width <- .te_checked_map(targets, width, function(v) .te_width(v, "width"))
+  if (!identical(minWidth, .te_unset)) mapped$minWidth <- .te_checked_map(targets, minWidth, function(v) .te_width(v, "minWidth"))
+  if (!identical(maxWidth, .te_unset)) mapped$maxWidth <- .te_checked_map(targets, maxWidth, function(v) .te_width(v, "maxWidth"))
   if (!identical(align, .te_unset)) mapped$align <- .te_checked_map(targets, align, .te_align)
   if (!identical(header, .te_unset)) mapped$header <- .te_checked_map(targets, header, .te_header_text)
   if (!identical(fontFamily, .te_unset)) mapped$fontFamily <- .te_checked_map(targets, fontFamily, .te_family)
@@ -542,7 +583,9 @@ ColumnStyleParams <- function(column, digits=.te_unset, percent=.te_unset, scien
   if (!identical(currency, .te_unset)) mapped$currency <- .te_checked_map(targets, currency, .te_currency_code)
   if (!identical(group, .te_unset)) mapped$group <- .te_checked_map(targets, group, .te_group_label)
   if (!identical(groupShow, .te_unset)) mapped$groupShow <- .te_checked_map(targets, groupShow, .te_group_show)
-  list(constructor="ColumnStyleParams", assignments=.te_collect(targets, mapped))
+  assignments <- .te_collect(targets, mapped)
+  for (slot in assignments) .te_refuse_width_assignment(slot)
+  list(constructor="ColumnStyleParams", assignments=assignments)
 }
 # `level` is one shared path when it is an unnamed character vector. A list
 # assigns a separate path to each column. `ColumnStyleParams(group=)` remains one label per column.
@@ -1505,6 +1548,16 @@ ChromeParams <- function(background=.te_unset, surface=.te_unset, foreground=.te
     if (isTRUE(style$percent) && !is.null(style$currency)) stop(sprintf("FORMAT_CONFLICT: column %s cannot use currency and percent together", column), call.=FALSE)
   }
 }
+.te_refuse_widths <- function(types, order, presentation) {
+  for (column in order) {
+    style <- .te_effective_column(presentation, column)
+    if (is.null(style)) style <- .te_empty()
+    label <- style[["header"]]
+    if (is.null(label) || length(label) != 1L || !nzchar(as.character(label))) label <- column
+    numeric <- types[[column]] %in% c("integer", "number")
+    .te_column_widths(as.character(label), numeric, style, column)
+  }
+}
 # A list of 100,000 scalars makes jsonlite walk every cell. An AsIs atomic
 # column is the same JSON, including a one-row array, because auto_unbox
 # does not unwrap I() and na="null" matches a list null.
@@ -1544,6 +1597,7 @@ ChromeParams <- function(background=.te_unset, surface=.te_unset, foreground=.te
   presentation <- .te_expand_column_star(presentation, unlist(order, use.names=FALSE))
   .te_check_columns(presentation, unlist(order, use.names=FALSE))
   .te_refuse_formats(presentation, unlist(order, use.names=FALSE))
+  .te_refuse_widths(types, unlist(order, use.names=FALSE), presentation)
   if (is.null(values_digest)) values_digest <- .te_digest(columns, order, suppressed, types)
   out <- list(constructor="Table", contract="tableengine.table", version="1", columns=columns, order=order, types=types, suppressed=suppressed, presentation=presentation, authoring=authoring, values_digest=values_digest)
   if (!is.null(native)) out$native <- native
@@ -2121,18 +2175,22 @@ Open <- function(path) {
   else text <- as.character(value)
   if (grepl("[\",\n]", text)) paste0("\"", gsub("\"", "\"\"", text, fixed=TRUE), "\"") else text
 }
-#' Write rendered HTML or a CSV of the admitted values.
+#' Write rendered HTML, a CSV of the admitted values, or a native PowerPoint table.
 #'
 #' Finite binary64 is written so it round-trips. Signed zero stays signed.
 #' An exact integer wider than 32 bits stays a decimal string.
+#' `format = "pptx"` validates here, saves the table, and asks the installed
+#' Python package `tableengine[slides]` to write the native table.
 #'
 #' @param table A table from [Table()].
 #' @param path File path. An existing file is replaced.
-#' @param format `"html"` or `"csv"`.
-#' @return The path, invisibly.
-#' @seealso [Render()], [Save()]
-Export <- function(table, path, format="html") {
+#' @param format `"html"`, `"csv"`, or `"pptx"`.
+#' @param PptxFrameParams,SlideExportParams Objects from the constructors of the same names. Used when `format` is `"pptx"`.
+#' @return The path, invisibly, or the slide manifest for `"pptx"`.
+#' @seealso [Render()], [Save()], [AddToSlide()]
+Export <- function(table, path, format="html", PptxFrameParams=NULL, SlideExportParams=NULL) {
   if (!is.list(table) || !identical(table$constructor, "Table")) stop("UPDATE_OBJECT", call.=FALSE)
+  if (identical(format, "pptx")) return(.te_export_pptx(table, path, PptxFrameParams, SlideExportParams))
   if (identical(format, "html")) {
     html <- sub("\n+$", "", Render(table))
     if (grepl("\r", html, fixed=TRUE)) stop("TABLE_TEXT", call.=FALSE)

@@ -8,5 +8,6 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE, roclets = c("rd"))
 Imports: data.table, jsonlite, digest
 Suggests: testthat
+SystemRequirements: Python (>= 3.10) with tableengine[slides] for PowerPoint slides
 Config/testthat/edition: 3
 RoxygenNote: 7.3.3

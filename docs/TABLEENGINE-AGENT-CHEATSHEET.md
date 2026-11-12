@@ -47,7 +47,7 @@ Pinning is on by default. The first column is pinned only when the table has at 
 
 `editable` is off. A browser edit does not write the admitted value back. `Save` does not store browser sort, filter, scroll, or a pin made only in the browser.
 
-Currency is `USD`, `EUR`, or `GBP`. Percent and currency on the same column raise `FORMAT_CONFLICT`. Digits are an integer from 0 to 12. Width is an integer from 48 to 1200. Align is `left`, `right`, or `center`. `groupShow` is `open`, `closed`, or `always`.
+Currency is `USD`, `EUR`, or `GBP`. Percent and currency on the same column raise `FORMAT_CONFLICT`. Digits are an integer from 0 to 12. `width`, `minWidth`, and `maxWidth` are integers from 48 to 1200. `width` alone fixes the column. `minWidth` and `maxWidth` are independent bounds. `minWidth` above `maxWidth`, or a `width` outside those bounds, raises `WIDTH_BOUNDS`. Align is `left`, `right`, or `center`. `groupShow` is `open`, `closed`, or `always`.
 
 Scientific decisions that are never inferred:
 
@@ -227,14 +227,19 @@ Read a table or theme written by Save. Binary64 values and exact integers are re
 ### `Export`
 
 ```text
-(table, path, format='html')
+(table, path, format='html', PptxFrameParams=None, SlideExportParams=None)
 ```
 
 - `table`: required
 - `path`: required
 - `format`: optional; default 'html'
+- `PptxFrameParams`: optional; default None
+- `SlideExportParams`: optional; default None
 
-Write the rendered HTML or a CSV of the admitted cells.
+Write rendered HTML, a CSV of the admitted cells, or a native PowerPoint table.
+
+``format="pptx"`` needs the optional ``tableengine[slides]`` extra. The
+other formats do not import it.
 
 ### `ThemeParams`
 
@@ -335,7 +340,7 @@ Body text family, size, and color.
 ### `ColumnStyleParams`
 
 ```text
-(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
+(column, digits=<omitted>, percent=<omitted>, scientific=<omitted>, date=<omitted>, grouping=<omitted>, width=<omitted>, minWidth=<omitted>, maxWidth=<omitted>, align=<omitted>, header=<omitted>, fontFamily=<omitted>, fontSize=<omitted>, color=<omitted>, currency=<omitted>, group=<omitted>, groupShow=<omitted>)
 ```
 
 - `column`: required
@@ -345,6 +350,8 @@ Body text family, size, and color.
 - `date`: optional; omitted inherits; None resets that property
 - `grouping`: optional; omitted inherits; None resets that property
 - `width`: optional; omitted inherits; None resets that property
+- `minWidth`: optional; omitted inherits; None resets that property
+- `maxWidth`: optional; omitted inherits; None resets that property
 - `align`: optional; omitted inherits; None resets that property
 - `header`: optional; omitted inherits; None resets that property
 - `fontFamily`: optional; omitted inherits; None resets that property
@@ -360,8 +367,12 @@ One call addresses every named column. A scalar applies to each targeted
 column. A dict changes only the columns it names. A list must contain one
 value per targeted column, in order, including a one-element list.
 ``digits`` is an integer from 0 to 12. ``percent``, ``scientific``,
-``date``, and ``grouping`` are booleans. ``width`` is an integer from 48
-to 1200. ``align`` is ``left``, ``right``, or ``center``. ``currency`` is
+``date``, and ``grouping`` are booleans. ``width``, ``minWidth``, and
+``maxWidth`` are integers from 48 to 1200. ``width`` alone fixes the
+column. ``minWidth`` and ``maxWidth`` are independent bounds, and ``None``
+resets one of them. ``minWidth`` greater than ``maxWidth``, or a ``width``
+outside those bounds, raises ``WIDTH_BOUNDS``. ``align`` is ``left``,
+``right``, or ``center``. ``currency`` is
 ``USD``, ``EUR``, or ``GBP``. ``group`` is one header-band label.
 ``groupShow`` is ``open``, ``closed``, or ``always`` for a column inside a
 header group. ``closed`` is the supplied column that stays visible when
@@ -615,6 +626,75 @@ Table translation of one pinned PlotEngine theme. Colors are copied, not invente
 
 Administrative defaults. Scientific decisions are listed and never inferred.
 
+### `PptxFrameParams`
+
+```text
+(left, top, width, height)
+```
+
+- `left`: required
+- `top`: required
+- `width`: required
+- `height`: required
+
+Component box in English Metric Units.
+
+914400 EMU is one inch. ``width`` and ``height`` are greater than zero.
+``left`` and ``top`` are zero or greater. Floats, booleans, and ``None``
+raise ``SLIDES_FRAME``.
+
+### `SlideExportParams`
+
+```text
+(fallback='picture', picture=None, title=False, caption=False, alt_text=None, values='display', sidecar=True)
+```
+
+- `fallback`: optional; default 'picture'
+- `picture`: optional; default None
+- `title`: optional; default False
+- `caption`: optional; default False
+- `alt_text`: optional; default None
+- `values`: optional; default 'display'
+- `sidecar`: optional; default True
+
+How one table is placed on a slide.
+
+``fallback`` is ``picture`` or ``refuse``. ``values`` is ``display`` or
+``exact``. ``title`` and ``caption`` draw the table's own title and caption
+inside the frame. ``alt_text`` overrides the accessible description.
+``sidecar`` embeds the native table document on the package. Omitted
+arguments keep these defaults. Unknown arguments are refused.
+
+### `SlideTargetParams`
+
+```text
+(path, index)
+```
+
+- `path`: required
+- `index`: required
+
+An existing ``.pptx`` file and a 0-based slide index.
+
+``AddToSlide`` opens that deck, writes into the slide, and saves it
+atomically. It does not add a slide.
+
+### `AddToSlide`
+
+```text
+(component, slide, PptxFrameParams, SlideExportParams=None)
+```
+
+- `component`: required
+- `slide`: required
+- `PptxFrameParams`: required
+- `SlideExportParams`: optional; default None
+
+Write one native editable table into an existing slide.
+
+``slide`` is a python-pptx slide or a ``SlideTargetParams``. The frame is
+required. The call does not add slides and does not change slide size.
+
 ## Also exported
 
 These are on the public surface and are not in the parameter catalog above. Use the names as exported. Do not invent additional arguments.
@@ -807,13 +887,13 @@ Inspect(table)$background
 
 Status: `implemented`.
 
-ColumnStyleParams sets currency, percent, digits, scientific notation, and grouping. Currency and percent cannot share a column. File CSV keeps the admitted value.
+ColumnStyleParams sets currency, percent, digits, scientific notation, grouping, and column width. width alone fixes the column. minWidth and maxWidth are independent bounds. Currency and percent cannot share a column. File CSV keeps the admitted value.
 
 Python: `ColumnStyleParams`, `Table`, `Update`
 R: `ColumnStyleParams`, `Table`, `Update`
 Constructors: `ColumnStyleParams`
 Required: `column`
-Config: `digits`, `percent`, `scientific`, `grouping`, `currency`, `align`, `header`, `width`
+Config: `digits`, `percent`, `scientific`, `grouping`, `currency`, `align`, `header`, `width`, `minWidth`, `maxWidth`
 Unsupported: currency and percent on the same column; infer currency from the column name
 Output: HTML shows the format. Export(format='csv') writes admitted values.
 Documentation: `skills/tableengine/references/formatting.md`
@@ -1884,7 +1964,7 @@ Runner bounds, which are narrower than the package: at most 32 columns, 200 rows
 
 Kinds: `character`, `integer`, `logical`, `number`.
 
-Column-style fields: `align`, `color`, `column`, `currency`, `date`, `digits`, `fontFamily`, `fontSize`, `group`, `groupShow`, `grouping`, `header`, `percent`, `scientific`, `width`.
+Column-style fields: `align`, `color`, `column`, `currency`, `date`, `digits`, `fontFamily`, `fontSize`, `group`, `groupShow`, `grouping`, `header`, `maxWidth`, `minWidth`, `percent`, `scientific`, `width`.
 
 Interaction fields: `columnVisibility`, `copy`, `editable`, `export`, `filtering`, `keyboard`, `pageSize`, `pagination`, `pinning`, `reordering`, `resizing`, `search`, `selection`, `sorting`, `visibleRows`, `wrapping`.
 
@@ -2381,6 +2461,86 @@ Accepted: single, multiple, none, True, False.
 Alternative: True means single. False means none.
 Example: `03_search`.
 
+### `SLIDES_FRAME`
+
+Class: `wrong_type`.
+
+A slide frame is integer EMUs. Width and height are positive. Left and top are zero or positive.
+
+Accepted: PptxFrameParams(left, top, width, height) with integers.
+Alternative: Pass PptxFrameParams. Floats, booleans, and None are refused.
+Example: `01_first_table`.
+
+### `SLIDES_PICTURE_REQUIRED`
+
+Class: `missing_dependency`.
+
+fallback picture was requested for a part that is not a native table object, and no picture path was supplied.
+
+Accepted: SlideExportParams(picture=path to a PNG from TableEngine's renderer).
+Alternative: Pass the picture path. The writer does not rasterize and does not leave a blank shape.
+Example: `01_first_table`.
+
+### `SLIDES_TABLE_OVERFLOW`
+
+Class: `unsupported_capability`.
+
+The rows do not fit in the frame at a readable size. The writer does not truncate them.
+
+Accepted: a taller PptxFrameParams, DataWindowParams for the rows that fit.
+Alternative: Pass DataWindowParams on the table, or give the frame more height.
+Example: `22_window`.
+
+### `SLIDES_TARGET`
+
+Class: `invalid_target`.
+
+AddToSlide needs an existing deck and a 0-based slide index, or a live python-pptx slide.
+
+Accepted: SlideTargetParams(path, index), a python-pptx slide.
+Alternative: Open the deck first. AddToSlide does not add slides or change the slide size.
+Example: `01_first_table`.
+
+### `SLIDES_TEXT_OVERFLOW`
+
+Class: `unsupported_capability`.
+
+Title, caption, or notes do not fit inside the frame with the table.
+
+Accepted: a taller frame, SlideExportParams(title=False, caption=False).
+Alternative: Give the frame more height. Report titles belong to the host when title is false.
+Example: `01_first_table`.
+
+### `SLIDES_TEXT_XML`
+
+Class: `wrong_type`.
+
+Slide text cannot contain an XML control character.
+
+Accepted: ordinary text, tab, newline, and carriage return.
+Alternative: Remove the control character from the admitted text or the alt text.
+Example: `01_first_table`.
+
+### `SLIDES_UNAVAILABLE`
+
+Class: `missing_dependency`.
+
+The PowerPoint writer is the optional tableengine[slides] extra.
+
+Accepted: pip install tableengine[slides], TABLEENGINE_PYTHON pointing at that interpreter.
+Alternative: Install tableengine[slides]. Importing tableengine does not require python-pptx.
+Example: `01_first_table`.
+
+### `SLIDES_UNSUPPORTED`
+
+Class: `unsupported_capability`.
+
+That slide option has no faithful native table mapping, or fallback is refuse.
+
+Accepted: fallback picture or refuse, values display or exact.
+Alternative: Use a documented fallback picture, or keep the option on a mapped value.
+Example: `01_first_table`.
+
 ### `SPEC_BOUND`
 
 Class: `unsupported_capability`.
@@ -2571,6 +2731,16 @@ Accepted: 48, 160, 1200.
 Alternative: Set ColumnStyleParams(width=) in that range.
 Example: `06_columns`.
 
+### `WIDTH_BOUNDS`
+
+Class: `wrong_type`.
+
+minWidth is greater than maxWidth, or width is outside those bounds.
+
+Accepted: minWidth and maxWidth from 48 to 1200 with minWidth less than or equal to maxWidth, width inside those bounds, width alone, which still fixes the column.
+Alternative: Set ColumnStyleParams(minWidth=, maxWidth=) so the minimum is not above the maximum, and keep width inside them.
+Example: `06_columns`.
+
 ### `WINDOW_BOUND`
 
 Class: `invalid_target`.
@@ -2605,6 +2775,7 @@ Example: `22_window`.
 
 - The first column is pinned only when the table has at least 8 columns and pinning is on.
 - File Export writes admitted values. It does not write display currency, and it does not receive the browser selection.
+- PowerPoint export is the optional tableengine[slides] extra. It writes a native table from admitted cells. Sorting, filtering, search, selection, pinning, and resizing are not in the slide.
 - Save stores the table and its presentation. It does not store browser sort, filter, scroll, or a pin made only in the browser.
 - AG Grid Community 36.3.0 is vendored. Enterprise row grouping, pivoting, and Excel export are not included.
 - R integers wider than 32 bits need the bit64 package.
@@ -2623,7 +2794,7 @@ Example: `22_window`.
 ## Verify
 
 1. `Inspect(table)` checks `nrow`, `ncol`, `columns`, and `theme`. It does not return cells.
-2. `Export(table, path)` writes standalone HTML. `Export(table, path, format="csv")` writes admitted values, without a currency symbol.
+2. `Export(table, path)` writes standalone HTML. `Export(table, path, format="csv")` writes admitted values, without a currency symbol. `Export(table, path, format="pptx")` writes one native PowerPoint table when `tableengine[slides]` is installed. It does not require that extra for HTML or CSV.
 3. The HTML payload is a `script type="application/json"` object with `contract` `tableengine.grid` and `renderer` `ag-grid-community`. The page calls `TableEngineGrid.mount`. A hand-written `<table>` is not this artifact.
 4. `Render(table, embed=True, id=...)` returns a fragment. The fragment does not start with `<!DOCTYPE` and does not inline AG Grid. The host loads `grid_assets()` once.
 5. `Save(table, path)` then `Open(path)` restores admitted values and presentation. `values_digest` is unchanged by a style-only `Update`.

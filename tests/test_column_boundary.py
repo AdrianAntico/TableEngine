@@ -237,3 +237,33 @@ def test_large_columnar_pivot_matches_polars_without_materializing_rows():
     assert levels[root] == 0
     assert parents[child] == root
     assert len(levels) == n
+
+
+def test_column_style_min_and_max_are_independent(tmp_path):
+    frame = pl.DataFrame({"note": ["alpha"], "amount": [12]})
+    fixed = te.Table(frame, ColumnStyleParams=te.ColumnStyleParams("note", width=180))
+    payload = te.grid_payload(fixed)
+    note = next(column for column in payload["columns"] if column["id"] == "note")
+    assert (note["width"], note["min"], note["max"]) == (180, 180, 180)
+    bounded = te.Table(frame, ColumnStyleParams=te.ColumnStyleParams("note", minWidth=140, maxWidth=360))
+    te.Save(bounded, tmp_path / "widths.json")
+    opened = te.Open(tmp_path / "widths.json")
+    assert opened["presentation"]["ColumnStyleParams"]["note"]["minWidth"] == 140
+    assert opened["presentation"]["ColumnStyleParams"]["note"]["maxWidth"] == 360
+    assert "width" not in opened["presentation"]["ColumnStyleParams"]["note"]
+    from tableengine.table import _columnar_body
+    body = _columnar_body(bounded)
+    assert 'style="min-width:140px;max-width:360px"' in body
+    fixed_body = _columnar_body(fixed)
+    assert 'style="width:180px;min-width:180px"' in fixed_body
+    resized = te.grid_payload(bounded)
+    column = next(item for item in resized["columns"] if item["id"] == "note")
+    assert column["width"] is None
+    assert column["min"] == 140
+    assert column["max"] == 360
+    with pytest.raises(te.TableError, match="WIDTH_BOUNDS"):
+        te.ColumnStyleParams("note", minWidth=400, maxWidth=120)
+    with pytest.raises(te.TableError, match="WIDTH_BOUNDS"):
+        te.Table(frame, ColumnStyleParams=te.ColumnStyleParams("amount", width=400, maxWidth=200))
+    with pytest.raises(te.TableError, match="48 to 1200"):
+        te.ColumnStyleParams("note", minWidth=20)

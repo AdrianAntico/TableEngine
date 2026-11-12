@@ -1,0 +1,46 @@
+{
+  "engine": "TableEngine",
+  "contract": "slides/1",
+  "automated": true,
+  "microsoft_powerpoint": false,
+  "libreoffice_round_trip": {
+    "tool": "LibreOffice Impress",
+    "automated": true,
+    "microsoft_powerpoint": false,
+    "source_exact": true,
+    "table_survived": true,
+    "name": "TableEngine:Exact:table",
+    "target_application_differences": [],
+    "pass": true
+  },
+  "edits": {
+    "python_pptx": {
+      "tool": "python-pptx then LibreOffice re-save",
+      "automated": true,
+      "counts_as_target_application_edit": false,
+      "cell": true,
+      "text_run": true
+    },
+    "libreoffice_uno": {
+      "available": true,
+      "pass": true,
+      "automated": true,
+      "tool": "LibreOffice UNO",
+      "counts_as_target_application_edit": true,
+      "cell": true,
+      "text_portion": true
+    },
+    "chart": {
+      "applicable": false,
+      "reason": "TableEngine does not write chart objects"
+    },
+    "diagram_shape": {
+      "applicable": false,
+      "reason": "TableEngine does not write diagram shapes"
+    },
+    "microsoft_powerpoint": {
+      "available": false,
+      "reason": "Microsoft PowerPoint is not installed on this machine"
+    }
+  }
+}

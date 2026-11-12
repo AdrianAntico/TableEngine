@@ -190,14 +190,8 @@ grid_assets <- function() {
   I(out)
 }
 
-.te_widths <- function(header, numeric, explicit) {
-  if (!is.null(explicit) && !is.na(explicit) && as.numeric(explicit) != 0) {
-    width <- as.integer(explicit)
-    return(list(width=width, min=width, max=width))
-  }
-  cap <- if (isTRUE(numeric)) 280L else 520L
-  floor <- if (isTRUE(numeric)) 96L else 120L
-  list(width=NULL, min=as.integer(min(cap, max(floor, nchar(header) * 7L + 36L))), max=cap)
+.te_widths <- function(header, numeric, style, column) {
+  .te_column_widths(header, numeric, style, column)
 }
 
 .te_bands <- function(paths) {
@@ -353,7 +347,7 @@ grid_assets <- function() {
     label <- as.character(label)
     path <- unname(as.character(.te_column_path(style)))
     paths[[index]] <- path
-    widths <- .te_widths(label, numeric, style$width)
+    widths <- .te_widths(label, numeric, style, column)
     hidden <- if (count) .te_hidden_mask(table, column, count) else logical()
     values <- if (count) atoms[[column]] else character()
     shown <- if (count) .te_column_text(table, column, values, atoms) else character()
