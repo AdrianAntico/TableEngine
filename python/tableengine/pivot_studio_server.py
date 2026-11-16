@@ -31,8 +31,9 @@ def serve_pivot(path, *, dimensions, measures, port=0):
         last_saved = portable_digest(candidate)
         return last_saved
 
-    pivot = PivotSession(document, dimensions=dimensions, measures=measures,
-                         save=save, reopen=present)
+    pivot = PivotSession(
+        document, dimensions=dimensions, measures=measures, save=save, reopen=present
+    )
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -48,9 +49,11 @@ def serve_pivot(path, *, dimensions, measures, port=0):
             self.send_header("Referrer-Policy", "no-referrer")
             self.send_header("X-Frame-Options", "DENY")
             self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("Content-Security-Policy",
-                             "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-                             "img-src data:; font-src data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+            self.send_header(
+                "Content-Security-Policy",
+                "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+                "img-src data:; font-src data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+            )
             self.end_headers()
             self.wfile.write(body)
 
@@ -70,9 +73,12 @@ def serve_pivot(path, *, dimensions, measures, port=0):
                     self.send_content(*asset)
 
         def do_POST(self):
-            if (self.path != "/" or self.headers.get_all("Host") != [self.authority()]
-                    or self.headers.get_all("Origin") != [f"http://{self.authority()}"]
-                    or self.headers.get_content_type() != "application/json"):
+            if (
+                self.path != "/"
+                or self.headers.get_all("Host") != [self.authority()]
+                or self.headers.get_all("Origin") != [f"http://{self.authority()}"]
+                or self.headers.get_content_type() != "application/json"
+            ):
                 self.send_error(403)
                 return
             self.connection.settimeout(5)
@@ -84,9 +90,26 @@ def serve_pivot(path, *, dimensions, measures, port=0):
                 if not isinstance(request, dict) or request.get("kind") != "pivot":
                     raise TableError("PIVOT_REQUEST")
                 reply = {"ok": True, "model": pivot.command(request.get("command"))}
-                self.send_content(json.dumps(reply, allow_nan=False), "application/json")
-            except (KeyError, TypeError, AttributeError, ValueError, TableError, TimeoutError) as error:
-                message = str(error) if isinstance(error, TableError) else "Invalid pivot request."
-                self.send_content(json.dumps({"ok": False, "message": message}), "application/json", 400)
+                self.send_content(
+                    json.dumps(reply, allow_nan=False), "application/json"
+                )
+            except (
+                KeyError,
+                TypeError,
+                AttributeError,
+                ValueError,
+                TableError,
+                TimeoutError,
+            ) as error:
+                message = (
+                    str(error)
+                    if isinstance(error, TableError)
+                    else "Invalid pivot request."
+                )
+                self.send_content(
+                    json.dumps({"ok": False, "message": message}),
+                    "application/json",
+                    400,
+                )
 
     return HTTPServer(("127.0.0.1", port), Handler)
