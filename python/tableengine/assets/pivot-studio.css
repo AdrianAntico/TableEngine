@@ -692,7 +692,14 @@ details[open] > summary {
   background: var(--raised);
   font-weight: 650;
 }
-#grid .ag-cell {
+#grid .ag-root-wrapper {
+  --ag-background-color: var(--panel);
+  --ag-foreground-color: var(--text);
+  --ag-header-background-color: var(--raised);
+  --ag-border-color: var(--border);
+}
+#grid .ag-row .ag-cell {
+  background-color: var(--panel);
   color: var(--text);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -700,9 +707,13 @@ details[open] > summary {
 #grid .sc-grid-number {
   text-align: right;
 }
-#grid .ag-row.sc-subtotal {
+#grid .ag-row.sc-subtotal,
+#grid .ag-row.sc-subtotal .ag-cell {
   background: var(--raised);
   font-weight: 650;
+}
+#grid .ag-row-hover .ag-cell {
+  background-color: var(--hover);
 }
 #grid .ag-row-hover {
   background: var(--hover) !important;
