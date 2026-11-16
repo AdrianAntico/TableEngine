@@ -4,7 +4,7 @@ from copy import deepcopy
 from importlib.resources import files
 import json
 
-from . import core, presentation
+from . import core
 from .authoring import commit_proposal, propose
 from .grid import grid_assets
 from .pivot import pivot_contract, propose_pivot_view
@@ -272,9 +272,7 @@ class PivotSession:
             "values": fields,
             "filters": filters,
             "pivot_view": view,
-            "presentation": presentation.table_style(
-                **(layout.get("presentation", {}) | style)
-            ),
+            "presentation": layout.get("presentation", {}) | style,
             "pivot_contract": pivot_contract(
                 grain=_source(document)["grain"],
                 pivot_measure=measures,

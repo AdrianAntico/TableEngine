@@ -75,6 +75,10 @@ function nativeColumn(definition) {
   return column;
 }
 
+function gridRowHeight() {
+  return {compact: 32, comfortable: 40, spacious: 48}[state.plan.presentation.density] ?? 40;
+}
+
 const gridDefinition = {
   mount(element, grid) {
     return agGrid.createGrid(element, {
@@ -87,6 +91,7 @@ const gridDefinition = {
           : undefined,
       animateRows: false,
       suppressMovableColumns: true,
+      rowHeight: gridRowHeight(),
       pagination: true,
       paginationPageSize: 20,
       paginationPageSizeSelector: [20, 40, 60],
@@ -99,6 +104,7 @@ const gridDefinition = {
     api.updateGridOptions({
       columnDefs: grid.columns.map(nativeColumn),
       rowData: grid.rows,
+      rowHeight: gridRowHeight(),
       theme: gridTheme(state.plan.presentation.theme === "dark"),
     });
     api.applyColumnState({

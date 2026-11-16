@@ -13,6 +13,7 @@ from tableengine import (
     pivot_measure,
     propose_pivot,
     save_document,
+    table_style,
     serve_pivot,
 )
 from tableengine.pivot_examples import run
@@ -155,6 +156,7 @@ def test_formatting_preserves_native_subtotals_and_response_is_detached(business
         {"rows_depth": 1, "columns_depth": 0},
         {"rows_depth": 0, "columns_depth": 0},
     ]
+    original["layout"]["presentation"] = table_style(density="spacious")
     existing = original["layout"]["pivot_contract"]["measures"]
     original = commit_proposal(
         original,
@@ -202,3 +204,5 @@ def test_formatting_preserves_native_subtotals_and_response_is_detached(business
     )
     assert applied["document"]["layout"]["rows"] == ["zone"]
     assert applied["members"]["zone"] and applied["measures"]["amount"]
+    assert applied["document"]["layout"]["presentation"]["density"] == "spacious"
+    assert applied["document"]["layout"]["presentation"]["rules"] == []
