@@ -171,7 +171,7 @@ function shelves() {
     }
   }
   const old = el("order").value;
-  el("order").replaceChildren(new Option("Source identity order", ""));
+  el("order").replaceChildren(new Option("Default member order", ""));
   draft.rows.forEach((f) => el("order").add(new Option(f, f)));
   el("order").value = old;
 }
