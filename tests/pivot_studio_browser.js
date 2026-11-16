@@ -1,6 +1,7 @@
 async (page) => {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
+  page.setDefaultTimeout(12000);
   const button = name => page.getByRole("button", {name, exact: true});
   const status = page.locator("#status");
   await page.setViewportSize({width: 1200, height: 700});
@@ -27,9 +28,9 @@ async (page) => {
   await page.getByRole("grid").waitFor();
   if (await page.getByLabel("Aggregation for amount").inputValue() !== "count")
     throw Error("The saved measure did not reopen.");
-  await page.getByText("Arrange with keyboard controls", {exact: true}).click();
-  await page.getByLabel("Field", {exact: true}).selectOption("zone");
-  await page.getByLabel("Destination", {exact: true}).selectOption("filters");
+  await page.locator(".keyboard-arrange > summary").click();
+  await page.locator("#field").selectOption("zone");
+  await page.locator("#area").selectOption("filters");
   await button("Add field").click();
   await page.getByLabel("Analytical category for zone").waitFor();
   await page.getByLabel("Workspace theme").selectOption("nocturne");

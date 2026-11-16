@@ -81,6 +81,10 @@ const gridDefinition = {
       columnDefs: grid.columns.map(nativeColumn),
       rowData: grid.rows,
       getRowId: (row) => row.data[".sc_row_id"],
+      getRowClass: (params) =>
+        params.data.scope === "supplied/computed subtotal"
+          ? "sc-subtotal"
+          : undefined,
       animateRows: false,
       suppressMovableColumns: true,
       pagination: true,
