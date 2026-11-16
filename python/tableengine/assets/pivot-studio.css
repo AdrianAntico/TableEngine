@@ -693,6 +693,7 @@ details[open] > summary {
   font-weight: 650;
 }
 #grid .ag-cell {
+  color: var(--text);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
