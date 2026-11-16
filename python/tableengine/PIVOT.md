@@ -106,3 +106,9 @@ The resident designer additionally limits supplied source data to 1000 rows and
 document. This is bounded resident support, not a remote query interface.
 
 Runtime reuse preserves the guarded authoring contract; see [REUSE.md](REUSE.md) for content identity, ownership, invalidation and cold/warm measurement boundaries.
+
+## Installed Python Pivot Studio
+
+Use the [Python Pivot Studio guide](../../docs/guides/PYTHON-PIVOT-STUDIO.md) for
+Python-only launch and host-managed save/reopen. The earlier SC adapter described
+above remains a separate R/Shiny application.

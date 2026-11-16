@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pivot Studio</title>
+    <link rel="stylesheet" href="pivot.css" />
+  </head>
+  <body>
+    <header class="workspace-header">
+      <h1>Pivot Studio</h1>
+      <button
+        id="toggle-fields"
+        aria-expanded="true"
+        aria-controls="field-pane"
+      >
+        Hide field designer
+      </button>
+    </header>
+    <p id="status" role="status" aria-live="polite" aria-atomic="true">
+      Opening pivot
+    </p>
+    <main>
+      <aside aria-label="Pivot designer">
+        <div class="appearance">
+          <label
+            >Workspace theme<select id="theme">
+              <option value="light">Studio</option>
+              <option value="dark">Aurora</option>
+              <option value="nocturne">Nocturne</option>
+            </select></label
+          ><label
+            >Density<select id="density">
+              <option>comfortable</option>
+              <option>compact</option>
+            </select></label
+          >
+        </div>
+        <div class="field-pane" id="field-pane">
+          <h2 class="pane-title">Pivot fields</h2>
+          <p class="pane-help">Search, drag, or use the keyboard controls.</p>
+          <label>Search fields<input id="search" type="search" /></label>
+          <div id="catalog"></div>
+          <details class="keyboard-arrange">
+            <summary>Arrange with keyboard controls</summary>
+            <div class="field-move">
+              <label>Field<select id="field"></select></label
+              ><label
+                >Destination<select id="area">
+                  <option>rows</option>
+                  <option>columns</option>
+                  <option>values</option>
+                  <option>filters</option>
+                </select></label
+              ><button id="add">Add field</button
+              ><button id="move">Move dimension</button>
+            </div>
+          </details>
+          <div class="shelf-grid">
+            <div id="rows" class="shelf"></div>
+            <div id="columns" class="shelf"></div>
+            <div id="values" class="shelf"></div>
+            <div id="filters" class="shelf"></div>
+          </div>
+          <details class="design-details">
+            <summary>Layout and totals</summary>
+            <div class="design-options">
+              <label
+                >Sibling sort<select id="order">
+                  <option value="">Source identity order</option>
+                </select></label
+              ><label
+                ><input type="checkbox" id="descending" />Descending
+                siblings</label
+              ><label
+                ><input type="checkbox" id="subtotals" />Authorized row-prefix
+                subtotals</label
+              ><label
+                ><input type="checkbox" id="total" />Grand total of filtered
+                observations</label
+              ><label
+                >Measures on<select id="axis">
+                  <option value="columns">Columns</option>
+                  <option value="rows">Rows</option>
+                </select></label
+              >
+            </div>
+          </details>
+        </div>
+        <div class="authoring-actions">
+          <p id="draft-status" role="status" aria-live="polite">
+            Current arrangement
+          </p>
+          <button id="preview">Preview changes</button
+          ><button id="commit">Apply preview</button
+          ><button id="cancel">Discard preview</button
+          ><button id="undo">Undo</button><button id="redo">Redo</button
+          ><button id="save">Save</button><button id="reopen">Reopen</button>
+        </div>
+      </aside>
+      <div class="exploration-board">
+        <article id="frame" class="sc-application-frame light">
+          <div class="result-heading">
+            <div>
+              <p class="eyebrow">ANALYTICAL WORKSPACE</p>
+              <h2 id="result-title">Pivot result</h2>
+            </div>
+            <span id="result-state" class="state-badge">Committed</span>
+          </div>
+          <div id="meaning-summary" aria-label="Scientific context"></div>
+          <p>
+            Analytical filters at left recompute measures and totals. Grid quick
+            filtering changes display only. Blank coordinates are not zero.
+          </p>
+          <p id="counts"></p>
+          <details class="column-tools">
+            <summary>Column width and pinning</summary>
+            <div class="column-toolbar">
+              <label>Column<select id="column"></select></label
+              ><label
+                >Width<input
+                  id="width"
+                  type="number"
+                  min="60"
+                  max="1200"
+                  value="180" /></label
+              ><label
+                >Pin<select id="pin">
+                  <option value="">None</option>
+                  <option>left</option>
+                  <option>right</option>
+                </select></label
+              ><button id="apply-column">Apply column preference</button
+              ><button id="keep-widths">Keep resized widths and pins</button>
+            </div>
+          </details>
+          <div id="grid"></div>
+          <div id="cell-inspector" role="status" aria-live="polite">
+            Focus a cell to inspect its complete displayed value.
+          </div>
+          <details>
+            <summary>Semantic changes</summary>
+            <pre id="diff"></pre>
+          </details>
+          <details class="source-details">
+            <summary>Source and aggregation details</summary>
+            <pre id="context"></pre>
+          </details>
+        </article>
+      </div>
+    </main>
+    <script src="ag-grid.js"></script>
+    <script src="pivot.js"></script>
+  </body>
+</html>

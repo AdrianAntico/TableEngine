@@ -38,3 +38,7 @@ from .slides import AddToSlide, PptxFrameParams, SlideExportParams, SlideTargetP
 __all__ += ["AddToSlide", "PptxFrameParams", "SlideExportParams", "SlideTargetParams"]
 __all__ += ["table_discover", "agent_manifest", "explain_agent_error"]
 __all__ += ["window_document", "window_fetch", "window_studio", "annotate_source", "suppressed", "pivot_measure", "pivot_contract", "pivot_discover", "propose_pivot", "propose_pivot_view", "construction_defaults", "layout_default_status", "portable_digest"]
+
+from .pivot_studio import PivotSession
+from .pivot_studio_server import serve_pivot
+__all__ += ['PivotSession', 'serve_pivot']

@@ -1,0 +1,5 @@
+YEAR: 2026
+COPYRIGHT HOLDER: Adrian Antico
+
+
+Pivot Studio source: AdrianAntico/ShinyCapabilitiesPrivate b10030ab103921af28be2d522feb389bf3117ff9.
