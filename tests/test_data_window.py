@@ -171,11 +171,11 @@ def test_mounted_window_switches_editability_without_rewriting_values(tmp_path):
     profile = tmp_path / "chrome-profile"
     table = te.Table(
         pl.DataFrame({"region": ["North", "South"], "visits": [10, 20]}),
-        DataWindowParams=te.DataWindowParams(offset=0, limit=2, fullCount=5),
+        DataWindowParams=te.DataWindowParams(offset=0, limit=2, fullCount=3),
     )
     nxt = te.Table(
         pl.DataFrame({"region": ["West"], "visits": [30]}),
-        DataWindowParams=te.DataWindowParams(offset=2, limit=1, fullCount=5),
+        DataWindowParams=te.DataWindowParams(offset=2, limit=1, fullCount=3),
     )
     assets = te.grid_assets()
     page = tmp_path / "window.html"
@@ -203,15 +203,29 @@ const still = api.getRowNode('r1').data.c0.t;
 let nodes = 0;
 api.forEachNode(function () { nodes += 1; });
 const next = JSON.parse(document.getElementById('next-payload').textContent);
+const events = [];
+document.addEventListener('tableengine:window', event => events.push(event.detail));
 TableEngineGrid.applyWindow('clinic', next);
 let loaded = 0;
 api.forEachNode(function () { loaded += 1; });
 const info = TableEngineGrid.inspect('clinic');
-document.getElementById('result').textContent = JSON.stringify({
+const result = {
   before: before, after: after, still: still, editable: editable, off: off,
   nodes: nodes, loaded: loaded, total: info.totalRows, materialization: info.materialization,
   id: api.getRowNode('r3') ? api.getRowNode('r3').data.c0.t : null
-});
+};
+setTimeout(() => {
+  result.replacementRequests = events.length;
+  document.querySelector('.te-window-prev').click();
+  result.previous = events.map(e => [e.reason, e.offset, e.limit]);
+  events.length = 0;
+  api.setFilterModel({region:{filterType:'text',type:'equals',filter:'West'}});
+  api.onFilterChanged();
+  setTimeout(() => {
+    result.filterRequests = events.map(e => e.filter.region.filter);
+    document.getElementById('result').textContent = JSON.stringify(result);
+  }, 250);
+}, 250);
 """
         + "</script></body></html>",
         encoding="utf-8",
@@ -239,6 +253,9 @@ document.getElementById('result').textContent = JSON.stringify({
     assert report["off"] is False
     assert report["nodes"] == 2
     assert report["loaded"] == 1
-    assert report["total"] == 5
+    assert report["total"] == 3
     assert report["materialization"] == "window"
     assert report["id"] == "West"
+    assert report["replacementRequests"] == 0
+    assert report["previous"] == [["previous", 0, 2]]
+    assert report["filterRequests"] == ["West"]

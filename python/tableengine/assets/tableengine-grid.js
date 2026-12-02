@@ -1553,8 +1553,13 @@
       api.addEventListener(name, function (event) {
         if (name === "cellValueChanged") rememberEdit(holder, event);
         if (holder.ready && !holder.applying && isWindowPayload(holder.payload) && (name === "sortChanged" || name === "filterChanged")) {
-          var current = holder.payload.window;
-          requestWindow(holder.id, { reason: name === "sortChanged" ? "sort" : "filter", offset: current.offset, limit: current.limit });
+          // AG Grid also notifies asynchronously after rowData is replaced.
+          // A host query changes only when the actual sort or filter changes.
+          var query = windowQuery(api);
+          if (query !== holder.windowQuery) {
+            holder.windowQuery = query;
+            requestWindow(holder.id, { reason: name === "sortChanged" ? "sort" : "filter", offset: holder.payload.window.offset, limit: holder.windowStride });
+          }
         }
         host.dispatchEvent(new CustomEvent("tableengine:change", { bubbles: true, detail: { id: host.querySelector(".te-grid").id, reason: name } }));
       });
@@ -1645,6 +1650,10 @@
     }
     refreshStatus(host, api, payload);
     refreshWindow(host, holder);
+    if (isWindowPayload(payload)) {
+      holder.windowQuery = windowQuery(api);
+      holder.windowStride = payload.window.limit;
+    }
     holder.ready = true;
     host.dataset.teReady = "1";
     host.dataset.teEditable = payload.interaction && payload.interaction.editable === true ? "true" : "false";
@@ -1658,6 +1667,10 @@
       if (state[index].sort === "asc" || state[index].sort === "desc") sort.push({ colId: state[index].colId, sort: state[index].sort });
     }
     return sort;
+  }
+
+  function windowQuery(api) {
+    return JSON.stringify([columnSort(api), api.getFilterModel() || {}]);
   }
 
   function requestWindow(id, spec) {
@@ -1677,8 +1690,15 @@
     }
     var offset = spec.offset == null ? current.offset : spec.offset;
     var reason = spec.reason || "request";
-    if (reason === "next") offset = current.offset + (current.limit || 0);
-    if (reason === "previous") offset = current.offset - (limit || current.limit || 0);
+    if (reason === "next" || reason === "previous") {
+      if (spec.limit == null && holder.windowStride) limit = holder.windowStride;
+      if (reason === "next") offset = current.offset + (current.loadedCount || current.limit || 0);
+      else {
+        if (!current.offset) throw new Error("WINDOW_BOUND");
+        limit = Math.min(limit, current.offset);
+        offset = current.offset - limit;
+      }
+    }
     if (typeof offset !== "number" || typeof limit !== "number" || limit < 1 || offset < 0 || offset >= current.fullCount) throw new Error("WINDOW_BOUND");
     if (offset + limit > current.fullCount) limit = current.fullCount - offset;
     var detail = {
@@ -1736,6 +1756,10 @@
       if (node.data && keep[String(node.data.id)]) node.setSelected(true);
     });
     holder.payload = payload;
+    if (payload.window && payload.window.limit > 0 &&
+        (!holder.windowStride || payload.window.offset + payload.count < payload.window.fullCount)) {
+      holder.windowStride = payload.window.limit;
+    }
     if (holder.context) {
       rows.forEach(function (row) {
         if (holder.context.expanded[row.id] == null) holder.context.expanded[row.id] = true;
