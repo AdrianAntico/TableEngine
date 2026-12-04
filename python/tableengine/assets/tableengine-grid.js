@@ -1868,7 +1868,23 @@
     return true;
   }
 
+  // The initial, unedited flat row model, for a print reader that has never
+  // mounted a grid. Mounted, windowed and hierarchical views use the live API.
+  function initialPrintView(payload) {
+    if (payload.contract !== "tableengine.grid" || payload.version !== 1 ||
+        payload.tree || payload.aggregation || (payload.bands || []).length ||
+        payload.window?.materialization !== "full" || payload.count !== payload.fullCount ||
+        payload.columns.some(c => c.path?.length || c.groupShow || c.hidden)) return null;
+    const cols = ["left", "", "right"].flatMap(pin =>
+      payload.columns.filter(column => (column.pin || "") === pin));
+    if (cols.length !== payload.columns.length) return null;
+    const rows = materialize(payload);
+    return {headers: cols.map(c => c.header || c.id),
+      rows: rows.map(row => cols.map(c => row[c.field].t))};
+  }
+
   global.TableEngineGrid = {
+    initialPrintView: initialPrintView,
     mount: mount,
     update: update,
     applyWindow: applyWindow,
