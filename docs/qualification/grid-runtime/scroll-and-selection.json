@@ -1,0 +1,102 @@
+{
+  "scrollbars": {
+    "rstartup-installed": {
+      "registrations": 2,
+      "widths": [
+        {
+          "width": 1440,
+          "hidden": true,
+          "overflow": false,
+          "rows": 100
+        },
+        {
+          "width": 390,
+          "hidden": false,
+          "overflow": true,
+          "rows": 100
+        },
+        {
+          "width": 1440,
+          "hidden": true,
+          "overflow": false,
+          "rows": 100
+        }
+      ]
+    },
+    "reng2b-output": {
+      "registrations": 1,
+      "widths": [
+        {
+          "width": 1440,
+          "hidden": true,
+          "overflow": false,
+          "rows": 100
+        },
+        {
+          "width": 390,
+          "hidden": false,
+          "overflow": true,
+          "rows": 100
+        },
+        {
+          "width": 1440,
+          "hidden": true,
+          "overflow": false,
+          "rows": 100
+        }
+      ]
+    },
+    "pythonstartup-installed": {
+      "registrations": 2,
+      "widths": [
+        {
+          "width": 1440,
+          "hidden": true,
+          "overflow": false,
+          "rows": 100
+        },
+        {
+          "width": 390,
+          "hidden": false,
+          "overflow": true,
+          "rows": 100
+        },
+        {
+          "width": 1440,
+          "hidden": true,
+          "overflow": false,
+          "rows": 100
+        }
+      ]
+    },
+    "pythoneng2b-output": {
+      "registrations": 1,
+      "widths": [
+        {
+          "width": 1440,
+          "hidden": true,
+          "overflow": false,
+          "rows": 100
+        },
+        {
+          "width": 390,
+          "hidden": false,
+          "overflow": true,
+          "rows": 100
+        },
+        {
+          "width": 1440,
+          "hidden": true,
+          "overflow": false,
+          "rows": 100
+        }
+      ]
+    }
+  },
+  "retainedSelection": {
+    "startup-installedr": "r1",
+    "eng2b-outputr": "r1",
+    "startup-installedpython": "r1",
+    "eng2b-outputpython": "r1"
+  }
+}

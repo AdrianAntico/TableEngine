@@ -1075,7 +1075,7 @@
         item.button.disabled = count === 0;
       });
     }
-    refresh();
+    if (!pop.hidden) refresh();
     ["filterChanged", "selectionChanged", "modelUpdated"].forEach(function (name) {
       var listener = function () { if (!pop.hidden) refresh(); };
       api.addEventListener(name, listener);
@@ -1134,9 +1134,6 @@
   function applyViewport(host, api, payload, choice) {
     var grid = host.querySelector(".te-grid");
     if (!grid) return;
-    var look = themeFor(host, payload);
-    var filtering = payload.interaction.filtering === true;
-    var chrome = (groupDepth(payload) + 1) * look.headerHeight + (filtering ? look.filterHeight : 0) + 18;
     var count = payload.count || 0;
     var numeric = choice == null || choice === "auto" ? null : Number(choice);
     if (payload.interaction.pagination === true) {
@@ -1160,6 +1157,9 @@
     }
     host.dataset.layout = "normal";
     api.setGridOption("domLayout", "normal");
+    var look = themeFor(host, payload);
+    var filtering = payload.interaction.filtering === true;
+    var chrome = (groupDepth(payload) + 1) * look.headerHeight + (filtering ? look.filterHeight : 0) + 18;
     grid.style.height = Math.round(chrome + numeric * look.rowHeight) + "px";
   }
 
@@ -1211,7 +1211,9 @@
       }
       center.addEventListener("scroll", function () { syncPosition(center, false); }, { signal: signal });
       if (watch) watch.disconnect();
-      sync();
+      // Observing the viewport schedules its initial size before paint. Reading
+      // scrollWidth here as well would synchronously lay out the new grid twice.
+      if (!observer) sync();
     }
     bar.addEventListener("scroll", function () { syncPosition(scroller(), true); }, { signal: signal });
     if (api.addEventListener) {
@@ -1635,10 +1637,14 @@
     if (holder.syncScroll) holder.syncScroll();
   }
 
+  var registeredModules = new WeakMap();
   function mount(id) {
     var ag = global.agGrid;
     if (!ag || typeof ag.createGrid !== "function" || !ag.themeQuartz) throw new Error("AG_GRID_ASSET");
-    if (ag.ModuleRegistry && ag.AllCommunityModule) ag.ModuleRegistry.registerModules([ag.AllCommunityModule]);
+    if (ag.ModuleRegistry && ag.AllCommunityModule && registeredModules.get(ag.ModuleRegistry) !== ag.AllCommunityModule) {
+      ag.ModuleRegistry.registerModules([ag.AllCommunityModule]);
+      registeredModules.set(ag.ModuleRegistry, ag.AllCommunityModule);
+    }
     var grid = document.getElementById(id);
     var host = document.getElementById(id + "-host");
     var slot = document.getElementById(id + "-payload");
@@ -1765,8 +1771,7 @@
     var rows = materialize(payload);
     applyEdits(rows, holder.edits);
     var api = holder.api;
-    var selected = [];
-    api.forEachNode(function (node) { if (node.isSelected && node.isSelected()) selected.push(String(node.data.id)); });
+    var selected = api.getSelectedNodes().map(function (node) { return String(node.data.id); });
     if (payload.tree) holder.bridge.tree = indexTree(rows);
     else holder.bridge.tree = null;
     holder.applying = true;
@@ -1776,10 +1781,9 @@
     if (search && api.getGridOption("quickFilterText") !== search.value) update.quickFilterText = search.value;
     api.updateGridOptions(update);
     // Replacing rowData leaves the column definitions, order and grouping intact.
-    var keep = Object.create(null);
-    selected.forEach(function (rowId) { keep[rowId] = true; });
-    api.forEachNode(function (node) {
-      if (node.data && keep[String(node.data.id)]) node.setSelected(true);
+    selected.forEach(function (rowId) {
+      var node = api.getRowNode(rowId);
+      if (node && !node.isSelected()) node.setSelected(true);
     });
     holder.payload = payload;
     if (payload.window && payload.window.limit > 0 &&
