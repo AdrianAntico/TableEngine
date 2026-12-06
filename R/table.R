@@ -139,10 +139,19 @@ table_defaults <- function() {
       parsed <- suppressWarnings(as.numeric(token[unknown]))
       longer[unknown] <- is.na(parsed) | parsed != x[unknown]
     }
-    if (any(longer)) token[longer] <- sprintf("%.17g", x[longer])
+    if (any(longer)) token[longer] <- .te_long_tokens(x[longer])
     short[other] <- if (is.null(restore)) token else token[restore]
   }
   short
+}
+.te_long_tokens <- function(x) {
+  if (length(x) < 64L || .Platform$OS.type != "windows" ||
+      getRversion() != "4.5.2" || Sys.localeconv()[["decimal_point"]] != ".")
+    return(sprintf("%.17g", x))
+  token <- .Call(te_fixed17_tokens, x)
+  fallback <- is.na(token)
+  if (any(fallback)) token[fallback] <- sprintf("%.17g", x[fallback])
+  token
 }
 .te_json_array <- function(tokens) structure(paste0("[", paste(tokens, collapse=","), "]"), class="json")
 .te_number_json <- function(values) {

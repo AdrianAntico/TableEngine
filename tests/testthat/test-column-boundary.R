@@ -225,3 +225,14 @@ test_that("skipping impossible short decimals preserves the host formatter at ce
   expect_identical(TableEngine:::.te_number_tokens(repeated),
                    rep(TableEngine:::.te_number_tokens(repeated[1:7]), 1000L))
 })
+
+test_that("long decimals preserve host spelling at exact ties and adjacent doubles", {
+  mid <- unlist(lapply(2:11, function(width) {
+    3 * 10^(width - 1) + seq(1, 65, by = 2) / 2^(18 - width)
+  }))
+  ulp <- 2^(floor(log2(mid)) - 52)
+  x <- c(mid, mid - ulp, mid + ulp, -mid, 10^(1:12), pi, Inf, -Inf,
+         -0.0, NA_real_, NaN, 1e-300, 1e300, seq_len(800) + 1/7)
+  expect_identical(TableEngine:::.te_long_tokens(x), sprintf("%.17g", x))
+  expect_identical(TableEngine:::.te_long_tokens(x[1:32]), sprintf("%.17g", x[1:32]))
+})
