@@ -24,6 +24,11 @@ import polars as pl
 from .core import TableError, dataset, document, validate
 from .scientific import validate_annotations
 
+try:
+    from ._decimal_column import encode as _encode_decimal_column
+except ImportError:  # Optional accelerator for installations with a C++17 toolchain.
+    _encode_decimal_column = None
+
 _UNSET = object()
 _PIN_COMMIT = "a44d2988333ed5a86762453b75086a9eb6221be2"
 # Canonical identity is the LF byte image. CRLF and lone CR are transport only.
@@ -1252,6 +1257,11 @@ def _frame_payload(frame):
         types[name] = kind
         if kind in ("date", "datetime"):
             columns[name] = _temporal_values(frame[name], dtype, kind)
+        elif kind == "number":
+            series = frame[name]
+            if not series.is_finite().all():
+                raise TableError("NONFINITE")
+            columns[name] = series.to_list()
         else:
             columns[name] = [_python_value(value, kind) for value in frame[name].to_list()]
     return columns, types, list(frame.columns)
@@ -1645,6 +1655,10 @@ def _canonical_dumps(value):
         # Grid display and exact sort columns are already strings. Encode the
         # column in one call; numeric values still use the canonical scalar rules.
         if len(value) >= 64:
+            if _encode_decimal_column is not None and type(value[0]) in (float, type(None)):
+                encoded = _encode_decimal_column(value)
+                if encoded is not None:
+                    return encoded
             if all(type(item) is str or item is None for item in value):
                 return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
             if all(type(item) is float or item is None for item in value):

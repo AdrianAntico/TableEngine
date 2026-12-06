@@ -312,3 +312,38 @@ def test_bulk_float_tokens_follow_historical_round_trip_rule():
         else:
             tokens.append(format(x, ".17g"))
     assert _canonical_dumps(values) == "[" + ",".join(tokens) + "]"
+
+def test_fixed_notation_acceleration_matches_scalar_bytes(monkeypatch):
+    import importlib
+    import math
+    import random
+
+    module = importlib.import_module("tableengine.table")
+    rng = random.Random(521907)
+    values = [None, 0.0, -0.0]
+    for power in range(-4, 15):
+        boundary = 10.0 ** power
+        values.extend([boundary, math.nextafter(boundary, math.inf)])
+        for _ in range(256):
+            x = rng.uniform(1, 9.99) * boundary
+            values.extend((x, -x, math.nextafter(x, math.inf)))
+    # Include exactly representable halfway values and both neighbors.
+    for width in range(2, 12):
+        for k in range(1, 65, 2):
+            x = 3 * 10 ** (width - 1) + k / 2 ** (18 - width)
+            values.extend((x, math.nextafter(x, 0), math.nextafter(x, math.inf)))
+    expected = "[" + ",".join(module._canonical_dumps(x) for x in values) + "]"
+    if module._encode_decimal_column is not None:
+        assert module._encode_decimal_column(values) == expected
+    assert module._canonical_dumps(values) == expected
+    monkeypatch.setattr(module, "_encode_decimal_column", None)
+    assert module._canonical_dumps(values) == expected
+
+
+@pytest.mark.parametrize("kind", [pl.Float32, pl.Float64])
+def test_native_float_admission_accepts_nulls_and_refuses_nonfinite(kind):
+    nullable = pl.Series("x", [None, -0.0, 0.25], dtype=kind)
+    assert te.Table(nullable.to_frame())["columns"]["x"] == nullable.to_list()
+    for invalid in (float("nan"), float("inf"), -float("inf")):
+        with pytest.raises(te.TableError, match="NONFINITE"):
+            te.Table(pl.Series("x", [None, invalid], dtype=kind).to_frame())

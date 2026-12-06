@@ -25,6 +25,33 @@ def python_worker(lib, action, prefix=None, saved=None):
     def panel():
         return pl.DataFrame({f"x{i}": [j + i / 7 for j in range(10000)] for i in range(8)})
 
+    if action == "trace":
+        # Time non-overlapping stages during the public constructor call.
+        import importlib
+        module = importlib.import_module("tableengine.table")
+        d = panel()
+        te.Table(d.head(3))
+        stages = ("_as_frame", "_choose_theme", "_blank_presentation",
+                  "_frame_payload", "_own_frame", "_digest")
+        for stage in stages:
+            fn = getattr(module, stage)
+            def timed(*args, _fn=fn, _stage=stage, **kwargs):
+                start = time.perf_counter()
+                result = _fn(*args, **kwargs)
+                row[_stage] = (time.perf_counter() - start) * 1000
+                return result
+            setattr(module, stage, timed)
+        trials = []
+        for trial in range(9):
+            row = {}
+            start = time.perf_counter()
+            table = te.Table(d)
+            row["total"] = (time.perf_counter() - start) * 1000
+            row["remaining"] = row["total"] - sum(row[k] for k in stages)
+            trials.append(row)
+        print(json.dumps(trials))
+        return
+
     if action == "time":
         d = panel()
         te.Table(d.head(3))
