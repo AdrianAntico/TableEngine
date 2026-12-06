@@ -1,0 +1,361 @@
+{
+  "baseline": "cc884fa27a87c198cf6a99ad3d2b485581b9e6ac",
+  "method": "Seven alternating-order paired trials in fresh processes per variant and host. Installed packages. Warm up with three rows; time public Table separately from Render(embed=TRUE) at limits 100 and 10000. Table has eight numeric columns, x_i[j]=j+i/7, j=0..9999, i=0..7. Times exclude HTML hashing, browser and import. HTML bytes checked separately within each host.",
+  "r": "4.5.2",
+  "python": "3.12.6",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "summary": [
+    {
+      "host": "r",
+      "variant": "baseline",
+      "median_seconds": {
+        "admit": 0.64609909,
+        "100": 0.03657889,
+        "10000": 1.00811911
+      }
+    },
+    {
+      "host": "r",
+      "variant": "candidate",
+      "median_seconds": {
+        "admit": 0.64612103,
+        "100": 0.01906204,
+        "10000": 0.85090494
+      }
+    },
+    {
+      "host": "py",
+      "variant": "baseline",
+      "median_seconds": {
+        "admit": 0.22899660002440214,
+        "100": 0.00526249990798533,
+        "10000": 0.43947290000505745
+      }
+    },
+    {
+      "host": "py",
+      "variant": "candidate",
+      "median_seconds": {
+        "admit": 0.22838570014573634,
+        "100": 0.003777500009164214,
+        "10000": 0.26963579980656505
+      }
+    }
+  ],
+  "trials": [
+    {
+      "admit": 0.64993691,
+      "100": 0.03691006,
+      "sha100": "8c0bbfaeb45c3958cc693d36926bd6ed1cf3442682eb240bd71ba865ea841f40",
+      "10000": 1.01900101,
+      "sha10000": "ea535d256281465dd195f4baaee5029f7cacf8bceb748895b6662d8ffab65040",
+      "host": "r",
+      "trial": 1,
+      "variant": "baseline"
+    },
+    {
+      "admit": 0.64074278,
+      "100": 0.01866913,
+      "sha100": "8c0bbfaeb45c3958cc693d36926bd6ed1cf3442682eb240bd71ba865ea841f40",
+      "10000": 0.85143089,
+      "sha10000": "ea535d256281465dd195f4baaee5029f7cacf8bceb748895b6662d8ffab65040",
+      "host": "r",
+      "trial": 1,
+      "variant": "candidate"
+    },
+    {
+      "admit": 0.2387238999363035,
+      "100": 0.005422099959105253,
+      "sha100": "1dc69f4117e649ee2e55256aed7d6c966acd3cab537f8ffc09853cb82f32bee8",
+      "10000": 0.4441796999890357,
+      "sha10000": "19c392147be9b28f0d3d38f46e193fee8d5960b64fc5ba746601f1367e7bfe75",
+      "host": "py",
+      "trial": 1,
+      "variant": "baseline"
+    },
+    {
+      "admit": 0.2361815997865051,
+      "100": 0.0038465000689029694,
+      "sha100": "1dc69f4117e649ee2e55256aed7d6c966acd3cab537f8ffc09853cb82f32bee8",
+      "10000": 0.27642910019494593,
+      "sha10000": "19c392147be9b28f0d3d38f46e193fee8d5960b64fc5ba746601f1367e7bfe75",
+      "host": "py",
+      "trial": 1,
+      "variant": "candidate"
+    },
+    {
+      "admit": 0.65911198,
+      "100": 0.01906204,
+      "sha100": "8c0bbfaeb45c3958cc693d36926bd6ed1cf3442682eb240bd71ba865ea841f40",
+      "10000": 0.85090494,
+      "sha10000": "ea535d256281465dd195f4baaee5029f7cacf8bceb748895b6662d8ffab65040",
+      "host": "r",
+      "trial": 2,
+      "variant": "candidate"
+    },
+    {
+      "admit": 0.64598703,
+      "100": 0.03864098,
+      "sha100": "8c0bbfaeb45c3958cc693d36926bd6ed1cf3442682eb240bd71ba865ea841f40",
+      "10000": 0.98812008,
+      "sha10000": "ea535d256281465dd195f4baaee5029f7cacf8bceb748895b6662d8ffab65040",
+      "host": "r",
+      "trial": 2,
+      "variant": "baseline"
+    },
+    {
+      "admit": 0.226978600025177,
+      "100": 0.0037037001457065344,
+      "sha100": "1dc69f4117e649ee2e55256aed7d6c966acd3cab537f8ffc09853cb82f32bee8",
+      "10000": 0.26672119996510446,
+      "sha10000": "19c392147be9b28f0d3d38f46e193fee8d5960b64fc5ba746601f1367e7bfe75",
+      "host": "py",
+      "trial": 2,
+      "variant": "candidate"
+    },
+    {
+      "admit": 0.22457809979096055,
+      "100": 0.00526249990798533,
+      "sha100": "1dc69f4117e649ee2e55256aed7d6c966acd3cab537f8ffc09853cb82f32bee8",
+      "10000": 0.437423599883914,
+      "sha10000": "19c392147be9b28f0d3d38f46e193fee8d5960b64fc5ba746601f1367e7bfe75",
+      "host": "py",
+      "trial": 2,
+      "variant": "baseline"
+    },
+    {
+      "admit": 0.64399195,
+      "100": 0.03650904,
+      "sha100": "8c0bbfaeb45c3958cc693d36926bd6ed1cf3442682eb240bd71ba865ea841f40",
+      "10000": 1.00513887,
+      "sha10000": "ea535d256281465dd195f4baaee5029f7cacf8bceb748895b6662d8ffab65040",
+      "host": "r",
+      "trial": 3,
+      "variant": "baseline"
+    },
+    {
+      "admit": 0.64626408,
+      "100": 0.02112007,
+      "sha100": "8c0bbfaeb45c3958cc693d36926bd6ed1cf3442682eb240bd71ba865ea841f40",
+      "10000": 0.8442142,
+      "sha10000": "ea535d256281465dd195f4baaee5029f7cacf8bceb748895b6662d8ffab65040",
+      "host": "r",
+      "trial": 3,
+      "variant": "candidate"
+    },
+    {
+      "admit": 0.22972770011983812,
+      "100": 0.005137700121849775,
+      "sha100": "1dc69f4117e649ee2e55256aed7d6c966acd3cab537f8ffc09853cb82f32bee8",
+      "10000": 0.45311799994669855,
+      "sha10000": "19c392147be9b28f0d3d38f46e193fee8d5960b64fc5ba746601f1367e7bfe75",
+      "host": "py",
+      "trial": 3,
+      "variant": "baseline"
+    },
+    {
+      "admit": 0.22831499995663762,
+      "100": 0.003777500009164214,
+      "sha100": "1dc69f4117e649ee2e55256aed7d6c966acd3cab537f8ffc09853cb82f32bee8",
+      "10000": 0.27655300009064376,
+      "sha10000": "19c392147be9b28f0d3d38f46e193fee8d5960b64fc5ba746601f1367e7bfe75",
+      "host": "py",
+      "trial": 3,
+      "variant": "candidate"
+    },
+    {
+      "admit": 0.65785885,
+      "100": 0.01981711,
+      "sha100": "8c0bbfaeb45c3958cc693d36926bd6ed1cf3442682eb240bd71ba865ea841f40",
+      "10000": 0.87476206,
+      "sha10000": "ea535d256281465dd195f4baaee5029f7cacf8bceb748895b6662d8ffab65040",
+      "host": "r",
+      "trial": 4,
+      "variant": "candidate"
+    },
+    {
+      "admit": 0.66635299,
+      "100": 0.03657889,
+      "sha100": "8c0bbfaeb45c3958cc693d36926bd6ed1cf3442682eb240bd71ba865ea841f40",
+      "10000": 1.08270597,
+      "sha10000": "ea535d256281465dd195f4baaee5029f7cacf8bceb748895b6662d8ffab65040",
+      "host": "r",
+      "trial": 4,
+      "variant": "baseline"
+    },
+    {
+      "admit": 0.2384557998739183,
+      "100": 0.003934900043532252,
+      "sha100": "1dc69f4117e649ee2e55256aed7d6c966acd3cab537f8ffc09853cb82f32bee8",
+      "10000": 0.26963579980656505,
+      "sha10000": "19c392147be9b28f0d3d38f46e193fee8d5960b64fc5ba746601f1367e7bfe75",
+      "host": "py",
+      "trial": 4,
+      "variant": "candidate"
+    },
+    {
+      "admit": 0.22899660002440214,
+      "100": 0.005334199871867895,
+      "sha100": "1dc69f4117e649ee2e55256aed7d6c966acd3cab537f8ffc09853cb82f32bee8",
+      "10000": 0.43947290000505745,
+      "sha10000": "19c392147be9b28f0d3d38f46e193fee8d5960b64fc5ba746601f1367e7bfe75",
+      "host": "py",
+      "trial": 4,
+      "variant": "baseline"
+    },
+    {
+      "admit": 0.6658721,
+      "100": 0.03544903,
+      "sha100": "8c0bbfaeb45c3958cc693d36926bd6ed1cf3442682eb240bd71ba865ea841f40",
+      "10000": 1.06938004,
+      "sha10000": "ea535d256281465dd195f4baaee5029f7cacf8bceb748895b6662d8ffab65040",
+      "host": "r",
+      "trial": 5,
+      "variant": "baseline"
+    },
+    {
+      "admit": 0.64612103,
+      "100": 0.01957107,
+      "sha100": "8c0bbfaeb45c3958cc693d36926bd6ed1cf3442682eb240bd71ba865ea841f40",
+      "10000": 0.83183193,
+      "sha10000": "ea535d256281465dd195f4baaee5029f7cacf8bceb748895b6662d8ffab65040",
+      "host": "r",
+      "trial": 5,
+      "variant": "candidate"
+    },
+    {
+      "admit": 0.2274782001040876,
+      "100": 0.005089400103315711,
+      "sha100": "1dc69f4117e649ee2e55256aed7d6c966acd3cab537f8ffc09853cb82f32bee8",
+      "10000": 0.42472809995524585,
+      "sha10000": "19c392147be9b28f0d3d38f46e193fee8d5960b64fc5ba746601f1367e7bfe75",
+      "host": "py",
+      "trial": 5,
+      "variant": "baseline"
+    },
+    {
+      "admit": 0.22979919984936714,
+      "100": 0.003803399857133627,
+      "sha100": "1dc69f4117e649ee2e55256aed7d6c966acd3cab537f8ffc09853cb82f32bee8",
+      "10000": 0.27148939995095134,
+      "sha10000": "19c392147be9b28f0d3d38f46e193fee8d5960b64fc5ba746601f1367e7bfe75",
+      "host": "py",
+      "trial": 5,
+      "variant": "candidate"
+    },
+    {
+      "admit": 0.64516902,
+      "100": 0.01895213,
+      "sha100": "8c0bbfaeb45c3958cc693d36926bd6ed1cf3442682eb240bd71ba865ea841f40",
+      "10000": 0.83851814,
+      "sha10000": "ea535d256281465dd195f4baaee5029f7cacf8bceb748895b6662d8ffab65040",
+      "host": "r",
+      "trial": 6,
+      "variant": "candidate"
+    },
+    {
+      "admit": 0.64609909,
+      "100": 0.03779912,
+      "sha100": "8c0bbfaeb45c3958cc693d36926bd6ed1cf3442682eb240bd71ba865ea841f40",
+      "10000": 1.00811911,
+      "sha10000": "ea535d256281465dd195f4baaee5029f7cacf8bceb748895b6662d8ffab65040",
+      "host": "r",
+      "trial": 6,
+      "variant": "baseline"
+    },
+    {
+      "admit": 0.22838570014573634,
+      "100": 0.003776300000026822,
+      "sha100": "1dc69f4117e649ee2e55256aed7d6c966acd3cab537f8ffc09853cb82f32bee8",
+      "10000": 0.2638258000370115,
+      "sha10000": "19c392147be9b28f0d3d38f46e193fee8d5960b64fc5ba746601f1367e7bfe75",
+      "host": "py",
+      "trial": 6,
+      "variant": "candidate"
+    },
+    {
+      "admit": 0.2251342001836747,
+      "100": 0.005236699944362044,
+      "sha100": "1dc69f4117e649ee2e55256aed7d6c966acd3cab537f8ffc09853cb82f32bee8",
+      "10000": 0.4409725998993963,
+      "sha10000": "19c392147be9b28f0d3d38f46e193fee8d5960b64fc5ba746601f1367e7bfe75",
+      "host": "py",
+      "trial": 6,
+      "variant": "baseline"
+    },
+    {
+      "admit": 0.63725781,
+      "100": 0.035712,
+      "sha100": "8c0bbfaeb45c3958cc693d36926bd6ed1cf3442682eb240bd71ba865ea841f40",
+      "10000": 0.98811793,
+      "sha10000": "ea535d256281465dd195f4baaee5029f7cacf8bceb748895b6662d8ffab65040",
+      "host": "r",
+      "trial": 7,
+      "variant": "baseline"
+    },
+    {
+      "admit": 0.64115214,
+      "100": 0.01849508,
+      "sha100": "8c0bbfaeb45c3958cc693d36926bd6ed1cf3442682eb240bd71ba865ea841f40",
+      "10000": 0.85754704,
+      "sha10000": "ea535d256281465dd195f4baaee5029f7cacf8bceb748895b6662d8ffab65040",
+      "host": "r",
+      "trial": 7,
+      "variant": "candidate"
+    },
+    {
+      "admit": 0.23135560005903244,
+      "100": 0.0054172000382095575,
+      "sha100": "1dc69f4117e649ee2e55256aed7d6c966acd3cab537f8ffc09853cb82f32bee8",
+      "10000": 0.42329319985583425,
+      "sha10000": "19c392147be9b28f0d3d38f46e193fee8d5960b64fc5ba746601f1367e7bfe75",
+      "host": "py",
+      "trial": 7,
+      "variant": "baseline"
+    },
+    {
+      "admit": 0.224804800003767,
+      "100": 0.003540599951520562,
+      "sha100": "1dc69f4117e649ee2e55256aed7d6c966acd3cab537f8ffc09853cb82f32bee8",
+      "10000": 0.26429570000618696,
+      "sha10000": "19c392147be9b28f0d3d38f46e193fee8d5960b64fc5ba746601f1367e7bfe75",
+      "host": "py",
+      "trial": 7,
+      "variant": "candidate"
+    }
+  ],
+  "baseline_numeric_displays_checked": 31237,
+  "offline_reader": [
+    {
+      "host": "r",
+      "byte_identical": true,
+      "filter": "sku-071",
+      "downloaded_rows": [
+        {
+          "item": "sku-071",
+          "units": "10.142857142857142",
+          "note": "</script> & \"quoted\""
+        }
+      ],
+      "page_errors": []
+    },
+    {
+      "host": "py",
+      "byte_identical": true,
+      "filter": "sku-071",
+      "downloaded_rows": [
+        {
+          "item": "sku-071",
+          "units": "10.142857142857142",
+          "note": "</script> & \"quoted\""
+        }
+      ],
+      "page_errors": []
+    }
+  ],
+  "qualifications": [
+    "Installed R tests passed; optional PowerPoint comparison skipped.",
+    "Installed Python suite: 341 passed, one skipped, two pre-existing generated-guide check failures reproduced at baseline.",
+    "20 focused Python grid, column boundary and data window tests passed."
+  ]
+}

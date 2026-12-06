@@ -267,3 +267,12 @@ def test_column_style_min_and_max_are_independent(tmp_path):
         te.Table(frame, ColumnStyleParams=te.ColumnStyleParams("amount", width=400, maxWidth=200))
     with pytest.raises(te.TableError, match="48 to 1200"):
         te.ColumnStyleParams("note", minWidth=20)
+
+
+def test_canonical_string_columns_preserve_scalar_encoding():
+    from tableengine.table import _canonical_dumps
+
+    strings = [None, "", 'a"b', "a\\b", "\u2028", "</script>", "\x00", "\U0001f680"] * 12
+    for column in (strings, strings + [2**60, -0.0, 1 / 7]):
+        expected = "[" + ",".join(_canonical_dumps(cell) for cell in column) + "]"
+        assert _canonical_dumps(column) == expected

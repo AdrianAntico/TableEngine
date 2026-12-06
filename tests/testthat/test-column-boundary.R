@@ -181,3 +181,10 @@ test_that("a large columnar pivot matches data.table without walking every row",
     expect_equal(as.numeric(hit[[1]]$values$amount$raw), oracle$total[[i]])
   }
 })
+
+test_that("plain grid readings preserve exponent boundaries and signed zero", {
+  x <- c(NA_real_, -0.0, 0.0, 1e-5, -1e-4, 1e11, 1e12, 1/7, 1e-308)
+  expect_identical(TableEngine:::.te_plain_numbers(x),
+    c(NA_character_, "-0", "0", "1e-05", "-0.0001", "100000000000",
+      "1e+12", "0.142857142857", "1e-308"))
+})

@@ -18,44 +18,7 @@
   active <- known & !zero
   if (!any(active)) return(out)
   value <- number[active]
-  sign <- ifelse(value < 0, "-", "")
-  sci <- sprintf("%.11e", abs(value))
-  pos <- regexpr("e", sci, fixed=TRUE)
-  mantissa <- substr(sci, 1L, pos - 1L)
-  exponent <- as.integer(substr(sci, pos + 1L, 32L))
-  digits <- sub("0+$", "", gsub(".", "", mantissa, fixed=TRUE))
-  digits[!nzchar(digits)] <- "0"
-  fixed <- exponent >= -4L & exponent < 12L
-  nonneg <- fixed & exponent >= 0L
-  negexp <- fixed & exponent < 0L
-  scientific <- !fixed
-  text <- character(length(value))
-  if (any(nonneg)) {
-    exp_i <- exponent[nonneg]
-    dig <- digits[nonneg]
-    whole_n <- exp_i + 1L
-    short <- nchar(dig) < whole_n
-    if (any(short)) dig[short] <- paste0(dig[short], strrep("0", whole_n[short] - nchar(dig[short])))
-    whole <- substr(dig, 1L, whole_n)
-    frac <- substr(dig, whole_n + 1L, 64L)
-    shown <- whole
-    has_frac <- nzchar(frac)
-    if (any(has_frac)) shown[has_frac] <- paste0(whole[has_frac], ".", frac[has_frac])
-    text[nonneg] <- shown
-  }
-  if (any(negexp)) {
-    exp_i <- exponent[negexp]
-    text[negexp] <- paste0("0.", strrep("0", -exp_i - 1L), digits[negexp])
-  }
-  if (any(scientific)) {
-    dig <- digits[scientific]
-    frac <- substr(dig, 2L, 64L)
-    frac_txt <- character(length(dig))
-    has <- nzchar(frac)
-    if (any(has)) frac_txt[has] <- paste0(".", frac[has])
-    text[scientific] <- paste0(substr(dig, 1L, 1L), frac_txt, "e", sprintf("%+03d", exponent[scientific]))
-  }
-  out[active] <- paste0(sign, text)
+  out[active] <- .Call(te_plain_decimal, sprintf("%.11e", abs(value)), value < 0)
   out
 }
 

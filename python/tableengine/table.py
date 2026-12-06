@@ -1651,6 +1651,10 @@ def _canonical_dumps(value):
     if isinstance(value, str):
         return json.dumps(value, ensure_ascii=False)
     if isinstance(value, (list, tuple)):
+        # Grid display and exact sort columns are already strings. Encode the
+        # column in one call; numeric values still use the canonical scalar rules.
+        if len(value) >= 64 and all(type(item) is str or item is None for item in value):
+            return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
         return "[" + ",".join(_canonical_dumps(item) for item in value) + "]"
     if isinstance(value, dict):
         return "{" + ",".join(
