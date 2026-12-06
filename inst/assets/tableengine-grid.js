@@ -327,7 +327,14 @@
       editable: function () {
         return !!(holder && holder.payload && holder.payload.interaction && holder.payload.interaction.editable === true);
       },
-      cellRenderer: renderCell,
+      cellRendererSelector: function (params) {
+        var cell = params.data && params.data[column.field];
+        if (tree || !cell || cell.k === "s" || cell.k === "m" || cell.note || cell.fill || cell.ink) {
+          return { component: renderCell };
+        }
+        // AG Grid renders the formatted string from valueGetter as text.
+        return undefined;
+      },
       cellClass: function (params) {
         var classes = ["te-cell-" + index];
         if (numeric) classes.push("te-number");
@@ -1164,43 +1171,55 @@
     function scroller() {
       return grid.querySelector(".ag-body-horizontal-scroll-viewport");
     }
-    function sync(fromBar) {
+    function syncPosition(center, fromBar) {
+      if (!center || locking || bar.hidden) return;
+      var source = fromBar ? bar : center;
+      var destination = fromBar ? center : bar;
+      if (Math.abs(source.scrollLeft - destination.scrollLeft) <= 1) return;
+      locking = true;
+      try { destination.scrollLeft = source.scrollLeft; }
+      finally { locking = false; }
+    }
+    function sync() {
       var center = scroller();
-      if (!center || locking) return;
-      var overflow = center.scrollWidth > center.clientWidth + 2 && host.dataset.layout === "normal";
-      bar.hidden = !overflow;
+      if (!center) return;
+      var width = center.scrollWidth;
+      var overflow = width > center.clientWidth + 2 && host.dataset.layout === "normal";
       if (!overflow) {
-        bar.scrollLeft = 0;
+        if (!bar.hidden) bar.hidden = true;
         return;
       }
       var hostBox = host.getBoundingClientRect();
       var box = center.getBoundingClientRect();
       var offset = Math.max(0, Math.round(box.left - hostBox.left - host.clientLeft));
+      if (bar.hidden) bar.hidden = false;
       bar.style.marginLeft = offset + "px";
       bar.style.width = Math.max(0, Math.round(box.width)) + "px";
-      inner.style.width = center.scrollWidth + "px";
-      locking = true;
-      if (fromBar) center.scrollLeft = bar.scrollLeft;
-      else if (Math.abs(bar.scrollLeft - center.scrollLeft) > 1) bar.scrollLeft = center.scrollLeft;
-      locking = false;
+      inner.style.width = width + "px";
+      syncPosition(center, false);
     }
     var watch = null;
+    var observedCenter = null;
     function attach() {
       var center = scroller();
       if (!center || center.dataset.teBound === "1") return;
       center.dataset.teBound = "1";
-      center.addEventListener("scroll", function () { sync(false); }, { signal: signal });
+      if (observer) {
+        if (observedCenter) observer.unobserve(observedCenter);
+        observer.observe(center);
+        observedCenter = center;
+      }
+      center.addEventListener("scroll", function () { syncPosition(center, false); }, { signal: signal });
       if (watch) watch.disconnect();
-      sync(false);
+      sync();
     }
-    bar.addEventListener("scroll", function () { sync(true); }, { signal: signal });
+    bar.addEventListener("scroll", function () { syncPosition(scroller(), true); }, { signal: signal });
     if (api.addEventListener) {
-      api.addEventListener("bodyScroll", function () { sync(false); });
-      api.addEventListener("columnResized", function () { sync(false); });
-      api.addEventListener("displayedColumnsChanged", function () { sync(false); });
+      api.addEventListener("columnResized", function () { sync(); });
+      api.addEventListener("displayedColumnsChanged", function () { sync(); });
     }
     if (global.ResizeObserver) {
-      var observer = new ResizeObserver(function () { sync(false); });
+      var observer = new ResizeObserver(function () { sync(); });
       observer.observe(grid);
       signal.addEventListener("abort", function () { observer.disconnect(); });
     }
@@ -1210,8 +1229,7 @@
       signal.addEventListener("abort", function () { watch.disconnect(); });
     }
     attach();
-    sync(false);
-    return function () { sync(false); };
+    return sync;
   }
 
   function setGroupOpen(api, groupId, open) {
@@ -1778,11 +1796,14 @@
       var choice = host.querySelector(".te-visible-rows");
       // Keep the search field and its viewport stationary while results change.
       // An explicit row-size choice and clearing search still resize the grid.
-      if (!(options && options.search && search && search.value && host.dataset.layout === "normal"))
+      var stableViewport = options && options.search && search && search.value && host.dataset.layout === "normal";
+      if (!stableViewport)
         applyViewport(host, api, payload, choice ? choice.value : payload.interaction.visibleRows);
       refreshStatus(host, api, payload);
       refreshWindow(host, holder);
-      if (holder.syncScroll) holder.syncScroll();
+      // The grid and its horizontal viewport are observed. Only layout or column
+      // changes require reading their widths again.
+      if (holder.syncScroll && (!stableViewport || !global.ResizeObserver)) holder.syncScroll();
     }
     holder.applying = false;
     return api;
