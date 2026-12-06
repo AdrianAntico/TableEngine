@@ -102,7 +102,7 @@ table_defaults <- function() {
   x
 }
 # Historical jsonlite digits=NA stays when it round-trips. Otherwise the token
-# is the shortest round-trip form. Negative zero is -0.0 so Open keeps the sign.
+# uses the host's 17-digit spelling. Negative zero is -0.0 so Open keeps the sign.
 .te_number_tokens <- function(values) {
   if (any(is.nan(values)) || any(!is.na(values) & !is.finite(values))) stop("NONFINITE", call.=FALSE)
   short <- rep("null", length(values))
@@ -156,7 +156,14 @@ table_defaults <- function() {
 .te_json_array <- function(tokens) structure(paste0("[", paste(tokens, collapse=","), "]"), class="json")
 .te_number_json <- function(values) {
   numbers <- .Call(te_number_values, values)
-  if (!is.null(numbers)) return(.te_json_array(.te_number_tokens(numbers)))
+  if (!is.null(numbers)) {
+    if (length(numbers) >= 64L && .Platform$OS.type == "windows" &&
+        getRversion() == "4.5.2" && Sys.localeconv()[["decimal_point"]] == ".") {
+      encoded <- .Call(te_decimal_array, numbers, .te_number_tokens)
+      if (!is.null(encoded)) return(structure(encoded, class="json"))
+    }
+    return(.te_json_array(.te_number_tokens(numbers)))
+  }
   n <- length(values)
   if (!n) return(.te_json_array(character()))
   missing <- vapply(values, is.null, logical(1))
@@ -1627,7 +1634,12 @@ ChromeParams <- function(background=.te_unset, surface=.te_unset, foreground=.te
     if (!is.null(special)) special else .te_digest_column(columns[[name]], types[[name]])
   }), names(columns))
   payload <- list(columns=encoded, order=as.list(order), suppressed=if (length(suppressed)) suppressed else .te_empty(), types=types)
-  digest::digest(charToRaw(enc2utf8(.te_json(payload))), algo="sha256", serialize=FALSE)
+  json <- enc2utf8(.te_json(payload))
+  if (.Platform$OS.type == "windows" && nchar(json, type="bytes") >= 65536L) {
+    fingerprint <- .Call(te_system_sha256, json)
+    if (!is.null(fingerprint)) return(fingerprint)
+  }
+  digest::digest(charToRaw(json), algo="sha256", serialize=FALSE)
 }
 .te_finish <- function(columns, types, order, suppressed, presentation, authoring, values_digest=NULL, native=NULL) {
   order <- as.list(order)

@@ -23,6 +23,8 @@ SEXP te_html_simple(SEXP, SEXP, SEXP);
 SEXP te_html_join(SEXP);
 SEXP te_plain_decimal(SEXP, SEXP);
 SEXP te_number_values(SEXP);
+SEXP te_system_sha256(SEXP);
+SEXP te_decimal_array(SEXP, SEXP);
 SEXP te_fixed17_tokens(SEXP);
 SEXP te_needs_long_decimal(SEXP);
 void te_rows_init(DllInfo *dll);
@@ -48,6 +50,8 @@ static const R_CallMethodDef CallEntries[] = {
   {"te_html_simple", (DL_FUNC) &te_html_simple, 3},
   {"te_html_join", (DL_FUNC) &te_html_join, 1},
   {"te_plain_decimal", (DL_FUNC) &te_plain_decimal, 2},
+  {"te_decimal_array", (DL_FUNC) &te_decimal_array, 2},
+  {"te_system_sha256", (DL_FUNC) &te_system_sha256, 1},
   {"te_number_values", (DL_FUNC) &te_number_values, 1},
   {"te_needs_long_decimal", (DL_FUNC) &te_needs_long_decimal, 1},
   {"te_fixed17_tokens", (DL_FUNC) &te_fixed17_tokens, 1},

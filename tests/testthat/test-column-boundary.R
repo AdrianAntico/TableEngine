@@ -236,3 +236,29 @@ test_that("long decimals preserve host spelling at exact ties and adjacent doubl
   expect_identical(TableEngine:::.te_long_tokens(x), sprintf("%.17g", x))
   expect_identical(TableEngine:::.te_long_tokens(x[1:32]), sprintf("%.17g", x[1:32]))
 })
+
+test_that("bulk decimal JSON preserves short round trips, boundaries, and exceptions", {
+  grid <- as.numeric(sprintf("%.15g", (1:300 + 1/7) * 10^((1:300) %% 7)))
+  ulp <- 2^(floor(log2(grid)) - 52)
+  ties <- unlist(lapply(2:11, function(w) 3 * 10^(w-1) + (1:33) / 2^(18-w)))
+  for (values in list(c(grid, grid - ulp, grid + ulp, -grid, ties, -ties, -0.0,
+                        NA_real_, 1e-308, 1e200, .Machine$integer.max, pi),
+                      rep(c(1e-200, -0.0, 1.25, NA_real_), 80))) {
+    cells <- as.list(values)
+    cells[is.na(values)] <- list(NULL)
+    short <- sprintf("%.15g", values)
+    longer <- which(!is.na(values) & suppressWarnings(as.numeric(short)) != values)
+    short[longer] <- sprintf("%.17g", values[longer])
+    short[is.na(values)] <- "null"
+    short[which(values == 0 & (1/values) < 0)] <- "-0.0"
+    expect_identical(as.character(TableEngine:::.te_number_json(cells)),
+                     paste0("[", paste(short, collapse=","), "]"))
+  }
+})
+
+test_that("large native SHA-256 uses exact UTF-8 bytes", {
+  skip_if(.Platform$OS.type != "windows")
+  text <- enc2utf8(strrep("A\u00e9\U0001f680\n", 12000L))
+  expect_identical(.Call(TableEngine:::te_system_sha256, text),
+                   digest::digest(charToRaw(text), algo="sha256", serialize=FALSE))
+})
