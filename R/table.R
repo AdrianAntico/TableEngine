@@ -116,11 +116,31 @@ table_defaults <- function() {
   other <- which(present & !whole)
   if (length(other)) {
     x <- values[other]
-    token <- sprintf("%.15g", x)
-    parsed <- suppressWarnings(as.numeric(token))
-    longer <- is.na(parsed) | parsed != x
+    # Prices and rates often repeat. Reuse spellings only within this call
+    # and only for exact values; signed zero was handled above.
+    restore <- NULL
+    if (length(x) >= 256L) {
+      distinct <- unique(x)
+      if (length(distinct) <= 0.75 * length(x)) {
+        restore <- match(x, distinct)
+        x <- distinct
+      }
+    }
+    probe <- length(x) >= 64L
+    if (length(x) >= 512L) {
+      sample <- x[seq(1L, length(x), length.out = 32L)]
+      probe <- sum(.Call(te_needs_long_decimal, sample)) >= 4L
+    }
+    longer <- if (probe) .Call(te_needs_long_decimal, x) else rep(FALSE, length(x))
+    unknown <- which(!longer)
+    token <- character(length(x))
+    if (length(unknown)) {
+      token[unknown] <- sprintf("%.15g", x[unknown])
+      parsed <- suppressWarnings(as.numeric(token[unknown]))
+      longer[unknown] <- is.na(parsed) | parsed != x[unknown]
+    }
     if (any(longer)) token[longer] <- sprintf("%.17g", x[longer])
-    short[other] <- token
+    short[other] <- if (is.null(restore)) token else token[restore]
   }
   short
 }

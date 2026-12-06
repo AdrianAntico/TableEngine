@@ -1,0 +1,736 @@
+{
+  "rows": 10000,
+  "numeric_columns": 8,
+  "clock": "Table only, warmed package, fresh process",
+  "trials": [
+    {
+      "host": "R",
+      "version": "before",
+      "trial": 1,
+      "seconds": 0.44274783,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "after",
+      "trial": 1,
+      "seconds": 0.2572372,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "after",
+      "trial": 2,
+      "seconds": 0.25917411,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "before",
+      "trial": 2,
+      "seconds": 0.44666481,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "before",
+      "trial": 3,
+      "seconds": 0.43998003,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "after",
+      "trial": 3,
+      "seconds": 0.25806999,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "after",
+      "trial": 4,
+      "seconds": 0.25961709,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "before",
+      "trial": 4,
+      "seconds": 0.45189905,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "before",
+      "trial": 5,
+      "seconds": 0.44661283,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "after",
+      "trial": 5,
+      "seconds": 0.26065803,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "after",
+      "trial": 6,
+      "seconds": 0.25847483,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "before",
+      "trial": 6,
+      "seconds": 0.45038319,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "before",
+      "trial": 7,
+      "seconds": 0.45075703,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "after",
+      "trial": 7,
+      "seconds": 0.25187516,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "before",
+      "trial": 1,
+      "seconds": 0.13846560008823872,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "after",
+      "trial": 1,
+      "seconds": 0.14188150013796985,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "after",
+      "trial": 2,
+      "seconds": 0.14413609984330833,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "before",
+      "trial": 2,
+      "seconds": 0.14573249989189208,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "before",
+      "trial": 3,
+      "seconds": 0.14154330012388527,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "after",
+      "trial": 3,
+      "seconds": 0.13728629983961582,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "after",
+      "trial": 4,
+      "seconds": 0.13839800003916025,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "before",
+      "trial": 4,
+      "seconds": 0.13797110016457736,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "before",
+      "trial": 5,
+      "seconds": 0.14115469995886087,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "after",
+      "trial": 5,
+      "seconds": 0.13771719997748733,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "after",
+      "trial": 6,
+      "seconds": 0.13755650003440678,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "before",
+      "trial": 6,
+      "seconds": 0.13825950003229082,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "before",
+      "trial": 7,
+      "seconds": 0.1409163000062108,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "after",
+      "trial": 7,
+      "seconds": 0.14047320000827312,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    }
+  ],
+  "median_seconds": {
+    "R": {
+      "before": 0.44666481,
+      "after": 0.25847483
+    },
+    "Python": {
+      "before": 0.1409163000062108,
+      "after": 0.13839800003916025
+    }
+  },
+  "precision_fixture": {
+    "R-before": {
+      "fingerprint": "80dd2a96471eb5cd27e74c895c2a5a0a21b35e5c31747e703820f67b10b10540",
+      "json": "895cf55ded97aded09b7c931ac1674fe0c596e9b58e701bb1ba7edf70502e7c5",
+      "csv": "aae536aa5b7bf04055477e4d9c787a30067a5fec9ce35f329ce10539b6e5dc14"
+    },
+    "R-after": {
+      "fingerprint": "80dd2a96471eb5cd27e74c895c2a5a0a21b35e5c31747e703820f67b10b10540",
+      "json": "895cf55ded97aded09b7c931ac1674fe0c596e9b58e701bb1ba7edf70502e7c5",
+      "csv": "aae536aa5b7bf04055477e4d9c787a30067a5fec9ce35f329ce10539b6e5dc14"
+    },
+    "Python-before": {
+      "fingerprint": "80dd2a96471eb5cd27e74c895c2a5a0a21b35e5c31747e703820f67b10b10540",
+      "json": "895cf55ded97aded09b7c931ac1674fe0c596e9b58e701bb1ba7edf70502e7c5",
+      "csv": "38f51790a84ea086e85e89c9c34d60f424c9068dc85a5a82c9de2489a11567e5"
+    },
+    "Python-after": {
+      "fingerprint": "80dd2a96471eb5cd27e74c895c2a5a0a21b35e5c31747e703820f67b10b10540",
+      "json": "895cf55ded97aded09b7c931ac1674fe0c596e9b58e701bb1ba7edf70502e7c5",
+      "csv": "38f51790a84ea086e85e89c9c34d60f424c9068dc85a5a82c9de2489a11567e5"
+    }
+  },
+  "cross_host_reopen_verified": true,
+  "full_panel": {
+    "R": {
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd",
+      "csv": "fac5c2b764c7f5d3fa6da04d2aeac5f0e1eaec8e1f0003c4392fe69b492405a3",
+      "json": "4bd0f6b0c0c5686367f5238c7db644f56e9e8670226350760e9dd179979d9184"
+    },
+    "Python": {
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd",
+      "csv": "e84e5fadcb903ee3195b1e49f04972f8019b3da863e07450d1fb906eda75fc5a",
+      "json": "4bd0f6b0c0c5686367f5238c7db644f56e9e8670226350760e9dd179979d9184"
+    }
+  },
+  "baseline": "410124820be28283d31b34188206e5ce0be3faa8",
+  "platform": {
+    "os": "Windows-10-10.0.19045-SP0",
+    "r": "4.5.2",
+    "python": "3.12.6"
+  },
+  "primary_method": "checks/benchmark-fingerprint.py. Seven fresh processes per variant and host; alternate run order. Inputs and three-row warmup precede timing. Save, Open, CSV and hashing of files follow timing. The Python installation is the identical control on both sides.",
+  "traces": {
+    "R before": {
+      "traced": [
+        {
+          "total": 0.470552921,
+          "prepare_native_columns": 0.003498793,
+          "format_for_fingerprint": 0.423174143,
+          "fingerprint": 0.465533972
+        },
+        {
+          "total": 0.466932058,
+          "prepare_native_columns": 0.019539118,
+          "format_for_fingerprint": 0.39471221,
+          "fingerprint": 0.421597958
+        },
+        {
+          "total": 0.427160025,
+          "prepare_native_columns": 0.002631903,
+          "format_for_fingerprint": 0.394006968,
+          "fingerprint": 0.424043179
+        },
+        {
+          "total": 0.433471918,
+          "prepare_native_columns": 0.004724979,
+          "format_for_fingerprint": 0.402396202,
+          "fingerprint": 0.428133011
+        },
+        {
+          "total": 0.425853014,
+          "prepare_native_columns": 0.002330065,
+          "format_for_fingerprint": 0.394697189,
+          "fingerprint": 0.422986031
+        },
+        {
+          "total": 0.445985079,
+          "prepare_native_columns": 0.003926039,
+          "format_for_fingerprint": 0.3988204,
+          "fingerprint": 0.441500187
+        },
+        {
+          "total": 0.425987005,
+          "prepare_native_columns": 0.00267601,
+          "format_for_fingerprint": 0.395406008,
+          "fingerprint": 0.422731161
+        }
+      ],
+      "numeric_stages": [
+        {
+          "short": 0.180210829,
+          "parse": 0.004768133,
+          "long": 0.19123888,
+          "fallback": 56384
+        },
+        {
+          "short": 0.185800076,
+          "parse": 0.005275965,
+          "long": 0.194628,
+          "fallback": 56384
+        },
+        {
+          "short": 0.184808016,
+          "parse": 0.004635096,
+          "long": 0.193022013,
+          "fallback": 56384
+        },
+        {
+          "short": 0.185229063,
+          "parse": 0.005432129,
+          "long": 0.188922882,
+          "fallback": 56384
+        },
+        {
+          "short": 0.18103385,
+          "parse": 0.004934072,
+          "long": 0.195940971,
+          "fallback": 56384
+        },
+        {
+          "short": 0.186267853,
+          "parse": 0.004846096,
+          "long": 0.192794085,
+          "fallback": 56384
+        },
+        {
+          "short": 0.183863878,
+          "parse": 0.034373045,
+          "long": 0.197705984,
+          "fallback": 56384
+        }
+      ]
+    },
+    "R after": {
+      "traced": [
+        {
+          "total": 0.281131983,
+          "prepare_native_columns": 0.003726006,
+          "format_for_fingerprint": 0.227694988,
+          "fingerprint": 0.275835991
+        },
+        {
+          "total": 0.27260685,
+          "prepare_native_columns": 0.008965969,
+          "format_for_fingerprint": 0.222613096,
+          "fingerprint": 0.24721384
+        },
+        {
+          "total": 0.259487152,
+          "prepare_native_columns": 0.003228903,
+          "format_for_fingerprint": 0.227524042,
+          "fingerprint": 0.255721807
+        },
+        {
+          "total": 0.273180008,
+          "prepare_native_columns": 0.004366875,
+          "format_for_fingerprint": 0.240257502,
+          "fingerprint": 0.268219948
+        },
+        {
+          "total": 0.25206399,
+          "prepare_native_columns": 0.002958059,
+          "format_for_fingerprint": 0.223444939,
+          "fingerprint": 0.248528004
+        },
+        {
+          "total": 0.254284859,
+          "prepare_native_columns": 0.003949881,
+          "format_for_fingerprint": 0.226339817,
+          "fingerprint": 0.249830961
+        },
+        {
+          "total": 0.247817993,
+          "prepare_native_columns": 0.00214982,
+          "format_for_fingerprint": 0.220224142,
+          "fingerprint": 0.24515605
+        }
+      ],
+      "numeric_stages": [
+        {
+          "short": 0.212738991,
+          "parse": 0.004283905,
+          "long": 0.188493013,
+          "fallback": 56384
+        },
+        {
+          "short": 0.179924965,
+          "parse": 0.003988028,
+          "long": 0.187726974,
+          "fallback": 56384
+        },
+        {
+          "short": 0.179332018,
+          "parse": 0.003987789,
+          "long": 0.185779095,
+          "fallback": 56384
+        },
+        {
+          "short": 0.18473196,
+          "parse": 0.004312038,
+          "long": 0.192332983,
+          "fallback": 56384
+        },
+        {
+          "short": 0.180804968,
+          "parse": 0.00405407,
+          "long": 0.193012953,
+          "fallback": 56384
+        },
+        {
+          "short": 0.177767038,
+          "parse": 0.004102945,
+          "long": 0.191236019,
+          "fallback": 56384
+        },
+        {
+          "short": 0.184065104,
+          "parse": 0.004164934,
+          "long": 0.189898968,
+          "fallback": 56384
+        }
+      ]
+    },
+    "Python control": {
+      "traced": [
+        {
+          "digest": 0.09841000009328127,
+          "total": 0.14115320006385446
+        },
+        {
+          "digest": 0.10046630003489554,
+          "total": 0.14218449988402426
+        },
+        {
+          "digest": 0.09890520013868809,
+          "total": 0.14055579993873835
+        },
+        {
+          "digest": 0.09799699997529387,
+          "total": 0.13878349983133376
+        },
+        {
+          "digest": 0.0990522000938654,
+          "total": 0.14053380000405014
+        },
+        {
+          "digest": 0.09839820000343025,
+          "total": 0.14044220000505447
+        },
+        {
+          "digest": 0.09959940006956458,
+          "total": 0.1412234001327306
+        }
+      ],
+      "numeric_stages": [
+        {
+          "short": 0.029274300206452608,
+          "parse": 0.014715399825945497,
+          "long": 0.02917590015567839,
+          "fallback": 56384
+        },
+        {
+          "short": 0.030741099966689944,
+          "parse": 0.014567299978807569,
+          "long": 0.029647399904206395,
+          "fallback": 56384
+        },
+        {
+          "short": 0.0303421001881361,
+          "parse": 0.01471939985640347,
+          "long": 0.029696200042963028,
+          "fallback": 56384
+        },
+        {
+          "short": 0.02968140016309917,
+          "parse": 0.014712799806147814,
+          "long": 0.029317800188437104,
+          "fallback": 56384
+        },
+        {
+          "short": 0.029408900067210197,
+          "parse": 0.014821700053289533,
+          "long": 0.028903800062835217,
+          "fallback": 56384
+        },
+        {
+          "short": 0.029126100009307265,
+          "parse": 0.014464800013229251,
+          "long": 0.028742599999532104,
+          "fallback": 56384
+        },
+        {
+          "short": 0.029027099953964353,
+          "parse": 0.0146248999517411,
+          "long": 0.02881999989040196,
+          "fallback": 56384
+        }
+      ]
+    }
+  },
+  "trace_method": "traced rows time nested functions in a public Table() call. numeric_stages independently repeats the ORIGINAL 15-digit attempt, parse and 17-digit fallback on the 60,000 nonintegral elements. These stage durations are diagnostic runs, not additional times to add to Table().",
+  "primary_work_counts": {
+    "nonintegral": 60000,
+    "needed_17_digits": 56384,
+    "15_digit_format_calls_eliminated_in_elements": 56378
+  },
+  "additional_r_trials": [
+    {
+      "seconds": 0.28242111,
+      "fingerprint": "45b00b339155ece71337acdb14169ebb102ed16ac39b28961cb4c9d11f7107aa",
+      "trial": 1,
+      "variant": "before",
+      "workload": "short"
+    },
+    {
+      "seconds": 0.28706288,
+      "fingerprint": "45b00b339155ece71337acdb14169ebb102ed16ac39b28961cb4c9d11f7107aa",
+      "trial": 1,
+      "variant": "after",
+      "workload": "short"
+    },
+    {
+      "seconds": 0.53788996,
+      "fingerprint": "830488615a37de3b1589ce4e8fba960ae3a00f0c0a322a268c8d6e71f8b4c273",
+      "trial": 1,
+      "variant": "before",
+      "workload": "repeat"
+    },
+    {
+      "seconds": 0.04032302,
+      "fingerprint": "830488615a37de3b1589ce4e8fba960ae3a00f0c0a322a268c8d6e71f8b4c273",
+      "trial": 1,
+      "variant": "after",
+      "workload": "repeat"
+    },
+    {
+      "seconds": 0.27886319,
+      "fingerprint": "45b00b339155ece71337acdb14169ebb102ed16ac39b28961cb4c9d11f7107aa",
+      "trial": 2,
+      "variant": "after",
+      "workload": "short"
+    },
+    {
+      "seconds": 0.27980304,
+      "fingerprint": "45b00b339155ece71337acdb14169ebb102ed16ac39b28961cb4c9d11f7107aa",
+      "trial": 2,
+      "variant": "before",
+      "workload": "short"
+    },
+    {
+      "seconds": 0.03906512,
+      "fingerprint": "830488615a37de3b1589ce4e8fba960ae3a00f0c0a322a268c8d6e71f8b4c273",
+      "trial": 2,
+      "variant": "after",
+      "workload": "repeat"
+    },
+    {
+      "seconds": 0.53609896,
+      "fingerprint": "830488615a37de3b1589ce4e8fba960ae3a00f0c0a322a268c8d6e71f8b4c273",
+      "trial": 2,
+      "variant": "before",
+      "workload": "repeat"
+    },
+    {
+      "seconds": 0.2773459,
+      "fingerprint": "45b00b339155ece71337acdb14169ebb102ed16ac39b28961cb4c9d11f7107aa",
+      "trial": 3,
+      "variant": "before",
+      "workload": "short"
+    },
+    {
+      "seconds": 0.29168701,
+      "fingerprint": "45b00b339155ece71337acdb14169ebb102ed16ac39b28961cb4c9d11f7107aa",
+      "trial": 3,
+      "variant": "after",
+      "workload": "short"
+    },
+    {
+      "seconds": 0.53541017,
+      "fingerprint": "830488615a37de3b1589ce4e8fba960ae3a00f0c0a322a268c8d6e71f8b4c273",
+      "trial": 3,
+      "variant": "before",
+      "workload": "repeat"
+    },
+    {
+      "seconds": 0.03760386,
+      "fingerprint": "830488615a37de3b1589ce4e8fba960ae3a00f0c0a322a268c8d6e71f8b4c273",
+      "trial": 3,
+      "variant": "after",
+      "workload": "repeat"
+    },
+    {
+      "seconds": 0.29131603,
+      "fingerprint": "45b00b339155ece71337acdb14169ebb102ed16ac39b28961cb4c9d11f7107aa",
+      "trial": 4,
+      "variant": "after",
+      "workload": "short"
+    },
+    {
+      "seconds": 0.28366208,
+      "fingerprint": "45b00b339155ece71337acdb14169ebb102ed16ac39b28961cb4c9d11f7107aa",
+      "trial": 4,
+      "variant": "before",
+      "workload": "short"
+    },
+    {
+      "seconds": 0.03810287,
+      "fingerprint": "830488615a37de3b1589ce4e8fba960ae3a00f0c0a322a268c8d6e71f8b4c273",
+      "trial": 4,
+      "variant": "after",
+      "workload": "repeat"
+    },
+    {
+      "seconds": 0.5374651,
+      "fingerprint": "830488615a37de3b1589ce4e8fba960ae3a00f0c0a322a268c8d6e71f8b4c273",
+      "trial": 4,
+      "variant": "before",
+      "workload": "repeat"
+    },
+    {
+      "seconds": 0.27664995,
+      "fingerprint": "45b00b339155ece71337acdb14169ebb102ed16ac39b28961cb4c9d11f7107aa",
+      "trial": 5,
+      "variant": "before",
+      "workload": "short"
+    },
+    {
+      "seconds": 0.28295898,
+      "fingerprint": "45b00b339155ece71337acdb14169ebb102ed16ac39b28961cb4c9d11f7107aa",
+      "trial": 5,
+      "variant": "after",
+      "workload": "short"
+    },
+    {
+      "seconds": 0.54125285,
+      "fingerprint": "830488615a37de3b1589ce4e8fba960ae3a00f0c0a322a268c8d6e71f8b4c273",
+      "trial": 5,
+      "variant": "before",
+      "workload": "repeat"
+    },
+    {
+      "seconds": 0.03966618,
+      "fingerprint": "830488615a37de3b1589ce4e8fba960ae3a00f0c0a322a268c8d6e71f8b4c273",
+      "trial": 5,
+      "variant": "after",
+      "workload": "repeat"
+    },
+    {
+      "seconds": 0.28837895,
+      "fingerprint": "45b00b339155ece71337acdb14169ebb102ed16ac39b28961cb4c9d11f7107aa",
+      "trial": 6,
+      "variant": "after",
+      "workload": "short"
+    },
+    {
+      "seconds": 0.29646611,
+      "fingerprint": "45b00b339155ece71337acdb14169ebb102ed16ac39b28961cb4c9d11f7107aa",
+      "trial": 6,
+      "variant": "before",
+      "workload": "short"
+    },
+    {
+      "seconds": 0.03917289,
+      "fingerprint": "830488615a37de3b1589ce4e8fba960ae3a00f0c0a322a268c8d6e71f8b4c273",
+      "trial": 6,
+      "variant": "after",
+      "workload": "repeat"
+    },
+    {
+      "seconds": 0.54064584,
+      "fingerprint": "830488615a37de3b1589ce4e8fba960ae3a00f0c0a322a268c8d6e71f8b4c273",
+      "trial": 6,
+      "variant": "before",
+      "workload": "repeat"
+    },
+    {
+      "seconds": 0.28466415,
+      "fingerprint": "45b00b339155ece71337acdb14169ebb102ed16ac39b28961cb4c9d11f7107aa",
+      "trial": 7,
+      "variant": "before",
+      "workload": "short"
+    },
+    {
+      "seconds": 0.2854979,
+      "fingerprint": "45b00b339155ece71337acdb14169ebb102ed16ac39b28961cb4c9d11f7107aa",
+      "trial": 7,
+      "variant": "after",
+      "workload": "short"
+    },
+    {
+      "seconds": 0.53754282,
+      "fingerprint": "830488615a37de3b1589ce4e8fba960ae3a00f0c0a322a268c8d6e71f8b4c273",
+      "trial": 7,
+      "variant": "before",
+      "workload": "repeat"
+    },
+    {
+      "seconds": 0.03954887,
+      "fingerprint": "830488615a37de3b1589ce4e8fba960ae3a00f0c0a322a268c8d6e71f8b4c273",
+      "trial": 7,
+      "variant": "after",
+      "workload": "repeat"
+    }
+  ],
+  "additional_r_median_seconds": {
+    "short": {
+      "before": 0.28242111,
+      "after": 0.28706288
+    },
+    "repeat": {
+      "before": 0.53754282,
+      "after": 0.03917289
+    }
+  },
+  "additional_workloads": "Same panel dimensions and warmup, j=0..9999, i=0..7. short=(j*8+i+1)/100; repeat=(j modulo 31)/7+i/8. Each timing includes constructing the complete Table; fingerprint compared per run.",
+  "formatter_stress": {
+    "tokens": 840005,
+    "byte_identical": true,
+    "sha256": "e45d03ab6b494fc346f138a2a3025641ecf00989fb5f5c678bbb3bb9375c7ca9",
+    "seed": 247,
+    "conditions": "R runif plus powers of ten, host-formatted 15 digit values and their +/- machine-epsilon perturbations, signs, signed zero, missing and extreme magnitudes."
+  },
+  "installed_R_suite": "Passed; optional Python slides interchange skipped."
+}

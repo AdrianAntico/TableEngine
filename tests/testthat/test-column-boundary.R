@@ -206,3 +206,22 @@ test_that("bulk fingerprint encoding retains historical numeric spellings", {
   expect_error(TableEngine:::.te_number_json(list(NA_integer_)), "NONFINITE")
   expect_error(TableEngine:::.te_number_json(list(TRUE)), "NONFINITE")
 })
+
+test_that("skipping impossible short decimals preserves the host formatter at cell boundaries", {
+  k <- seq_len(600L)
+  grid <- as.numeric(sprintf("%.15g", (k + 1 / 7) * 10^((k %% 20L) - 6L)))
+  shift <- grid * .Machine$double.eps
+  x <- c(grid, grid + shift, grid - shift, -grid, 10^(0:12), 1e-200, 1e200,
+         rep(c(grid[1:8], NA_real_, -0.0, 0.0), each = 400L))
+  ref <- sprintf("%.15g", x)
+  ref[is.na(x)] <- "null"
+  zero <- !is.na(x) & x == 0
+  ref[zero & (1/x < 0)] <- "-0.0"
+  longer <- !is.na(x) & suppressWarnings(as.numeric(ref)) != x
+  ref[longer] <- sprintf("%.17g", x[longer])
+  expect_identical(TableEngine:::.te_number_tokens(x), ref)
+  # Also exercise a large repeated column on its own.
+  repeated <- rep(seq_len(7L) / 17, 1000L)
+  expect_identical(TableEngine:::.te_number_tokens(repeated),
+                   rep(TableEngine:::.te_number_tokens(repeated[1:7]), 1000L))
+})
