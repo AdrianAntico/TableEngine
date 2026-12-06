@@ -105,20 +105,29 @@ table_defaults <- function() {
 # is the shortest round-trip form. Negative zero is -0.0 so Open keeps the sign.
 .te_number_tokens <- function(values) {
   if (any(is.nan(values)) || any(!is.na(values) & !is.finite(values))) stop("NONFINITE", call.=FALSE)
-  short <- sprintf("%.15g", values)
-  negzero <- !is.na(values) & values == 0 & (1 / values) < 0
-  if (any(negzero)) short[negzero] <- "-0.0"
-  parsed <- suppressWarnings(as.numeric(short))
-  sign_bad <- !is.na(values) & values == 0 & !is.na(parsed) & sign(1 / parsed) != sign(1 / values)
-  value_bad <- !is.na(values) & (is.na(parsed) | parsed != values)
-  bad <- sign_bad | value_bad
-  bad[is.na(bad)] <- FALSE
-  if (any(bad)) short[bad] <- sprintf("%.17g", values[bad])
-  short[is.na(values)] <- "null"
+  short <- rep("null", length(values))
+  present <- !is.na(values)
+  # Integral binary64 values in the R integer range have the same 15g
+  # spelling as their integer decimal representation. Preserve signed zero.
+  whole <- present & abs(values) <= .Machine$integer.max & values == trunc(values)
+  if (any(whole)) short[whole] <- as.character(as.integer(values[whole]))
+  negative_zero <- present & values == 0 & (1 / values) < 0
+  short[negative_zero] <- "-0.0"
+  other <- which(present & !whole)
+  if (length(other)) {
+    x <- values[other]
+    token <- sprintf("%.15g", x)
+    parsed <- suppressWarnings(as.numeric(token))
+    longer <- is.na(parsed) | parsed != x
+    if (any(longer)) token[longer] <- sprintf("%.17g", x[longer])
+    short[other] <- token
+  }
   short
 }
 .te_json_array <- function(tokens) structure(paste0("[", paste(tokens, collapse=","), "]"), class="json")
 .te_number_json <- function(values) {
+  numbers <- .Call(te_number_values, values)
+  if (!is.null(numbers)) return(.te_json_array(.te_number_tokens(numbers)))
   n <- length(values)
   if (!n) return(.te_json_array(character()))
   missing <- vapply(values, is.null, logical(1))

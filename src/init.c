@@ -22,6 +22,7 @@ SEXP te_native_fail_next(SEXP);
 SEXP te_html_simple(SEXP, SEXP, SEXP);
 SEXP te_html_join(SEXP);
 SEXP te_plain_decimal(SEXP, SEXP);
+SEXP te_number_values(SEXP);
 void te_rows_init(DllInfo *dll);
 
 static const R_CallMethodDef CallEntries[] = {
@@ -45,6 +46,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"te_html_simple", (DL_FUNC) &te_html_simple, 3},
   {"te_html_join", (DL_FUNC) &te_html_join, 1},
   {"te_plain_decimal", (DL_FUNC) &te_plain_decimal, 2},
+  {"te_number_values", (DL_FUNC) &te_number_values, 1},
   {NULL, NULL, 0}
 };
 

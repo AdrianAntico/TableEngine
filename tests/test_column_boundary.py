@@ -276,3 +276,39 @@ def test_canonical_string_columns_preserve_scalar_encoding():
     for column in (strings, strings + [2**60, -0.0, 1 / 7]):
         expected = "[" + ",".join(_canonical_dumps(cell) for cell in column) + "]"
         assert _canonical_dumps(column) == expected
+
+
+def test_bulk_numeric_arrays_match_scalar_wire_rules():
+    from tableengine.table import _canonical_dumps
+
+    for values in (
+        [None, -0.0, 1 + 2**-52, 0.1 + 0.2, 1e-200, 1e15, float(2**53)],
+        [None, -(2**53), 2**53, 42],
+        [None, 2**53 + 1, -2**63],
+        [True, 1, "1", 1.0],
+    ):
+        column = values * 80
+        expected = "[" + ",".join(_canonical_dumps(x) for x in column) + "]"
+        assert _canonical_dumps(column) == expected
+
+
+def test_bulk_float_tokens_follow_historical_round_trip_rule():
+    import math
+    import random
+    import struct
+    from tableengine.table import _canonical_dumps
+
+    rng = random.Random(317)
+    samples = [struct.unpack("<d", rng.getrandbits(64).to_bytes(8, "little"))[0]
+               for _ in range(4096)]
+    values = [x for x in samples if math.isfinite(x)] + [-0.0, 0.0, 1e14]
+    tokens = []
+    for x in values:
+        short = format(x, ".15g")
+        if x == 0 and math.copysign(1, x) < 0:
+            tokens.append("-0.0")
+        elif struct.pack("<d", float(short)) == struct.pack("<d", x):
+            tokens.append(short)
+        else:
+            tokens.append(format(x, ".17g"))
+    assert _canonical_dumps(values) == "[" + ",".join(tokens) + "]"

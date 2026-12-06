@@ -1,0 +1,461 @@
+{
+  "rows": 10000,
+  "numeric_columns": 8,
+  "clock": "Table only, warmed package, fresh process",
+  "trials": [
+    {
+      "host": "R",
+      "version": "before",
+      "trial": 1,
+      "seconds": 0.62761807,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "after",
+      "trial": 1,
+      "seconds": 0.43126202,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "after",
+      "trial": 2,
+      "seconds": 0.44275808,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "before",
+      "trial": 2,
+      "seconds": 0.61343813,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "before",
+      "trial": 3,
+      "seconds": 0.60705495,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "after",
+      "trial": 3,
+      "seconds": 0.43246984,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "after",
+      "trial": 4,
+      "seconds": 0.4396801,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "before",
+      "trial": 4,
+      "seconds": 0.61946106,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "before",
+      "trial": 5,
+      "seconds": 0.62357283,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "after",
+      "trial": 5,
+      "seconds": 0.44209909,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "after",
+      "trial": 6,
+      "seconds": 0.44201612,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "before",
+      "trial": 6,
+      "seconds": 0.61450505,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "before",
+      "trial": 7,
+      "seconds": 0.62818718,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "after",
+      "trial": 7,
+      "seconds": 0.44979095,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "before",
+      "trial": 1,
+      "seconds": 0.23120969999581575,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "after",
+      "trial": 1,
+      "seconds": 0.1403889001812786,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "after",
+      "trial": 2,
+      "seconds": 0.1443475999403745,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "before",
+      "trial": 2,
+      "seconds": 0.22908679977990687,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "before",
+      "trial": 3,
+      "seconds": 0.22908059996552765,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "after",
+      "trial": 3,
+      "seconds": 0.14170160004869103,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "after",
+      "trial": 4,
+      "seconds": 0.14273049985058606,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "before",
+      "trial": 4,
+      "seconds": 0.2289426000788808,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "before",
+      "trial": 5,
+      "seconds": 0.22573389997705817,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "after",
+      "trial": 5,
+      "seconds": 0.13913699984550476,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "after",
+      "trial": 6,
+      "seconds": 0.14193929987959564,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "before",
+      "trial": 6,
+      "seconds": 0.22654830012470484,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "before",
+      "trial": 7,
+      "seconds": 0.2271207000594586,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "after",
+      "trial": 7,
+      "seconds": 0.13883549999445677,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    }
+  ],
+  "median_seconds": {
+    "R": {
+      "before": 0.61946106,
+      "after": 0.44201612
+    },
+    "Python": {
+      "before": 0.2289426000788808,
+      "after": 0.14170160004869103
+    }
+  },
+  "precision_fixture": {
+    "R-before": {
+      "fingerprint": "80dd2a96471eb5cd27e74c895c2a5a0a21b35e5c31747e703820f67b10b10540",
+      "json": "895cf55ded97aded09b7c931ac1674fe0c596e9b58e701bb1ba7edf70502e7c5",
+      "csv": "aae536aa5b7bf04055477e4d9c787a30067a5fec9ce35f329ce10539b6e5dc14"
+    },
+    "R-after": {
+      "fingerprint": "80dd2a96471eb5cd27e74c895c2a5a0a21b35e5c31747e703820f67b10b10540",
+      "json": "895cf55ded97aded09b7c931ac1674fe0c596e9b58e701bb1ba7edf70502e7c5",
+      "csv": "aae536aa5b7bf04055477e4d9c787a30067a5fec9ce35f329ce10539b6e5dc14"
+    },
+    "Python-before": {
+      "fingerprint": "80dd2a96471eb5cd27e74c895c2a5a0a21b35e5c31747e703820f67b10b10540",
+      "json": "895cf55ded97aded09b7c931ac1674fe0c596e9b58e701bb1ba7edf70502e7c5",
+      "csv": "38f51790a84ea086e85e89c9c34d60f424c9068dc85a5a82c9de2489a11567e5"
+    },
+    "Python-after": {
+      "fingerprint": "80dd2a96471eb5cd27e74c895c2a5a0a21b35e5c31747e703820f67b10b10540",
+      "json": "895cf55ded97aded09b7c931ac1674fe0c596e9b58e701bb1ba7edf70502e7c5",
+      "csv": "38f51790a84ea086e85e89c9c34d60f424c9068dc85a5a82c9de2489a11567e5"
+    }
+  },
+  "cross_host_reopen_verified": true,
+  "full_panel": {
+    "R": {
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd",
+      "csv": "fac5c2b764c7f5d3fa6da04d2aeac5f0e1eaec8e1f0003c4392fe69b492405a3",
+      "json": "4bd0f6b0c0c5686367f5238c7db644f56e9e8670226350760e9dd179979d9184"
+    },
+    "Python": {
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd",
+      "csv": "e84e5fadcb903ee3195b1e49f04972f8019b3da863e07450d1fb906eda75fc5a",
+      "json": "4bd0f6b0c0c5686367f5238c7db644f56e9e8670226350760e9dd179979d9184"
+    }
+  },
+  "baseline": "c9061bd2c4b2213ce6873fd7c2a9ad7aaf95e391",
+  "machine": {
+    "system": "Windows-10-10.0.19045-SP0",
+    "python": "3.12.6",
+    "r": "4.5.2"
+  },
+  "method": "Seven fresh processes per variant per host; alternate variant order. Input construction, import, three-row warmup, artifact checks and disk I/O excluded. R and Python use installed packages on the same Windows desktop. Each panel contains j + i/7 for j=0..9999 and i=0..7.",
+  "verified": [
+    "Each of the 80,000 exported values in each host round-tripped to its original binary64 value. CSV and saved JSON were byte-identical within each host across revisions and fresh-process reopening.",
+    "Both hosts matched the same panel fingerprint. Both read the mixed-precision fixture written by the other host. Signed zero, missing data, quoted text, adjacent binary64s, and exact integers above 2^53 were checked."
+  ],
+  "regression_tests": {
+    "R": "installed suite passed; optional PowerPoint comparison skipped",
+    "Python": "343 passed, one skipped, two previously recorded generated-guide failures"
+  },
+  "earlier_trials": [
+    {
+      "host": "R",
+      "version": "before",
+      "trial": 1,
+      "seconds": 0.67214513,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "after",
+      "trial": 1,
+      "seconds": 0.45722508,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "after",
+      "trial": 2,
+      "seconds": 0.45726705,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "before",
+      "trial": 2,
+      "seconds": 0.65881491,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "before",
+      "trial": 3,
+      "seconds": 0.67236185,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "after",
+      "trial": 3,
+      "seconds": 0.46684599,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "after",
+      "trial": 4,
+      "seconds": 0.46028304,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "before",
+      "trial": 4,
+      "seconds": 0.6724031,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "before",
+      "trial": 5,
+      "seconds": 0.66758418,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "after",
+      "trial": 5,
+      "seconds": 0.47493291,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "after",
+      "trial": 6,
+      "seconds": 0.45712614,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "before",
+      "trial": 6,
+      "seconds": 0.67533994,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "before",
+      "trial": 7,
+      "seconds": 0.67010403,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "R",
+      "version": "after",
+      "trial": 7,
+      "seconds": 0.44572091,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "before",
+      "trial": 1,
+      "seconds": 0.22158539993688464,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "after",
+      "trial": 1,
+      "seconds": 0.14014880009926856,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "after",
+      "trial": 2,
+      "seconds": 0.1429397000465542,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "before",
+      "trial": 2,
+      "seconds": 0.22674119984731078,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "before",
+      "trial": 3,
+      "seconds": 0.23275600001215935,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "after",
+      "trial": 3,
+      "seconds": 0.13913029991090298,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "after",
+      "trial": 4,
+      "seconds": 0.14118760009296238,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "before",
+      "trial": 4,
+      "seconds": 0.2268984999973327,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "before",
+      "trial": 5,
+      "seconds": 0.22568669985048473,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "after",
+      "trial": 5,
+      "seconds": 0.14035070012323558,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "after",
+      "trial": 6,
+      "seconds": 0.13678890001028776,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "before",
+      "trial": 6,
+      "seconds": 0.22461719997227192,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "before",
+      "trial": 7,
+      "seconds": 0.22644659993238747,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    },
+    {
+      "host": "Python",
+      "version": "after",
+      "trial": 7,
+      "seconds": 0.14017969998531044,
+      "fingerprint": "52d24b35e3212cbfb0c75a049d69d3d166e08b766d0998a62bef9f4cf73b83dd"
+    }
+  ]
+}

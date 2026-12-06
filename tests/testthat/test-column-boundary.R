@@ -188,3 +188,21 @@ test_that("plain grid readings preserve exponent boundaries and signed zero", {
     c(NA_character_, "-0", "0", "1e-05", "-0.0001", "100000000000",
       "1e+12", "0.142857142857", "1e-308"))
 })
+
+test_that("bulk fingerprint encoding retains historical numeric spellings", {
+  x <- rep(c(-0.0, 0, NA_real_, 1 + 2^-52, .3, .1 + .2, .Machine$integer.max,
+             1e-4, 1e-200, 2^53, pi, 2^53 + 2), 10)
+  powers <- 10^(-308:308)
+  x <- c(x, powers, powers * (1 - .Machine$double.eps))
+  cells <- lapply(x, function(value) if (is.na(value)) NULL else value)
+  reference <- vapply(cells, function(value) {
+    if (is.null(value)) return("null")
+    if (value == 0 && 1/value < 0) return("-0.0")
+    token <- sprintf("%.15g", value)
+    if (as.numeric(token) == value) token else sprintf("%.17g", value)
+  }, character(1))
+  expect_identical(as.character(TableEngine:::.te_number_json(cells)),
+                   paste0("[", paste(reference, collapse=","), "]"))
+  expect_error(TableEngine:::.te_number_json(list(NA_integer_)), "NONFINITE")
+  expect_error(TableEngine:::.te_number_json(list(TRUE)), "NONFINITE")
+})

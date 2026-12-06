@@ -15,7 +15,6 @@ import json
 import math
 import os
 import re
-import struct
 import tempfile
 from datetime import date, datetime
 from pathlib import Path
@@ -1610,26 +1609,18 @@ def _authoring_document(frame, authoring):
     return document([source], id=supplied["document_id"])
 
 
-def _same_double(text, value):
-    try:
-        parsed = float(text)
-    except ValueError:
-        return False
-    return struct.pack("<d", parsed) == struct.pack("<d", value)
-
-
 def _number_token(value):
-    if value != value or value in (float("inf"), float("-inf")):
+    if not math.isfinite(value):
         raise TableError("NONFINITE")
     if value == 0.0 and math.copysign(1.0, value) < 0:
         return "-0.0"
+    if abs(value) < 1e15 and value.is_integer():
+        return str(int(value))
     short = format(value, ".15g")
-    if _same_double(short, value):
+    if float(short) == value:
         return short
-    exact = format(value, ".17g")
-    if not _same_double(exact, value):
-        raise TableError("NONFINITE")
-    return exact
+    # Seventeen significant decimal digits round-trip every finite binary64.
+    return format(value, ".17g")
 
 
 def _integer_token(value):
@@ -1653,8 +1644,13 @@ def _canonical_dumps(value):
     if isinstance(value, (list, tuple)):
         # Grid display and exact sort columns are already strings. Encode the
         # column in one call; numeric values still use the canonical scalar rules.
-        if len(value) >= 64 and all(type(item) is str or item is None for item in value):
-            return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+        if len(value) >= 64:
+            if all(type(item) is str or item is None for item in value):
+                return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+            if all(type(item) is float or item is None for item in value):
+                return "[" + ",".join("null" if x is None else _number_token(x) for x in value) + "]"
+            if all(item is None or (type(item) is int and abs(item) <= 2**53) for item in value):
+                return json.dumps(value, separators=(",", ":"))
         return "[" + ",".join(_canonical_dumps(item) for item in value) + "]"
     if isinstance(value, dict):
         return "{" + ",".join(
