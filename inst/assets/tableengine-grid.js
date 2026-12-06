@@ -1511,6 +1511,13 @@
     var search = host.querySelector(".te-search");
     if (search) {
       search.addEventListener("input", function () {
+        if (isWindowPayload(holder.payload)) {
+          var request = new CustomEvent("tableengine:search", { bubbles: true, cancelable: true, detail: {
+            id: holder.id, reason: "search", offset: 0, limit: holder.windowStride,
+            sort: columnSort(api), filter: api.getFilterModel()
+          } });
+          if (!host.dispatchEvent(request)) return;
+        }
         api.setGridOption("quickFilterText", search.value);
         refreshStatus(host, api, payload);
       }, { signal: signal });
@@ -1731,7 +1738,7 @@
     return holder.api;
   }
 
-  function applyWindow(id, payload) {
+  function applyWindow(id, payload, options) {
     var key = id || "te-grid";
     var holder = instances.get(key);
     if (!holder) throw new Error("GRID_NOT_MOUNTED: Mount the table before applying a window.");
@@ -1742,14 +1749,15 @@
     var api = holder.api;
     var selected = [];
     api.forEachNode(function (node) { if (node.isSelected && node.isSelected()) selected.push(String(node.data.id)); });
-    var state = api.getColumnState();
-    var groups = api.getColumnGroupState ? api.getColumnGroupState() : null;
     if (payload.tree) holder.bridge.tree = indexTree(rows);
     else holder.bridge.tree = null;
     holder.applying = true;
-    api.setGridOption("rowData", rows);
-    api.applyColumnState({ state: state, applyOrder: true });
-    if (groups && api.setColumnGroupState) api.setColumnGroupState(groups);
+    var host = document.getElementById(key + "-host");
+    var search = host && host.querySelector(".te-search");
+    var update = { rowData: rows };
+    if (search && api.getGridOption("quickFilterText") !== search.value) update.quickFilterText = search.value;
+    api.updateGridOptions(update);
+    // Replacing rowData leaves the column definitions, order and grouping intact.
     var keep = Object.create(null);
     selected.forEach(function (rowId) { keep[rowId] = true; });
     api.forEachNode(function (node) {
@@ -1766,13 +1774,12 @@
       });
       holder.context.parents = parentMap(payload);
     }
-    var host = document.getElementById(key + "-host");
     if (host) {
-      var search = host.querySelector(".te-search");
-      if (search) api.setGridOption("quickFilterText", search.value);
-      api.onFilterChanged();
       var choice = host.querySelector(".te-visible-rows");
-      applyViewport(host, api, payload, choice ? choice.value : payload.interaction.visibleRows);
+      // Keep the search field and its viewport stationary while results change.
+      // An explicit row-size choice and clearing search still resize the grid.
+      if (!(options && options.search && search && search.value && host.dataset.layout === "normal"))
+        applyViewport(host, api, payload, choice ? choice.value : payload.interaction.visibleRows);
       refreshStatus(host, api, payload);
       refreshWindow(host, holder);
       if (holder.syncScroll) holder.syncScroll();
