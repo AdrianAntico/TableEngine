@@ -1900,6 +1900,27 @@
     return true;
   }
 
+  // A flat reading view uses exactly the already-formatted cells. The sort
+  // vectors, raw export and mutable row model stay with the interactive grid.
+  function compactView(payload) {
+    if (!payload || payload.contract !== "tableengine.grid" || payload.version !== 1 ||
+        payload.window?.materialization !== "full" || payload.count !== payload.fullCount ||
+        payload.window.offset !== 0 || !Array.isArray(payload.ids) || payload.ids.length !== payload.count ||
+        !payload.count || payload.count > 32 || !payload.columns?.length || payload.columns.length > 12 ||
+        payload.tree || payload.aggregation || payload.bands?.length || payload.cells?.length ||
+        payload.marks?.length || Object.keys(payload.suppressed || {}).length ||
+        payload.interaction?.editable || payload.interaction?.pagination ||
+        payload.columns.some(c => c.hidden || c.path?.length || c.groupShow || c.marks?.length ||
+          c.headerColor || c.headerFill || c.headerWeight || c.headerSize || c.width || c.align ||
+          c.headerAlign || !["text","number"].includes(c.mode) ||
+          !Array.isArray(payload.text?.[c.id]) || payload.text[c.id].length !== payload.count)) return null;
+    const columns = ["left","","right"].flatMap(pin => payload.columns.filter(c => (c.pin || "") === pin));
+    if (columns.length !== payload.columns.length) return null;
+    windowShape(payload);
+    return {columns, ids:payload.ids, headers:columns.map(c => c.header || c.id),
+      rows:payload.ids.map((_, i) => columns.map(c => payload.text[c.id][i]))};
+  }
+
   // The initial, unedited flat row model, for a print reader that has never
   // mounted a grid. Mounted, windowed and hierarchical views use the live API.
   function initialPrintView(payload) {
@@ -1910,12 +1931,13 @@
     const cols = ["left", "", "right"].flatMap(pin =>
       payload.columns.filter(column => (column.pin || "") === pin));
     if (cols.length !== payload.columns.length) return null;
-    const rows = materialize(payload);
+    windowShape(payload);
     return {headers: cols.map(c => c.header || c.id),
-      rows: rows.map(row => cols.map(c => row[c.field].t))};
+      rows: payload.ids.map((_, i) => cols.map(c => payload.text[c.id][i]))};
   }
 
   global.TableEngineGrid = {
+    compactView: compactView,
     initialPrintView: initialPrintView,
     mount: mount,
     update: update,
