@@ -1403,14 +1403,14 @@ ChromeParams <- function(background=.te_unset, surface=.te_unset, foreground=.te
   }
   if (is.null(base) || !length(base)) .te_empty() else base
 }
-.te_effective_column <- function(presentation, column) {
-  theme_columns <- .te_theme_layers(presentation$theme)$columns
+.te_effective_column <- function(presentation, column, layers=.te_theme_layers(presentation$theme)) {
+  theme_columns <- layers$columns
   layered <- .te_overlay(.te_empty(), theme_columns[["*"]])
   layered <- .te_overlay(layered, theme_columns[[column]])
   .te_overlay(layered, presentation$ColumnStyleParams[[column]])
 }
-.te_effective_header <- function(presentation, column) {
-  theme_headers <- .te_theme_layers(presentation$theme)$headers
+.te_effective_header <- function(presentation, column, layers=.te_theme_layers(presentation$theme)) {
+  theme_headers <- layers$headers
   table <- presentation$HeaderStyleParams
   layered <- .te_overlay(.te_empty(), theme_headers[["*"]])
   layered <- .te_overlay(layered, theme_headers[[column]])
@@ -1935,12 +1935,11 @@ project_authoring <- function(table) {
   parts <- sort(c(.te_luminance(foreground), .te_luminance(background)), decreasing=TRUE)
   (parts[[1]] + 0.05) / (parts[[2]] + 0.05)
 }
-.te_resolved <- function(presentation) {
+.te_resolved <- function(presentation, layers=.te_theme_layers(presentation$theme)) {
   theme <- presentation$theme
   parent <- if (is.list(theme) && !is.null(theme$extends)) theme$extends else if (is.list(theme)) theme$name else theme
   catalog <- theme_tokens(parent)
   tokens <- catalog
-  layers <- .te_theme_layers(if (is.list(theme)) theme else list())
   tokens <- .te_paint(tokens, catalog, layers$title, c("fontSize", "fontWeight", "color"), c("title_size", "title_weight", "title_color"))
   tokens <- .te_paint(tokens, catalog, presentation$TitleStyleParams, c("fontSize", "fontWeight", "color"), c("title_size", "title_weight", "title_color"))
   tokens <- .te_paint(tokens, catalog, layers$text, c("fontSize", "color", "fontFamily"), c("font_size", "foreground", "font_family"))

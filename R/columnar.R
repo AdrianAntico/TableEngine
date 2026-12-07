@@ -271,8 +271,7 @@
   hidden
 }
 
-.te_column_text <- function(table, column, values, atoms) {
-  style <- .te_effective_column(table$presentation, column)
+.te_column_text <- function(table, column, values, atoms, style=.te_effective_column(table$presentation,column)) {
   if (is.null(style)) style <- .te_empty()
   kind <- table$types[[column]]
   n <- length(values)

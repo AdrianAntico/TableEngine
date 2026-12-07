@@ -224,13 +224,13 @@ grid_assets <- function() {
 
 .te_css_bits <- function(parts) paste(parts[nzchar(parts)], collapse=";")
 
-.te_dynamic_css <- function(table, payload) {
+.te_dynamic_css <- function(table, payload, layers=.te_theme_layers(table$presentation$theme)) {
   presentation <- table$presentation
   parts <- character()
   columns <- payload$columns
   for (index in seq_along(columns)) {
     column <- columns[[index]]
-    header <- .te_effective_header(presentation, column$id)
+    header <- .te_effective_header(presentation, column$id, layers)
     bits <- .te_css_bits(c(
       if (!is.null(header$fill) && nzchar(as.character(header$fill))) paste0("background:", header$fill) else "",
       if (!is.null(header$color) && nzchar(as.character(header$color))) paste0("color:", header$color) else "",
@@ -239,7 +239,7 @@ grid_assets <- function() {
       if (!is.null(header$align) && nzchar(as.character(header$align))) paste0("text-align:", header$align) else ""
     ))
     if (nzchar(bits)) parts <- c(parts, paste0(".te-head-", index - 1L, "{", bits, "}"))
-    style <- .te_effective_column(presentation, column$id)
+    style <- .te_effective_column(presentation, column$id, layers)
     cell <- .te_css_bits(c(
       if (!is.null(style$color) && nzchar(as.character(style$color))) paste0("color:", style$color) else "",
       if (!is.null(style$fontSize) && as.numeric(style$fontSize) != 0) paste0("font-size:", as.integer(style$fontSize), "px") else "",
@@ -332,6 +332,7 @@ grid_assets <- function() {
 }
 
 .te_grid_payload_body <- function(table) {
+  layers <- .te_theme_layers(table$presentation$theme)
   presentation <- table$presentation
   order <- unlist(table$order, use.names=FALSE)
   count <- if (length(order)) length(table$columns[[order[[1]]]]) else 0L
@@ -347,9 +348,9 @@ grid_assets <- function() {
   cells <- list()
   for (index in seq_along(order)) {
     column <- order[[index]]
-    style <- .te_effective_column(presentation, column)
+    style <- .te_effective_column(presentation, column, layers)
     if (is.null(style)) style <- .te_empty()
-    header_style <- .te_effective_header(presentation, column)
+    header_style <- .te_effective_header(presentation, column, layers)
     if (is.null(header_style)) header_style <- .te_empty()
     kind <- table$types[[column]]
     numeric <- kind %in% c("integer", "number")
@@ -361,7 +362,7 @@ grid_assets <- function() {
     widths <- .te_widths(label, numeric, style, column)
     hidden <- if (count) .te_hidden_mask(table, column, count) else logical()
     values <- if (count) atoms[[column]] else character()
-    shown <- if (count) .te_column_text(table, column, values, atoms) else character()
+    shown <- if (count) .te_column_text(table, column, values, atoms, style) else character()
     if (any(hidden)) shown[hidden] <- "suppressed"
     text[[column]] <- I(shown)
     if (kind %in% c("integer", "number", "date", "datetime")) sort[[column]] <- .te_sort_array(values, kind, if (count) hidden else logical())
@@ -449,9 +450,9 @@ grid_payload <- function(table, DataWindowParams=.te_unset) {
   .te_grid_payload(table, DataWindowParams)
 }
 
-.te_grid_style <- function(table,payload,tokens,embed,id) {
+.te_grid_style <- function(table,payload,tokens,embed,id,layers) {
   presentation <- table$presentation
-  dynamic <- .te_dynamic_css(table, payload)
+  dynamic <- .te_dynamic_css(table, payload, layers)
   css <- .te_css(tokens, presentation$density)
   grid_css <- .te_asset_text("tableengine-grid.css")
   style <- paste0(css, "\n", grid_css, if (nzchar(dynamic)) paste0("\n", dynamic) else "")
@@ -464,7 +465,8 @@ grid_payload <- function(table, DataWindowParams=.te_unset) {
   if (!is.logical(embed) || length(embed) != 1L || is.na(embed)) stop("GRID_ID", call.=FALSE)
   if (!is.character(id) || length(id) != 1L || is.na(id) || !grepl(.te_grid_id, id)) stop("GRID_ID", call.=FALSE)
   presentation <- table$presentation
-  tokens <- .te_resolved(presentation)
+  layers <- .te_theme_layers(presentation$theme)
+  tokens <- .te_resolved(presentation,layers)
   if (!is.logical(appearance_only) || length(appearance_only)!=1L || is.na(appearance_only)) stop("GRID_APPEARANCE",call.=FALSE)
   if (appearance_only) {
     # Windows and row-specific styles can change the effective cell and tree CSS.
@@ -475,16 +477,15 @@ grid_payload <- function(table, DataWindowParams=.te_unset) {
       payload <- .te_grid_payload(table, DataWindowParams)
     } else {
       columns <- lapply(unname(as.character(table$order)), function(id) {
-        c(list(id=id), .te_grid_header_appearance(.te_effective_header(presentation,id)))
+        c(list(id=id), .te_grid_header_appearance(.te_effective_header(presentation,id,layers)))
       })
       payload <- list(columns=columns, density=if (is.null(presentation$density)) "comfortable" else presentation$density)
     }
     fields <- c("id","headerColor","headerFill","headerSize","headerWeight")
     return(list(payload=list(theme=.te_catalog_theme(tokens),density=payload$density,
                              columns=lapply(payload$columns,function(column) column[fields])),
-                style=paste0("\n",.te_grid_style(table,payload,tokens,embed,id),"\n")))
+                style=paste0("\n",.te_grid_style(table,payload,tokens,embed,id,layers),"\n")))
   }
-  layers <- .te_theme_layers(if (is.list(presentation$theme)) presentation$theme else list())
   title_style <- presentation$TitleStyleParams
   if (is.null(title_style)) title_style <- .te_empty()
   title <- .te_visible_text(presentation, "title", "text", layers)
@@ -493,7 +494,7 @@ grid_payload <- function(table, DataWindowParams=.te_unset) {
   payload$dark <- isTRUE(tokens$dark)
   payload$theme <- .te_catalog_theme(tokens)
   payload_json <- .te_grid_json(payload)
-  style <- .te_grid_style(table,payload,tokens,embed,id)
+  style <- .te_grid_style(table,payload,tokens,embed,id,layers)
   noted <- .te_annotation_html(presentation$AnnotationStyleParams)
   annotations <- gsub("'", "&#x27;", noted$html, fixed=TRUE)
   notes <- character()
