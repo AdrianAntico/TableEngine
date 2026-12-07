@@ -16,3 +16,9 @@ check(plain)
 check(Update(plain,HeaderStyleParams=HeaderStyleParams(color="#123456",fontSize=19)))
 check(styled)
 check(styled,DataWindowParams=DataWindowParams(offset=2L,limit=3L,fullCount=8L))
+
+# Each theme read returns an independently editable token record.
+original <- theme_tokens("journal")
+second <- theme_tokens("journal")
+data.table::setattr(second, "caller_attribute", TRUE)
+stopifnot(identical(theme_tokens("journal"), original), is.null(attr(original, "caller_attribute")))

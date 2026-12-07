@@ -1069,6 +1069,55 @@ Authoring <- function(id, key, grain, lineage, qualifications, coverage="complet
   if (!is.character(id) || length(id) != 1L || !nzchar(id) || !is.character(key) || length(key) != 1L || !nzchar(key) || !is.character(document_id) || length(document_id) != 1L || !nzchar(document_id)) stop("AUTHORING_REQUIRED", call.=FALSE)
   list(constructor="Authoring", supplied=list(id=id, key=key, grain=grain, lineage=lineage, qualifications=qualifications, coverage=coverage, field=field, document_id=document_id))
 }
+# A catalog entry is shared across tables and columns. Only its own tokens
+# are reusable; caller-supplied style layers are still applied in order.
+.te_parent_tokens <- local({
+  cache <- new.env(parent=emptyenv())
+  function(parent, entry) {
+    keyed <- is.character(parent) && length(parent)==1L && !is.na(parent) && nzchar(parent)
+    cached <- if (keyed) cache[[parent]]
+    if (!is.null(cached) && identical(cached$entry, entry)) return(data.table::copy(cached$tokens))
+    native <- entry$native
+    text <- native$textStyle
+    title <- native$title$textStyle
+    sub <- native$title$subtextStyle
+    axis <- native$yAxis
+    split <- axis$splitLine
+    line <- split$lineStyle
+    pointer <- native$tooltip$axisPointer$lineStyle
+    palette <- .te_palette(entry)
+    grid_style <- if (is.null(line$type)) "solid" else line$type
+    if (!(grid_style %in% .te_grids)) grid_style <- "solid"
+    tokens <- list(
+      name=parent,
+      extends=NULL,
+      background=native$backgroundColor,
+      foreground=text$color,
+      muted=if (!is.null(sub$color)) sub$color else text$color,
+      label=if (!is.null(axis$axisLabel$color)) axis$axisLabel$color else text$color,
+      title_color=if (!is.null(title$color)) title$color else text$color,
+      title_size=as.integer(if (!is.null(title$fontSize)) title$fontSize else if (!is.null(text$fontSize)) text$fontSize else 16),
+      title_weight=as.integer(if (!is.null(title$fontWeight)) title$fontWeight else 600),
+      font_family=if (!is.null(text$fontFamily)) text$fontFamily else entry$settings$font_family,
+      font_size=as.integer(if (!is.null(text$fontSize)) text$fontSize else if (!is.null(entry$settings$font_size)) entry$settings$font_size else 14),
+      palette=palette,
+      grid=if (!is.null(line$color)) line$color else "#888888",
+      grid_style=grid_style,
+      chart_grid=if (is.null(split$show)) TRUE else isTRUE(split$show),
+      surface=if (!is.null(native$tooltip$backgroundColor)) native$tooltip$backgroundColor else native$backgroundColor,
+      border=if (!is.null(native$tooltip$borderColor)) native$tooltip$borderColor else line$color,
+      emphasis=if (length(palette)) palette[[1]] else text$color,
+      focus=if (!is.null(pointer$color)) pointer$color else if (length(palette)) palette[[1]] else text$color,
+      dark=isTRUE(native$darkMode),
+      padding_x=as.integer(if (!is.null(native$title$left)) native$title$left else 16),
+      padding_y=as.integer(if (!is.null(native$title$top)) native$title$top else 16),
+      radius=.te_radius(native),
+      design_commit=.te_pin()$commit
+    )
+    if (keyed) cache[[parent]] <- list(entry=entry, tokens=data.table::copy(tokens))
+    tokens
+  }
+})
 .te_entry <- function(name) {
   entries <- .te_catalog()$entries
   if (is.null(entries[[name]])) stop("THEME_UNKNOWN", call.=FALSE)
@@ -1110,43 +1159,11 @@ theme_tokens <- function(name="nocturne") {
     parent <- if (!is.null(name$extends)) name$extends else name$name
   }
   entry <- .te_entry(parent)
-  native <- entry$native
-  text <- native$textStyle
-  title <- native$title$textStyle
-  sub <- native$title$subtextStyle
-  axis <- native$yAxis
-  split <- axis$splitLine
-  line <- split$lineStyle
-  pointer <- native$tooltip$axisPointer$lineStyle
-  palette <- .te_palette(entry)
-  grid_style <- if (is.null(line$type)) "solid" else line$type
-  if (!(grid_style %in% .te_grids)) grid_style <- "solid"
-  tokens <- list(
-    name=if (is.null(overlay)) parent else overlay$name,
-    extends=if (is.null(overlay)) NULL else overlay$extends,
-    background=native$backgroundColor,
-    foreground=text$color,
-    muted=if (!is.null(sub$color)) sub$color else text$color,
-    label=if (!is.null(axis$axisLabel$color)) axis$axisLabel$color else text$color,
-    title_color=if (!is.null(title$color)) title$color else text$color,
-    title_size=as.integer(if (!is.null(title$fontSize)) title$fontSize else if (!is.null(text$fontSize)) text$fontSize else 16),
-    title_weight=as.integer(if (!is.null(title$fontWeight)) title$fontWeight else 600),
-    font_family=if (!is.null(text$fontFamily)) text$fontFamily else entry$settings$font_family,
-    font_size=as.integer(if (!is.null(text$fontSize)) text$fontSize else if (!is.null(entry$settings$font_size)) entry$settings$font_size else 14),
-    palette=palette,
-    grid=if (!is.null(line$color)) line$color else "#888888",
-    grid_style=grid_style,
-    chart_grid=if (is.null(split$show)) TRUE else isTRUE(split$show),
-    surface=if (!is.null(native$tooltip$backgroundColor)) native$tooltip$backgroundColor else native$backgroundColor,
-    border=if (!is.null(native$tooltip$borderColor)) native$tooltip$borderColor else line$color,
-    emphasis=if (length(palette)) palette[[1]] else text$color,
-    focus=if (!is.null(pointer$color)) pointer$color else if (length(palette)) palette[[1]] else text$color,
-    dark=isTRUE(native$darkMode),
-    padding_x=as.integer(if (!is.null(native$title$left)) native$title$left else 16),
-    padding_y=as.integer(if (!is.null(native$title$top)) native$title$top else 16),
-    radius=.te_radius(native),
-    design_commit=.te_pin()$commit
-  )
+  tokens <- .te_parent_tokens(parent, entry)
+  if (!is.null(overlay)) {
+    tokens$name <- overlay$name
+    tokens["extends"] <- list(overlay$extends)
+  }
   if (!is.null(overlay)) {
     for (style in overlay$styles) {
       supplied <- style$supplied
@@ -1361,7 +1378,10 @@ ChromeParams <- function(background=.te_unset, surface=.te_unset, foreground=.te
   }
   if (!length(slot)) .te_empty() else slot
 }
+.te_blank_layers <- list(columns=.te_empty(),headers=.te_empty(),title=.te_empty(),
+                         text=.te_empty(),chrome=.te_empty())
 .te_theme_layers <- function(theme) {
+  if (!is.list(theme) || !length(theme$styles)) return(.te_blank_layers)
   columns <- .te_empty()
   headers <- .te_empty()
   title <- .te_empty()
