@@ -322,6 +322,15 @@ grid_assets <- function() {
   .te_annotate_window(payload, prepared$presentation, spec)
 }
 
+.te_grid_header_appearance <- function(header_style) {
+  header_size <- header_style$fontSize
+  header_weight <- header_style$fontWeight
+  list(headerColor=if (is.null(header_style$color)) NULL else as.character(header_style$color),
+      headerFill=if (is.null(header_style$fill)) NULL else as.character(header_style$fill),
+      headerSize=if (is.null(header_size)) NULL else as.integer(header_size),
+      headerWeight=if (is.null(header_weight)) NULL else as.integer(header_weight))
+}
+
 .te_grid_payload_body <- function(table) {
   presentation <- table$presentation
   order <- unlist(table$order, use.names=FALSE)
@@ -363,17 +372,11 @@ grid_assets <- function() {
     if (!(is.character(group_show) && length(group_show) == 1L && !is.na(group_show) && group_show %in% c("open", "closed", "always"))) group_show <- NULL
     mark <- noted$marks[[column]]
     if (is.null(mark)) mark <- character()
-    header_size <- header_style$fontSize
-    header_weight <- header_style$fontWeight
-    columns[[index]] <- list(
+    columns[[index]] <- c(list(
       align=if (is.null(style$align)) NULL else as.character(style$align),
       field=paste0("c", index - 1L),
       header=label,
-      headerAlign=if (is.null(header_style$align)) NULL else as.character(header_style$align),
-      headerColor=if (is.null(header_style$color)) NULL else as.character(header_style$color),
-      headerFill=if (is.null(header_style$fill)) NULL else as.character(header_style$fill),
-      headerSize=if (is.null(header_size)) NULL else as.integer(header_size),
-      headerWeight=if (is.null(header_weight)) NULL else as.integer(header_weight),
+      headerAlign=if (is.null(header_style$align)) NULL else as.character(header_style$align)), .te_grid_header_appearance(header_style), list(
       id=column,
       marks=I(unname(as.character(mark))),
       max=widths$max,
@@ -384,7 +387,7 @@ grid_assets <- function() {
       pin=pin,
       groupShow=group_show,
       width=widths$width
-    )
+    ))
     for (rule in presentation$ConditionalStyleParams) {
       if (!identical(rule$column, column) || !count) next
       mask <- .te_rule_mask(values, rule$comparison, rule$value, table$types[[column]])
@@ -446,12 +449,41 @@ grid_payload <- function(table, DataWindowParams=.te_unset) {
   .te_grid_payload(table, DataWindowParams)
 }
 
-.te_render_grid <- function(table, embed=FALSE, id="te-grid", DataWindowParams=.te_unset) {
+.te_grid_style <- function(table,payload,tokens,embed,id) {
+  presentation <- table$presentation
+  dynamic <- .te_dynamic_css(table, payload)
+  css <- .te_css(tokens, presentation$density)
+  grid_css <- .te_asset_text("tableengine-grid.css")
+  style <- paste0(css, "\n", grid_css, if (nzchar(dynamic)) paste0("\n", dynamic) else "")
+  if (isTRUE(embed)) style <- .te_scope_css(style, id)
+  style
+}
+
+.te_render_grid <- function(table, embed=FALSE, id="te-grid", DataWindowParams=.te_unset, appearance_only=FALSE) {
   if (!is.list(table) || !identical(table$constructor, "Table")) stop("UPDATE_OBJECT", call.=FALSE)
   if (!is.logical(embed) || length(embed) != 1L || is.na(embed)) stop("GRID_ID", call.=FALSE)
   if (!is.character(id) || length(id) != 1L || is.na(id) || !grepl(.te_grid_id, id)) stop("GRID_ID", call.=FALSE)
   presentation <- table$presentation
   tokens <- .te_resolved(presentation)
+  if (!is.logical(appearance_only) || length(appearance_only)!=1L || is.na(appearance_only)) stop("GRID_APPEARANCE",call.=FALSE)
+  if (appearance_only) {
+    # Windows and row-specific styles can change the effective cell and tree CSS.
+    row_styles <- c("CellStyleParams","ConditionalStyleParams","HierarchyStyleParams",
+                    "UncertaintyStyleParams","AnnotationStyleParams","FootnoteStyleParams")
+    if (!identical(DataWindowParams,.te_unset) || length(presentation$DataWindowParams) ||
+        length(table$authoring) || length(table$suppressed) || any(lengths(presentation[row_styles]))) {
+      payload <- .te_grid_payload(table, DataWindowParams)
+    } else {
+      columns <- lapply(unname(as.character(table$order)), function(id) {
+        c(list(id=id), .te_grid_header_appearance(.te_effective_header(presentation,id)))
+      })
+      payload <- list(columns=columns, density=if (is.null(presentation$density)) "comfortable" else presentation$density)
+    }
+    fields <- c("id","headerColor","headerFill","headerSize","headerWeight")
+    return(list(payload=list(theme=.te_catalog_theme(tokens),density=payload$density,
+                             columns=lapply(payload$columns,function(column) column[fields])),
+                style=paste0("\n",.te_grid_style(table,payload,tokens,embed,id),"\n")))
+  }
   layers <- .te_theme_layers(if (is.list(presentation$theme)) presentation$theme else list())
   title_style <- presentation$TitleStyleParams
   if (is.null(title_style)) title_style <- .te_empty()
@@ -461,11 +493,7 @@ grid_payload <- function(table, DataWindowParams=.te_unset) {
   payload$dark <- isTRUE(tokens$dark)
   payload$theme <- .te_catalog_theme(tokens)
   payload_json <- .te_grid_json(payload)
-  dynamic <- .te_dynamic_css(table, payload)
-  css <- .te_css(tokens, presentation$density)
-  grid_css <- .te_asset_text("tableengine-grid.css")
-  style <- paste0(css, "\n", grid_css, if (nzchar(dynamic)) paste0("\n", dynamic) else "")
-  if (isTRUE(embed)) style <- .te_scope_css(style, id)
+  style <- .te_grid_style(table,payload,tokens,embed,id)
   noted <- .te_annotation_html(presentation$AnnotationStyleParams)
   annotations <- gsub("'", "&#x27;", noted$html, fixed=TRUE)
   notes <- character()

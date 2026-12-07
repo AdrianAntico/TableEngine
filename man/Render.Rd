@@ -4,7 +4,7 @@
 \alias{Render}
 \title{Standalone HTML for a table, or an embeddable fragment.}
 \usage{
-Render(table, embed = FALSE, id = "te-grid", DataWindowParams)
+Render(table, embed = FALSE, id = "te-grid", DataWindowParams, appearance_only = FALSE)
 }
 \arguments{
 \item{table}{A table from \code{\link[=Table]{Table()}}.}
@@ -13,10 +13,11 @@ Render(table, embed = FALSE, id = "te-grid", DataWindowParams)
 
 \item{id}{Element id. Letters, digits, underscore, and hyphen, up to 64 characters.}
 
+\item{appearance_only}{Return the resolved header appearance, density, theme and stylesheet for a host that already has the grid rows.}
 \item{DataWindowParams}{A \code{\link[=DataWindowParams]{DataWindowParams()}} object, or \code{NULL} to send every admitted row.}
 }
 \value{
-A single HTML string.
+A single HTML string, or a list with payload and style when appearance_only is true.
 }
 \description{
 AG Grid Community draws the table. Ordinary calls already sort, filter,

@@ -2135,12 +2135,13 @@ Inspect <- function(table) {
 #' @param table A table from [Table()].
 #' @param embed `TRUE` returns a fragment for a host page. The default is a full document.
 #' @param id Element id. Letters, digits, underscore, and hyphen, up to 64 characters.
+#' @param appearance_only Return the resolved header appearance, density, theme and stylesheet for a host that already has the grid rows.
 #' @param DataWindowParams A [DataWindowParams()] object, or `NULL` to send every admitted row.
-#' @return A single HTML string.
-#' @usage Render(table, embed = FALSE, id = "te-grid", DataWindowParams)
+#' @return A single HTML string, or a list with payload and style when appearance_only is true.
+#' @usage Render(table, embed = FALSE, id = "te-grid", DataWindowParams, appearance_only = FALSE)
 #' @seealso [Export()], [Inspect()], [grid_assets()], [grid_payload()]
-Render <- function(table, embed=FALSE, id="te-grid", DataWindowParams=.te_unset) {
-  .te_render_grid(table, embed=embed, id=id, DataWindowParams=DataWindowParams)
+Render <- function(table, embed=FALSE, id="te-grid", DataWindowParams=.te_unset, appearance_only=FALSE) {
+  .te_render_grid(table, embed=embed, id=id, DataWindowParams=DataWindowParams, appearance_only=appearance_only)
 }
 .te_canonical <- function(table) {
   payload <- list(authoring=table$authoring, columns=.te_portable_columns(table$columns, table$types), contract="tableengine.table", order=as.list(table$order), presentation=table$presentation, suppressed=if (length(table$suppressed)) table$suppressed else .te_empty(), types=table$types, version="1")
