@@ -228,7 +228,9 @@ grid_assets <- function() {
   presentation <- table$presentation
   parts <- character()
   columns <- payload$columns
-  for (index in seq_along(columns)) {
+  has_styles <- length(layers$headers) || length(layers$columns) ||
+    length(presentation$HeaderStyleParams) || length(presentation$ColumnStyleParams)
+  for (index in if (has_styles) seq_along(columns) else integer()) {
     column <- columns[[index]]
     header <- .te_effective_header(presentation, column$id, layers)
     bits <- .te_css_bits(c(
@@ -331,28 +333,31 @@ grid_assets <- function() {
       headerWeight=if (is.null(header_weight)) NULL else as.integer(header_weight))
 }
 
-.te_grid_payload_body <- function(table) {
-  layers <- .te_theme_layers(table$presentation$theme)
-  presentation <- table$presentation
-  order <- unlist(table$order, use.names=FALSE)
-  count <- if (length(order)) length(table$columns[[order[[1]]]]) else 0L
-  interaction <- .te_interaction(presentation)
-  noted <- .te_annotation_html(presentation$AnnotationStyleParams)
-  atoms <- if (count && length(order)) .te_render_atoms(table, order, count) else .te_empty()
-  columns <- list()
-  paths <- list()
-  text <- .te_empty()
-  sort <- .te_empty()
-  suppressed <- .te_empty()
-  marks <- list()
-  cells <- list()
+.te_grid_column_plan <- function(order, types, presentation, layers, interaction, noted) {
+  # This key excludes rows and IDs. Cell values, suppression and marks from
+  # conditional rules must always be computed on the current window.
+  key <- NULL
+  if (length(order) <= 128L && !length(presentation$ColumnStyleParams) &&
+      !length(layers$columns) &&
+      !length(layers$headers) && !length(noted$marks)) {
+    headers <- presentation$HeaderStyleParams
+    # Owner header assignments are lists of scalar style fields. Bypass reuse
+    # for user objects whose accessors may depend on external state.
+    simple <- !is.object(headers) && length(headers)<=128L &&
+      all(vapply(headers, function(h) is.list(h) && !is.object(h) &&
+        all(vapply(h, function(x) !is.object(x) && is.atomic(x) && length(x)<=1L, logical(1))), logical(1)))
+    if (simple) key <- serialize(list(order, types, headers, interaction$pinning), NULL, version=3L)
+    previous <- .te_asset_cache$column_plan
+    if (!is.null(key) && !is.null(previous) && identical(key, previous$key)) return(unserialize(previous$plan))
+  }
+  columns <- styles <- paths <- vector("list",length(order))
   for (index in seq_along(order)) {
     column <- order[[index]]
     style <- .te_effective_column(presentation, column, layers)
     if (is.null(style)) style <- .te_empty()
     header_style <- .te_effective_header(presentation, column, layers)
     if (is.null(header_style)) header_style <- .te_empty()
-    kind <- table$types[[column]]
+    kind <- types[[column]]
     numeric <- kind %in% c("integer", "number")
     label <- style[["header"]]
     if (is.null(label) || length(label) != 1L || !nzchar(as.character(label))) label <- column
@@ -360,14 +365,7 @@ grid_assets <- function() {
     path <- unname(as.character(.te_column_path(style)))
     paths[[index]] <- path
     widths <- .te_widths(label, numeric, style, column)
-    hidden <- if (count) .te_hidden_mask(table, column, count) else logical()
-    values <- if (count) atoms[[column]] else character()
-    shown <- if (count) .te_column_text(table, column, values, atoms, style) else character()
-    if (any(hidden)) shown[hidden] <- "suppressed"
-    text[[column]] <- I(shown)
-    if (kind %in% c("integer", "number", "date", "datetime")) sort[[column]] <- .te_sort_array(values, kind, if (count) hidden else logical())
-    rows <- which(hidden)
-    if (length(rows)) suppressed[[column]] <- I(as.integer(rows))
+    styles[[index]] <- style
     pin <- if (index == 1L && length(order) >= 8L && isTRUE(interaction$pinning)) "left" else NULL
     group_show <- style$groupShow
     if (!(is.character(group_show) && length(group_show) == 1L && !is.na(group_show) && group_show %in% c("open", "closed", "always"))) group_show <- NULL
@@ -389,6 +387,40 @@ grid_assets <- function() {
       groupShow=group_show,
       width=widths$width
     ))
+  }
+  plan <- list(columns=columns, styles=styles, bands=.te_bands(paths))
+  if (!is.null(key) && length(key) <= 65536L) {
+    .te_asset_cache$column_plan <- list(key=key, plan=serialize(plan, NULL, version=3L))
+  }
+  plan
+}
+
+.te_grid_payload_body <- function(table) {
+  layers <- .te_theme_layers(table$presentation$theme)
+  presentation <- table$presentation
+  order <- unlist(table$order, use.names=FALSE)
+  count <- if (length(order)) length(table$columns[[order[[1]]]]) else 0L
+  interaction <- .te_interaction(presentation)
+  noted <- .te_annotation_html(presentation$AnnotationStyleParams)
+  atoms <- if (count && length(order)) .te_render_atoms(table, order, count) else .te_empty()
+  plan <- .te_grid_column_plan(order,table$types,presentation,layers,interaction,noted)
+  text <- .te_empty()
+  sort <- .te_empty()
+  suppressed <- .te_empty()
+  marks <- list()
+  cells <- list()
+  for (index in seq_along(order)) {
+    column <- order[[index]]
+    style <- plan$styles[[index]]
+    kind <- table$types[[column]]
+    hidden <- if (count) .te_hidden_mask(table, column, count) else logical()
+    values <- if (count) atoms[[column]] else character()
+    shown <- if (count) .te_column_text(table, column, values, atoms, style) else character()
+    if (any(hidden)) shown[hidden] <- "suppressed"
+    text[[column]] <- I(shown)
+    if (kind %in% c("integer", "number", "date", "datetime")) sort[[column]] <- .te_sort_array(values, kind, if (count) hidden else logical())
+    rows <- which(hidden)
+    if (length(rows)) suppressed[[column]] <- I(as.integer(rows))
     for (rule in presentation$ConditionalStyleParams) {
       if (!identical(rule$column, column) || !count) next
       mask <- .te_rule_mask(values, rule$comparison, rule$value, table$types[[column]])
@@ -414,7 +446,7 @@ grid_assets <- function() {
   tree_body <- NULL
   if (!is.null(tree)) tree_body <- list(column=tree$column, depth=I(unname(as.integer(tree$depth))), expand=I(unname(as.logical(tree$expand))), field=tree$field, mode=tree$mode, parent=I(unname(as.character(tree$parent))))
   list(
-    ag=.te_ag_version, aggregation=FALSE, bands=.te_bands(paths), cells=cells, columns=columns,
+    ag=.te_ag_version, aggregation=FALSE, bands=plan$bands, cells=cells, columns=plan$columns,
     contract="tableengine.grid", count=as.integer(count), dark=FALSE, density=if (!is.null(presentation$density)) presentation$density else "comfortable",
     ids=I(unname(as.character(ids))), interaction=interaction, layout=layout, marks=marks,
     print=if (count <= 200L) "fit" else "bounded", renderer="ag-grid-community", sort=sort, suppressed=suppressed,
@@ -453,9 +485,16 @@ grid_payload <- function(table, DataWindowParams=.te_unset) {
 .te_grid_style <- function(table,payload,tokens,embed,id,layers) {
   presentation <- table$presentation
   dynamic <- .te_dynamic_css(table, payload, layers)
-  css <- .te_css(tokens, presentation$density)
-  grid_css <- .te_asset_text("tableengine-grid.css")
-  style <- paste0(css, "\n", grid_css, if (nzchar(dynamic)) paste0("\n", dynamic) else "")
+  # Only the unscoped stylesheet is shared. Each grid gets its own ID and
+  # row-specific styling, even when consecutive tables have identical tokens.
+  key <- serialize(list(tokens, presentation$density), NULL, version=3L)
+  entry <- .te_asset_cache$grid_base_style
+  if (is.null(entry) || !identical(key, entry$key)) {
+    entry <- list(key=key, css=paste0(.te_css(tokens, presentation$density), "\n",
+                                      .te_asset_text("tableengine-grid.css")))
+    .te_asset_cache$grid_base_style <- entry
+  }
+  style <- if (nzchar(dynamic)) paste0(entry$css, "\n", dynamic) else entry$css
   if (isTRUE(embed)) style <- .te_scope_css(style, id)
   style
 }

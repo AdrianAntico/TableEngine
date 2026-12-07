@@ -1425,6 +1425,7 @@ ChromeParams <- function(background=.te_unset, surface=.te_unset, foreground=.te
 }
 .te_effective_column <- function(presentation, column, layers=.te_theme_layers(presentation$theme)) {
   theme_columns <- layers$columns
+  if (!length(theme_columns) && !length(presentation$ColumnStyleParams)) return(.te_empty())
   layered <- .te_overlay(.te_empty(), theme_columns[["*"]])
   layered <- .te_overlay(layered, theme_columns[[column]])
   .te_overlay(layered, presentation$ColumnStyleParams[[column]])
@@ -1432,6 +1433,7 @@ ChromeParams <- function(background=.te_unset, surface=.te_unset, foreground=.te
 .te_effective_header <- function(presentation, column, layers=.te_theme_layers(presentation$theme)) {
   theme_headers <- layers$headers
   table <- presentation$HeaderStyleParams
+  if (!length(theme_headers) && !length(table)) return(.te_empty())
   layered <- .te_overlay(.te_empty(), theme_headers[["*"]])
   layered <- .te_overlay(layered, theme_headers[[column]])
   layered <- .te_overlay(layered, table[["*"]])

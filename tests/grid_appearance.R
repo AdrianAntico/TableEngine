@@ -22,3 +22,12 @@ original <- theme_tokens("journal")
 second <- theme_tokens("journal")
 data.table::setattr(second, "caller_attribute", TRUE)
 stopifnot(identical(theme_tokens("journal"), original), is.null(attr(original, "caller_attribute")))
+
+# Periods can share the column plan, but payloads belong to individual calls.
+other <- Table(data.table::data.table(label="next",amount=101L))
+first <- grid_payload(plain)
+second <- grid_payload(other)
+stopifnot(identical(first$columns,second$columns),second$count==1L,
+          identical(as.character(second$text$amount),"101"))
+data.table::setattr(first$columns[[1L]],"caller_edit",TRUE)
+stopifnot(is.null(attr(grid_payload(other)$columns[[1L]],"caller_edit")))
