@@ -3,3 +3,7 @@ inst/designs/plotengine-curated-1.0.json text eol=lf
 inst/designs/PLOTENGINE-PIN.json text eol=lf
 python/tableengine/plotengine-curated-1.0.json text eol=lf
 python/tableengine/PLOTENGINE-PIN.json text eol=lf
+
+# The standalone report embeds these published bytes directly on every host.
+inst/assets/tableengine-grid.js text eol=lf
+python/tableengine/assets/tableengine-grid.js text eol=lf

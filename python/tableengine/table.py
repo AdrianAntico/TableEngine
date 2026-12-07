@@ -2754,18 +2754,22 @@ def _canonical(table):
     return _canonical_dumps(payload)
 
 
+def _archive_text(payload):
+    data = payload.replace("\r\n", "\n").rstrip("\n").encode("utf-8")
+    if b"\r" in data:
+        raise TableError("TABLE_TEXT")
+    return data + b"\n"
+
+
 def _atomic_write(path, payload):
     path = Path(path)
     if path.is_dir() or not path.parent.is_dir():
         raise TableError("SAVE_DIRECTORY")
-    data = payload.replace("\r\n", "\n").rstrip("\n").encode("utf-8")
-    if b"\r" in data:
-        raise TableError("TABLE_TEXT")
+    data = _archive_text(payload)
     fd, temporary = tempfile.mkstemp(prefix=".te-save-", dir=path.parent)
     try:
         with os.fdopen(fd, "wb") as handle:
             handle.write(data)
-            handle.write(b"\n")
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(temporary, path)
@@ -2777,13 +2781,22 @@ def _atomic_write(path, payload):
 
 
 def Save(table, path):
-    """Write canonical JSON for a table or a theme. Finite numbers and large integers stay exact."""
+    """Atomically write canonical JSON for a table or a theme."""
+    return _atomic_write(path, _archive_payload(table))
+
+
+def ArchiveBytes(table):
+    """Return the complete UTF-8 archive that Save writes, including its final LF."""
+    return _archive_text(_archive_payload(table))
+
+
+def _archive_payload(table):
     if isinstance(table, dict) and table.get("constructor") == "ThemeParams":
         payload = _canonical_dumps({"contract": "tableengine.theme", "extends": table["extends"], "name": table["name"], "styles": table["styles"], "version": "1"})
-        return _atomic_write(path, payload)
+        return payload
     if not isinstance(table, dict) or table.get("constructor") != "Table":
         raise TableError("UPDATE_OBJECT")
-    return _atomic_write(path, _canonical(table))
+    return _canonical(table)
 
 
 def Open(path):

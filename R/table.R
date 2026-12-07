@@ -2157,12 +2157,21 @@ Render <- function(table, embed=FALSE, id="te-grid", DataWindowParams=.te_unset)
 #' @return The path, invisibly.
 #' @seealso [Open()], [Export()]
 Save <- function(table, path) {
+  .ti_replace_file(path, .te_archive_payload(table))
+}
+
+#' Return the canonical UTF-8 archive, including its final newline.
+#' @param table A table or theme object accepted by [Save()].
+#' @return A raw vector.
+ArchiveBytes <- function(table) charToRaw(enc2utf8(paste0(.te_archive_payload(table), "\n")))
+
+.te_archive_payload <- function(table) {
   if (is.list(table) && identical(table$constructor, "ThemeParams")) {
     payload <- .te_json(list(contract="tableengine.theme", extends=table$extends, name=table$name, styles=if (length(table$styles)) table$styles else list(), version="1"))
   } else if (is.list(table) && identical(table$constructor, "Table")) payload <- .te_canonical(table)
   else stop("UPDATE_OBJECT", call.=FALSE)
   if (grepl("\r", payload, fixed=TRUE)) stop("TABLE_TEXT", call.=FALSE)
-  .ti_replace_file(path, sub("\n+$", "", payload))
+  sub("\n+$", "", payload)
 }
 #' Read a table or a theme written by [Save()].
 #'
