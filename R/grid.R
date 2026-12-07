@@ -55,6 +55,8 @@ grid_assets <- function() {
 }
 
 .te_grid_json <- function(x) {
+  encoded <- .Call(te_grid_wire, x)
+  if (!is.null(encoded)) return(encoded)
   json <- gsub("\\/", "/", .te_json(x), fixed=TRUE)
   paste(strsplit(json, "<", fixed=TRUE)[[1]], collapse="\\u003c")
 }

@@ -3,6 +3,7 @@
 #include <R_ext/Rdynload.h>
 
 SEXP te_replace_file(SEXP, SEXP);
+SEXP te_grid_wire(SEXP);
 SEXP te_rows_create(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP te_rows_is(SEXP);
 SEXP te_rows_set_cache(SEXP, SEXP, SEXP);
@@ -30,6 +31,7 @@ SEXP te_needs_long_decimal(SEXP);
 void te_rows_init(DllInfo *dll);
 
 static const R_CallMethodDef CallEntries[] = {
+  {"te_grid_wire", (DL_FUNC) &te_grid_wire, 1},
   {"te_replace_file", (DL_FUNC) &te_replace_file, 2},
   {"te_rows_create", (DL_FUNC) &te_rows_create, 6},
   {"te_rows_is", (DL_FUNC) &te_rows_is, 1},
