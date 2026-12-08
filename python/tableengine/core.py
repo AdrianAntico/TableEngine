@@ -7,11 +7,21 @@ import polars as pl
 from . import reuse
 from jsonschema import Draft7Validator
 
+_CODE = re.compile(r"^[A-Z][A-Z0-9_]*$")
+
+
 class TableError(ValueError):
-    def __init__(self, message):
+    def __init__(self, message, code=None):
         if message == "WIDTH":
             message = "WIDTH: ColumnStyleParams(width=) requires an integer from 48 to 1200 pixels."
+            if code is None:
+                code = "WIDTH"
+        if code is None:
+            head = message.split(":", 1)[0]
+            if _CODE.fullmatch(head):
+                code = head
         super().__init__(message)
+        self.code = code
 
 _MISSING = object()
 _LAYOUT_KEYS = ('source','mode','rows','columns','values','filters','detail','controls','branches','parent_field','headers','column_state','window','pinned_rows','presentation','pivot_contract','pivot_view','views')

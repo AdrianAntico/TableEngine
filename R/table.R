@@ -297,7 +297,67 @@ table_defaults <- function() {
   }
   columns
 }
-.te_json <- function(x) as.character(jsonlite::toJSON(.te_sort(x), auto_unbox=TRUE, null="null", na="null", digits=NA, json_verbatim=TRUE))
+# Plain integer lists and AsIs integer vectors are the same JSON as jsonlite,
+# including null for a missing cell. Length-1 lists stay unboxed. AsIs doubles,
+# matrices, NaN, and Inf stay with jsonlite: .te_number_json spells signed zero
+# as -0.0 and refuses non-finite values, which would change those bytes.
+.te_integer_list_json <- function(values) {
+  n <- length(values)
+  missing <- vapply(values, is.null, logical(1))
+  tokens <- rep("null", n)
+  if (any(!missing)) {
+    present <- values[!missing]
+    ok <- vapply(present, function(value) is.integer(value) && length(value) == 1L && !is.na(value), logical(1))
+    if (!all(ok)) return(NULL)
+    tokens[!missing] <- as.character(unlist(present, recursive=FALSE, use.names=FALSE))
+  }
+  .te_json_array(tokens)
+}
+.te_number_list_json <- function(values) {
+  missing <- vapply(values, is.null, logical(1))
+  if (any(!missing)) {
+    present <- values[!missing]
+    ok <- vapply(present, function(value) is.double(value) && length(value) == 1L && !is.na(value) && is.finite(value), logical(1))
+    if (!all(ok)) return(NULL)
+  }
+  .te_number_json(values)
+}
+.te_integer_atomic_json <- function(values) {
+  tokens <- rep("null", length(values))
+  ok <- !is.na(values)
+  if (any(ok)) tokens[ok] <- as.character(values[ok])
+  .te_json_array(tokens)
+}
+.te_preencode_unnamed <- function(values) {
+  n <- length(values)
+  if (n < 2L) return(NULL)
+  missing <- vapply(values, is.null, logical(1))
+  if (all(missing)) return(.te_json_array(rep("null", n)))
+  item <- values[[which.min(missing)]]
+  if (is.integer(item) && length(item) == 1L) return(.te_integer_list_json(values))
+  if (is.double(item) && length(item) == 1L) return(.te_number_list_json(values))
+  NULL
+}
+.te_preencode <- function(x) {
+  if (inherits(x, "json")) return(x)
+  if (is.list(x)) {
+    if (!is.null(names(x))) {
+      x[] <- lapply(x, .te_preencode)
+      return(x)
+    }
+    if (length(x) == 1L) {
+      if (is.list(x[[1L]]) || inherits(x[[1L]], "AsIs")) x[[1L]] <- .te_preencode(x[[1L]])
+      return(x)
+    }
+    encoded <- .te_preencode_unnamed(x)
+    if (!is.null(encoded)) return(encoded)
+    if (length(x) && any(vapply(x, is.list, logical(1)))) x[] <- lapply(x, .te_preencode)
+    return(x)
+  }
+  if (inherits(x, "AsIs") && is.integer(x) && is.null(dim(x))) return(.te_integer_atomic_json(x))
+  x
+}
+.te_json <- function(x) as.character(jsonlite::toJSON(.te_preencode(.te_sort(x)), auto_unbox=TRUE, null="null", na="null", digits=NA, json_verbatim=TRUE))
 .te_empty <- function() setNames(list(), character())
 .te_put <- function(object, key, value) {
   object[key] <- list(value)

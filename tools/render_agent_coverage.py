@@ -31,7 +31,8 @@ NAMESPACE = ROOT / "NAMESPACE"
 COVERAGE_TEST = ROOT / "tests" / "test_agent_coverage.py"
 R_TEST = ROOT / "tests" / "testthat" / "test-agent.R"
 # R reports a refusal with stop(code). It does not export a TableError constructor.
-LANGUAGE_SPECIFIC = {"python_only": ["TableError"], "r_only": []}
+# PivotSession and serve_pivot are the Python pivot studio. The guide says no R host is required.
+LANGUAGE_SPECIFIC = {"python_only": ["PivotSession", "TableError", "serve_pivot"], "r_only": []}
 
 # mcp is the tool list. alternative is required when mcp is empty.
 # browser is a test function, "shared:<function>", or "".

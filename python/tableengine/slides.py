@@ -58,7 +58,7 @@ _DROPPED = (
 
 
 def _fail(code, component_id, part, detail):
-    raise TableError(f"{code}: {component_id} {part}: {detail}")
+    raise TableError(f"{code}: {component_id} {part}: {detail}", code)
 
 
 def _control(value):
@@ -726,6 +726,73 @@ def _atomic_path(path, writer):
     return str(path)
 
 
+def _share_key(family, size_px, color, bold, fill, border, missing, indent):
+    return (
+        family,
+        None if size_px is None else float(size_px),
+        color,
+        None if bold is None else bool(bold),
+        fill,
+        border,
+        bool(missing),
+        int(indent or 0),
+    )
+
+
+_ALIGN_XML = {"left": "l", "right": "r", "center": "ctr"}
+
+
+def _retarget_clone(prototype, text, align_name, qn):
+    from copy import deepcopy
+
+    clone = deepcopy(prototype)
+    shown = "" if text is None else str(text)
+    nodes = clone.findall(".//" + qn("a:t"))
+    if shown and not nodes:
+        return None
+    # An empty painted cell has no run. Leaving the prototype run would
+    # write an empty a:t that _paint_cell never writes.
+    if not shown:
+        for run in list(clone.findall(".//" + qn("a:r"))):
+            parent = run.getparent()
+            if parent is not None:
+                parent.remove(run)
+    elif nodes:
+        nodes[0].text = shown
+        for extra in nodes[1:]:
+            parent = extra.getparent()
+            if parent is not None:
+                parent.remove(extra)
+    paragraph = clone.find(".//" + qn("a:pPr"))
+    if paragraph is not None:
+        paragraph.set("algn", _ALIGN_XML.get(align_name, "l"))
+    return clone
+
+
+def _paint_shared(cell, text, align_name, family, size_px, color, bold, fill, border, missing, indent, pptx, qn, role, prototypes):
+    """Use one painted header, body, or band cell when fill, font, and border match.
+
+    Alignment is written onto the copy. Indent, a missing-value border, and a
+    bold body cell still go through _paint_cell. Row heights are unchanged.
+    """
+    from copy import deepcopy
+
+    if role is None:
+        _paint_cell(cell, text, align_name, family, size_px, color, bold, fill, border, missing, indent, pptx, qn)
+        return
+    key = _share_key(family, size_px, color, bold, fill, border, missing, indent)
+    plain = (not missing) and int(indent or 0) == 0 and (role == "header" or not bold)
+    stored = prototypes.get(role)
+    if stored is not None and stored["key"] == key:
+        clone = _retarget_clone(stored["tc"], text, align_name, qn)
+        if clone is not None:
+            cell._tc.getparent().replace(cell._tc, clone)
+            return
+    _paint_cell(cell, text, align_name, family, size_px, color, bold, fill, border, missing, indent, pptx, qn)
+    if stored is None and plain and text:
+        prototypes[role] = {"key": key, "tc": deepcopy(cell._tc)}
+
+
 def _write_table(slide, table_model, layout, frame, name, descr, pptx, qn):
     rows = layout["header_rows"] + table_model["count"]
     cols = len(table_model["columns"])
@@ -756,6 +823,7 @@ def _write_table(slide, table_model, layout, frame, name, descr, pptx, qn):
     band_fill = _blend(body_fill, tokens.get("foreground") or "#000000", 0.08)
     family = _family(tokens.get("font_family"))
     header_rows = layout["header_rows"]
+    prototypes = {}
     for band in table_model["bands"]:
         row = band["level"]
         start = band["start"]
@@ -777,13 +845,14 @@ def _write_table(slide, table_model, layout, frame, name, descr, pptx, qn):
         _check_text(column["label"], "header", "header")
         cell = table.cell(header_rows - 1, index)
         weight = column["header"].get("fontWeight")
-        _paint_cell(
+        _paint_shared(
             cell, column["label"], column["header"].get("align") or column["align"],
             _family(column["style"].get("fontFamily")) or family,
             column["header"].get("fontSize") or layout["header_px"],
             column["header"].get("color") or tokens.get("label") or tokens.get("foreground"),
             None if weight is None else weight >= 600,
             column["header"].get("fill") or header_fill, border, False, 0, pptx, qn,
+            "header", prototypes,
         )
     for row in range(table_model["count"]):
         for index, column in enumerate(table_model["columns"]):
@@ -802,11 +871,18 @@ def _write_table(slide, table_model, layout, frame, name, descr, pptx, qn):
             if table_model["hidden"][name_id][row] or missing:
                 color = tokens.get("muted") or color
             bold = bool(table_model["parent"][row] and index == 0)
-            _paint_cell(
+            if fill == band_fill:
+                role = "band"
+            elif fill == body_fill:
+                role = "body"
+            else:
+                role = None
+            _paint_shared(
                 table.cell(header_rows + row, index), text, column["align"],
                 _family(column["style"].get("fontFamily")) or family,
                 column["style"].get("fontSize") or layout["body_px"],
                 color, bold, fill, border, missing, indent, pptx, qn,
+                role, prototypes,
             )
     return shape, scale
 

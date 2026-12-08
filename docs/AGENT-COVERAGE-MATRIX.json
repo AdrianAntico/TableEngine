@@ -53,6 +53,7 @@
     "ThemeParams",
     "ChromeParams",
     "Save",
+    "ArchiveBytes",
     "Open",
     "Export",
     "TitleStyleParams",
@@ -98,7 +99,9 @@
     "propose_pivot_view",
     "construction_defaults",
     "layout_default_status",
-    "portable_digest"
+    "portable_digest",
+    "PivotSession",
+    "serve_pivot"
   ],
   "public_r": [
     "cell",
@@ -164,6 +167,7 @@
     "ThemeParams",
     "ChromeParams",
     "Save",
+    "ArchiveBytes",
     "Open",
     "Export",
     "AddToSlide",
@@ -200,7 +204,9 @@
   ],
   "language_specific": {
     "python_only": [
-      "TableError"
+      "PivotSession",
+      "TableError",
+      "serve_pivot"
     ],
     "r_only": [],
     "note": "R signals a refusal with stop(code). Python raises TableError. The code text is the same."
@@ -244,8 +250,8 @@
     "capabilities": 31,
     "covered": 31,
     "mcp_tools": 10,
-    "public_python": 97,
-    "public_r": 96,
+    "public_python": 100,
+    "public_r": 97,
     "direct_alternatives": 12
   },
   "capabilities": [

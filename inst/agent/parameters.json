@@ -729,7 +729,7 @@
           "required": true
         }
       ],
-      "summary": "Write canonical JSON for a table or a theme. Finite numbers and large integers stay exact."
+      "summary": "Atomically write canonical JSON for a table or a theme."
     },
     "SlideExportParams": {
       "parameters": [

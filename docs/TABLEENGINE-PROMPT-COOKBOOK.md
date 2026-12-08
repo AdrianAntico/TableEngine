@@ -4250,7 +4250,7 @@ A table created with ``Authoring`` refuses ``data=``.
 - `table`: required
 - `path`: required
 
-Write canonical JSON for a table or a theme. Finite numbers and large integers stay exact.
+Atomically write canonical JSON for a table or a theme.
 
 ### `Open`
 
@@ -4523,7 +4523,7 @@ A table created with ``Authoring`` refuses ``data=``.
 - `table`: required
 - `path`: required
 
-Write canonical JSON for a table or a theme. Finite numbers and large integers stay exact.
+Atomically write canonical JSON for a table or a theme.
 
 ### `Open`
 

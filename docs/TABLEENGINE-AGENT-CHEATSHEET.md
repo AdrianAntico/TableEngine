@@ -212,7 +212,7 @@ declaration. The payload does not allocate a row the host did not send.
 - `table`: required
 - `path`: required
 
-Write canonical JSON for a table or a theme. Finite numbers and large integers stay exact.
+Atomically write canonical JSON for a table or a theme.
 
 ### `Open`
 
@@ -699,7 +699,7 @@ required. The call does not add slides and does not change slide size.
 
 These are on the public surface and are not in the parameter catalog above. Use the names as exported. Do not invent additional arguments.
 
-- `TableError(message)`
+- `TableError(message, code=None)`
 - `cell(value)`
 - `dataset(frame, id, key, grain, lineage, qualifications, coverage='complete', field=None, revision=None, scope=None)`
 - `document(sources, id='table', action_spec=None)`
@@ -743,6 +743,7 @@ These are on the public surface and are not in the parameter catalog above. Use 
 - `propose_view(document, view_id, expected_revision, operation_id, changes=None, create=None, remove=False, measure=<omitted>, title=<omitted>, theme=<omitted>, height=<omitted>, labels=<omitted>, orientation=<omitted>, row_order=<omitted>, column_order=<omitted>, kind=<omitted>, scope=<omitted>)`
 - `view_plan(document)`
 - `exploration_discover(document)`
+- `ArchiveBytes(table)`
 - `authoring_document(table)`
 - `replace_authoring(table, authored)`
 - `project_authoring(table)`
@@ -765,6 +766,8 @@ These are on the public surface and are not in the parameter catalog above. Use 
 - `construction_defaults()`
 - `layout_default_status(document)`
 - `portable_digest(d)`
+- `PivotSession(document, dimensions, measures, save=None, reopen=None)`
+- `serve_pivot(path, dimensions, measures, port=0)`
 
 ## Capabilities
 
