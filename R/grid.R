@@ -4,7 +4,11 @@
 
 .te_asset_cache <- new.env(parent=emptyenv())
 .te_ag_version <- "36.3.0"
-.te_grid_id <- "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+# Check length separately: TRE expands bounded repeats on every R render.
+.te_valid_grid_id <- function(id) {
+  is.character(id) && length(id) == 1L && !is.na(id) && nchar(id) <= 64L &&
+    grepl("^[A-Za-z][A-Za-z0-9_-]*$", id)
+}
 
 .te_py_escape <- function(value) gsub("'", "&#x27;", .te_escape(value), fixed=TRUE)
 
@@ -502,7 +506,7 @@ grid_payload <- function(table, DataWindowParams=.te_unset) {
 .te_render_grid <- function(table, embed=FALSE, id="te-grid", DataWindowParams=.te_unset, appearance_only=FALSE) {
   if (!is.list(table) || !identical(table$constructor, "Table")) stop("UPDATE_OBJECT", call.=FALSE)
   if (!is.logical(embed) || length(embed) != 1L || is.na(embed)) stop("GRID_ID", call.=FALSE)
-  if (!is.character(id) || length(id) != 1L || is.na(id) || !grepl(.te_grid_id, id)) stop("GRID_ID", call.=FALSE)
+  if (!.te_valid_grid_id(id)) stop("GRID_ID", call.=FALSE)
   presentation <- table$presentation
   layers <- .te_theme_layers(presentation$theme)
   tokens <- .te_resolved(presentation,layers)

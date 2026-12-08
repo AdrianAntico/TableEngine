@@ -449,7 +449,7 @@ agent_apply <- function(spec, mode = "validate", output = NULL, format = "html",
     Save(table, output)
     return(.te_agent_file(output, info))
   }
-  if (!is.character(element_id) || length(element_id) != 1L || !grepl("^[A-Za-z][A-Za-z0-9_-]{0,63}$", element_id)) stop("SPEC_FIELD: element_id", call. = FALSE)
+  if (!.te_valid_grid_id(element_id)) stop("SPEC_FIELD: element_id", call. = FALSE)
   .ti_replace_file(output, Render(table, embed = TRUE, id = element_id))
   assets <- grid_assets()
   .te_agent_file(output, info, list(
