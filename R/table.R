@@ -1588,10 +1588,9 @@ ChromeParams <- function(background=.te_unset, surface=.te_unset, foreground=.te
   }
   presentation
 }
-.te_check_columns <- function(presentation, names) {
+.te_check_columns <- function(presentation, names, layers=.te_theme_layers(presentation$theme)) {
   known <- names
   for (column in names(presentation$ColumnStyleParams)) if (!(column %in% known)) stop("COLUMN_UNKNOWN", call.=FALSE)
-  layers <- .te_theme_layers(presentation$theme)
   themed <- c(names(layers$columns), names(layers$headers))
   themed <- themed[!themed %in% "*"]
   if (any(!(themed %in% known))) stop("COLUMN_UNKNOWN", call.=FALSE)
@@ -1609,15 +1608,20 @@ ChromeParams <- function(background=.te_unset, surface=.te_unset, foreground=.te
   }
   if (!is.null(presentation$UncertaintyStyleParams)) for (key in c("estimate", "lower", "upper")) if (!(presentation$UncertaintyStyleParams[[key]] %in% known)) stop("UNCERTAINTY_COLUMN", call.=FALSE)
 }
-.te_refuse_formats <- function(presentation, order) {
-  for (column in order) {
-    style <- .te_effective_column(presentation, column)
+.te_refuse_formats <- function(presentation, order, layers=.te_theme_layers(presentation$theme)) {
+  styles <- vector("list", length(order))
+  for (i in seq_along(order)) {
+    column <- order[[i]]
+    style <- .te_effective_column(presentation, column, layers)
+    styles[i] <- list(style)
     if (isTRUE(style$percent) && !is.null(style$currency)) stop(sprintf("FORMAT_CONFLICT: column %s cannot use currency and percent together", column), call.=FALSE)
   }
+  invisible(styles)
 }
-.te_refuse_widths <- function(types, order, presentation) {
-  for (column in order) {
-    style <- .te_effective_column(presentation, column)
+.te_refuse_widths <- function(types, order, styles) {
+  for (i in seq_along(order)) {
+    column <- order[[i]]
+    style <- styles[[i]]
     if (is.null(style)) style <- .te_empty()
     label <- style[["header"]]
     if (is.null(label) || length(label) != 1L || !nzchar(as.character(label))) label <- column
@@ -1666,10 +1670,13 @@ ChromeParams <- function(background=.te_unset, surface=.te_unset, foreground=.te
 .te_finish <- function(columns, types, order, suppressed, presentation, authoring, values_digest=NULL, native=NULL) {
   order <- as.list(order)
   if (!length(suppressed)) suppressed <- .te_empty()
-  presentation <- .te_expand_column_star(presentation, unlist(order, use.names=FALSE))
-  .te_check_columns(presentation, unlist(order, use.names=FALSE))
-  .te_refuse_formats(presentation, unlist(order, use.names=FALSE))
-  .te_refuse_widths(types, unlist(order, use.names=FALSE), presentation)
+  columns_in_order <- unlist(order, use.names=FALSE)
+  presentation <- .te_expand_column_star(presentation, columns_in_order)
+  layers <- .te_theme_layers(presentation$theme)
+  .te_check_columns(presentation, columns_in_order, layers)
+  # Validate every format before widths, using the same resolved column styles.
+  styles <- .te_refuse_formats(presentation, columns_in_order, layers)
+  .te_refuse_widths(types, columns_in_order, styles)
   if (is.null(values_digest)) values_digest <- .te_digest(columns, order, suppressed, types)
   out <- list(constructor="Table", contract="tableengine.table", version="1", columns=columns, order=order, types=types, suppressed=suppressed, presentation=presentation, authoring=authoring, values_digest=values_digest)
   if (!is.null(native)) out$native <- native
