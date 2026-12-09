@@ -784,6 +784,9 @@ def _paint_shared(cell, text, align_name, family, size_px, color, bold, fill, bo
     plain = (not missing) and int(indent or 0) == 0 and (role == "header" or not bold)
     stored = prototypes.get(role)
     if stored is not None and stored["key"] == key:
+        # The clone replaces the cell before _paint_cell. The text check is the
+        # same function the painted cell uses, and a refusal does not fall through.
+        _check_text(text, "cell", "cell")
         clone = _retarget_clone(stored["tc"], text, align_name, qn)
         if clone is not None:
             cell._tc.getparent().replace(cell._tc, clone)

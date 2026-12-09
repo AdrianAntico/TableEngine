@@ -361,3 +361,95 @@ def test_merged_band_header_is_painted(tmp_path):
     finally:
         if path.exists():
             path.unlink()
+
+
+def _direct_model(texts):
+    column = {
+        "id": "name",
+        "label": "Name",
+        "align": "left",
+        "width": 120,
+        "min": 48,
+        "max": 400,
+        "header": {"align": "left", "fontSize": 12, "color": "#222222", "fontWeight": 600},
+        "style": {"fontFamily": "Calibri", "fontSize": 12, "color": "#111111"},
+    }
+    count = len(texts)
+    return {
+        "count": count,
+        "columns": [column],
+        "tokens": {
+            "grid": "#888888",
+            "background": "#FFFFFF",
+            "foreground": "#111111",
+            "font_family": "Calibri",
+            "label": "#222222",
+            "surface": "#F7F7F7",
+        },
+        "bands": [],
+        "shown": {"name": list(texts)},
+        "depth": [0] * count,
+        "fills": {"name": [None] * count},
+        "colors": {"name": [None] * count},
+        "hidden": {"name": [False] * count},
+        "parent": [False] * count,
+    }
+
+
+def _direct_layout():
+    return {
+        "header_rows": 1,
+        "title_h": 0,
+        "needed": 1200000,
+        "header_h": 360000,
+        "body_h": 280000,
+        "header_px": 12,
+        "body_px": 12,
+    }
+
+
+def test_control_character_is_refused_when_painted_or_cloned():
+    """python-pptx only. _write_table refuses a control character on both paths."""
+    from tableengine.core import TableError
+    import tableengine.slides as slides
+
+    bad = "a\x01b"
+
+    def write(texts):
+        pptx, qn = _pptx()
+        presentation = pptx.Presentation()
+        presentation.slide_width = 12192000
+        presentation.slide_height = 6858000
+        slide = presentation.slides.add_slide(presentation.slide_layouts[-1])
+        frame = {"left": 457200, "top": 457200, "width": 8000000}
+        slides._write_table(slide, _direct_model(texts), _direct_layout(), frame, "probe", "probe", pptx, qn)
+
+    real_paint = slides._paint_cell
+    painted = []
+
+    def watch(cell, text, *args, **kwargs):
+        painted.append(text)
+        return real_paint(cell, text, *args, **kwargs)
+
+    slides._paint_cell = watch
+    try:
+        with pytest.raises(TableError) as first:
+            write([bad])
+        assert first.value.code == "SLIDES_TEXT_XML"
+        assert "control character" in str(first.value)
+        assert bad in painted
+
+        painted.clear()
+        write(["alpha", "beta", "gamma"])
+        assert "gamma" not in painted
+        assert painted.count("alpha") == 1
+
+        painted.clear()
+        with pytest.raises(TableError) as cloned:
+            write(["alpha", "beta", bad])
+        assert cloned.value.code == "SLIDES_TEXT_XML"
+        assert "control character" in str(cloned.value)
+        assert bad not in painted
+        assert painted.count("alpha") == 1
+    finally:
+        slides._paint_cell = real_paint
