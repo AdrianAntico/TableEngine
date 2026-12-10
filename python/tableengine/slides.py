@@ -813,12 +813,16 @@ def _write_table(slide, table_model, layout, frame, name, descr, pptx, qn):
     tblPr.set("firstRow", "1")
     tblPr.set("bandRow", "1")
     widths, scale = _scaled_widths(table_model, frame["width"])
+    # The column and row setters notify the frame by summing every column or
+    # row on each assignment. The saved size is that sum, so write it once.
     for index, width in enumerate(widths):
-        table.columns[index].width = width
+        table.columns[index]._gridCol.w = width
     for index in range(layout["header_rows"]):
-        table.rows[index].height = layout["header_h"]
+        table.rows[index]._tr.h = layout["header_h"]
     for index in range(table_model["count"]):
-        table.rows[layout["header_rows"] + index].height = layout["body_h"]
+        table.rows[layout["header_rows"] + index]._tr.h = layout["body_h"]
+    shape.width = sum(int(table.columns[index].width) for index in range(cols))
+    shape.height = sum(int(table.rows[index].height) for index in range(rows))
     tokens = table_model["tokens"]
     border = tokens.get("grid") or tokens.get("border") or "#888888"
     header_fill = tokens.get("surface") or tokens.get("background") or "#FFFFFF"

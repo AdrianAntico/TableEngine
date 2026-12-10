@@ -453,3 +453,42 @@ def test_control_character_is_refused_when_painted_or_cloned():
         assert painted.count("alpha") == 1
     finally:
         slides._paint_cell = real_paint
+
+
+def test_table_geometry_matches_one_frame_sum(monkeypatch):
+    """python-pptx only. Row and column setters must not rescan the table."""
+    from pptx.table import _Column, _Row
+
+    width_calls = []
+    height_calls = []
+    real_width = _Column.width.fset
+    real_height = _Row.height.fset
+
+    def count_width(self, value):
+        width_calls.append(value)
+        real_width(self, value)
+
+    def count_height(self, value):
+        height_calls.append(value)
+        real_height(self, value)
+
+    monkeypatch.setattr(_Column, "width", _Column.width.setter(count_width))
+    monkeypatch.setattr(_Row, "height", _Row.height.setter(count_height))
+
+    import tableengine.slides as slides
+
+    pptx, qn = _pptx()
+    presentation = pptx.Presentation()
+    presentation.slide_width = 12192000
+    presentation.slide_height = 6858000
+    slide = presentation.slides.add_slide(presentation.slide_layouts[-1])
+    frame = {"left": 457200, "top": 457200, "width": 8000000}
+    shape, _scale = slides._write_table(
+        slide, _direct_model(["a", "b", "c", "d"]), _direct_layout(), frame, "probe", "probe", pptx, qn,
+    )
+    assert width_calls == []
+    assert height_calls == []
+    table = shape.table
+    assert shape.width == sum(int(column.width) for column in table.columns)
+    assert shape.height == sum(int(row.height) for row in table.rows)
+    assert [int(row.height) for row in table.rows] == [360000, 280000, 280000, 280000, 280000]
