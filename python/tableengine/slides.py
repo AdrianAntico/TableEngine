@@ -740,13 +740,22 @@ def _share_key(family, size_px, color, bold, fill, border, missing, indent):
 
 
 _ALIGN_XML = {"left": "l", "right": "r", "center": "ctr"}
+# The first painted cell of a style. Continuation pages reuse it instead of
+# walking the python-pptx setters again. The key has no text and no alignment.
+_STYLE_PROTOTYPE = {}
 
 
-def _retarget_clone(prototype, text, align_name, qn):
-    from copy import deepcopy
+def _styled_paragraph(clone):
+    try:
+        paragraph = clone[0][-1]
+    except (IndexError, TypeError):
+        return None
+    if not paragraph.tag.endswith("}p") or not len(paragraph) or not paragraph[0].tag.endswith("}pPr"):
+        return None
+    return paragraph
 
-    clone = deepcopy(prototype)
-    shown = "" if text is None else str(text)
+
+def _retarget_existing(clone, shown, align, qn):
     nodes = clone.findall(".//" + qn("a:t"))
     if shown and not nodes:
         return None
@@ -757,7 +766,7 @@ def _retarget_clone(prototype, text, align_name, qn):
             parent = run.getparent()
             if parent is not None:
                 parent.remove(run)
-    elif nodes:
+    else:
         nodes[0].text = shown
         for extra in nodes[1:]:
             parent = extra.getparent()
@@ -765,15 +774,38 @@ def _retarget_clone(prototype, text, align_name, qn):
                 parent.remove(extra)
     paragraph = clone.find(".//" + qn("a:pPr"))
     if paragraph is not None:
-        paragraph.set("algn", _ALIGN_XML.get(align_name, "l"))
+        paragraph.set("algn", align)
+    return clone
+
+
+def _retarget_clone(prototype, text, align_name, qn):
+    from copy import copy
+
+    clone = copy(prototype)
+    shown = "" if text is None else str(text)
+    align = _ALIGN_XML.get(align_name, "l")
+    paragraph = _styled_paragraph(clone)
+    direct = paragraph is not None and (not shown or (len(paragraph) >= 2 and paragraph[1][-1].tag.endswith("}t")))
+    if not direct:
+        return _retarget_existing(clone, shown, align, qn)
+    paragraph[0].set("algn", align)
+    if not shown:
+        for run in list(paragraph)[1:]:
+            paragraph.remove(run)
+        return clone
+    paragraph[1][-1].text = shown
     return clone
 
 
 def _paint_shared(cell, text, align_name, family, size_px, color, bold, fill, border, missing, indent, pptx, qn, role, prototypes):
-    """Use one painted header, body, or band cell when fill, font, and border match.
+    """Reuse one painted cell for a matching fill, font, and border.
 
-    Alignment is written onto the copy. Indent, a missing-value border, and a
-    bold body cell still go through _paint_cell. Row heights are unchanged.
+    The prototype is the first plain cell of that style in this process, so
+    later tables and continuation pages copy it. Alignment and text are
+    written onto the copy. Indent, a missing-value border, a bold body cell,
+    and a cell with no role still go through _paint_cell. Row heights are
+    unchanged. ``prototypes`` still records the first plain cell of each role
+    for this table.
     """
     from copy import deepcopy
 
@@ -782,18 +814,25 @@ def _paint_shared(cell, text, align_name, family, size_px, color, bold, fill, bo
         return
     key = _share_key(family, size_px, color, bold, fill, border, missing, indent)
     plain = (not missing) and int(indent or 0) == 0 and (role == "header" or not bold)
-    stored = prototypes.get(role)
-    if stored is not None and stored["key"] == key:
+    stored = _STYLE_PROTOTYPE.get(key) if plain else None
+    if stored is None and plain:
+        local = prototypes.get(role)
+        if local is not None and local["key"] == key:
+            stored = local["tc"]
+    if stored is not None:
         # The clone replaces the cell before _paint_cell. The text check is the
         # same function the painted cell uses, and a refusal does not fall through.
         _check_text(text, "cell", "cell")
-        clone = _retarget_clone(stored["tc"], text, align_name, qn)
+        clone = _retarget_clone(stored, text, align_name, qn)
         if clone is not None:
             cell._tc.getparent().replace(cell._tc, clone)
             return
     _paint_cell(cell, text, align_name, family, size_px, color, bold, fill, border, missing, indent, pptx, qn)
-    if stored is None and plain and text:
-        prototypes[role] = {"key": key, "tc": deepcopy(cell._tc)}
+    if plain and text:
+        tc = deepcopy(cell._tc)
+        _STYLE_PROTOTYPE.setdefault(key, tc)
+        if prototypes.get(role) is None:
+            prototypes[role] = {"key": key, "tc": tc}
 
 
 def _write_table(slide, table_model, layout, frame, name, descr, pptx, qn):

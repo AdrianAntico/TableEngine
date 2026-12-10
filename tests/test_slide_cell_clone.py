@@ -414,6 +414,7 @@ def test_control_character_is_refused_when_painted_or_cloned():
     import tableengine.slides as slides
 
     bad = "a\x01b"
+    slides._STYLE_PROTOTYPE.clear()
 
     def write(texts):
         pptx, qn = _pptx()
@@ -450,9 +451,12 @@ def test_control_character_is_refused_when_painted_or_cloned():
         assert cloned.value.code == "SLIDES_TEXT_XML"
         assert "control character" in str(cloned.value)
         assert bad not in painted
-        assert painted.count("alpha") == 1
+        # The style painted above is copied. The control character is refused
+        # before that copy is written.
+        assert painted.count("alpha") == 0
     finally:
         slides._paint_cell = real_paint
+        slides._STYLE_PROTOTYPE.clear()
 
 
 def test_table_geometry_matches_one_frame_sum(monkeypatch):
@@ -492,3 +496,48 @@ def test_table_geometry_matches_one_frame_sum(monkeypatch):
     assert shape.width == sum(int(column.width) for column in table.columns)
     assert shape.height == sum(int(row.height) for row in table.rows)
     assert [int(row.height) for row in table.rows] == [360000, 280000, 280000, 280000, 280000]
+
+
+def test_style_prototype_is_reused_on_the_next_table():
+    """python-pptx only. A second table copies the first painted style."""
+    import tableengine.slides as slides
+
+    slides._STYLE_PROTOTYPE.clear()
+    pptx, qn = _pptx()
+    presentation = pptx.Presentation()
+    presentation.slide_width = 12192000
+    presentation.slide_height = 6858000
+    calls = {"n": 0}
+    real = slides._paint_cell
+
+    def count(*args, **kwargs):
+        calls["n"] += 1
+        return real(*args, **kwargs)
+
+    slides._paint_cell = count
+    try:
+        def write(texts):
+            slide = presentation.slides.add_slide(presentation.slide_layouts[-1])
+            frame = {"left": 457200, "top": 457200, "width": 8000000}
+            shape, _scale = slides._write_table(
+                slide, _direct_model(texts), _direct_layout(), frame, "probe", "probe", pptx, qn,
+            )
+            return shape.table
+
+        first = write(["alpha", "beta"])
+        painted_once = calls["n"]
+        second = write(["zeta", ""])
+        assert calls["n"] == painted_once
+        assert painted_once > 0
+        band_fill = slides._blend("#FFFFFF", "#111111", 0.08)
+
+        def reference(text, fill):
+            return _paint_reference(text, "left", "Calibri", 12, "#111111", False, fill, "#888888", False, 0)
+
+        assert _canon(first.cell(1, 0)._tc) == _canon(reference("alpha", "#FFFFFF"))
+        assert _canon(first.cell(2, 0)._tc) == _canon(reference("beta", band_fill))
+        assert _canon(second.cell(1, 0)._tc) == _canon(reference("zeta", "#FFFFFF"))
+        assert _canon(second.cell(2, 0)._tc) == _canon(reference("", band_fill))
+    finally:
+        slides._paint_cell = real
+        slides._STYLE_PROTOTYPE.clear()
