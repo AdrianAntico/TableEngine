@@ -210,10 +210,25 @@ def _pptx():
     return pptx, qn
 
 
+_COMMIT_CACHE = {}
+
+
 def _engine_commit():
+    """Checkout SHA. ``TABLEENGINE_COMMIT`` wins on every call and is not cached.
+
+    The discovered SHA does not change during a process. Walking parents on
+    every table was a repeated stat of the same files.
+    """
     env = os.environ.get("TABLEENGINE_COMMIT", "").strip()
     if env:
         return env
+    if "sha" in _COMMIT_CACHE:
+        return _COMMIT_CACHE["sha"]
+    _COMMIT_CACHE["sha"] = _find_engine_commit()
+    return _COMMIT_CACHE["sha"]
+
+
+def _find_engine_commit():
     here = Path(__file__).resolve()
     for parent in here.parents:
         git = parent / ".git"
@@ -241,14 +256,21 @@ def _engine_commit():
     return None
 
 
-def _versions():
-    import importlib.metadata
+_VERSIONS = None
 
-    try:
-        pptx_version = importlib.metadata.version("python-pptx")
-    except importlib.metadata.PackageNotFoundError:
-        pptx_version = None
-    return platform.python_version(), pptx_version
+
+def _versions():
+    """Python and python-pptx versions for this process.
+
+    ``pptx.__version__`` is the module that paints the slide.
+    ``importlib.metadata.version`` lists every installed distribution on its
+    first call, which this manifest does not need.
+    """
+    global _VERSIONS
+    if _VERSIONS is None:
+        import pptx
+        _VERSIONS = (platform.python_version(), getattr(pptx, "__version__", None))
+    return _VERSIONS
 
 
 def _hex(value):
