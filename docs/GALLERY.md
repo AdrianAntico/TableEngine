@@ -2,7 +2,7 @@
 
 Six synthetic region/scenario/year observations, two distinct child schemas, and one explicitly supplied portfolio summary. Every screenshot below is actual native SC output from the installed public R gallery. Python produces the same saved documents and plans. These are full-width static screenshots of an optional renderer, not embedded interactive widgets or composites. Rightmost columns are included; open an image at native resolution for readable detail.
 
-Run the installed generators shown in the [README](../README.md#reproduce-the-entire-gallery). Both scripts use the same installed `gallery-input.json`, public proposals and `preview` / `preview`. To make one view from that resource:
+The launch pictures are rebuilt by [dev/examples/readme_gallery.py](../dev/examples/readme_gallery.py) and shown in the [README gallery](../README.md#gallery). The installed generators below use the same installed `gallery-input.json`, public proposals and `preview`. To make one view from that resource:
 
 ```python
 import json

@@ -1,0 +1,29 @@
+name: Feature request
+description: A capability the package should grow
+title: ""
+labels: []
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need to do
+      description: The job the table has to finish. Name the reader and the file they receive.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What you do today
+      description: The current constructors, or the other tool you use for this job.
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Where you need it
+      options:
+        - R
+        - Python
+        - Both
+    validations:
+      required: true

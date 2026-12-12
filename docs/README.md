@@ -2,9 +2,9 @@
 
 ## Start and customize
 
-- [Quick start](../README.md#a-table-before-you-configure-one).
-- [Examples and galleries](../README.md#reproduce-the-entire-gallery), [showcase coverage](COVERAGE.md), and [runnable examples](../dev/examples/).
-- [Customization and themes](../README.md#customize), [ordinary tables](TABLE.md), and [presentation](PRESENTATION.md).
+- [Quick start](../README.md#a-table-in-30-seconds).
+- [README gallery](../README.md#gallery), rebuilt by [dev/examples/readme_gallery.py](../dev/examples/readme_gallery.py). [Showcase coverage](COVERAGE.md) and [runnable examples](../dev/examples/) remain.
+- [Why these tables](../README.md#why-tableengine), [ordinary tables](TABLE.md), and [presentation](PRESENTATION.md).
 - [Current limitations and discoverability](DISCOVERABILITY.md), [scientific integrity](SCIENTIFIC-INTEGRITY.md), and [component boundaries](GRID-CONTRACT.md#community-boundaries).
 
 ## API and integration

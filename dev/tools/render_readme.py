@@ -1,7 +1,9 @@
-"""Generate README.md from dev/tools/readme_examples and the current theme catalog.
+"""Generate the earlier long README from dev/tools/readme_examples and the theme catalog.
 
-    python dev/tools/render_readme.py
+The launch README.md is hand-written. This script does not replace it unless --write is passed.
+
     python dev/tools/render_readme.py --check
+    python dev/tools/render_readme.py --write
 """
 from __future__ import annotations
 
@@ -499,12 +501,19 @@ def render() -> str:
 def main() -> None:
     text = render()
     check = "--check" in sys.argv
+    write = "--write" in sys.argv
     current = README.read_text(encoding="utf-8").replace("\r\n", "\n") if README.exists() else ""
     if check:
         if current != text:
             raise SystemExit("README.md does not match dev/tools/render_readme.py")
         print("readme-matches")
         return
+    if not write:
+        raise SystemExit(
+            "README.md is the hand-written launch page. "
+            "tests/test_readme_launch.py checks it. "
+            "Pass --write to replace it with the earlier generated page."
+        )
     README.write_bytes(text.encode("utf-8"))
     print({"bytes": len(text.encode("utf-8")), "lines": text.count("\n")})
 

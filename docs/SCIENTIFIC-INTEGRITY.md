@@ -37,7 +37,7 @@ node dev/checks/compound-filter-test.js
 python dev/checks/scientific-browser.py --output <fresh-external-directory> --r-pages <installed-R-HTML-directory>
 python dev/tools/build_agent_manifest.py --check
 python dev/tools/render_agent_guide.py --check
-python dev/tools/render_readme.py --check
+python -m pytest tests/test_readme_launch.py -q
 ```
 
 `dev/checks/browser_runtime.py` selects an installed supported Chromium browser; `TABLEENGINE_BROWSER` explicitly selects another executable. JavaScript function checks are not browser evidence. The browser driver downloads actual CSV files, reads native cells, checks instance/selection preservation, and captures responsive R/Python pages. These checks do not establish full assistive-technology qualification, cross-platform R support, universal performance, or independent Product-Ready certification.

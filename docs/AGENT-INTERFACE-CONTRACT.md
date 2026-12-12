@@ -78,7 +78,7 @@ TableEngine rule. The measured Ollama campaign is `dev/validation/agent-effectiv
 
 Factory rule. The generator reads the installed constructors, the theme or option catalog, and the canonical examples. `--check` fails when the committed JSON, the R parameter names, or the example bodies differ. A renamed constructor, a new required argument, a changed default, or a deleted option fails that check. Both language exports must name every entry point the manifest advertises.
 
-TableEngine rule. `python dev/tools/build_agent_manifest.py --check` is the gate. `python dev/tools/render_readme.py --check` remains the README gate. Package version stays the version in `DESCRIPTION` and `pyproject.toml`.
+TableEngine rule. `python dev/tools/build_agent_manifest.py --check` is the gate. `python -m pytest tests/test_readme_launch.py -q` checks the launch README. Package version stays the version in `DESCRIPTION` and `pyproject.toml`.
 
 ## Where the pieces live
 

@@ -1,0 +1,37 @@
+name: Bug report
+description: A result that does not match the documented behavior
+title: ""
+labels: []
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you expected, and what the package did instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The R package version and the Python package version. They are both 2.0.0 in the current source.
+      placeholder: "R 2.0.0, Python 2.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: A short R or Python program that shows the result. Include the input rows.
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Where you saw it
+      options:
+        - R
+        - Python
+        - Both
+    validations:
+      required: true
