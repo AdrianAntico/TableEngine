@@ -4,8 +4,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PICTURES = (
-    "hero", "scientific", "currency", "hierarchy",
-    "groups", "integer", "threshold", "ink",
+    "hero", "ledger", "intervals", "hierarchy", "currency",
+    "months", "integer", "threshold", "ink", "quality", "example",
 )
 
 

@@ -2,15 +2,23 @@
 
 An interactive table for people who already prepared the rows. R and Python are both version 2.0.0.
 
-[![Regional clinic activity in the default nocturne theme](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/hero.png)](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py)
-
-TableEngine is not on PyPI yet. From a checkout:
+[![A TableEngine operating review with grouped currency, a clinic tree, and supplied intervals](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/hero.png)](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py)
 
 ```sh
-python -m pip install .
+pip install tableengine
 ```
 
-After the first PyPI release, the install is `pip install tableengine`. Python 3.11 or newer is required.
+Python 3.11 or newer. Polars, jsonschema, and PyArrow install with it.
+
+## Why TableEngine?
+
+- **The rows you prepared are the rows on the page.** The [operating review](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/ledger.png) shows the year you supplied. It does not add the quarters.
+- **An integer past 2^53 stays that integer.** [9007199254740993](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/integer.png) is stored as decimal text.
+- **An interval appears only when you supply the endpoints.** The [journal table](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/intervals.png) leaves a missing estimate missing.
+- **Currency and percent are the formats you asked for.** The [amounts](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/currency.png) use USD because the call said USD.
+- **A cutoff colors a cell only when you write the comparison.** The [0.15 line](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/threshold.png) is not a significance test.
+
+[Compare TableEngine with gt, great_tables, flextable, and reactable](https://github.com/AdrianAntico/TableEngine#how-it-compares)
 
 ## A table in 30 seconds
 
@@ -23,11 +31,19 @@ clinic = pl.DataFrame({
     "visits": [18420, 15110, 9080],
 })
 
-table = te.Table(clinic, title="Clinic visits")
+table = te.Table(
+    clinic,
+    title="Clinic visits",
+    ColumnStyleParams=te.ColumnStyleParams(
+        "visits", header="Visits", grouping=True, digits=0
+    ),
+)
 te.Export(table, "clinic.html")
 ```
 
-Open `clinic.html`. Search is already on the page. West is 9080 because that is the value in the frame.
+Open `clinic.html`. West reads 18,420 because the frame holds 18420 and the call asked for grouping.
+
+[![Clinic visits for North, South, and West, with grouping](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/example.png)](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py)
 
 ## Gallery
 
@@ -35,33 +51,14 @@ Each picture is a rendered table from [dev/examples/readme_gallery.py](https://g
 
 | | | |
 |---|---|---|
-| [![Supplied intervals](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/scientific.png)](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py) | [![Currency](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/currency.png)](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py) | [![Hierarchy](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/hierarchy.png)](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py) |
-| [![Grouped columns](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/groups.png)](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py) | [![Exact integer](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/integer.png)](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py) | [![Caller cutoff](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/threshold.png)](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py) |
-| [![Ink theme](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/ink.png)](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py) | | |
-
-## Why TableEngine?
-
-- **The rows you prepared are the rows on the page.** The table does not invent an aggregation, a currency format, an interval, or a missing value.
-- **An integer past 2^53 stays that integer.** 9007199254740993 is stored as decimal text. A JavaScript number would round it.
-- **An interval is displayed only when you supply the endpoints.** A missing estimate stays missing.
-- **Currency is a column format, not a guess from the column name.** Currency and percent on the same column are refused.
-- **R and Python call the same table.** Both packages are version 2.0.0. Thirty-two themes are installed. Nocturne is the default.
-- **gt and flextable are easier for a printed journal table or a native Word table.** reactable is the easier interactive table when you are staying in R.
-
-## How it compares
-
-| | TableEngine | gt and great_tables | flextable | reactable |
-|---|---|---|---|---|
-| One API in R and Python | Yes | Related projects, separate APIs | R | R |
-| Sort, filter, and search in the browser | On by default | A static table | A static table for Word or PowerPoint | Yes, from R |
-| Integers past 2^53 | Kept as decimal text | You choose the printed form | You choose the printed form | They pass through JavaScript numbers |
-| A table for a journal page | Usable | The easier tool | Strong once the file is Word | HTML first |
-| A native Word or PowerPoint table | A slide picture when slides are installed | Several writers | The easier tool | No |
-
-The grid is AG Grid Community 36.3.0, MIT, shipped inside the package.
+| [![Operating review](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/ledger.png)](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py) | [![Supplied intervals](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/intervals.png)](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py) | [![Clinic tree](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/hierarchy.png)](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py) |
+| [![Amounts](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/currency.png)](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py) | [![Second quarter](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/months.png)](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py) | [![Exact integer](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/integer.png)](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py) |
+| [![Caller cutoff](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/threshold.png)](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py) | [![Ink](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/ink.png)](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py) | [![Completion](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/quality.png)](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py) |
 
 ## Limits
 
-TableEngine admits the values you prepared. It does not aggregate, test, or fill a missing cell. A conditional mark uses the comparison you wrote. It does not choose a cutoff. Pagination is off until you turn it on.
+TableEngine admits the values you prepared. It does not aggregate, test, or fill a missing cell. Currency and percent together on one column are refused. A conditional mark uses the comparison you wrote. gt and great_tables remain the easier tools for a static journal table. flextable remains the easier tool for a native Word table.
 
-[TableEngine on GitHub](https://github.com/AdrianAntico/TableEngine) · [Apache License 2.0](https://github.com/AdrianAntico/TableEngine/blob/main/LICENSE)
+## License
+
+[TableEngine on GitHub](https://github.com/AdrianAntico/TableEngine) is licensed under the [Apache License, Version 2.0](https://github.com/AdrianAntico/TableEngine/blob/main/LICENSE).
