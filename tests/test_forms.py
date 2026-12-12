@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 import tableengine as ti
 ROOT=Path(__file__).resolve().parents[1]
-def load_document(name='analytical'):return ti.load_document(ROOT/'demos'/f'{name}.json')
+def load_document(name='analytical'):return ti.load_document(ROOT/'dev'/'demos'/f'{name}.json')
 def test_hierarchy_headers_and_scientific_scope():
     p=ti.preview(load_document());assert [n['level'] for n in p['hierarchy']]==[0,1,2,2,1]
     assert [n['row']['id']['raw'] for n in p['hierarchy']]==['all','north','north_a','north_b','south']

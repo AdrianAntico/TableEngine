@@ -160,7 +160,7 @@ def test_save_open_export_round_trip(tmp_path):
     te.Export(table, csv_path, format="csv")
     assert csv_path.read_text(encoding="utf-8").splitlines() == ["model,n,ok", "ridge,240,TRUE", "forest,,FALSE"]
     with pytest.raises(te.TableError, match="TABLE_CONTRACT"):
-        te.Open(ROOT / "fixtures" / "records.json")
+        te.Open(ROOT / "dev" / "fixtures" / "records.json")
     with pytest.raises(te.TableError, match="SAVE_DIRECTORY"):
         te.Save(table, tmp_path)
 

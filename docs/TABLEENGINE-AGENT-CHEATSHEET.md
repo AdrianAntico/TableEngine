@@ -1,6 +1,6 @@
 # TableEngine agent execution reference
 
-Package 2.0.0. Generated from the public signatures, `python/tableengine/agent/catalog.py`, and `python/tableengine/mcp_server.py` by `tools/render_agent_guide.py`. Do not hand-edit this file.
+Package 2.0.0. Generated from the public signatures, `python/tableengine/agent/catalog.py`, and `python/tableengine/mcp_server.py` by `dev/tools/render_agent_guide.py`. Do not hand-edit this file.
 
 This is the execution reference for an agent that has not seen TableEngine. Call the functions below. Do not explore the package to rediscover them, and do not substitute another table library or hand-written HTML.
 

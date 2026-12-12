@@ -4,12 +4,17 @@
 \alias{ColumnStyleParams}
 \title{Alignment, width, numeric format, color, and one header band.}
 \usage{
-ColumnStyleParams(column, digits, percent, scientific, date, grouping, width, align, header, fontFamily, fontSize, color, currency, group, groupShow)
+ColumnStyleParams(column, digits = .te_unset, percent = .te_unset,
+    scientific = .te_unset, date = .te_unset, grouping = .te_unset,
+    width = .te_unset, minWidth = .te_unset, maxWidth = .te_unset,
+    align = .te_unset, header = .te_unset, fontFamily = .te_unset,
+    fontSize = .te_unset, color = .te_unset, currency = .te_unset,
+    group = .te_unset, groupShow = .te_unset)
 }
 \arguments{
 \item{column}{Column names, or \code{"*"}.}
 
-\item{digits, percent, scientific, date, grouping, width, align, header, fontFamily, fontSize, color, currency, group, groupShow}{Values for the selected columns. See the description for the accepted values.}
+\item{digits, percent, scientific, date, grouping, width, minWidth, maxWidth, align, header, fontFamily, fontSize, color, currency, group, groupShow}{Values for the selected columns. See the description for the accepted values.}
 }
 \value{
 A column-style object.
@@ -27,7 +32,11 @@ follows whatever columns the table has. An unknown column raises
 \code{COLUMN_UNKNOWN}.
 
 \code{digits} is an integer from 0 to 12. \code{percent}, \code{scientific}, \code{date}, and
-\code{grouping} are \code{TRUE} or \code{FALSE}. \code{width} is an integer from 48 to 1200.
+\code{grouping} are \code{TRUE} or \code{FALSE}. \code{width}, \code{minWidth}, and
+\code{maxWidth} are integers from 48 to 1200. \code{width} alone fixes the column.
+\code{minWidth} and \code{maxWidth} are independent bounds. \code{NULL} resets one of
+them. \code{minWidth} greater than \code{maxWidth}, or a \code{width} outside those
+bounds, raises \code{WIDTH_BOUNDS}.
 \code{align} is \code{"left"}, \code{"right"}, or \code{"center"}. \code{currency} is \code{"USD"},
 \code{"EUR"}, or \code{"GBP"}. \code{group} is one header-band label. \code{groupShow} is
 \code{"open"}, \code{"closed"}, or \code{"always"} for a column inside a header group.
@@ -41,7 +50,8 @@ Currency and percent together on one column are refused. The message is
 \code{FORMAT_CONFLICT} and names that column and both formats.
 }
 \examples{
-ColumnStyleParams(column = c("visits", "rate"), digits = c(visits = 0L, rate = 1L), percent = c(rate = TRUE))
+ColumnStyleParams(column = c("visits", "rate"),
+    digits = c(visits = 0L, rate = 1L), percent = c(rate = TRUE))
 ColumnStyleParams("year", groupShow = "closed")
 }
 \seealso{

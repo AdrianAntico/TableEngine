@@ -4,9 +4,9 @@ Use a fresh output directory outside the source checkout. Existing Python depend
 
 ```text
 python -m pip install --no-cache-dir --no-deps --no-build-isolation --target <fresh-python-target> <core-checkout>
-python <core-checkout>/checks/test-installed.py <fresh-python-target> <fresh-task-local-pytest-temp>
+python <core-checkout>/dev/checks/test-installed.py <fresh-python-target> <fresh-task-local-pytest-temp>
 R CMD INSTALL --no-multiarch --library=<fresh-R-library> <core-checkout>
-Rscript <core-checkout>/checks/test-installed.R <core-checkout> <fresh-R-library>
+Rscript <core-checkout>/dev/checks/test-installed.R <core-checkout> <fresh-R-library>
 Rscript <core-checkout>/tests/bounded.R <core-checkout> <fresh-R-library> <fresh-snapshot-file>
 Rscript <core-checkout>/tests/scientific.R <core-checkout> <fresh-R-library> <fresh-snapshot-file>
 ```

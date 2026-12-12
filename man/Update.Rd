@@ -4,7 +4,12 @@
 \alias{Update}
 \title{Change presentation, or replace the admitted frame.}
 \usage{
-Update(table, data, theme, ThemeParams, title, subtitle, caption, density, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams, DataWindowParams)
+Update(table, data, theme, ThemeParams, title, subtitle, caption, density,
+    ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams,
+    HeaderPathParams, HeaderStyleParams, CellStyleParams,
+    ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams,
+    UncertaintyStyleParams, HierarchyStyleParams, InteractionParams,
+    DataWindowParams)
 }
 \arguments{
 \item{table}{An object returned by \code{\link[=Table]{Table()}}.}

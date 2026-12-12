@@ -4,4 +4,4 @@ This product includes AG Grid Community 36.3.0, Copyright 2015-2026 AG GRID LTD,
 
 The design catalog plotengine-curated-1.0.json is included by its copyright holder under the Apache License, Version 2.0. Provenance is recorded in PLOTENGINE-PIN.json. PlotEngine's own repository license is separate and is not the license of this package.
 
-See NOTICE and THIRD_PARTY_NOTICES at the root of the source package.
+NOTICE and THIRD_PARTY_NOTICES are installed with this package. The source repository keeps the same files at its root.

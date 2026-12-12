@@ -20,7 +20,7 @@ TableEngine rule. The sentinel is `_UNSET` in Python and `.te_unset` in R. `None
 
 Factory rule. Canonical programs stay in one directory. The generator copies their text into an example index. Agents ask for one id and one language. MCP `get_example` resolves both indexed program IDs and the maintained inline capability IDs returned by discovery; host-owned and unsupported routes return their explanatory examples, not fabricated implementations. The skill links to a short reference instead of pasting every program into the skill entry.
 
-TableEngine rule. The directory is `tools/readme_examples/`. README fences are generated from those files. The skill references repeat only the short catalog snippets for the workflows an agent runs first.
+TableEngine rule. The directory is `dev/tools/readme_examples/`. README fences are generated from those files. The skill references repeat only the short catalog snippets for the workflows an agent runs first.
 
 ## Skills
 
@@ -62,7 +62,7 @@ TableEngine rule. Proposal and commit are not MCP tools. `render_table`, `save_t
 
 Factory rule. A prospective task list covers the public workflows in each language, including compound tasks and a holdout set whose sentences are not copied into the skill or the catalog questions. A harness records task id, language, tools, success, duration, and refusal quality. An independent agent trial is recorded only when a separate host runs it. Otherwise the receipt says `NOT_EXECUTED`. Handler tests are not agent trials. Document size can be reported as a proxy. Model token counts are reported only when a host exposes them. A cell that was not run stays `NOT_EXECUTED`. A metric the host does not return stays `NOT_OBSERVED`. Token counts are copied from the host, not estimated from characters.
 
-TableEngine rule. The deterministic inventory and receipts live in `validation/agent-effectiveness/`. The specification harness is `validation/agent-effectiveness/harness.py`. The Ollama qualification runner is `validation/agent-effectiveness/ollama/runner.py`. Product-Ready 10 is not awarded from this contract.
+TableEngine rule. The deterministic inventory and receipts live in `dev/validation/agent-effectiveness/`. The specification harness is `dev/validation/agent-effectiveness/harness.py`. The Ollama qualification runner is `dev/validation/agent-effectiveness/ollama/runner.py`. Product-Ready 10 is not awarded from this contract.
 
 ## Agent qualification
 
@@ -72,21 +72,21 @@ TableEngine rule. The six conditions are unguided, installed package only, packa
 
 Factory rule. Measured scores live in a report next to the receipts. The contract describes the mechanism. It does not restate a campaign.
 
-TableEngine rule. The measured Ollama campaign is `validation/agent-effectiveness/ollama/REPORT.md`. That report does not award Product-Ready 10.
+TableEngine rule. The measured Ollama campaign is `dev/validation/agent-effectiveness/ollama/REPORT.md`. That report does not award Product-Ready 10.
 
 ## Upgrades
 
 Factory rule. The generator reads the installed constructors, the theme or option catalog, and the canonical examples. `--check` fails when the committed JSON, the R parameter names, or the example bodies differ. A renamed constructor, a new required argument, a changed default, or a deleted option fails that check. Both language exports must name every entry point the manifest advertises.
 
-TableEngine rule. `python tools/build_agent_manifest.py --check` is the gate. `python tools/render_readme.py --check` remains the README gate. Package version stays the version in `DESCRIPTION` and `pyproject.toml`.
+TableEngine rule. `python dev/tools/build_agent_manifest.py --check` is the gate. `python dev/tools/render_readme.py --check` remains the README gate. Package version stays the version in `DESCRIPTION` and `pyproject.toml`.
 
 ## Where the pieces live
 
 | Piece | Path |
 | --- | --- |
-| Engineering instructions | [AGENTS.md](../AGENTS.md) |
+| Engineering instructions | [CONTRIBUTING.md](../CONTRIBUTING.md) |
 | Consumption skill | [skills/tableengine/SKILL.md](../skills/tableengine/SKILL.md) |
 | Catalog source | [catalog.py](../python/tableengine/agent/catalog.py) |
 | Generated manifest | [capabilities.json](../inst/agent/capabilities.json) |
 | MCP setup | [MCP.md](MCP.md) |
-| Qualification | [validation/agent-effectiveness](../validation/agent-effectiveness) |
+| Qualification | [dev/validation/agent-effectiveness](../dev/validation/agent-effectiveness) |

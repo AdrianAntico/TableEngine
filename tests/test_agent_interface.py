@@ -42,7 +42,7 @@ HOLDOUT = [
 
 def test_manifest_matches_the_catalog():
     completed = subprocess.run(
-        [sys.executable, str(ROOT / "tools" / "build_agent_manifest.py"), "--check"],
+        [sys.executable, str(ROOT / "dev" / "tools" / "build_agent_manifest.py"), "--check"],
         cwd=ROOT,
         capture_output=True,
         text=True,

@@ -4,7 +4,7 @@ import pytest
 import tableengine as ti
 
 def session():
-    document=ti.load_document(Path(__file__).resolve().parents[1]/'demos/analytical.json')
+    document=ti.load_document(Path(__file__).resolve().parents[1]/'dev/demos/analytical.json')
     row=ti.cell('north')
     edit=ti.EditSession(document,source_id='allocation',row_id=row,field='annotation',action_id='annotate',expected_source_revision='r1',operation_id='bound')
     value=ti.cell('Checked')

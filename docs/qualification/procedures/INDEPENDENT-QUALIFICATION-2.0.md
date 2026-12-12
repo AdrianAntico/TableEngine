@@ -2,7 +2,7 @@
 
 This document is the procedure for an acceptor who did not implement TableEngine 2.0.0. It defines the measurements and the gates. It does not assign a score. The implementer does not award an 8, a 9, or a 10. A score is valid only when the acceptor records it from the acceptor's own installed runs.
 
-`docs/qualification/procedures/INDEPENDENT-QUALIFICATION-1.2.0.md` remains the historical procedure for package 1.2.0. Its bands are too loose for this package. Do not use them to score 2.0.0. Do not rewrite that file, and do not rewrite historical paragraphs in `docs/qualification/ENGINEERING-HISTORY.md`. Write new timings to new files. Do not overwrite `checks/evidence/performance/` or `checks/evidence/presentation/`.
+`docs/qualification/procedures/INDEPENDENT-QUALIFICATION-1.2.0.md` remains the historical procedure for package 1.2.0. Its bands are too loose for this package. Do not use them to score 2.0.0. Do not rewrite that file, and do not rewrite historical paragraphs in the retired implementer history. Write new timings to new files. Do not overwrite `dev/checks/evidence/performance/` or `dev/checks/evidence/presentation/`.
 
 ## Candidate
 
@@ -17,19 +17,19 @@ The ancestors on this branch, after authoritative main `9ab8786f305d608bc3fa53fd
 | `dd7bb91f4d92f6b2eaf9ea0720cc24c9f14ada24` | `9f0d966db7586cd58cf23a57fd4a6f73d0cc765f` | Columnar sources above 4,000 rows |
 | `7ef3f554afbfd09f35990dc022460f507a6ea0ef` | `8663eeafa2c45d15ccb79495bfca75e34ca8118c` | `layout.supplied` records omitted-versus-passed layout keys |
 
-A descendant whose only added paths are this file and an appended `docs/qualification/ENGINEERING-HISTORY.md` section is the same product. Record the commit you installed. If that commit changes `R/`, `src/`, `python/tableengine/`, `inst/`, `tests/`, or `fixtures/`, it is a different candidate. Re-run the suites.
+A descendant whose only added paths are this file and an appended the retired implementer history section is the same product. Record the commit you installed. If that commit changes `R/`, `src/`, `python/tableengine/`, `inst/`, `tests/`, or `dev/fixtures/`, it is a different candidate. Re-run the suites.
 
 Issue 3 stays open. Do not modify PlotEngine, TextEngine, SupervisedLearningIntelligence, ForecastIntelligence, ReportIntelligence, or Studio while you qualify TableEngine. Do not merge this branch as part of the qualification.
 
 ## Candidate after 7ba3342
 
-The candidate section above is the 2.0.0 product measured by `7ba3342`. The engineering after that record changes `src/`, `python/tableengine/`, and `tests/`, so it is a different candidate. Install `6be6862370f47feba506dd8c4264dfbbe386cf20`, tree `75802d31f853a6c03a6d171264be4554c3f76bdb`, or a descendant whose only added paths are this file and an appended `docs/qualification/ENGINEERING-HISTORY.md` section. Record the commit you installed.
+The candidate section above is the 2.0.0 product measured by `7ba3342`. The engineering after that record changes `src/`, `python/tableengine/`, and `tests/`, so it is a different candidate. Install `6be6862370f47feba506dd8c4264dfbbe386cf20`, tree `75802d31f853a6c03a6d171264be4554c3f76bdb`, or a descendant whose only added paths are this file and an appended the retired implementer history section. Record the commit you installed.
 
-The gates in this document are unchanged. Five fresh processes of `checks/test-installed.R` and five fresh processes of `checks/test-installed.py` are still required, on an LF checkout and on a CRLF checkout. One process per line ending does not meet that repetition. Score ordinary presentation and sophisticated authoring separately, from the acceptor's own installed runs. The implementer does not award an 8, a 9, or a 10.
+The gates in this document are unchanged. Five fresh processes of `dev/checks/test-installed.R` and five fresh processes of `dev/checks/test-installed.py` are still required, on an LF checkout and on a CRLF checkout. One process per line ending does not meet that repetition. Score ordinary presentation and sophisticated authoring separately, from the acceptor's own installed runs. The implementer does not award an 8, a 9, or a 10.
 
 Use the same theme identity: catalog 517,857 bytes, SHA-256 `bc6244635defa88eea3d2211d92e3f1ed13251b6f1ffef61999c389b2d8a45a6`, no CR, and pin 557 bytes, SHA-256 `398cb2ab18e4d23b1b032a3c2758170f4ceeb67f6d4ac4b15b16a41df97104f9`. The integer archive digest remains `afc86eb084903fecfca25b02b7c8783e43f0341d17641ada160658df769bc72a`. `te_native_balance` must report 0 blocks and 0 bytes after the native-balance tests. The columnar boundary tests are part of the installed suite. Closure still reports edit, proposal, commit, preview, save, and reopen separately. Python save is part of that measurement. A screen-reader result has to come from a supported screen reader. WSL with Python older than 3.11 is not a second operating system. If that system is unavailable, say so and leave the portability capability at most 9. Leave Issue 3 open. Do not merge this branch as part of the qualification.
 
-Measurements for this candidate are in the Foundational Excellence 3.0 appendix of `docs/qualification/ENGINEERING-HISTORY.md`.
+Measurements for this candidate are in the Foundational Excellence 3.0 appendix of the retired implementer history.
 
 ## Defined domain
 
@@ -52,7 +52,7 @@ Apply the gates below. A gate is met only by a measurement you ran, on the commi
 - 9. Every 8-gate and every 9-gate holds. A 9 is exceptional quality you can show: the behavior a careful reader would copy. Repeating the same operating system is not a 9. Disabling a check, widening a hash, or dropping a test is not a 9.
 - 10. Every 9-gate and every 10-gate holds. A 10 is reference quality inside the defined domain: another implementation can be checked against these gates. Your judgment does not add a gate, and it does not waive one.
 
-`docs/qualification/ENGINEERING-HISTORY.md` is the implementer's history. It is not your score.
+the retired implementer history is the implementer's history. It is not your score.
 
 ## Theme identity
 
@@ -72,7 +72,7 @@ Install both of these from the commit you are qualifying:
 1. Byte-exact checkout. Materialize the git blobs with conversion disabled. The catalog is already the LF image.
 2. Checkout with line-ending conversion, including a normal Windows checkout. The installed catalog bytes may be the CRLF image. `design_sha256` is still `bc624463…`, and all 32 themes load.
 
-`DESIGN_PIN` on either install fails PKG and portability. Confirm the two catalog copies inside one install canonicalize to the same bytes. Change one payload byte and confirm `DESIGN_PIN`. `python checks/theme-canonical.py <repo> --rlib <r-library> --python-target <python-target>` is the scripted form. Run it against both installs.
+`DESIGN_PIN` on either install fails PKG and portability. Confirm the two catalog copies inside one install canonicalize to the same bytes. Change one payload byte and confirm `DESIGN_PIN`. `python dev/checks/theme-canonical.py <repo> --rlib <r-library> --python-target <python-target>` is the scripted form. Run it against both installs.
 
 ## Install and the functional suites
 
@@ -80,14 +80,14 @@ Use a clean library created for this acceptance. Name the R and Python versions 
 
 From that install, in a new process each time:
 
-- Five processes of `Rscript checks/test-installed.R <repo> <r-library>`. The runner prepends the library, checks that the loaded package lives in that library, sets `TI_CORPUS` and `TI_TEST_OUTPUT`, and runs testthat with `stop_on_failure` and `stop_on_warning`. Run them one at a time when they share a `TI_TEST_OUTPUT` directory.
-- Five processes of `python checks/test-installed.py <python-target> <fresh-temp-dir>`. The temporary directory must not already exist. Each process must report the same pass count. Any `SCHEMA: sources` failure fails the run, including one failure that a later process does not repeat.
+- Five processes of `Rscript dev/checks/test-installed.R <repo> <r-library>`. The runner prepends the library, checks that the loaded package lives in that library, sets `TI_CORPUS` and `TI_TEST_OUTPUT`, and runs testthat with `stop_on_failure` and `stop_on_warning`. Run them one at a time when they share a `TI_TEST_OUTPUT` directory.
+- Five processes of `python dev/checks/test-installed.py <python-target> <fresh-temp-dir>`. The temporary directory must not already exist. Each process must report the same pass count. Any `SCHEMA: sources` failure fails the run, including one failure that a later process does not repeat.
 - `Rscript tests/bounded.R <repo> <r-library> <new-output>`.
 - `Rscript tests/scientific.R <repo> <r-library> <new-output>`.
 - `Rscript tests/view-order.R <r-library>`.
-- `python checks/presentation-parity.py <r-library> <new-output-dir> <Rscript>`, with `PYTHONPATH` pointing at the Python install. The output directory must not already exist. Require byte-equal, CR-free tokens, archive, HTML, and gallery. Record file count, token bytes, archive bytes, HTML bytes, gallery page count, `values_digest`, design commit, and package version.
-- `Rscript checks/coexistence.R <tableengine-lib> <plotengine-lib> <receipt.json>` against an installed PlotEngine 0.3.0 that TableEngine does not import. The eight shared names are `Export`, `Open`, `Render`, `Save`, `TextStyle`, `Theme`, `TitleStyle`, and `Update`. The functions are distinct. Attachment order selects the unqualified name. Qualified calls save and reopen a table and a chart. The chart class stays `vi_visualization`. The table keeps its digits.
-- `python checks/documentation-examples.py <repo> <new-output-dir> --rscript <Rscript>`. Set `PYTHONPATH` to the Python install and `R_LIBS` to the TableEngine library plus the libraries that provide its dependencies. Record the counts it prints.
+- `python dev/checks/presentation-parity.py <r-library> <new-output-dir> <Rscript>`, with `PYTHONPATH` pointing at the Python install. The output directory must not already exist. Require byte-equal, CR-free tokens, archive, HTML, and gallery. Record file count, token bytes, archive bytes, HTML bytes, gallery page count, `values_digest`, design commit, and package version.
+- `Rscript dev/checks/coexistence.R <tableengine-lib> <plotengine-lib> <receipt.json>` against an installed PlotEngine 0.3.0 that TableEngine does not import. The eight shared names are `Export`, `Open`, `Render`, `Save`, `TextStyle`, `Theme`, `TitleStyle`, and `Update`. The functions are distinct. Attachment order selects the unqualified name. Qualified calls save and reopen a table and a chart. The chart class stays `vi_visualization`. The table keeps its digits.
+- `python dev/checks/documentation-examples.py <repo> <new-output-dir> --rscript <Rscript>`. Set `PYTHONPATH` to the Python install and `R_LIBS` to the TableEngine library plus the libraries that provide its dependencies. Record the counts it prints.
 
 The integer archive digest locked by the tests is `afc86eb084903fecfca25b02b7c8783e43f0341d17641ada160658df769bc72a`. One-row `id="a1", amount=0L` is `b0e31b9d85f524ecd1a827c5d1ade1fc17677ce232d1893e68fe308afb5c997f`. Zero-row character/integer columns are `52328ef25f75b478dbaf53f84dcf5304233c361bc770ab55adc59ce1c588e091`. The plain doubles `c(0, 1.2, 1e-7, 1e-4, 1e12, -1000000.25, NA)` are `08054bbea0875bbc86c1c36e7dd2ded455d6d048074d01fb342254a82a65650b`. Recompute them in both languages. A style-only `Update` keeps `values_digest`. Replacing `data=` recomputes it. A theme change keeps it, and it keeps the authoring document's `portable_digest`.
 
@@ -119,13 +119,13 @@ For first use, follow the README from a fresh session without reading the implem
 
 Validation does not retain the governed document. It retains a content-addressed receipt: a validation key and source fingerprints, bounded by 64 entries and 256 KiB. Python stores a weak reference. R stores the receipt under the object's address and does not store the document. `clear_runtime_cache()` drops those receipts. The second source digest and `INPUT_CHANGED_DURING_VALIDATION` still run when trust is absent. A mutation during validation must not reuse the proof. A JSON clone does not inherit the pre-image validation key.
 
-`Rscript checks/identity-memory.R <r-library>` and `python checks/identity-memory.py`, with `PYTHONPATH` on the install, are the fresh-process checks. The R script's receipt `object.size` is the retention measurement. The Python script's traced allocation is the retention measurement. The operating-system working set is reported beside them and is not required to fall after garbage collection. A receipt at or above 200,000 bytes after the payload is dropped fails the check. `gc()` inside those two scripts is part of the retention measurement. It is not part of the timing protocol. Do not insert `gc()` into `checks/performance.R`, and do not call `gc(reset=TRUE)` between timing trials.
+`Rscript dev/checks/identity-memory.R <r-library>` and `python dev/checks/identity-memory.py`, with `PYTHONPATH` on the install, are the fresh-process checks. The R script's receipt `object.size` is the retention measurement. The Python script's traced allocation is the retention measurement. The operating-system working set is reported beside them and is not required to fall after garbage collection. A receipt at or above 200,000 bytes after the payload is dropped fails the check. `gc()` inside those two scripts is part of the retention measurement. It is not part of the timing protocol. Do not insert `gc()` into `dev/checks/performance.R`, and do not call `gc(reset=TRUE)` between timing trials.
 
 Above 4,000 rows, a governed source keeps typed values in column vectors and builds a row when an operation addresses it. `object.size` of the R ALTREP wrapper walks every row and is not the retention number. Measure the column vectors. A preview head of 100 rows is not the document.
 
 ## 100,000-row cost
 
-Run `python checks/run-presentation-memory.py <r-library> <python-target> <new-output-dir> <Rscript>`. The default modes are `presentation`, `authoring`, and `closure`. The script uses a new process per trial, runs R before Python, does not call `gc()` between trials, and takes the middle of three ordered trials. Write the output only to the new directory. The closure `seconds` field is the reopen time. Construction, edit, pivot proposal, pivot commit, preview, and save are the other fields. Report them separately.
+Run `python dev/checks/run-presentation-memory.py <r-library> <python-target> <new-output-dir> <Rscript>`. The default modes are `presentation`, `authoring`, and `closure`. The script uses a new process per trial, runs R before Python, does not call `gc()` between trials, and takes the middle of three ordered trials. Write the output only to the new directory. The closure `seconds` field is the reopen time. Construction, edit, pivot proposal, pivot commit, preview, and save are the other fields. Report them separately.
 
 Published comparison points, which you remeasure rather than adopt:
 
@@ -155,7 +155,7 @@ Each gate applies to the capability named. Where a gate says "both", it applies 
 
 **First-use usability.**
 
-- 8, both. The README fences for Default, Inspect, and Customize run from the install via `checks/documentation-examples.py`. You can complete the ordinary sequence and the authoring sequence in the section above without reading `R/` or `python/tableengine/`.
+- 8, both. The README fences for Default, Inspect, and Customize run from the install via `dev/checks/documentation-examples.py`. You can complete the ordinary sequence and the authoring sequence in the section above without reading `R/` or `python/tableengine/`.
 - 9, both. From a fresh session you find `Table`, `Inspect`, one theme name, `Save`, `Open`, `construction_defaults`, and `layout_default_status` using only the README, the help index, and `docs/api/SIGNATURES.md`.
 - 10, both. The 9-gate holds, and the same session distinguishes the table theme `nocturne` from the governed style theme `light` without being told which file implements them. `layout.supplied` is explained where `explicit_presentation` is explained.
 
@@ -196,7 +196,7 @@ Each gate applies to the capability named. Where a gate says "both", it applies 
 
 **Memory behavior.**
 
-- 8, both. `checks/identity-memory.R` and `checks/identity-memory.py` pass: after the caller drops the document, the receipt store stays under 200,000 bytes and does not contain the payload. You report the working set and do not call it retention.
+- 8, both. `dev/checks/identity-memory.R` and `dev/checks/identity-memory.py` pass: after the caller drops the document, the receipt store stays under 200,000 bytes and does not contain the payload. You report the working set and do not call it retention.
 - 9, authoring. A 100,000-row source of four columns retains under 64 MiB in the column store (R column-vector `object.size`, Python traced bytes of that store). The ALTREP wrapper's `object.size` is not accepted as this number.
 - 9, presentation. The presentation trial's working set is recorded, and `Inspect` does not require a governed copy of the frame.
 - 10, both. The 9-gates hold. After `clear_runtime_cache()` and a collection, identity entries are 0. Evicting past 64 receipts or past 256 KiB drops the oldest receipt and does not leave the dropped document reachable from the cache. A recycled object identity does not reuse another document's proof.
@@ -223,7 +223,7 @@ Each gate applies to the capability named. Where a gate says "both", it applies 
 
 **Maintainability.**
 
-- 8, both. Public names and schema versions above stay stable. New evidence is appended or written to new files. Historical `docs/qualification/ENGINEERING-HISTORY.md` paragraphs stay in place. `clear_runtime_cache()` remains the supported reset.
+- 8, both. Public names and schema versions above stay stable. New evidence is appended or written to new files. Historical the retired implementer history paragraphs stay in place. `clear_runtime_cache()` remains the supported reset.
 - 9, both. The R and Python schema files are byte-identical. A test, not a comment, refuses a forged `layout.supplied` and refuses `LAYOUT_ONLY` when a caller tries to set it.
 - 10, both. The 9-gate holds, and the installed suite is the suite in this document, with `stop_on_warning` for R. A skipped corpus test is not a pass. The acceptor can rebuild the candidate from the recorded commit without a private patch.
 
@@ -233,6 +233,6 @@ Return the commit and tree you installed, the R and Python versions, both checko
 
 ## Implementer record
 
-Measurements for commit `7ef3f554afbfd09f35990dc022460f507a6ea0ef` are in the Foundational 2.0.0 appendix of `docs/qualification/ENGINEERING-HISTORY.md`. That appendix does not assign a score. An acceptor remeasures against the gates above and scores ordinary presentation and sophisticated authoring separately. A later commit that only adds this handoff and that appendix installs the same product.
+Measurements for commit `7ef3f554afbfd09f35990dc022460f507a6ea0ef` are in the Foundational 2.0.0 appendix of the retired implementer history. That appendix does not assign a score. An acceptor remeasures against the gates above and scores ordinary presentation and sophisticated authoring separately. A later commit that only adds this handoff and that appendix installs the same product.
 
-Measurements for the engineering after `7ba3342` are in the Foundational Excellence 3.0 appendix of `docs/qualification/ENGINEERING-HISTORY.md`. The installed commit is `6be6862370f47feba506dd8c4264dfbbe386cf20`, tree `75802d31f853a6c03a6d171264be4554c3f76bdb`. That appendix does not assign a score. The gates above are unchanged.
+Measurements for the engineering after `7ba3342` are in the Foundational Excellence 3.0 appendix of the retired implementer history. The installed commit is `6be6862370f47feba506dd8c4264dfbbe386cf20`, tree `75802d31f853a6c03a6d171264be4554c3f76bdb`. That appendix does not assign a score. The gates above are unchanged.

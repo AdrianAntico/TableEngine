@@ -13,6 +13,8 @@ export(window_source)
 export(window_session)
 export(edit_session)
 importFrom(data.table,data.table)
+importFrom(stats,setNames)
+importFrom(utils,head,tail)
 export(studio)
 export(studio_capabilities)
 

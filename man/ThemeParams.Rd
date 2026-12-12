@@ -4,7 +4,8 @@
 \alias{ThemeParams}
 \title{A reusable theme.}
 \usage{
-ThemeParams(name = "nocturne", extends, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderStyleParams)
+ThemeParams(name = "nocturne", extends, ChromeParams, TitleStyleParams,
+    TextStyleParams, ColumnStyleParams, HeaderStyleParams)
 }
 \arguments{
 \item{name}{Theme name. The default catalog name is \code{"nocturne"}.}

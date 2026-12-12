@@ -6,10 +6,10 @@ import polars as pl
 import tableengine as ti
 ROOT=Path(__file__).resolve().parents[1]
 @pytest.fixture
-def doc():return ti.load_document(ROOT/'fixtures/records.json')
+def doc():return ti.load_document(ROOT/'dev/fixtures/records.json')
 def test_common_corpus(doc):
-    for i,c in enumerate(json.loads((ROOT/'fixtures/commands.json').read_text())):
-        doc=ti.command(doc,**c);assert doc==ti.load_document(ROOT/'fixtures'/f'step-{i+1}.json')
+    for i,c in enumerate(json.loads((ROOT/'dev/fixtures/commands.json').read_text())):
+        doc=ti.command(doc,**c);assert doc==ti.load_document(ROOT/'dev'/'fixtures'/f'step-{i+1}.json')
     p=ti.preview(doc);assert p['branches'][0]['rows'][0]['values']=={'note':ti.cell('Supplied child A')}
     assert p['branches'][0]['grain']==['detail_id']
 def test_exact(doc,tmp_path):
@@ -47,7 +47,7 @@ def test_nonfinite():
 def test_no_data_edit(doc):
     with pytest.raises(ti.TableError,match='LAYOUT_ONLY'):ti.command(doc,expected_revision=0,operation_id='edit',changes={'sources':[]})
 def test_branch_identity_not_position(doc):
-    c=json.loads((ROOT/'fixtures/commands.json').read_text())[2]
+    c=json.loads((ROOT/'dev/fixtures/commands.json').read_text())[2]
     c.update(expected_revision=0);d=ti.command(doc,**c)
     d['sources'][0]['rows'].reverse();assert ti.preview(d)['branches'][0]['rows'][0]['id']==ti.cell('x')
 def test_unregistered_symbols_are_not_executed(doc):

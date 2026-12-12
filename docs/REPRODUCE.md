@@ -40,8 +40,8 @@ Check the installed binding with `tableengine.__file__` in Python and `find.pack
 ## Compare the shared artifacts
 
 ```sh
-python checks/gallery-parity.py . gallery-python gallery-r
-python checks/documentation-examples.py . NEW_SNIPPET_OUTPUT --rscript RSCRIPT_EXECUTABLE
+python dev/checks/gallery-parity.py . gallery-python gallery-r
+python dev/checks/documentation-examples.py . NEW_SNIPPET_OUTPUT --rscript RSCRIPT_EXECUTABLE
 ```
 
 The first command checks thirteen whole documents, twelve plans, recommendation/proposal/refusal receipts, exact supplied decimals, separate subtotal scope, source preservation, unrelated branches, undo/redo, local links and image hashes. The second executes nine R and eight Python blocks, including the library-prepend guidance, using your installed packages. The R generator already reopens every R artifact; reopen Python output explicitly with:
@@ -59,15 +59,15 @@ Python's parity check loads every R artifact through the public loader. [The run
 Obtain the **separate authorized SC bundle** from its owner. Its private canonical destination remains pending; this repository does not supply those private components and does not install from the public SC repository. With Shiny available and the intended TI package installed:
 
 ```sh
-Rscript examples/render-gallery.R AUTHORIZED_SC_ROOT gallery-r/pivot.json saved-pivot.json 8765
+Rscript dev/examples/render-gallery.R AUTHORIZED_SC_ROOT gallery-r/pivot.json saved-pivot.json 8765
 ```
 
 Open `http://127.0.0.1:8765`. The same renderer accepts a Python-generated document. To inspect nested detail, use `gallery-r/nested-detail.json`; for keyboard authoring use `gallery-r/agent-saved.json`. Focus the evidence column's width slider, press Right, Preview, Apply, then Undo. This changes layout only. Data edits require owner callbacks, documented separately in [OWNER-WORKFLOW.md](guides/OWNER-WORKFLOW.md).
 
-For exact screenshots, use the optional [capture script](../checks/capture-gallery.py), which requires Python Playwright and an already installed Edge browser. It starts the authorized native adapter, captures `#studio` directly, and records actual browser outcomes. It does not download browsers or change permissions. Run only on a workstation where that route is supported.
+For exact screenshots, use the optional [capture script](../dev/checks/capture-gallery.py), which requires Python Playwright and an already installed Edge browser. It starts the authorized native adapter, captures `#studio` directly, and records actual browser outcomes. It does not download browsers or change permissions. Run only on a workstation where that route is supported.
 
 ```sh
-python checks/capture-gallery.py --source . --r-library R_LIBRARY --adapter-root AUTHORIZED_SC_ROOT --documents gallery-r --rscript RSCRIPT_EXECUTABLE --output NEW_CAPTURE_DIRECTORY
+python dev/checks/capture-gallery.py --source . --r-library R_LIBRARY --adapter-root AUTHORIZED_SC_ROOT --documents gallery-r --rscript RSCRIPT_EXECUTABLE --output NEW_CAPTURE_DIRECTORY
 ```
 
 This reproduces static gallery views. Live keyboard Preview/Apply/Undo evidence is recorded separately in the published manifest. Screen-reader behavior, all devices, and production SC deployment are not inferred from these captures. The corrected full-width captures use a 2200 × 1200 viewport; all table rectangles are checked to fit within their visible containers. These are single screenshots, not composites. The original 1560 × 1060 captures remain in the previous commit and frozen evidence; screenshots crop the actual Studio element without image editing.

@@ -1,9 +1,8 @@
 library(TableEngine)
 testthat::test_that('clinic workflow preserves scientific meaning', {
-  root <- dirname(Sys.getenv('TI_CORPUS'))
   testthat::skip_if(!nzchar(Sys.getenv('TI_CORPUS')), 'TI_CORPUS is not set')
   env <- new.env()
-  sys.source(file.path(root, 'inst/examples/workflows.R'), env)
+  sys.source(system.file('examples/workflows.R', package='TableEngine'), env)
   output <- file.path(Sys.getenv('TI_TEST_OUTPUT'), paste0('workflow-', as.integer(Sys.time())))
   receipt <- env$run_workflows(output)
   testthat::expect_identical(receipt$total_raw, '10')

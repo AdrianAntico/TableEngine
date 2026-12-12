@@ -37,7 +37,7 @@ app <- sc_window_studio(document, save_path, list(assay_owner=provider), adapter
 shiny::runApp(app)
 ```
 
-The neutral entry is `window_studio(document, adapter, save_path, resolvers, ...)`. The real native Shiny example is `demos/bounded.R`. No Python host or full row payload is used by that R application. Save uses the existing immutable revision archives; R deliberately does not overwrite a shared current-file pointer. Reopen an exact archive through `load`/`load` and pass its resolver registry to Studio. Current-page selection is transient, stays typed across page changes and is never a saved default.
+The neutral entry is `window_studio(document, adapter, save_path, resolvers, ...)`. The real native Shiny example is `dev/demos/bounded.R`. No Python host or full row payload is used by that R application. Save uses the existing immutable revision archives; R deliberately does not overwrite a shared current-file pointer. Reopen an exact archive through `load`/`load` and pass its resolver registry to Studio. Current-page selection is transient, stays typed across page changes and is never a saved default.
 
 Both interfaces expose projection, one sort key plus automatic identity tie-break, exact typed filter, page size, previous/next, selection, design undo/redo and save. Public commands support multiple sort keys and filters. Raw integer filter text is preserved until native decoding; R integer filters currently require native 32-bit integer range. Empty results retain honest full/filtered counts. Non-record remote layouts refuse rather than pretending a partial page is a full pivot/tree.
 

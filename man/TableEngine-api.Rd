@@ -8,9 +8,7 @@
 \alias{load_document}
 \alias{engine_capabilities}
 \alias{command}
-\alias{propose}
 \alias{discover}
-\alias{recommend}
 \title{TableEngine public arguments}
 \description{
 Construct, revise, and reopen a table through named arguments. \code{layout_options}, \code{source_field_options}, and \code{style_options} return accepted values, defaults, and constraints from the document and presentation schemas. \code{construction_defaults} lists administrative defaults and the scientific decisions that are never inferred. \code{layout_default_status} compares one document with a fresh layout, lists presentation keys that were supplied, and reports \code{layout.supplied} as \code{explicit_layout}. \code{layout_provenance} is \code{recorded} or \code{absent}. \code{portable_digest} is the SHA-256 of the canonical document text. \code{save_document} and \code{load_document} persist that document. A second save replaces the file. \code{engine_capabilities} is the package inventory. These names do not mask \code{base::save}, \code{base::load}, \code{base::capabilities}, or \code{stats::filter}.

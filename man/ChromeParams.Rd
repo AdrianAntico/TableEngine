@@ -4,7 +4,9 @@
 \alias{ChromeParams}
 \title{Background, surface, grid, radius, padding, and palette.}
 \usage{
-ChromeParams(background, surface, foreground, muted, label, border, grid, gridStyle, radius, padding, paddingX, paddingY, emphasis, focus, palette)
+ChromeParams(background, surface, foreground, muted, label, border,
+    grid, gridStyle, radius, padding, paddingX, paddingY, emphasis,
+    focus, palette)
 }
 \arguments{
 \item{background, surface, foreground, muted, label, border, grid, emphasis, focus}{Hex colors, or \code{NULL} to reset.}
@@ -39,7 +41,8 @@ not paint transparent, and it does not block a later theme. \code{NULL} inside a
 \code{\link[=ThemeParams]{ThemeParams()}} leaves the catalog value for that key.
 }
 \examples{
-ChromeParams(background = "#102030", gridStyle = "dashed", radius = 16L, padding = 22L, palette = c("#E7C27A", "#7EB6FF"))
+ChromeParams(background = "#102030", gridStyle = "dashed", radius = 16L,
+    padding = 22L, palette = c("#E7C27A", "#7EB6FF"))
 }
 \seealso{
 \code{\link[=ThemeParams]{ThemeParams()}}, \code{\link[=TextStyleParams]{TextStyleParams()}}

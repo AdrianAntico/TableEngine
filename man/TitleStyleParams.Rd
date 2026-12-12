@@ -4,7 +4,8 @@
 \alias{TitleStyleParams}
 \title{Title and subtitle text, type, and color.}
 \usage{
-TitleStyleParams(text, subtext, fontSize, fontFamily, fontWeight, color, backgroundColor, show)
+TitleStyleParams(text, subtext, fontSize, fontFamily, fontWeight, color,
+    backgroundColor, show)
 }
 \arguments{
 \item{text, subtext}{Character string, or \code{NULL} to reset.}

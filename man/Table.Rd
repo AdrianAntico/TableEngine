@@ -4,7 +4,13 @@
 \alias{Table}
 \title{Build a standalone table from a data.table or a named list of columns.}
 \usage{
-Table(data, theme = NULL, ThemeParams, title = NULL, subtitle = NULL, caption = NULL, density = "comfortable", footnotes = NULL, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams, DataWindowParams, Authoring = NULL)
+Table(data, theme = NULL, ThemeParams, title = NULL, subtitle = NULL,
+    caption = NULL, density = "comfortable", footnotes = NULL,
+    ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams,
+    HeaderPathParams, HeaderStyleParams, CellStyleParams,
+    ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams,
+    UncertaintyStyleParams, HierarchyStyleParams, InteractionParams,
+    DataWindowParams, Authoring = NULL)
 }
 \arguments{
 \item{data}{A data.table, or a named list of atomic columns.}
@@ -46,7 +52,8 @@ when only the presentation changes.
 }
 \examples{
 frame <- data.table::data.table(region = "North", visits = 18420L)
-Table(frame, title = "Visits", theme = "journal", ColumnStyleParams = ColumnStyleParams("visits", digits = 0L, grouping = TRUE))
+Table(frame, title = "Visits", theme = "journal",
+    ColumnStyleParams = ColumnStyleParams("visits", digits = 0L, grouping = TRUE))
 }
 \seealso{
 \code{\link[=Update]{Update()}}, \code{\link[=Render]{Render()}}, \code{\link[=ChromeParams]{ChromeParams()}}, \code{\link[=ColumnStyleParams]{ColumnStyleParams()}}

@@ -93,7 +93,7 @@ The renderer is the vendored Community build. Ordinary pages do not call a CDN a
 1. Replace both copies of `ag-grid-community.min.js`, under `inst/assets/` and `python/tableengine/assets/`, with the same MIT Community file. Record the version, byte length, and SHA-256 in `PROVENANCE.json`, the README, and this contract. Do not hand-edit the minified file.
 2. Keep `tableengine-grid.js` and `tableengine-grid.css` identical in both trees. `node --check` the boot script.
 3. Read the Community changelog for renamed options, DOM classes, and column-group behavior. The boot script is the only caller of the grid API. Re-check horizontal scrolling, column groups, floating filters, and pagination against the rendered page, not against an older class name.
-4. Run the installed R and Python suites, the documentation examples, and `validation/tableengine-product-excellence/browser_gates.py`. Theme colors stay the pinned catalog. Scientific sort tokens and file CSV stay in R and Python.
+4. Run the installed R and Python suites, the documentation examples, and `dev/validation/tableengine-product-excellence/browser_gates.py`. Theme colors stay the pinned catalog. Scientific sort tokens and file CSV stay in R and Python.
 5. Reject the upgrade when an Enterprise module would be required, when the two asset trees differ, or when a browser gate that previously passed now fails.
 
 ## Two independent tables

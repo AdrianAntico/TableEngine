@@ -1523,7 +1523,7 @@ Use IDE signatures and `help(ColumnStyleParams)` / `?ColumnStyleParams` for name
 
 Ordinary parameters use simple names: `theme = "nocturne"`. Structured configuration uses a PascalCase argument that matches its constructor: `ColumnStyleParams = ColumnStyleParams(...)`. In R, `?Table` opens the installed help. In Python, the same names have signatures and docstrings. The naming record is [API Design 2.0](docs/API-DESIGN-2.0.md) and [SIGNATURES.md](docs/api/SIGNATURES.md).
 
-Agents changing this repository read `AGENTS.md`. Agents using the package read `skills/tableengine/SKILL.md`. `table_discover()` searches the interactive table. `discover()` still chooses a governed representation. The generated execution reference is `docs/TABLEENGINE-AGENT-CHEATSHEET.md` and the topic index is `docs/AGENT-CAPABILITY-ROUTES.md`. The optional local MCP server is not required to install or call `Table()`.
+Agents changing this repository read `CONTRIBUTING.md`. Agents using the package read `skills/tableengine/SKILL.md`. `table_discover()` searches the interactive table. `discover()` still chooses a governed representation. The generated execution reference is `docs/TABLEENGINE-AGENT-CHEATSHEET.md` and the topic index is `docs/AGENT-CAPABILITY-ROUTES.md`. The optional local MCP server is not required to install or call `Table()`.
 
 | You want | Call |
 | --- | --- |
@@ -1574,12 +1574,12 @@ One `ColumnStyleParams` call covers every column it names. A second `Update` mer
 The pictures in this README were taken from current `Render` output in Edge.
 
 ```text
-python tools/render_readme.py
-python checks/capture-readme.py
-python checks/validate-readme-showcase.py
+python dev/tools/render_readme.py
+python dev/checks/capture-readme.py
+python dev/checks/validate-readme-showcase.py
 ```
 
-`tools/render_readme.py` is the README. It reads `tools/readme_examples/` and `theme_names()`. `checks/capture-readme.py` writes `docs/images/readme/`. It leaves the earlier AG Grid gallery and its ledger untouched. Those files remain the earlier integration record.
+`dev/tools/render_readme.py` is the README. It reads `dev/tools/readme_examples/` and `theme_names()`. `dev/checks/capture-readme.py` writes `docs/images/readme/`. It leaves the earlier AG Grid gallery and its ledger untouched. Those files remain the earlier integration record.
 
 Set `PYTHONPATH` to `python/` in this checkout, or to an installed package built from the same commit. The capture script needs Playwright and Edge.
 

@@ -1,6 +1,6 @@
 # Showcase coverage
 
-The pictures are screenshots of `Render` unless the surface says Studio. Regenerate the installed-renderer pictures with `python checks/capture-showcase.py`. Studio pictures were captured from ShinyCapabilities and are not produced by that script.
+The pictures are screenshots of `Render` unless the surface says Studio. Regenerate the installed-renderer pictures with `python dev/checks/capture-showcase.py`. Studio pictures were captured from ShinyCapabilities and are not produced by that script.
 
 | Capability | What you do | Picture | Call |
 | --- | --- | --- | --- |

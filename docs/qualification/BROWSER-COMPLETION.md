@@ -19,9 +19,9 @@ are observed. Scientific ULP and signed-zero tokens remain exact in the native
 payload and scoped downloaded CSV. Save/Open remains data/presentation persistence,
 not persistence of host browser interaction state.
 
-Reproduction: run `checks/browser-completion-fixtures.py NEW_DIRECTORY` with the
+Reproduction: run `dev/checks/browser-completion-fixtures.py NEW_DIRECTORY` with the
 installed package on PYTHONPATH, serve that directory over loopback, and use
-Playwright CLI in Chrome to run `checks/browser-completion.js`. That driver uses
+Playwright CLI in Chrome to run `dev/checks/browser-completion.js`. That driver uses
 the current page origin. Optional r.html and r-reopened.html are inspected when
 present. Use the same supplied six-row fixture through installed R for those pages.
 Source tests additionally execute the shipped native comparator in Node.

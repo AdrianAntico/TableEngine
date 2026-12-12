@@ -2,23 +2,28 @@
 % Please edit documentation in R/table.R
 \name{Export}
 \alias{Export}
-\title{Write rendered HTML or a CSV of the admitted values.}
+\title{Write rendered HTML, a CSV of the admitted values, or a native PowerPoint table.}
 \usage{
-Export(table, path, format = "html")
+Export(table, path, format = "html", PptxFrameParams = NULL,
+    SlideExportParams = NULL)
 }
 \arguments{
 \item{table}{A table from \code{\link[=Table]{Table()}}.}
 
 \item{path}{File path. An existing file is replaced.}
 
-\item{format}{\code{"html"} or \code{"csv"}.}
+\item{format}{\code{"html"}, \code{"csv"}, or \code{"pptx"}.}
+
+\item{PptxFrameParams, SlideExportParams}{Objects from the constructors of the same names. Used when \code{format} is \code{"pptx"}.}
 }
 \value{
-The path, invisibly.
+The path, invisibly, or the slide manifest for \code{"pptx"}.
 }
 \description{
 Finite binary64 is written so it round-trips. Signed zero stays signed.
 An exact integer wider than 32 bits stays a decimal string.
+\code{format = "pptx"} validates here, saves the table, and asks the installed
+Python package \code{tableengine[slides]} to write the native table.
 }
 \seealso{
 \code{\link[=Render]{Render()}}, \code{\link[=Save]{Save()}}

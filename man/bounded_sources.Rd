@@ -9,7 +9,8 @@
 \usage{
 window_document(provider, resolver_id, lineage, field=list(), id="table")
 window_fetch(d, resolvers, request_id, offset=0L, cancelled=function() FALSE)
-window_studio(document, adapter, save_path, resolvers, ...)
+window_studio(document, adapter, save_path, resolvers,
+    owner_handler = NULL, refresh_handler = NULL)
 annotate_source(source, suppressions=list(), subtotal=NULL)
 suppressed(reason)
 }
@@ -26,7 +27,8 @@ suppressed(reason)
 \item{cancelled}{Callback checked at window boundaries; native sorting is not interruptible.}
 \item{adapter}{Explicit SC-owned function accepting document, save_path and resolvers.}
 \item{save_path}{Local archive destination, interpreted by the adapter.}
-\item{...}{Explicit adapter options.}
+\item{owner_handler}{Optional owner callback. Passed through when supplied.}
+\item{refresh_handler}{Optional refresh callback. Passed through when supplied.}
 \item{source}{Supplied source returned by dataset.}
 \item{suppressions}{List of row_id, field and reason records. Identity suppression refuses.}
 \item{subtotal}{Supplied records with id, label, authority, scope, qualifications and typed values.}

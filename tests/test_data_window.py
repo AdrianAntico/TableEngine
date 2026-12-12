@@ -163,7 +163,7 @@ console.log("window materialize");
 def test_mounted_window_switches_editability_without_rewriting_values(tmp_path):
     executable = Path("/usr/bin/google-chrome-stable")
     if not executable.is_file():
-        browser = __import__("runpy").run_path(str(Path(__file__).resolve().parents[1] / "checks" / "browser_runtime.py"))
+        browser = __import__("runpy").run_path(str(Path(__file__).resolve().parents[1] / "dev" / "checks" / "browser_runtime.py"))
         try:
             executable = browser["browser_executable"]()
         except RuntimeError as exc:

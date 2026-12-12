@@ -1,8 +1,8 @@
 # TableEngine prompt cookbook
 
-Copy-paste prompts for agents that must execute TableEngine. Generated from `validation/agent-effectiveness/prompt-intelligence/prompts.py`. Every prompt requires TableEngine. Another table library or hand-written HTML is not a completed task.
+Copy-paste prompts for agents that must execute TableEngine. Generated from `dev/validation/agent-effectiveness/prompt-intelligence/prompts.py`. Every prompt requires TableEngine. Another table library or hand-written HTML is not a completed task.
 
-The measured recommendation is not in this file. It is in `validation/agent-effectiveness/prompt-intelligence/PROMPT-EFFICIENCY-REPORT.md`, and only after that report records executed trials.
+The measured recommendation is not in this file. It is in `dev/validation/agent-effectiveness/prompt-intelligence/PROMPT-EFFICIENCY-REPORT.md`, and only after that report records executed trials.
 
 ## Shared contract
 
@@ -19,7 +19,7 @@ You are completing one TableEngine task. Use only the tools you were given. Use 
 - C. Capability routing. Those two files plus `skills/tableengine/references/interaction.md` and `skills/tableengine/references/persistence.md`.
 - D. The whole generated cheat sheet in `docs/TABLEENGINE-AGENT-CHEATSHEET.md` is attached. It is not repeated below.
 - E. The task-specific sheet below, limited to the functions and examples that task needs.
-- F. The task-specific sheet plus the MCP tools. The published F prompts in `validation/agent-effectiveness/prompt-intelligence/prompts/` were frozen before `save_table`, `open_table`, and `embed_table` existed, so those files are not prompts for T07 or T08. Current agents use those three tools. This cookbook is later guidance, not a new measurement.
+- F. The task-specific sheet plus the MCP tools. The published F prompts in `dev/validation/agent-effectiveness/prompt-intelligence/prompts/` were frozen before `save_table`, `open_table`, and `embed_table` existed, so those files are not prompts for T07 or T08. Current agents use those three tools. This cookbook is later guidance, not a new measurement.
 - G. The task-specific sheet, an ordered plan, and verification criteria.
 
 A, B, C, and D use the strategy sentence above followed by the task body. E, F, and G are printed in full.

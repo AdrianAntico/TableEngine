@@ -1,4 +1,4 @@
-"""Maintained agent catalog. tools/build_agent_manifest.py writes the JSON.
+"""Maintained agent catalog. dev/tools/build_agent_manifest.py writes the JSON.
 
 Do not edit the generated JSON. Change this module, then regenerate.
 """
@@ -947,7 +947,7 @@ CAPABILITIES = [
         scientific_ownership="presentation only",
         output="A wide table pins its first column. The Columns menu can hide columns in the browser.",
         examples=["06_columns"],
-        verification=["tests/test_table.py", "checks/capture-readme.py"],
+        verification=["tests/test_table.py", "dev/checks/capture-readme.py"],
         limitations=["A browser pin or hide is not stored by Save()."],
         documentation="skills/tableengine/references/interaction.md",
         python="import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({name: [1] for name in [\"account\", \"q1\", \"q2\", \"q3\", \"q4\", \"year\", \"prior\", \"budget\"]})\nframe = frame.with_columns(pl.lit(\"Cash\").alias(\"account\"))\ntable = te.Table(frame, InteractionParams=te.InteractionParams(pinning=True, columnVisibility=True))\nte.Inspect(table)[\"ncol\"]\n",
@@ -969,7 +969,7 @@ CAPABILITIES = [
         scientific_ownership="presentation only",
         output="The grid payload includes the jump control when ncol is at least 8.",
         examples=["06_columns"],
-        verification=["checks/capture-readme.py"],
+        verification=["dev/checks/capture-readme.py"],
         limitations=["The jump field is a browser control. It does not reorder admitted columns."],
         documentation="skills/tableengine/references/interaction.md",
         python="import polars as pl\nimport tableengine as te\n\nnames = [\"account\", \"c1\", \"c2\", \"c3\", \"c4\", \"c5\", \"c6\", \"c7\"]\nframe = pl.DataFrame({name: [\"Cash\"] if name == \"account\" else [1.0] for name in names})\ntable = te.Table(frame)\nte.Inspect(table)[\"ncol\"]\n",

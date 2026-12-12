@@ -43,7 +43,7 @@ clear_runtime_cache() drops the receipts and the one-shot trust proof.
 
 ```python
 import tableengine as ti
-# First use pays validation/computation costs; repeated exact content may reuse.
+# First use pays dev/validation/computation costs; repeated exact content may reuse.
 info = ti.runtime_cache_info()
 ti.clear_runtime_cache()  # useful before a cold preparation measurement
 ```

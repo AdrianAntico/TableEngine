@@ -18,7 +18,7 @@ def _env() -> dict:
 
 def test_agent_guide_matches_the_implementation():
     completed = subprocess.run(
-        [sys.executable, "tools/render_agent_guide.py", "--check"],
+        [sys.executable, "dev/tools/render_agent_guide.py", "--check"],
         cwd=ROOT,
         env=_env(),
         capture_output=True,
@@ -36,7 +36,7 @@ def test_agent_guide_matches_the_implementation():
 
 def test_prompt_verifier_and_cookbook():
     completed = subprocess.run(
-        [sys.executable, "validation/agent-effectiveness/prompt-intelligence/runner.py", "selftest"],
+        [sys.executable, "dev/validation/agent-effectiveness/prompt-intelligence/runner.py", "selftest"],
         cwd=ROOT,
         env=_env(),
         capture_output=True,

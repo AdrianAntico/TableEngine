@@ -736,7 +736,7 @@
       ],
       "deterministic_test": [
         "tests/test_table.py",
-        "checks/capture-readme.py",
+        "dev/checks/capture-readme.py",
         "tests/test_agent_coverage.py"
       ],
       "browser_verification": "Shared renderer mount in test_rendered_page_mounts. This capability is not a separate click-through. The sort control was not clicked.",
@@ -779,7 +779,7 @@
         "06_columns"
       ],
       "deterministic_test": [
-        "checks/capture-readme.py",
+        "dev/checks/capture-readme.py",
         "tests/test_agent_coverage.py"
       ],
       "browser_verification": "Shared renderer mount in test_rendered_page_mounts. This capability is not a separate click-through. The sort control was not clicked.",

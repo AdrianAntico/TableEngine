@@ -19,9 +19,9 @@ Bands:
 - Below 8. The installed contract fails, a required behavior is absent, or a limitation contradicts the claim under review. That is a blocking gap.
 - 8. The installed contract holds on the machine you used, and every limitation you accept at this band is named in your report.
 - 9. The dimension is an 8, and you add one of these: the same installed check repeated on a second operating system, or closure of one named gap in that dimension, with your own record of the repeat or the closure.
-- 10. The dimension is a 9, and you judge that the requirement set for that dimension is complete. Completeness is your judgment. Do not inherit it from this document or from `docs/qualification/ENGINEERING-HISTORY.md`.
+- 10. The dimension is a 9, and you judge that the requirement set for that dimension is complete. Completeness is your judgment. Do not inherit it from this document or from the retired implementer history.
 
-`docs/qualification/ENGINEERING-HISTORY.md` keeps the historical implementer notes, including earlier candidate language and the single `SCHEMA: sources` failure recorded before source proofs were pinned to the live document. Those paragraphs are evidence history. They are not your scores. Write new timings to new files. Do not overwrite `checks/evidence/performance/` or `checks/evidence/presentation/`.
+the retired implementer history keeps the historical implementer notes, including earlier candidate language and the single `SCHEMA: sources` failure recorded before source proofs were pinned to the live document. Those paragraphs are evidence history. They are not your scores. Write new timings to new files. Do not overwrite `dev/checks/evidence/performance/` or `dev/checks/evidence/presentation/`.
 
 ## Two checkouts
 
@@ -51,14 +51,14 @@ Use a clean library created for this acceptance. R 4.5.2 and Python 3.12.6 are t
 
 From that install, in a new process each time:
 
-- Five processes of `Rscript checks/test-installed.R <repo> <r-library>`. The runner prepends the library, checks that the loaded package lives in that library, sets `TI_CORPUS` and `TI_TEST_OUTPUT`, and runs testthat with `stop_on_failure` and `stop_on_warning`.
-- Five processes of `python checks/test-installed.py <python-target> <fresh-temp-dir>`. The temporary directory must not already exist. Each process must report the same pass count. Any `SCHEMA: sources` failure fails the run, including a failure that a later process does not repeat.
+- Five processes of `Rscript dev/checks/test-installed.R <repo> <r-library>`. The runner prepends the library, checks that the loaded package lives in that library, sets `TI_CORPUS` and `TI_TEST_OUTPUT`, and runs testthat with `stop_on_failure` and `stop_on_warning`.
+- Five processes of `python dev/checks/test-installed.py <python-target> <fresh-temp-dir>`. The temporary directory must not already exist. Each process must report the same pass count. Any `SCHEMA: sources` failure fails the run, including a failure that a later process does not repeat.
 - `Rscript tests/bounded.R <repo> <r-library> <new-output>`.
 - `Rscript tests/scientific.R <repo> <r-library> <new-output>`.
 - `Rscript tests/view-order.R <r-library>`.
-- `python checks/presentation-parity.py <r-library> <new-output-dir> <Rscript>`, with `PYTHONPATH` pointing at the Python install. The output directory must not already exist. Require byte-equal, CR-free tokens, archive, HTML, and gallery. Record file count, token bytes, archive bytes, HTML bytes, gallery page count, `values_digest`, design commit, and package version.
-- `Rscript checks/coexistence.R <tableengine-lib> <plotengine-lib> <receipt.json>` against an installed PlotEngine 0.3.0 that TableEngine does not import. The eight shared names are `Export`, `Open`, `Render`, `Save`, `TextStyle`, `Theme`, `TitleStyle`, and `Update`. The functions are distinct. Attachment order selects the unqualified name. Qualified calls save and reopen a table and a chart. The chart class stays `vi_visualization`. The table keeps its digits.
-- `python checks/documentation-examples.py <repo> <new-output-dir> --rscript <Rscript>`. Set `PYTHONPATH` to the Python install. Set `R_LIBS` to the TableEngine library plus the libraries that provide TableEngine's dependencies. The script executes the Python and R fences in `README.md`, `docs/GALLERY.md`, `docs/COLLABORATION.md`, `docs/API-LAYERS.md`, and `docs/TABLE.md`, plus the first R fence of `docs/REPRODUCE.md`. Record the counts it prints.
+- `python dev/checks/presentation-parity.py <r-library> <new-output-dir> <Rscript>`, with `PYTHONPATH` pointing at the Python install. The output directory must not already exist. Require byte-equal, CR-free tokens, archive, HTML, and gallery. Record file count, token bytes, archive bytes, HTML bytes, gallery page count, `values_digest`, design commit, and package version.
+- `Rscript dev/checks/coexistence.R <tableengine-lib> <plotengine-lib> <receipt.json>` against an installed PlotEngine 0.3.0 that TableEngine does not import. The eight shared names are `Export`, `Open`, `Render`, `Save`, `TextStyle`, `Theme`, `TitleStyle`, and `Update`. The functions are distinct. Attachment order selects the unqualified name. Qualified calls save and reopen a table and a chart. The chart class stays `vi_visualization`. The table keeps its digits.
+- `python dev/checks/documentation-examples.py <repo> <new-output-dir> --rscript <Rscript>`. Set `PYTHONPATH` to the Python install. Set `R_LIBS` to the TableEngine library plus the libraries that provide TableEngine's dependencies. The script executes the Python and R fences in `README.md`, `docs/GALLERY.md`, `docs/COLLABORATION.md`, `docs/API-LAYERS.md`, and `docs/TABLE.md`, plus the first R fence of `docs/REPRODUCE.md`. Record the counts it prints.
 
 The integer archive digest locked by the tests is `afc86eb084903fecfca25b02b7c8783e43f0341d17641ada160658df769bc72a`. One-row `id="a1", amount=0L` is `b0e31b9d85f524ecd1a827c5d1ade1fc17677ce232d1893e68fe308afb5c997f`. Zero-row character/integer columns are `52328ef25f75b478dbaf53f84dcf5304233c361bc770ab55adc59ce1c588e091`. The plain doubles `c(0, 1.2, 1e-7, 1e-4, 1e12, -1000000.25, NA)` are `08054bbea0875bbc86c1c36e7dd2ded455d6d048074d01fb342254a82a65650b`. Recompute them in both languages from the installed packages. A style-only `Update` keeps `values_digest`. Replacing `data=` recomputes it. A theme change keeps it, and it keeps the authoring document's `portable_digest`.
 
@@ -100,7 +100,7 @@ This garbage collection is part of the retention measurement. It is not part of 
 
 ## 100,000-row cost
 
-Run `python checks/run-presentation-memory.py <r-library> <python-target> <new-output-dir> <Rscript>`. The default modes are `presentation`, `authoring`, and `closure`. The script uses a new process per trial, runs R before Python, does not call `gc()` between trials, and takes the middle of three ordered trials (`ordered[len//2]` in Python; the R median used by the published files is the same middle rank). Write the output only to the new directory.
+Run `python dev/checks/run-presentation-memory.py <r-library> <python-target> <new-output-dir> <Rscript>`. The default modes are `presentation`, `authoring`, and `closure`. The script uses a new process per trial, runs R before Python, does not call `gc()` between trials, and takes the middle of three ordered trials (`ordered[len//2]` in Python; the R median used by the published files is the same middle rank). Write the output only to the new directory.
 
 Score ordinary presentation and authoring from those medians separately. Closure reopen is part of authoring cost. Published comparison points, which you must remeasure rather than adopt, are:
 
@@ -109,7 +109,7 @@ Score ordinary presentation and authoring from those medians separately. Closure
 - Fresh-process atomic-digest presentation: R median 0.40 s; Python median 0.094 s.
 - Fresh-process atomic-digest authoring construction: R median 6.37 s; Python median 2.44 s.
 
-PRF may sit below 8 on the governed 100,000-row document even when ordinary presentation is fast. State that split. Do not repair the benchmark by restoring a row-binding helper, by inserting `gc()`, or by changing `checks/performance.R`.
+PRF may sit below 8 on the governed 100,000-row document even when ordinary presentation is fast. State that split. Do not repair the benchmark by restoring a row-binding helper, by inserting `gc()`, or by changing `dev/checks/performance.R`.
 
 ## File replacement
 
@@ -137,7 +137,7 @@ A kill during `MoveFileExW` has not been run. REL does not treat native crash-at
 
 **PRF.** Report your own medians and working sets for ordinary presentation, authoring construction, and closure reopen at 100,000 rows. Ordinary speed does not lift the authoring score. You may place the governed document below 8. Say which one you did.
 
-**MNT.** The public names and schema versions above stay stable. `clear_runtime_cache()` remains the supported reset. New evidence is appended or written to new files. Historical `docs/qualification/ENGINEERING-HISTORY.md` paragraphs stay in place. The handoff you were given is this file.
+**MNT.** The public names and schema versions above stay stable. `clear_runtime_cache()` remains the supported reset. New evidence is appended or written to new files. Historical the retired implementer history paragraphs stay in place. The handoff you were given is this file.
 
 **R/Python portability.** Tokens, one integer archive, its HTML, and the 37-page gallery are byte-equal and free of CR. The digests above match. Proposal fingerprints may stay language-private; cross-language identity is the saved document. The design identity is the LF byte image `bc624463…`. The CRLF transport hash `ad9a548e…` is not an identity. Both installs must accept their catalog bytes and refuse a modified catalog. Qualified coexistence with PlotEngine holds in R. Python calls are already module-qualified.
 

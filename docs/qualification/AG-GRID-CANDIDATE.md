@@ -23,7 +23,7 @@ Ordinary `Table(data)` renders through AG Grid. There is no renderer flag. `Rend
 
 ## Defaults that were exercised in Edge
 
-`checks/ag-grid-acceptance.py` drove headless Edge. The ledger is `docs/qualification/AG-GRID-LEDGER.json`. The last run recorded 80 checks and 0 failures. One of those checks selects a row, applies `TableEngineGrid.update` with a new visit, and confirms the new text and the same selected row.
+`dev/checks/ag-grid-acceptance.py` drove headless Edge. The ledger is `docs/qualification/AG-GRID-LEDGER.json`. The last run recorded 80 checks and 0 failures. One of those checks selects a row, applies `TableEngineGrid.update` with a new visit, and confirms the new text and the same selected row.
 
 For a four-row table with only the data, and again with only a theme name, the page was `autoHeight`, had 4 DOM rows, stayed under 520 pixels, and exposed search, the Columns button, and Copy. That held for all 32 themes. A 25-column table pinned the first column, kept 4 DOM rows, and scrolled horizontally (`scrollLeft` moved, and the wide-note capture reached the 720-pixel qualification by keyboard). A 50,000-row table used layout `normal`, reported 50,000 rows, and painted 27 DOM rows at a 560-pixel viewport. A supplied parent/child hierarchy started expanded, then collapsed from 4 DOM rows to 1, and the card shrank to the remaining row. The integer `9007199254740993` was in the payload and was the painted cell text. One missing cell was painted as missing.
 
@@ -33,7 +33,7 @@ Screenshots for every theme, plus sorted, filtered, selected, focused, column, h
 
 ## Scientific and API checks
 
-Python: 157 tests passed. R: `test-chrome.R`, `test-style-precedence.R`, `test-vector-style.R`, and `test-table.R` passed against the installed package. `checks/presentation-parity.py` matched 41 files. The values digest remained `afc86eb084903fecfca25b02b7c8783e43f0341d17641ada160658df769bc72a`. The archive HTML was 1,922,395 bytes in both languages. The design pin remained `a44d2988333ed5a86762453b75086a9eb6221be2`.
+Python: 157 tests passed. R: `test-chrome.R`, `test-style-precedence.R`, `test-vector-style.R`, and `test-table.R` passed against the installed package. `dev/checks/presentation-parity.py` matched 41 files. The values digest remained `afc86eb084903fecfca25b02b7c8783e43f0341d17641ada160658df769bc72a`. The archive HTML was 1,922,395 bytes in both languages. The design pin remained `a44d2988333ed5a86762453b75086a9eb6221be2`.
 
 Currency and grouping are applied only from `ColumnStyleParams`. A financial frame without that style shows signed plain numbers. `FORMAT_CONFLICT` still rejects currency and percent on the same property. `NULL` or `None` on an override restores the current theme or the built-in default. Omitting a field on `Update` keeps the current value.
 

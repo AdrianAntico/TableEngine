@@ -9,9 +9,10 @@
 recommend(document, goal, dimensions = character(), rows = character(),
     columns = character(), measures = character(), parent = NULL)
 propose(document, expected_revision, operation_id, changes = NULL,
-    action = "set", source, mode, rows, columns, values, filters, detail,
-    controls, branches, parent_field, headers, column_state, window,
-    pinned_rows, presentation, pivot_contract, pivot_view, views)
+    action = "set", source, mode, rows, columns, values, filter_spec,
+    detail, controls, branch, parent_field, headers, column_state,
+    window_spec, pinned_rows, table_style, pivot_contract, pivot_view,
+    views, header)
 propose_branch(document, branch_id, changes = NULL, expected_revision,
     operation_id, source, parent_field, member, child_field, fields,
     column_state)
@@ -26,7 +27,7 @@ commit_proposal(document, proposal)
 \item{operation_id}{Stable idempotent command identity.}
 \item{changes}{Persisted operation record replayed by commit_proposal. Omit it when passing layout arguments.}
 \item{action}{set, unset, undo or redo.}
-\item{source, mode, values, filters, detail, controls, branches, parent_field, headers, column_state, window, pinned_rows, presentation, pivot_contract, pivot_view, views}{Layout arguments. \code{rows} and \code{columns} are the same names on \code{propose}. Supply layout arguments or changes, not both.}
+\item{source, mode, values, filter_spec, detail, controls, branch, parent_field, headers, column_state, window_spec, pinned_rows, table_style, pivot_contract, pivot_view, views, header}{Layout arguments. \code{rows} and \code{columns} are the same names on \code{propose}. \code{header} is stored as \code{headers}. Supply layout arguments or changes, not both.}
 \item{branch_id}{Stable ID of an existing relation.}
 \item{member, child_field, fields}{Arguments of one existing branch.}
 \item{proposal}{Portable proposal returned by propose or propose_branch.}

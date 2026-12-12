@@ -4,7 +4,9 @@
 \alias{InteractionParams}
 \title{Override one interaction default. Omitted arguments keep the default.}
 \usage{
-InteractionParams(sorting, filtering, search, selection, resizing, reordering, pinning, columnVisibility, pagination, pageSize, keyboard, wrapping, copy, editable, export, visibleRows)
+InteractionParams(sorting, filtering, search, selection, resizing,
+    reordering, pinning, columnVisibility, pagination, pageSize,
+    keyboard, wrapping, copy, editable, export, visibleRows)
 }
 \arguments{
 \item{sorting, filtering, search, resizing, reordering, pinning, columnVisibility, pagination, keyboard, wrapping, copy, editable, export}{\code{TRUE}, \code{FALSE}, or \code{NULL}.}

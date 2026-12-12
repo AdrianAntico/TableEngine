@@ -3,7 +3,7 @@
 ## Start and customize
 
 - [Quick start](../README.md#a-table-before-you-configure-one).
-- [Examples and galleries](../README.md#reproduce-the-entire-gallery), [showcase coverage](COVERAGE.md), and [runnable examples](../examples/).
+- [Examples and galleries](../README.md#reproduce-the-entire-gallery), [showcase coverage](COVERAGE.md), and [runnable examples](../dev/examples/).
 - [Customization and themes](../README.md#customize), [ordinary tables](TABLE.md), and [presentation](PRESENTATION.md).
 - [Current limitations and discoverability](DISCOVERABILITY.md), [scientific integrity](SCIENTIFIC-INTEGRITY.md), and [component boundaries](GRID-CONTRACT.md#community-boundaries).
 
@@ -22,9 +22,9 @@
 
 ## Development and completed evidence
 
-- [Contributing](../CONTRIBUTING.md), [installation/testing](guides/TESTING.md), [tests](../tests/), and [maintained tools](../tools/).
-- [Completed qualification records](qualification/README.md) and [historical gap inventory](history/CORE-GAPS.md).
-- Existing [checks and preserved evidence](../checks/) and [validation drivers and records](../validation/) retain their established directories.
+- [Contributing](../CONTRIBUTING.md), [installation/testing](guides/TESTING.md), [tests](../tests/), and [maintained tools](../dev/tools/).
+- [Completed qualification records](qualification/README.md).
+- [Checks and preserved evidence](../dev/checks/) and [validation drivers and records](../dev/validation/).
 
 Installed copies in `inst/doc/` and installed resource paths remain fixed. They are
 package documentation resources, not obsolete duplicate repository entrypoints.

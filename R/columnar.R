@@ -472,13 +472,12 @@
   TRUE
 }
 
-.te_html <- function(symbol, ...) {
-  out <- .Call(symbol, ...)
+.te_native_html <- function(out) {
   if (is.character(out) && length(out) == 1L && !is.na(out)) out else NULL
 }
 
 .te_join_all <- function(cells) {
-  out <- .te_html("te_html_join", cells)
+  out <- .te_native_html(.Call(te_html_join, cells))
   if (!is.null(out)) return(out)
   n <- length(cells[[1L]])
   chunk <- 65536L
@@ -500,7 +499,7 @@
     texts <- lapply(columns, function(name) .te_column_text(table, name, atoms[[name]], atoms))
     numeric <- vapply(columns, function(name) table$types[[name]] %in% c("integer", "number"), logical(1))
     styles <- vapply(columns, .te_style_attr, character(1), table=table)
-    out <- .te_html("te_html_simple", texts, numeric, styles)
+    out <- .te_native_html(.Call(te_html_simple, texts, numeric, styles))
     if (!is.null(out)) return(out)
   }
   cells <- lapply(seq_along(columns), function(i) .te_render_column(table, columns[[i]], atoms[[columns[[i]]]], atoms, i == 1L))

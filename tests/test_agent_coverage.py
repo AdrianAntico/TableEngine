@@ -11,7 +11,7 @@ from tableengine.agent.runner import apply_spec, run_spec
 from tableengine.core import TableError
 
 ROOT = Path(__file__).resolve().parents[1]
-BROWSER = __import__("runpy").run_path(str(ROOT / "checks/browser_runtime.py"))["browser_executable"]
+BROWSER = __import__("runpy").run_path(str(ROOT / "dev/checks/browser_runtime.py"))["browser_executable"]
 LEDGER = {
     "columns": {"account": ["Cash", "Fees"], "amount": [12.5, None]},
     "column_kinds": {"account": "character", "amount": "number"},
@@ -34,9 +34,9 @@ def _env() -> dict:
 
 def test_generated_guide_manifest_and_coverage_matrix_match():
     for script in (
-        "tools/render_agent_guide.py",
-        "tools/build_agent_manifest.py",
-        "tools/render_agent_coverage.py",
+        "dev/tools/render_agent_guide.py",
+        "dev/tools/build_agent_manifest.py",
+        "dev/tools/render_agent_coverage.py",
     ):
         completed = subprocess.run(
             [sys.executable, script, "--check"],

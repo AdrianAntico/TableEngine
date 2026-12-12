@@ -564,7 +564,7 @@
       ],
       "verification": [
         "tests/test_table.py",
-        "checks/capture-readme.py"
+        "dev/checks/capture-readme.py"
       ]
     },
     {
@@ -609,7 +609,7 @@
         "a jump control on a table with fewer than 8 columns"
       ],
       "verification": [
-        "checks/capture-readme.py"
+        "dev/checks/capture-readme.py"
       ]
     },
     {

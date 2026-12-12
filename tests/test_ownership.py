@@ -3,7 +3,7 @@ from pathlib import Path
 import tableengine as ti
 ROOT=Path(__file__).resolve().parents[1]
 def test_nested_command_owned_and_durable(tmp_path):
-    original=ti.load_document(ROOT/'fixtures/records.json')
+    original=ti.load_document(ROOT/'dev/fixtures/records.json')
     changes={'filters':[{'field':'region','value':ti.cell('East')}],'rows':['region']}
     pristine=copy.deepcopy(changes)
     out=ti.command(original,expected_revision=0,operation_id='nested',changes=changes)

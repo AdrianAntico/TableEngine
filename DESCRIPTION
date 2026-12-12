@@ -4,7 +4,7 @@ Title: Portable Table Specifications and Guarded Authoring
 Version: 2.0.0
 Authors@R: person("Adrian", "Antico", role = c("aut", "cre", "ctb", "cph"), email = "adrianantico@gmail.com")
 Description: Neutral table specifications, supplied-value table plans and guarded layout commands. Analytical calculations and interactive rendering belong to their respective owners.
-License: Apache License (== 2.0)
+License: Apache License (== 2.0) | file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE, roclets = c("rd"))
 Imports: data.table, jsonlite, digest

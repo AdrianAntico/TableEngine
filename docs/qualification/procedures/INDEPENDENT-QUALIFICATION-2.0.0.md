@@ -13,7 +13,7 @@ From a clean checkout of the commit you were given:
 - `DESCRIPTION` and `pyproject.toml` both say version `2.0.0`.
 - Document schema versions stay `0.1` and `0.2`. Proposal version stays `1`. `changes=` stays the replay key.
 
-If your checkout changes `R/`, `src/`, `python/tableengine/`, `inst/`, `tests/`, or `fixtures/` after that commit, it is a different candidate. Re-run the suites.
+If your checkout changes `R/`, `src/`, `python/tableengine/`, `inst/`, `tests/`, or `dev/fixtures/` after that commit, it is a different candidate. Re-run the suites.
 
 Do not modify PlotEngine, SupervisedLearningIntelligence, ShinyCapabilities, or ReportIntelligence while you qualify TableEngine. Leave Issue 3 open.
 
@@ -37,25 +37,25 @@ Published install, from `docs/guides/TESTING.md`:
 
 ```text
 python -m pip install --no-cache-dir --no-deps --no-build-isolation --target <fresh-python-target> <checkout>
-python <checkout>/checks/test-installed.py <fresh-python-target> <fresh-pytest-temp>
+python <checkout>/dev/checks/test-installed.py <fresh-python-target> <fresh-pytest-temp>
 R CMD INSTALL --no-multiarch --library=<fresh-R-library> <checkout>
-Rscript <checkout>/checks/test-installed.R <checkout> <fresh-R-library>
+Rscript <checkout>/dev/checks/test-installed.R <checkout> <fresh-R-library>
 ```
 
 The Python target must satisfy the declared dependencies: Polars, jsonschema, and PyArrow >=14. `Table()` and `WindowSource` import PyArrow when they copy the admitted frame. PyArrow is not a new public argument. A fresh install that includes the declared dependencies must be able to construct `Table()`.
 
-`checks/test-installed.R` prepends the library, checks that the loaded package lives there, sets `TI_CORPUS` to `<checkout>/fixtures`, and runs testthat with `stop_on_failure` and `stop_on_warning`.
+`dev/checks/test-installed.R` prepends the library, checks that the loaded package lives there, sets `TI_CORPUS` to `<checkout>/fixtures`, and runs testthat with `stop_on_failure` and `stop_on_warning`.
 
-`checks/test-installed.py` inserts only the install target on `sys.path`, checks `tableengine.__file__` is inside that target, and runs pytest. The temporary directory must not already exist.
+`dev/checks/test-installed.py` inserts only the install target on `sys.path`, checks `tableengine.__file__` is inside that target, and runs pytest. The temporary directory must not already exist.
 
 Also run, with fresh output paths:
 
 - `Rscript tests/bounded.R <checkout> <r-library> <new-output>`
 - `Rscript tests/scientific.R <checkout> <r-library> <new-output>`
 - `Rscript tests/view-order.R <r-library>`
-- `python checks/documentation-examples.py <checkout> <new-output> --rscript <Rscript>`, with `PYTHONPATH` on the Python install and `R_LIBS` on the TableEngine library plus its dependency libraries. Record the counts it prints.
-- `python checks/theme-canonical.py <checkout> --rlib <r-library> --python-target <python-target>`
-- `Rscript checks/identity-memory.R <r-library>` and `python checks/identity-memory.py` with `PYTHONPATH` on the install.
+- `python dev/checks/documentation-examples.py <checkout> <new-output> --rscript <Rscript>`, with `PYTHONPATH` on the Python install and `R_LIBS` on the TableEngine library plus its dependency libraries. Record the counts it prints.
+- `python dev/checks/theme-canonical.py <checkout> --rlib <r-library> --python-target <python-target>`
+- `Rscript dev/checks/identity-memory.R <r-library>` and `python dev/checks/identity-memory.py` with `PYTHONPATH` on the install.
 
 A wheel built with `pip wheel --no-deps` and installed with `pip install --target` is the same package if `tableengine.__file__` resolves inside that target. Record the wheel path and its SHA-256 if you use one.
 
@@ -75,7 +75,7 @@ These calls are the ordinary contract. Confirm them from the install, without re
 - `Authoring=` builds a governed document beside the table. `Update(data=)` raises `AUTHORING_DATA` while authoring is set.
 - R input is a data.table or a named list of atomics. Python input is a Polars frame or a column dict.
 
-`docs/api/SIGNATURES.md`, `help(package="TableEngine")`, and `engine_capabilities()` are the discoverable index. The README examples are executed by `checks/documentation-examples.py`. An example that needs an unpublished environment variable or a private object is a failure of this section.
+`docs/api/SIGNATURES.md`, `help(package="TableEngine")`, and `engine_capabilities()` are the discoverable index. The README examples are executed by `dev/checks/documentation-examples.py`. An example that needs an unpublished environment variable or a private object is a failure of this section.
 
 ## Snapshot ownership
 
@@ -114,11 +114,11 @@ On Windows, replacing a destination that another handle has open raises `SAVE_RE
 
 Known cross-language HTML differences, which the suites already allow: R does not escape an apostrophe, and Python's HTML escape does. An R equality comparison uses `identical`, so `1L` and `1.0` are not equal. Do not "fix" either by making the languages look the same.
 
-Theme identity is the LF byte image of the PlotEngine catalog. Catalog size 517,857. SHA-256 `bc6244635defa88eea3d2211d92e3f1ed13251b6f1ffef61999c389b2d8a45a6`. Pin commit `a44d2988333ed5a86762453b75086a9eb6221be2`. 32 themes. The default and the second catalog name is `nocturne`, background `#100C2A`. `python checks/theme-canonical.py` is the scripted check. `design_sha256` stays that digest on a CRLF checkout. Changing one catalog byte raises `DESIGN_PIN`.
+Theme identity is the LF byte image of the PlotEngine catalog. Catalog size 517,857. SHA-256 `bc6244635defa88eea3d2211d92e3f1ed13251b6f1ffef61999c389b2d8a45a6`. Pin commit `a44d2988333ed5a86762453b75086a9eb6221be2`. 32 themes. The default and the second catalog name is `nocturne`, background `#100C2A`. `python dev/checks/theme-canonical.py` is the scripted check. `design_sha256` stays that digest on a CRLF checkout. Changing one catalog byte raises `DESIGN_PIN`.
 
 ## Performance
 
-Keep admission, render, export, and the process working set separate. Do not call `gc()` inside a timed section. Do not adopt a number from `docs/qualification/ENGINEERING-HISTORY.md` or from an older appendix. Remeasure.
+Keep admission, render, export, and the process working set separate. Do not call `gc()` inside a timed section. Do not adopt a number from the retired implementer history or from an older appendix. Remeasure.
 
 Plain shape, 0-based index `i`:
 
@@ -135,7 +135,7 @@ Record 10,000, 100,000, 400,000, one 1,000,000-row run, and one wider frame (10,
 
 The working set after `del` and `gc()` need not return to the baseline. Windows and the Python allocator keep arenas. The failed case is a live `Table` or window frame that remains reachable after the caller dropped it. `gc.get_objects()` in Python, after collection, should show no `constructor == "Table"` object from the released cycle.
 
-`Rscript checks/identity-memory.R` and `python checks/identity-memory.py` are the governed-receipt checks. A receipt at or above 200,000 bytes after the payload is dropped fails that check. `object.size` of an R ALTREP wrapper is not the column-store size.
+`Rscript dev/checks/identity-memory.R` and `python dev/checks/identity-memory.py` are the governed-receipt checks. A receipt at or above 200,000 bytes after the payload is dropped fails that check. `object.size` of an R ALTREP wrapper is not the column-store size.
 
 ## Visual output and accessibility
 
@@ -156,4 +156,4 @@ These are DOM and keyboard checks. They are not a screen-reader qualification. R
 
 Score ordinary presentation and governed authoring separately where a behavior belongs to both. The lower result is the one you report. A limit you accept has to be named. An unnamed limit is not an 8. Disabling a check, widening a hash, or dropping a test is not a higher score.
 
-Write your own totals: commit, tree, parent, R version, Python version, Polars version, install paths, test counts, documentation-example counts, theme digest, the plain-table byte sizes, and the admission, render, export, and working-set figures you measured. `docs/qualification/ENGINEERING-HISTORY.md` is the implementer's history. It is not your score.
+Write your own totals: commit, tree, parent, R version, Python version, Polars version, install paths, test counts, documentation-example counts, theme digest, the plain-table byte sizes, and the admission, render, export, and working-set figures you measured. the retired implementer history is the implementer's history. It is not your score.
