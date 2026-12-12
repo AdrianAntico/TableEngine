@@ -1,15 +1,32 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "tableengine"
-version = "2.0.1"
+version = "2.0.0"
 description = "Portable table semantics and guarded authoring"
+readme = "README.md"
 requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES"]
+authors = [{name = "Adrian Antico", email = "adrianantico@gmail.com"}]
+keywords = ["tables", "data.table", "polars", "ag-grid"]
+classifiers = [
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering",
+]
 dependencies = ["polars>=1", "jsonschema>=4", "pyarrow>=14"]
 [project.optional-dependencies]
 agent = ["mcp==2.3.0"]
 slides = ["python-pptx>=1.0.2,<2"]
+[project.urls]
+Homepage = "https://github.com/AdrianAntico/TableEngine"
+Repository = "https://github.com/AdrianAntico/TableEngine"
+Issues = "https://github.com/AdrianAntico/TableEngine/issues"
 [project.scripts]
 tableengine-mcp = "tableengine.mcp_server:main"
 [tool.setuptools.packages.find]

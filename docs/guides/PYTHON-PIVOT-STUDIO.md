@@ -2,7 +2,7 @@
 
 TableEngine owns the governed pivot document, Polars calculation, hierarchy and
 presentation, and preview/apply history. The browser runs the recovered
-ShinyCapabilitiesPrivate field designer on TableEngine's installed AG Grid
+field designer on TableEngine's installed AG Grid
 Community assets. No R, Shiny, chart package or Enterprise grid module is required.
 
 ```bash

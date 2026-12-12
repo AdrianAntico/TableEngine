@@ -1,4 +1,4 @@
-"""Pivot grid projection ported from ShinyCapabilitiesPrivate b10030ab."""
+"""Pivot grid projection. Copyright 2026 Adrian Antico."""
 
 import hashlib, copy
 from decimal import Decimal

@@ -1,4 +1,4 @@
-args=commandArgs(TRUE);root=args[[1]];.libPaths(c(args[[2]],.libPaths()));library(TableEngine,lib.loc=args[[2]])
+args=commandArgs(TRUE);if(length(args)>=2L){.libPaths(c(args[[2]],.libPaths()));library(TableEngine,lib.loc=args[[2]])} else library(TableEngine)
 provider=window_source(data.table::data.table(sample=c('c','a','b','d'),cohort=c('x','x','y',NA_character_),estimate=c(1,1,0,NA_real_)),source_id='observations',revision='r1',key='sample',grain='sample',qualifications='Supplied estimates; no causal inference',max_window=2L)
 document=window_document(provider,'lab','lab-v1')
 stopifnot(length(document$sources[[1]]$rows)==0L)
@@ -9,6 +9,6 @@ r=window_fetch(document,list(lab=provider),'two');stopifnot(r$count==2L,r$full_c
 refuse=function(expr,pattern){e=tryCatch({force(expr);NULL},error=function(e)conditionMessage(e));stopifnot(!is.null(e),grepl(pattern,e,fixed=TRUE))}
 refuse(window_fetch(document,list(),'no'),'RESOLVER_UNAVAILABLE');refuse(window_fetch(document,list(lab=provider),'cancel',cancelled=function()TRUE),'CANCELLED')
 for(i in 1:40)stopifnot(window_fetch(document,list(lab=provider),as.character(i))$count==2L)
-if(length(args)<3L)stop('OUTPUT_PATH_REQUIRED');saved=args[[3]];save_document(document,saved);stopifnot(identical(load_document(saved),document))
+saved=if(length(args)>=3L) args[[3]] else tempfile(fileext='.json');save_document(document,saved);stopifnot(identical(load_document(saved),document))
 library(data.table);stopifnot(window_fetch(document,list(lab=provider),'attached')$count==2L)
 cat('PASS installed R: bounded, ties, counts, empty, cancelled, unavailable, repeated, attached/unattached, save/reopen\n')

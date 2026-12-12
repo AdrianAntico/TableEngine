@@ -1,4 +1,4 @@
-// Pivot designer ported from ShinyCapabilitiesPrivate b10030ab.
+// Pivot designer. Copyright 2026 Adrian Antico.
 function button(text, fn) {
   const b = document.createElement("button");
   b.textContent = text;

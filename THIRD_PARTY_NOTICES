@@ -1,0 +1,49 @@
+Third-party notices for TableEngine
+
+TableEngine, Copyright 2026 Adrian Antico, is licensed under the Apache License, Version 2.0. See LICENSE and NOTICE. This file is the inventory of shipped files that are not TableEngine source. TableEngine source, the grid boot script, the grid stylesheet, and the pivot studio files listed at the end are Copyright 2026 Adrian Antico and use the package license.
+
+AG Grid Community 36.3.0
+
+License: MIT
+Copyright: 2015-2026 AG GRID LTD
+Product: ag-grid-community
+Distribution: Community UMD. Enterprise is not included.
+Source: https://www.npmjs.com/package/ag-grid-community
+Files:
+  inst/assets/ag-grid-community.min.js
+  python/tableengine/assets/ag-grid-community.min.js
+Bytes: 1883583
+SHA-256: 5fc8736cc0726dcd2e2901681180462fe4d1a519b31a2b4ab7268a97a52a3532
+License text:
+  inst/assets/ag-grid-community.LICENSE.txt
+  python/tableengine/assets/ag-grid-community.LICENSE.txt
+Provenance records written by TableEngine:
+  inst/assets/PROVENANCE.json
+  python/tableengine/assets/PROVENANCE.json
+
+Design catalog plotengine.designs 1.0
+
+License of these files in this package: Apache License, Version 2.0
+Copyright holder: Adrian Antico
+Files:
+  inst/designs/plotengine-curated-1.0.json
+  python/tableengine/plotengine-curated-1.0.json
+Bytes: 517857
+SHA-256: bc6244635defa88eea3d2211d92e3f1ed13251b6f1ffef61999c389b2d8a45a6
+Canonical form: LF. Themes: 32. Default: nocturne.
+Pin:
+  inst/designs/PLOTENGINE-PIN.json
+  python/tableengine/PLOTENGINE-PIN.json
+The pin records repository AdrianAntico/PlotEngine, commit a44d2988333ed5a86762453b75086a9eb6221be2, contract plotengine.designs 1.0, and source inst/designs/curated.json. PlotEngine's own repository license is separate and is not the license of TableEngine.
+
+Package files covered by the TableEngine copyright
+
+These shipped files are TableEngine's own work. They are listed so the inventory is complete.
+  inst/assets/tableengine-grid.js
+  inst/assets/tableengine-grid.css
+  python/tableengine/assets/tableengine-grid.js
+  python/tableengine/assets/tableengine-grid.css
+  python/tableengine/assets/pivot-designer.js
+  python/tableengine/assets/pivot-designer.NOTICE.txt
+  python/tableengine/assets/pivot-runtime.js
+  python/tableengine/assets/pivot-studio.css

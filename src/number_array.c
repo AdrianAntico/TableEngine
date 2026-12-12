@@ -21,7 +21,7 @@ SEXP te_number_values(SEXP cells) {
         SEXP cell = VECTOR_ELT(cells, i);
         if (cell == R_NilValue) { out[i] = NA_REAL; continue; }
         if ((TYPEOF(cell) != REALSXP && TYPEOF(cell) != INTSXP) ||
-            OBJECT(cell) || XLENGTH(cell) != 1) {
+            Rf_isObject(cell) || XLENGTH(cell) != 1) {
             UNPROTECT(1);
             return R_NilValue;
         }

@@ -7,3 +7,16 @@
 ^src/.*\.so$
 ^src/.*\.dylib$
 ^setup\.py$
+^docs/images/
+^checks/
+^validation/
+^python/
+^demos/
+^tools/
+^skills/
+^\.github/
+^tests/.*\.py$
+^tests/__pycache__/
+^fixtures/
+^dist/
+^\.git$

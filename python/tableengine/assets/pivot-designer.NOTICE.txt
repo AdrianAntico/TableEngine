@@ -1,5 +1,3 @@
-YEAR: 2026
-COPYRIGHT HOLDER: Adrian Antico
-
-
-Pivot Studio source: AdrianAntico/ShinyCapabilitiesPrivate b10030ab103921af28be2d522feb389bf3117ff9.
+Pivot designer
+Copyright 2026 Adrian Antico
+Licensed under the Apache License, Version 2.0.

@@ -2,6 +2,7 @@
 // number formats stay with the canonical jsonlite writer.
 #define R_NO_REMAP
 #include <Rinternals.h>
+#include <Rversion.h>
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -24,6 +25,36 @@ bool quoted(std::string& out, SEXP value) {
     return true;
 }
 
+bool only_names(SEXP x) {
+#if R_VERSION >= R_Version(4, 6, 0)
+    const R_xlen_t count = R_getAttribCount(x);
+    return count == 0 || (count == 1 && R_hasAttrib(x, R_NamesSymbol));
+#else
+    SEXP attrs = ATTRIB(x);
+    return attrs == R_NilValue || (TAG(attrs) == R_NamesSymbol && CDR(attrs) == R_NilValue);
+#endif
+}
+
+bool only_asis(SEXP x) {
+#if R_VERSION >= R_Version(4, 6, 0)
+    if (R_getAttribCount(x) != 1 || !R_hasAttrib(x, R_ClassSymbol)) return false;
+#else
+    SEXP attrs = ATTRIB(x);
+    if (attrs == R_NilValue || TAG(attrs) != R_ClassSymbol || CDR(attrs) != R_NilValue) return false;
+#endif
+    SEXP cls = Rf_getAttrib(x, R_ClassSymbol);
+    return TYPEOF(cls) == STRSXP && XLENGTH(cls) == 1 &&
+           std::strcmp(CHAR(STRING_ELT(cls, 0)), "AsIs") == 0;
+}
+
+bool has_attributes(SEXP x) {
+#if R_VERSION >= R_Version(4, 6, 0)
+    return R_getAttribCount(x) != 0;
+#else
+    return ATTRIB(x) != R_NilValue;
+#endif
+}
+
 bool encode(std::string& out, SEXP x, unsigned depth) {
     if (depth > 64) return false;
     if (x == R_NilValue) { out += "null"; return true; }
@@ -31,9 +62,8 @@ bool encode(std::string& out, SEXP x, unsigned depth) {
     if (type != VECSXP && type != STRSXP && type != LGLSXP &&
         type != INTSXP && type != REALSXP) return false;
     const R_xlen_t n = XLENGTH(x);
-    SEXP attrs = ATTRIB(x);
     if (type == VECSXP) {
-        if (attrs != R_NilValue && (TAG(attrs) != R_NamesSymbol || CDR(attrs) != R_NilValue)) return false;
+        if (!only_names(x)) return false;
         SEXP names = Rf_getAttrib(x, R_NamesSymbol);
         const bool named = names != R_NilValue;
         std::vector<R_xlen_t> order;
@@ -65,10 +95,8 @@ bool encode(std::string& out, SEXP x, unsigned depth) {
     }
 
     bool array = n != 1;
-    if (attrs != R_NilValue) {
-        if (TAG(attrs) != R_ClassSymbol || CDR(attrs) != R_NilValue ||
-            TYPEOF(CAR(attrs)) != STRSXP || XLENGTH(CAR(attrs)) != 1 ||
-            std::strcmp(CHAR(STRING_ELT(CAR(attrs),0)),"AsIs")) return false;
+    if (has_attributes(x)) {
+        if (!only_asis(x)) return false;
         array = true;
     }
     if (array) out += '[';
