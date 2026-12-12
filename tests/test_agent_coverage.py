@@ -189,12 +189,21 @@ def _dump(page: Path) -> str:
         executable = BROWSER()
     except RuntimeError as exc:
         pytest.fail(str(exc))
+    profile = page.parent / "chrome-profile"
     completed = subprocess.run(
-        [str(executable), "--headless=new", "--disable-gpu", "--no-first-run", "--virtual-time-budget=8000", "--dump-dom", page.as_uri()],
+        [
+            str(executable), "--headless=new", "--no-sandbox", "--disable-gpu",
+            "--disable-dev-shm-usage", f"--user-data-dir={profile}", "--no-first-run",
+            "--virtual-time-budget=8000", "--dump-dom", page.as_uri(),
+        ],
         capture_output=True,
         timeout=90,
     )
-    return completed.stdout.decode("utf-8", errors="replace")
+    text = completed.stdout.decode("utf-8", errors="replace")
+    if completed.returncode != 0 or not text.strip():
+        detail = completed.stderr.decode("utf-8", errors="replace")[-2000:]
+        pytest.fail(f"browser exit {completed.returncode} produced no document\n{detail}")
+    return text
 
 
 def test_rendered_page_mounts(tmp_path):
