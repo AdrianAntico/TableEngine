@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install a C++ compiler
+        run: sudo apt-get update && sudo apt-get install -y g++
+      - name: Build the sdist and wheel
+        run: |
+          python -m pip install --upgrade pip build twine pytest
+          python -m build
+          python -m twine check --strict dist/*
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.6"
+      - name: Install R packages for the bridge test
+        run: |
+          install.packages(c("data.table", "jsonlite", "digest", "bit64"))
+        shell: Rscript {0}
+      - name: Install TableEngine for the bridge test
+        run: |
+          mkdir -p "$RUNNER_TEMP/r-lib"
+          R CMD INSTALL --no-multiarch --library="$RUNNER_TEMP/r-lib" .
+      - name: Confirm the wheel has licenses and no tests
+        run: |
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+          wheels = list(Path("dist").glob("*.whl"))
+          assert len(wheels) == 1, wheels
+          names = zipfile.ZipFile(wheels[0]).namelist()
+          needed = [
+              "tableengine/assets/ag-grid-community.min.js",
+              "tableengine/assets/ag-grid-community.LICENSE.txt",
+              "tableengine/assets/tableengine-grid.js",
+              "tableengine/plotengine-curated-1.0.json",
+              "tableengine/EXPLORATION.md",
+          ]
+          for name in needed:
+              assert any(item.endswith(name) for item in names), name
+          licenses = [item for item in names if "dist-info/licenses/" in item.replace("\\", "/")]
+          for name in ("LICENSE", "NOTICE", "THIRD_PARTY_NOTICES"):
+              assert any(item.endswith(name) for item in licenses), licenses
+          banned = ("tests/", "validation/", "checks/", "evidence/")
+          bad = [item for item in names if any(part in item for part in banned)]
+          assert not bad, bad
+          print(wheels[0].name, wheels[0].stat().st_size)
+          PY
+      - name: Install the wheel and test it
+        run: |
+          python -m pip install dist/*.whl "mcp==2.3.0" "python-pptx>=1.0.2,<2" numpy "jedi==0.19.2"
+          export TABLEENGINE_R_LIBRARY="$RUNNER_TEMP/r-lib"
+          target="$(python -c 'import pathlib, tableengine; print(pathlib.Path(tableengine.__file__).resolve().parents[1])')"
+          python checks/test-installed.py "$target" "$RUNNER_TEMP/pytest"
+
+  r:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        r: ["4.5", "4.6"]
+    name: R ${{ matrix.r }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.r }}
+      - name: Install R packages
+        run: |
+          install.packages(c("data.table", "jsonlite", "digest", "testthat", "bit64"))
+        shell: Rscript {0}
+      - name: Install a C++ compiler
+        run: sudo apt-get update && sudo apt-get install -y g++
+      - name: Install the Python slide witness
+        run: python -m pip install --upgrade pip && python -m pip install ".[slides]"
+      - name: Install TableEngine and run the suite
+        run: |
+          mkdir -p "$RUNNER_TEMP/r-lib"
+          R CMD INSTALL --no-multiarch --library="$RUNNER_TEMP/r-lib" .
+          export TABLEENGINE_PYTHON="$(command -v python)"
+          Rscript checks/test-installed.R "$GITHUB_WORKSPACE" "$RUNNER_TEMP/r-lib"
