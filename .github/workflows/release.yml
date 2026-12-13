@@ -101,15 +101,17 @@ jobs:
           pattern: python-*
           path: dist
           merge-multiple: true
-      - name: Check every distribution
-        uses: actions/setup-python@v5
+      # No checkout in this job, so no pip cache keyed on pyproject.toml.
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: pyproject.toml
-      - run: |
+      - name: Check every distribution
+        run: |
           python -m pip install --upgrade twine
           python -m twine check --strict dist/*
+          # One sdist plus 4 CPython versions on 5 platform runners.
+          test "$(ls dist/*.tar.gz | wc -l)" -eq 1
+          test "$(ls dist/*.whl | wc -l)" -eq 20
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
           packages-dir: dist/
