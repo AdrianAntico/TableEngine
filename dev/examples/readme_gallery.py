@@ -3,12 +3,11 @@
     python dev/examples/readme_gallery.py
 
 Each PNG is a screenshot of a rendered table. HTML is written to a temporary
-directory and is not part of the repository. The hero is a composition of
-those screenshots. Gallery tiles share one frame so the grid is even.
+directory and is not part of the repository. The theme strip is a composition
+of those screenshots. Gallery tiles keep the table's own height.
 """
 from __future__ import annotations
 
-import struct
 import sys
 import tempfile
 from pathlib import Path
@@ -21,9 +20,14 @@ import tableengine as te
 from playwright.sync_api import sync_playwright
 
 OUT = ROOT / "docs" / "images" / "readme" / "launch"
-def png_size(path):
-    data = Path(path).read_bytes()
-    return struct.unpack(">II", data[16:24])
+QUIET = te.InteractionParams(
+    search=False,
+    filtering=False,
+    columnVisibility=False,
+    pinning=False,
+    copy=False,
+    export=False,
+)
 
 
 def pages():
@@ -37,11 +41,8 @@ def pages():
         }),
         theme="nocturne",
         title="2024 operating review",
-        subtitle="Quarters, the year, and the kept share were supplied. The table did not add them.",
-        HeaderPathParams=te.HeaderPathParams(
-            ["q1", "q2", "year"],
-            [["2024"], ["2024"], ["2024"]],
-        ),
+        subtitle="Q1, Q2, and the year were entered. The year is not a sum of the quarters.",
+        HeaderPathParams=te.HeaderPathParams(["q1", "q2", "year"], [["2024"], ["2024"], ["2024"]]),
         ColumnStyleParams=te.ColumnStyleParams(
             ["account", "q1", "q2", "year", "kept"],
             header={"account": "Account", "q1": "Q1", "q2": "Q2", "year": "Year", "kept": "Kept"},
@@ -51,66 +52,82 @@ def pages():
             percent={"kept": True},
         ),
         ConditionalStyleParams=te.ConditionalStyleParams("kept", "gt", 0.95, fill="#1f6f5b", color="#f3fffb"),
-        footnotes=["Kept is the supplied share of billed visits. A highlight is the comparison you wrote, not a test."],
-        density="compact",
+        footnotes=["Kept is the share you supplied. Green is above 95%. Rose is under 90%."],
+        density="comfortable",
     )
     ledger = te.Update(
         ledger,
         ConditionalStyleParams=te.ConditionalStyleParams("kept", "lt", 0.90, fill="#7a3040", color="#fff6f7"),
     )
+    kept = te.Table(
+        pl.DataFrame({
+            "account": ["Cash", "Card receipts", "Grants", "Supplies", "Facilities"],
+            "year": [1643450.00, 614670.75, 120000.00, -121251.00, -182000.00],
+            "kept": [0.962, 0.941, 1.0, 0.884, 0.910],
+        }),
+        theme="nocturne",
+        title="Kept share",
+        HeaderPathParams=te.HeaderPathParams(["year"], [["2024"]]),
+        ColumnStyleParams=te.ColumnStyleParams(
+            ["account", "year", "kept"],
+            header={"account": "Account", "year": "Year", "kept": "Kept"},
+            currency={"year": "USD"},
+            digits={"year": 2, "kept": 1},
+            grouping={"year": True},
+            percent={"kept": True},
+        ),
+        ConditionalStyleParams=te.ConditionalStyleParams("kept", "gt", 0.95, fill="#1f6f5b", color="#f3fffb"),
+        density="comfortable",
+        InteractionParams=QUIET,
+    )
+    kept = te.Update(
+        kept,
+        ConditionalStyleParams=te.ConditionalStyleParams("kept", "lt", 0.90, fill="#7a3040", color="#fff6f7"),
+    )
     intervals = te.Table(
         pl.DataFrame({
-            "endpoint": [
-                "Readmission",
-                "Follow-up kept",
-                "Return within 7 days",
-                "Transfer",
-                "Infection",
-                "Unplanned visit",
-            ],
-            "estimate": [0.184, 0.612, 0.097, None, 0.041, 0.128],
-            "lower": [0.161, 0.574, 0.081, 0.020, 0.028, 0.109],
-            "upper": [0.209, 0.649, 0.116, 0.050, 0.058, 0.149],
-            "n": [240, 240, 240, 18, 240, 240],
+            "endpoint": ["Readmission", "Follow-up", "Return", "Transfer", "Infection"],
+            "estimate": [0.184, 0.612, 0.097, None, 0.041],
+            "lower": [0.161, 0.574, 0.081, 0.020, 0.028],
+            "upper": [0.209, 0.649, 0.116, 0.050, 0.058],
         }),
         theme="journal",
-        title="Supplied endpoint estimates",
-        subtitle="Each interval was supplied. The transfer estimate was not.",
-        UncertaintyStyleParams=te.UncertaintyStyleParams("estimate", "lower", "upper", digits=3),
+        title="Endpoint estimates",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["endpoint", "estimate", "lower", "upper", "n"],
-            header={"endpoint": "Endpoint", "estimate": "Estimate (interval)", "lower": "Lower", "upper": "Upper", "n": "Rows"},
-            digits={"n": 0},
+            ["endpoint", "estimate", "lower", "upper"],
+            header={"endpoint": "Endpoint", "estimate": "Estimate", "lower": "Lower", "upper": "Upper"},
+            digits={"estimate": 3, "lower": 3, "upper": 3},
+            align={"estimate": "right", "lower": "right", "upper": "right"},
+            minWidth={"estimate": 112, "lower": 72, "upper": 72},
         ),
-        footnotes=["Bounds are the numbers you supplied. They are not a calculated confidence interval."],
-        density="compact",
+        density="comfortable",
+        InteractionParams=QUIET,
     )
     hierarchy = te.Table(
         pl.DataFrame({
-            "account": ["All clinics", "North", "Primary", "Urgent", "South", "Primary", "Urgent", "West"],
-            "depth": [0, 1, 2, 2, 1, 2, 2, 1],
-            "visits": [45870, 21680, 18420, 3260, 15110, 12040, 3070, 9080],
+            "account": ["All clinics", "North", "Primary", "South", "West"],
+            "depth": [0, 1, 2, 1, 1],
+            "visits": [45870, 21680, 18420, 15110, 9080],
         }),
         theme="clinical",
-        title="Supplied clinic tree",
-        subtitle="Depth and visits were supplied. The table did not roll the visits up.",
+        title="Clinic tree",
         HierarchyStyleParams=te.HierarchyStyleParams("depth"),
         ColumnStyleParams=te.ColumnStyleParams(
             ["account", "depth", "visits"],
             header={"account": "Account", "depth": "Depth", "visits": "Visits"},
-            digits={"depth": 0, "visits": 0},
+            digits={"visits": 0},
             grouping={"visits": True},
         ),
-        density="compact",
+        density="comfortable",
+        InteractionParams=QUIET,
     )
     currency = te.Table(
         pl.DataFrame({
-            "account": ["Cash", "Card receipts", "Grants", "Fees", "Credit", "Supplies"],
-            "amount": [1250430.50, 316450.25, 120000.00, None, -18640.00, -62440.50],
+            "account": ["Cash", "Card fee", "Credit", "Wire", "Refund"],
+            "amount": [18420.00, None, -320.50, 9600.00, -75.00],
         }),
         theme="editorial",
-        title="Supplied amounts",
-        subtitle="Currency, digits, and grouping were requested. The blank fee was not supplied.",
+        title="Amounts",
         ColumnStyleParams=te.ColumnStyleParams(
             ["account", "amount"],
             header={"account": "Account", "amount": "Amount"},
@@ -118,100 +135,92 @@ def pages():
             digits={"amount": 2},
             grouping={"amount": True},
         ),
-        density="compact",
+        density="comfortable",
+        InteractionParams=QUIET,
     )
     months = te.Table(
         pl.DataFrame({
-            "account": ["Cash", "Card receipts", "Payroll", "Supplies"],
-            "apr": [280400.00, 101200.50, -162100.00, -20110.00],
-            "may": [274900.00, 98640.25, -168440.00, -19880.50],
-            "jun": [265850.00, 98380.00, -170790.00, -18820.00],
-            "quarter": [821150.00, 298220.75, -501330.00, -58810.50],
+            "account": ["Cash", "Card receipts", "Payroll", "Supplies", "Facilities"],
+            "jun": [268400.00, 101220.50, -166110.00, -19440.00, -30330.00],
+            "quarter": [801150.00, 298220.50, -501330.00, -58810.00, -91000.00],
         }),
         theme="journal",
-        title="Prepared second quarter",
-        subtitle="April, May, June, and the quarter were all supplied.",
-        HeaderPathParams=te.HeaderPathParams(
-            ["apr", "may", "jun", "quarter"],
-            [["2024", "Q2"], ["2024", "Q2"], ["2024", "Q2"], ["2024", "Q2"]],
-        ),
+        title="Second quarter",
+        HeaderPathParams=te.HeaderPathParams(["jun", "quarter"], [["Q2"], ["Q2"]]),
         ColumnStyleParams=te.ColumnStyleParams(
-            ["account", "apr", "may", "jun", "quarter"],
-            header={"account": "Account", "apr": "Apr", "may": "May", "jun": "Jun", "quarter": "Total"},
-            currency={"apr": "USD", "may": "USD", "jun": "USD", "quarter": "USD"},
-            digits={"apr": 2, "may": 2, "jun": 2, "quarter": 2},
-            grouping={"apr": True, "may": True, "jun": True, "quarter": True},
+            ["account", "jun", "quarter"],
+            header={"account": "Account", "jun": "June", "quarter": "Total"},
+            currency={"jun": "USD", "quarter": "USD"},
+            digits={"jun": 2, "quarter": 2},
+            grouping={"jun": True, "quarter": True},
         ),
-        footnotes=["The quarter column is the supplied total, not a sum the table computed."],
-        density="compact",
+        density="comfortable",
+        InteractionParams=QUIET,
     )
     integer = te.Table(
         pl.DataFrame({
-            "label": ["Beyond 2^53", "Ordinary", "Zero", "Missing"],
-            "n": [9007199254740993, 18420, 0, None],
+            "label": ["Witness", "Visits", "Zero", "Blank", "Shift"],
+            "value": pl.Series([9007199254740993, 18420, 0, None, 2], dtype=pl.Int64),
         }),
         theme="studio",
-        title="The integer you supplied",
-        subtitle="9007199254740993 is stored as decimal text. A JavaScript number would round it.",
+        title="Exact integer",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["label", "n"],
-            header={"label": "Label", "n": "Integer"},
+            ["label", "value"],
+            header={"label": "Label", "value": "Value"},
+            digits={"value": 0},
         ),
-        density="compact",
+        density="comfortable",
+        InteractionParams=QUIET,
     )
     threshold = te.Table(
         pl.DataFrame({
-            "model": ["North ridge", "South ridge", "West ridge", "Holdout", "Prior year"],
-            "rmse": [0.08, 0.21, 0.14, 0.16, 0.11],
+            "model": ["Ridge", "Forest", "Boost", "Linear", "Median"],
+            "rmse": [0.11, 0.18, 0.22, 0.09, 0.16],
         }),
         theme="nocturne",
-        title="Explicit threshold",
-        subtitle="The 0.15 cutoff was supplied by the caller. It is not a significance test.",
+        title="Caller cutoff",
         ColumnStyleParams=te.ColumnStyleParams(
             ["model", "rmse"],
             header={"model": "Model", "rmse": "RMSE"},
             digits={"rmse": 2},
         ),
-        ConditionalStyleParams=te.ConditionalStyleParams("rmse", "gt", 0.15, fill="#FF6E76", color="#1a1020"),
-        density="compact",
+        ConditionalStyleParams=te.ConditionalStyleParams("rmse", "gt", 0.15, fill="#FF6E76", color="#2b1020"),
+        density="comfortable",
+        InteractionParams=QUIET,
     )
     ink = te.Table(
         pl.DataFrame({
-            "region": ["North", "South", "West", "Central", "Coast", "Highlands"],
-            "visits": [18420, 15110, 9080, 12640, 7340, 4120],
-            "kept": [0.184, 0.207, 0.156, 0.172, 0.149, 0.133],
+            "region": ["North", "South", "West", "Central", "Islands"],
+            "kept": [0.962, 0.941, 0.884, 0.910, 0.973],
         }),
         theme="ink",
-        title="Six regions on the ink theme",
-        subtitle="Ink is one of the 32 installed themes. Grouping and percent were requested.",
+        title="Ink",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["region", "visits", "kept"],
-            header={"region": "Region", "visits": "Visits", "kept": "Kept"},
-            digits={"visits": 0, "kept": 1},
-            grouping={"visits": True},
+            ["region", "kept"],
+            header={"region": "Region", "kept": "Kept"},
+            digits={"kept": 1},
             percent={"kept": True},
         ),
-        density="compact",
+        ConditionalStyleParams=te.ConditionalStyleParams("kept", "lt", 0.90, fill="#f4c7c3", color="#3d1218"),
+        density="comfortable",
+        InteractionParams=QUIET,
     )
     quality = te.Table(
         pl.DataFrame({
-            "site": ["North", "South", "West", "Central", "Coast", "Highlands"],
-            "reviewed": [240, 240, 180, 210, 160, 96],
-            "complete": [0.962, 0.941, 0.884, 0.910, 0.973, 0.896],
+            "site": ["Alpha", "Bravo", "Cedar", "Delta", "Echo"],
+            "done": [0.97, 0.86, 0.91, 0.74, 0.88],
         }),
         theme="journal",
-        title="Supplied completion",
-        subtitle="Complete is a supplied share. The mark is the comparison you wrote.",
+        title="Completion",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["site", "reviewed", "complete"],
-            header={"site": "Site", "reviewed": "Reviewed", "complete": "Complete"},
-            digits={"reviewed": 0, "complete": 1},
-            grouping={"reviewed": True},
-            percent={"complete": True},
+            ["site", "done"],
+            header={"site": "Site", "done": "Done"},
+            digits={"done": 1},
+            percent={"done": True},
         ),
-        ConditionalStyleParams=te.ConditionalStyleParams("complete", "lt", 0.90, fill="#f4c7c3"),
-        footnotes=["Sites under 0.90 are marked because the call said lt 0.90. The cutoff is not a default."],
-        density="compact",
+        ConditionalStyleParams=te.ConditionalStyleParams("done", "lt", 0.90, fill="#f4c7c3", color="#3d1218"),
+        density="comfortable",
+        InteractionParams=QUIET,
     )
     example = te.Table(
         pl.DataFrame({
@@ -219,10 +228,35 @@ def pages():
             "visits": [18420, 15110, 9080],
         }),
         title="Clinic visits",
-        ColumnStyleParams=te.ColumnStyleParams("visits", header="Visits", grouping=True, digits=0),
+        ColumnStyleParams=te.ColumnStyleParams(
+            "visits", header="Visits", grouping=True, digits=0
+        ),
     )
+    theme_rows = pl.DataFrame({
+        "region": ["North", "South", "West", "Central"],
+        "visits": [18420, 15110, 9080, 12040],
+        "kept": [0.962, 0.941, 0.884, 0.910],
+    })
+    theme_style = te.ColumnStyleParams(
+        ["region", "visits", "kept"],
+        header={"region": "Region", "visits": "Visits", "kept": "Kept"},
+        digits={"visits": 0, "kept": 1},
+        grouping={"visits": True},
+        percent={"kept": True},
+    )
+    strips = {}
+    for name in ("nocturne", "journal", "blueprint"):
+        strips[name] = te.Table(
+            theme_rows,
+            theme=name,
+            title=name,
+            ColumnStyleParams=theme_style,
+            density="comfortable",
+            InteractionParams=QUIET,
+        )
     return {
-        "ledger": ledger,
+        "hero_ledger": ledger,
+        "ledger": kept,
         "intervals": intervals,
         "hierarchy": hierarchy,
         "currency": currency,
@@ -232,6 +266,7 @@ def pages():
         "ink": ink,
         "quality": quality,
         "example": example,
+        **strips,
     }
 
 
@@ -254,13 +289,13 @@ def opaque_background(page, selector):
             if (match && (match[4] === undefined || Number(match[4]) > 0.95)) return bg;
             el = el.parentElement;
           }
-          return "rgb(255, 255, 255)";
+          return "rgb(16, 12, 42)";
         }""",
         selector,
     )
 
 
-def shoot(page, html_path, dest, width=1480, height=1600):
+def shoot(page, html_path, dest, width, height):
     page.set_viewport_size({"width": width, "height": height})
     page.goto(html_path.resolve().as_uri())
     page.wait_for_selector("[data-te-ready='1']")
@@ -280,50 +315,25 @@ def shoot(page, html_path, dest, width=1480, height=1600):
     return background
 
 
-def frame(page, image, dest, width, height, background):
+def themes(page, shots, dest):
     html = f"""<!doctype html><meta charset="utf-8">
 <style>
-  html, body {{ margin: 0; background: {background}; }}
-  .frame {{
-    width: {width}px; height: {height}px; overflow: hidden;
-    background: {background};
-    display: flex; align-items: flex-start; justify-content: center;
+  html, body {{ margin: 0; background: #d5dbe3; }}
+  .sheet {{
+    width: 1140px; box-sizing: border-box; padding: 16px;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px;
+    background: #d5dbe3; align-items: start;
   }}
-  img {{ max-width: 100%; max-height: 100%; display: block; }}
-</style>
-<body><div class="frame"><img src="{image.resolve().as_uri()}"></div></body>"""
-    path = dest.with_suffix(".frame.html")
-    path.write_text(html, encoding="utf-8")
-    page.set_viewport_size({"width": width, "height": height})
-    page.goto(path.resolve().as_uri())
-    page.locator(".frame").screenshot(path=str(dest))
-    path.unlink()
-
-
-def hero(page, folder, dest):
-    ledger_png = folder / "hero-ledger.png"
-    hierarchy_png = folder / "hero-hierarchy.png"
-    intervals_png = folder / "hero-intervals.png"
-    sheet = shoot(page, folder / "ledger.html", ledger_png, width=1600, height=1400)
-    shoot(page, folder / "hierarchy.html", hierarchy_png, width=790, height=1200)
-    shoot(page, folder / "intervals.html", intervals_png, width=790, height=1200)
-    html = f"""<!doctype html><meta charset="utf-8">
-<style>
-  html, body {{ margin: 0; background: {sheet}; }}
-  .sheet {{ width: 1600px; box-sizing: border-box; padding: 0; background: {sheet}; }}
-  .row {{ display: grid; grid-template-columns: 790px 790px; gap: 20px; padding: 20px 0 0; background: {sheet}; }}
   img {{ width: 100%; height: auto; display: block; }}
 </style>
 <body><div class="sheet">
-  <img src="{ledger_png.resolve().as_uri()}">
-  <div class="row">
-    <img src="{hierarchy_png.resolve().as_uri()}">
-    <img src="{intervals_png.resolve().as_uri()}">
-  </div>
+  <img src="{shots['nocturne'].resolve().as_uri()}">
+  <img src="{shots['journal'].resolve().as_uri()}">
+  <img src="{shots['blueprint'].resolve().as_uri()}">
 </div></body>"""
     path = dest.with_suffix(".frame.html")
     path.write_text(html, encoding="utf-8")
-    page.set_viewport_size({"width": 1700, "height": 2400})
+    page.set_viewport_size({"width": 1180, "height": 900})
     page.goto(path.resolve().as_uri())
     page.locator(".sheet").screenshot(path=str(dest))
     path.unlink()
@@ -336,26 +346,33 @@ def main():
     with tempfile.TemporaryDirectory(prefix="tableengine-readme-") as tmp:
         folder = Path(tmp)
         for name, table in built.items():
-            (folder / f"{name}.html").write_text(te.Render(table), encoding="utf-8")
+            te.Export(table, folder / f"{name}.html")
         with sync_playwright() as playwright:
             browser = launch(playwright)
-            page = browser.new_page(viewport={"width": 1500, "height": 1400}, device_scale_factor=2)
+            page = browser.new_page(viewport={"width": 1100, "height": 900}, device_scale_factor=2)
             page.emulate_media(reduced_motion="reduce")
             shots = {}
             backgrounds = {}
-            for name in built:
+            backgrounds["hero"] = shoot(page, folder / "hero_ledger.html", OUT / "hero.png", 1100, 900)
+            shots["hero"] = OUT / "hero.png"
+            for name in ("example",):
                 dest = folder / f"{name}.png"
-                backgrounds[name] = shoot(page, folder / f"{name}.html", dest)
+                backgrounds[name] = shoot(page, folder / f"{name}.html", dest, 760, 700)
                 shots[name] = dest
-            hero(page, folder, OUT / "hero.png")
-            sizes = [png_size(shots[name]) for name in tiles]
-            tile_w = max(size[0] for size in sizes) // 2
-            tile_h = max(size[1] for size in sizes) // 2
+            for name in ("nocturne", "journal", "blueprint"):
+                dest = folder / f"{name}.png"
+                backgrounds[name] = shoot(page, folder / f"{name}.html", dest, 420, 700)
+                shots[name] = dest
             for name in tiles:
-                frame(page, shots[name], OUT / f"{name}.png", tile_w, tile_h, backgrounds[name])
+                dest = folder / f"{name}.png"
+                backgrounds[name] = shoot(page, folder / f"{name}.html", dest, 460, 760)
+                shots[name] = dest
+            themes(page, shots, OUT / "themes.png")
+            for name in tiles:
+                (OUT / f"{name}.png").write_bytes(shots[name].read_bytes())
             (OUT / "example.png").write_bytes(shots["example"].read_bytes())
             browser.close()
-    expected = ["hero", *tiles, "example"]
+    expected = ["hero", "themes", *tiles, "example"]
     missing = [name for name in expected if not (OUT / f"{name}.png").is_file()]
     if missing:
         raise SystemExit(f"missing screenshots: {missing}")

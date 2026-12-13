@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PICTURES = (
-    "hero", "ledger", "intervals", "hierarchy", "currency",
+    "hero", "themes", "ledger", "intervals", "hierarchy", "currency",
     "months", "integer", "threshold", "ink", "quality", "example",
 )
 
