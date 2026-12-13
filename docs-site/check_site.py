@@ -10,6 +10,12 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "docs-site"
 BUILD = SITE / "site"
+# MkDocs writes root-relative links (the 404 page) under the site_url path.
+BASE_PATH = next(
+    urlsplit(line.split(":", 1)[1].strip()).path
+    for line in (SITE / "mkdocs.yml").read_text(encoding="utf-8").splitlines()
+    if line.startswith("site_url:")
+)
 BANNED = ("python-pptx", "officer", "Quarto", "quarto", "great_tables", "flextable", "reactable", "itables")
 
 
@@ -35,7 +41,9 @@ def resolve(page, url):
     if parts.scheme or parts.netloc:
         return None
     path = unquote(parts.path)
-    if path.startswith("/"):
+    if path.startswith(BASE_PATH):
+        target = path[len(BASE_PATH):]
+    elif path.startswith("/"):
         target = path.lstrip("/")
     elif path:
         target = posixpath.normpath(posixpath.join(posixpath.dirname(page), path))

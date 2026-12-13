@@ -26,7 +26,7 @@ from .scientific import validate_annotations
 
 try:
     from ._decimal_column import encode as _encode_decimal_column
-except ImportError:  # Optional accelerator for installations with a C++17 toolchain.
+except ImportError:  # Unbuilt source checkouts; every wheel and sdist install compiles it.
     _encode_decimal_column = None
 
 _UNSET = object()

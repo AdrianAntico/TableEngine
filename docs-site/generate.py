@@ -319,7 +319,8 @@ def python_reference():
 
 def r_reference():
     lines = ["# R reference", "", "Each topic is the installed help page.", ""]
-    for path in sorted((ROOT / "man").glob("*.Rd")):
+    # Case-insensitive order so Windows and Linux checkouts generate the same page.
+    for path in sorted((ROOT / "man").glob("*.Rd"), key=lambda path: (path.stem.lower(), path.stem)):
         lines.append(f"- [{path.stem}](../rd/{path.stem}.html)")
     lines.append("")
     return "\n".join(lines)

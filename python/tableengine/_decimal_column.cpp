@@ -1,15 +1,46 @@
 #define PY_SSIZE_T_CLEAN
 #include <Python.h>
-#include <charconv>
 #include <cfenv>
 #include <cmath>
+#include <cstring>
 #include <string>
 #include <new>
 #include <stdexcept>
 
+// Append the shortest of the 15 and 17 significant-digit general tokens that
+// round-trips x. PyOS_double_to_string is the formatter behind format(x, ".15g"),
+// so the bytes match _number_token on every platform without depending on
+// floating-point std::to_chars/std::from_chars (unavailable before macOS 26).
+// Returns false with a Python exception set only when allocation fails.
+static bool append_general(std::string &out, double x, bool *delegate) {
+    char *token = PyOS_double_to_string(x, 'g', 15, 0, nullptr);
+    if (token == nullptr) return false;
+    char *end = nullptr;
+    const double parsed = PyOS_string_to_double(token, &end, nullptr);
+    if (PyErr_Occurred() || end == nullptr || *end != '\0') {
+        PyMem_Free(token);
+        PyErr_Clear();
+        *delegate = true;
+        return true;
+    }
+    if (parsed != x) {
+        PyMem_Free(token);
+        token = PyOS_double_to_string(x, 'g', 17, 0, nullptr);
+        if (token == nullptr) return false;
+    }
+    try {
+        out.append(token, std::strlen(token));
+    } catch (...) {
+        PyMem_Free(token);
+        throw;
+    }
+    PyMem_Free(token);
+    return true;
+}
+
 // Produce the same general-format 15/17 significant digits as _number_token.
-// In the bounded fixed-notation range charconv needs no locale, exponent
-// normalization, or special-value handling. Delegate other columns to Python.
+// In the bounded fixed-notation range the token needs no exponent
+// normalization or special-value handling. Delegate other columns to Python.
 static PyObject *encode(PyObject *, PyObject *items) {
     if ((!PyList_CheckExact(items) && !PyTuple_CheckExact(items)) ||
         std::fegetround() != FE_TONEAREST) Py_RETURN_NONE;
@@ -31,19 +62,9 @@ static PyObject *encode(PyObject *, PyObject *items) {
                 continue;
             }
             if (!(a >= 1e-4 && a < 1e15)) Py_RETURN_NONE;
-            char buf[64];
-            auto token = std::to_chars(buf, buf + sizeof(buf), x,
-                                       std::chars_format::general, 15);
-            if (token.ec != std::errc{}) Py_RETURN_NONE;
-            double parsed;
-            auto parse = std::from_chars(buf, token.ptr, parsed);
-            if (parse.ec != std::errc{} || parse.ptr != token.ptr) Py_RETURN_NONE;
-            if (parsed != x) {
-                token = std::to_chars(buf, buf + sizeof(buf), x,
-                                      std::chars_format::general, 17);
-                if (token.ec != std::errc{}) Py_RETURN_NONE;
-            }
-            out.append(buf, token.ptr);
+            bool delegate = false;
+            if (!append_general(out, x, &delegate)) return nullptr;
+            if (delegate) Py_RETURN_NONE;
         }
         out += ']';
         return PyUnicode_DecodeASCII(out.data(), static_cast<Py_ssize_t>(out.size()), nullptr);

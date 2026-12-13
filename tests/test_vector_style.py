@@ -49,7 +49,9 @@ def test_jedi_completes_column_style_from_the_table_call():
     previous = os.environ.get("PYTHONPATH")
     os.environ["PYTHONPATH"] = install
     try:
-        environment = jedi.create_environment(sys.executable)
+        # safe=False: jedi only whitelists interpreters it discovers itself, and
+        # 0.19.2 does not discover 3.14. This is the interpreter under test.
+        environment = jedi.create_environment(sys.executable, safe=False)
 
         def parameters(source, prefix):
             items = jedi.Script(source, environment=environment).complete(2, len(prefix))
