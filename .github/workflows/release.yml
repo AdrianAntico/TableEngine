@@ -57,13 +57,16 @@ jobs:
         run: python -c "import os, tomllib; v=tomllib.load(open('pyproject.toml','rb'))['project']['version']; r=os.environ['GITHUB_REF_NAME']; assert r=='py-v'+v, (r, v)"
       - name: Build the wheels
         uses: pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93
+        with:
+          # The action passes --output-dir itself (default wheelhouse), which
+          # overrides CIBW_OUTPUT_DIR, so set the directory here.
+          output-dir: dist
         env:
           CIBW_BUILD: cp311-* cp312-* cp313-* cp314-*
           CIBW_SKIP: "*musllinux* *win32* *i686*"
           CIBW_ARCHS_LINUX: native
           CIBW_ARCHS_MACOS: native
           CIBW_ARCHS_WINDOWS: AMD64
-          CIBW_OUTPUT_DIR: dist
           CIBW_TEST_REQUIRES: polars pyarrow jsonschema
           CIBW_TEST_COMMAND: python -c "import tableengine._decimal_column as ext; assert ext.encode([1.25, None])"
       - name: Check the wheels
