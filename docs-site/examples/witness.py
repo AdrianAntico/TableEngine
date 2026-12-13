@@ -12,7 +12,7 @@ def render(folder):
         frame,
         theme="studio",
         title="Integer past 2^53",
-        subtitle="The value was supplied. It is not a measurement.",
+        subtitle="9007199254740993.",
         ColumnStyleParams=te.ColumnStyleParams(
             ["label", "value"],
             header={"label": "Label", "value": "Value"},

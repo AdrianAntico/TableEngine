@@ -17,11 +17,12 @@ def render(folder):
         frame,
         theme="journal",
         title="Population, 2024",
-        subtitle="Region rows leave population empty. These figures are not a rollup.",
+        subtitle="Countries under their regions. United States, 2024: 340003797.",
         HierarchyStyleParams=te.HierarchyStyleParams("depth"),
         ColumnStyleParams=te.ColumnStyleParams(
             ["region", "name", "depth", "population"],
             header={"region": "Region", "name": "Name", "depth": "Depth", "population": "Population"},
+            width={"region": 400, "name": 320, "depth": 100, "population": 180},
         ),
         InteractionParams=QUIET,
     )

@@ -379,7 +379,7 @@
     };
     if (column.pin) definition.pinned = column.pin;
     if (column.width != null) definition.width = column.width;
-    else definition.width = column.min;
+    else definition.flex = 1;
     if (column.headerAlign) definition.headerClass += " te-align-" + column.headerAlign;
     return definition;
   }
@@ -407,13 +407,9 @@
         });
         return;
       }
-      var assigned = false;
+      // Static band: no groupShow means every column stays visible and the header has no collapse control.
       leaves.forEach(function (child) {
-        if (child.teGroupShow) return;
-        if (!assigned) {
-          delete child.columnGroupShow;
-          assigned = true;
-        } else child.columnGroupShow = "open";
+        delete child.columnGroupShow;
       });
     });
   }
@@ -1163,74 +1159,76 @@
     grid.style.height = Math.round(chrome + numeric * look.rowHeight) + "px";
   }
 
-  function bindTopScroll(host, grid, api, signal) {
-    var bar = host.querySelector(".te-hscroll");
-    if (!bar) return;
-    var inner = bar.querySelector(".te-hscroll-inner");
-    var locking = false;
+  function bindHorizontalScroll(host, grid, api, signal) {
+    function scrollBar() {
+      return grid.querySelector(".ag-body-horizontal-scroll");
+    }
     function scroller() {
       return grid.querySelector(".ag-body-horizontal-scroll-viewport");
     }
-    function syncPosition(center, fromBar) {
-      if (!center || locking || bar.hidden) return;
-      var source = fromBar ? bar : center;
-      var destination = fromBar ? center : bar;
-      if (Math.abs(source.scrollLeft - destination.scrollLeft) <= 1) return;
-      locking = true;
-      try { destination.scrollLeft = source.scrollLeft; }
-      finally { locking = false; }
-    }
     function sync() {
+      var bar = scrollBar();
       var center = scroller();
-      if (!center) return;
-      var width = center.scrollWidth;
-      var overflow = width > center.clientWidth + 2 && host.dataset.layout === "normal";
-      if (!overflow) {
-        if (!bar.hidden) bar.hidden = true;
+      if (!bar || !center) return;
+      var overflow = center.scrollWidth > center.clientWidth + 2;
+      bar.classList.toggle("te-hscroll-on", overflow);
+    }
+    // Column widths land after createGrid returns. Coalesce to the next frames,
+    // and run once more if a size event arrives while a pass is already queued.
+    var pending = false;
+    var again = false;
+    function later() {
+      if (pending) {
+        again = true;
         return;
       }
-      var hostBox = host.getBoundingClientRect();
-      var box = center.getBoundingClientRect();
-      var offset = Math.max(0, Math.round(box.left - hostBox.left - host.clientLeft));
-      if (bar.hidden) bar.hidden = false;
-      bar.style.marginLeft = offset + "px";
-      bar.style.width = Math.max(0, Math.round(box.width)) + "px";
-      inner.style.width = width + "px";
-      syncPosition(center, false);
-    }
-    var watch = null;
-    var observedCenter = null;
-    function attach() {
-      var center = scroller();
-      if (!center || center.dataset.teBound === "1") return;
-      center.dataset.teBound = "1";
-      if (observer) {
-        if (observedCenter) observer.unobserve(observedCenter);
-        observer.observe(center);
-        observedCenter = center;
+      pending = true;
+      var finish = function () {
+        pending = false;
+        sync();
+        if (again) {
+          again = false;
+          later();
+        }
+      };
+      if (global.requestAnimationFrame) {
+        global.requestAnimationFrame(function () {
+          global.requestAnimationFrame(finish);
+        });
+      } else {
+        finish();
       }
-      center.addEventListener("scroll", function () { syncPosition(center, false); }, { signal: signal });
-      if (watch) watch.disconnect();
-      // Observing the viewport schedules its initial size before paint. Reading
-      // scrollWidth here as well would synchronously lay out the new grid twice.
-      if (!observer) sync();
     }
-    bar.addEventListener("scroll", function () { syncPosition(scroller(), true); }, { signal: signal });
     if (api.addEventListener) {
-      api.addEventListener("columnResized", function () { sync(); });
-      api.addEventListener("displayedColumnsChanged", function () { sync(); });
+      var events = ["columnResized", "displayedColumnsChanged", "gridSizeChanged", "firstDataRendered", "modelUpdated", "virtualColumnsChanged", "columnVisible"];
+      for (var index = 0; index < events.length; index++) api.addEventListener(events[index], later);
     }
-    if (global.ResizeObserver) {
-      var observer = new ResizeObserver(function () { sync(); });
-      observer.observe(grid);
+    var watched = [];
+    function watchSize(node) {
+      if (!node || !global.ResizeObserver) return;
+      if (watched.indexOf(node) >= 0) return;
+      watched.push(node);
+      var observer = new ResizeObserver(later);
+      observer.observe(node);
       signal.addEventListener("abort", function () { observer.disconnect(); });
     }
-    if (global.MutationObserver) {
-      watch = new MutationObserver(attach);
-      watch.observe(grid, { childList: true, subtree: true });
-      signal.addEventListener("abort", function () { watch.disconnect(); });
+    function watchColumns() {
+      watchSize(grid);
+      watchSize(grid.querySelector(".ag-center-cols-container"));
+      watchSize(grid.querySelector(".ag-header-container"));
+      watchSize(scroller());
     }
-    attach();
+    watchColumns();
+    if (global.MutationObserver) {
+      var mutations = new MutationObserver(function () {
+        watchColumns();
+        later();
+      });
+      mutations.observe(grid, { childList: true, subtree: true });
+      signal.addEventListener("abort", function () { mutations.disconnect(); });
+    }
+    later();
+    if (global.setTimeout) global.setTimeout(later, 0);
     return sync;
   }
 
@@ -1521,9 +1519,6 @@
         announce(host, (context.expanded[event.data.id] ? "Expanded " : "Collapsed ") + (name || "row"));
       };
     }
-    if (payload.layout === "autoHeight" && payload.columns.length <= 8 && payload.count <= 40 && interaction.visibleRows === "auto") {
-      options.autoSizeStrategy = { type: "fitGridWidth", defaultMinWidth: 96 };
-    }
     return { options: options, context: context };
   }
 
@@ -1671,7 +1666,7 @@
     wire(host, api, payload, holder, controller.signal);
     var choice = host.querySelector(".te-visible-rows");
     applyViewport(host, api, payload, choice ? choice.value : payload.interaction.visibleRows);
-    holder.syncScroll = bindTopScroll(host, grid, api, controller.signal);
+    holder.syncScroll = bindHorizontalScroll(host, grid, api, controller.signal);
     if (payload.print === "fit") {
       window.addEventListener("beforeprint", function () { api.setGridOption("domLayout", "print"); }, { signal: controller.signal });
       window.addEventListener("afterprint", function () {

@@ -1,5 +1,6 @@
-"""Bounded native-Polars record windows over an explicit immutable source revision.
+"""Bounded record windows over an explicit immutable source revision.
 
+The frame is Polars, or pandas when that extra is installed.
 No aggregation. This provider is in-process; transports are SC/host-owned.
 """
 import copy,hashlib,threading,time
@@ -7,8 +8,12 @@ import polars as pl
 from .core import TableError,canonical,cell
 
 class WindowSource:
-    def __init__(self, frame, *, source_id, revision, key, grain, qualifications, max_window=1000):
-        if not isinstance(frame,pl.DataFrame):raise TableError('POLARS_REQUIRED')
+    def __init__(self, frame, *, source_id, revision, key, grain, qualifications, max_window=1000, include_index=False):
+        from .frames import as_polars
+        converted = as_polars(frame, include_index=include_index)
+        if converted is None:
+            raise TableError('POLARS_REQUIRED')
+        frame = converted
         if key not in frame.columns or frame[key].null_count() or frame[key].n_unique()!=frame.height:raise TableError('ROW_IDENTITY')
         if not isinstance(revision,str) or not revision or not grain or not set(grain)<=set(frame.columns):raise TableError('SOURCE_CONTRACT')
         if type(max_window)!=int or not 1<=max_window<=10000:raise TableError('WINDOW_BOUND')

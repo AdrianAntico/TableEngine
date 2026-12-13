@@ -474,7 +474,9 @@ def _toolbar(interaction: dict, count: int, ncols: int, grid_id: str, window: di
     if interaction["search"]:
         parts.append('<input class="te-search" type="search" aria-label="Search" placeholder="Search">')
     choice = interaction.get("visibleRows", "auto")
-    if not interaction["pagination"] and (count > 18 or str(choice) != "auto"):
+    asked = str(choice) != "auto"
+    interactive = any(interaction.get(name) for name in ("search", "filtering", "copy", "columnVisibility", "pinning")) or interaction.get("export", True) is not False
+    if not interaction["pagination"] and (asked or (count > 18 and interactive)):
         selected = choice
         options = "".join(
             _option(value, label, selected)
@@ -599,7 +601,6 @@ def render_page(table, embed: bool = False, id: str = "te-grid", DataWindowParam
     body = "".join((
         title_html, subtitle_html, palette_html, annotations, "\n", host,
         _toolbar(payload["interaction"], payload["count"], len(payload["columns"]), id, payload["window"]),
-        '<div class="te-hscroll" hidden><div class="te-hscroll-inner"></div></div>',
         f'<div id="{id}" class="te-grid" role="region" aria-label="{escaped_caption}"></div>',
         "</div>\n", footnote_html,
     ))

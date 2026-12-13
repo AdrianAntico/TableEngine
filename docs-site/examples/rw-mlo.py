@@ -21,7 +21,7 @@ def render(folder):
         frame,
         theme="journal",
         title="Mauna Loa monthly mean",
-        subtitle="The monthly average. The file also holds the deseasonalized series in trend.",
+        subtitle="Monthly average, ppm. The last 24 months run from 2024-11 through 2026-10.",
         ColumnStyleParams=te.ColumnStyleParams(
             ["year", "month", "average"],
             header={"year": "Year", "month": "Month", "average": "Average"},

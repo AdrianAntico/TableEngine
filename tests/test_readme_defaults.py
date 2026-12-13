@@ -100,6 +100,18 @@ def test_visible_rows_pagination_and_jump_are_separate_controls():
     assert 'class="te-visible-rows"' not in paged
 
 
+def test_quiet_long_table_scrolls_without_a_row_widget():
+    page = te.Render(te.Table(
+        pl.DataFrame({"n": list(range(30))}),
+        InteractionParams=te.InteractionParams(
+            search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
+        ),
+    ))
+    assert 'class="te-visible-rows"' not in page
+    assert '<div class="te-toolbar">' not in page
+    assert 'data-layout="normal"' in page
+
+
 def test_turning_toolbar_controls_off_removes_the_toolbar():
     page = te.Render(te.Table(
         pl.DataFrame({"a": [1], "b": [2], "c": [3], "d": [4]}),

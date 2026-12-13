@@ -125,15 +125,20 @@ def cell(value):
     if isinstance(value,str): return {'type':'string','raw':value}
     raise TableError('UNSUPPORTED_SCALAR')
 
-def dataset(frame, *, id, key, grain, lineage, qualifications, coverage='complete', field=None,revision=None,scope=None):
-    """Build a resident source from a Polars frame.
+def dataset(frame, *, id, key, grain, lineage, qualifications, coverage='complete', field=None,revision=None,scope=None, include_index=False):
+    """Build a resident source from a Polars or pandas frame.
 
     The column name is the field id and the initial label. ``field``
     maps a column name to a ``field()`` object: unit, uncertainty, qualifications,
     format (raw|number|percent), definition, and cell kind. id and label cannot
     be overridden. coverage is complete|sample|partial|top_n.
+    ``include_index`` adds a pandas index as a column. The default leaves it out.
     """
-    if not isinstance(frame,pl.DataFrame): raise TableError('POLARS_REQUIRED')
+    from .frames import as_polars
+    converted = as_polars(frame, include_index=include_index)
+    if converted is None:
+        raise TableError('POLARS_REQUIRED')
+    frame = converted
     if key not in frame.columns or not grain or not lineage: raise TableError('SOURCE_CONTRACT')
     metadata=copy.deepcopy(field or {})
     if any('id' in m or 'label' in m for m in metadata.values()): raise TableError('FIELD_ID_IMMUTABLE')

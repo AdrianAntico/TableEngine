@@ -1,6 +1,6 @@
 # Exports
 
-Export writes the HTML page or a CSV of the admitted cells.
+Write the HTML page, or a CSV of the cells.
 
 <iframe class="live" src="../live/exports.html" title="Exports"></iframe>
 
@@ -25,19 +25,12 @@ Export writes the HTML page or a CSV of the admitted cells.
     ```python
     import polars as pl
     import tableengine as te
-    from pathlib import Path
 
-    def render(folder):
-        folder = Path(folder)
-        clinic = pl.DataFrame({"region": ["North", "South", "West"], "visits": [18420, 15110, 9080]})
-        table = te.Table(clinic, title="Clinic visits")
-        html = folder / "exports.html"
-        te.Export(table, html)
-        te.Export(table, folder / "exports.csv", format="csv")
-        return [html]
-
-    if __name__ == "__main__":
-        render(Path("."))
+    clinic = pl.DataFrame({"region": ["North", "South", "West"], "visits": [18420, 15110, 9080]})
+    table = te.Table(clinic, title="Clinic visits")
+    html = "exports.html"
+    te.Export(table, html)
+    te.Export(table, "exports.csv", format="csv")
     ```
 
     [Download the Python program](https://github.com/AdrianAntico/TableEngine/blob/main/docs-site/examples/exports.py)
@@ -46,4 +39,4 @@ Export writes the HTML page or a CSV of the admitted cells.
 ## Options that matter
 
 - format html is the page. format csv is the admitted cells, one row per line.
-- A slide needs the tableengine[slides] extra. This program does not write one.
+- This program writes the HTML page and the CSV.

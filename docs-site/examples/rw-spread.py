@@ -21,11 +21,12 @@ def render(folder):
         frame,
         theme="journal",
         title="Treasury spread",
-        subtitle="A cell is marked when the stored spread is below zero. Every spread in this window is positive.",
+        subtitle="The same 21 dates. The latest spread, on 2026-12-10, is 0.15.",
         ColumnStyleParams=te.ColumnStyleParams(
             ["date", "dgs2", "dgs10", "spread"],
             header={"date": "Date", "dgs2": "2-year", "dgs10": "10-year", "spread": "Spread"},
             digits={"dgs2": 2, "dgs10": 2, "spread": 2},
+            width={"date": 170, "dgs2": 220, "dgs10": 220, "spread": 220},
         ),
         ConditionalStyleParams=te.ConditionalStyleParams("spread", "lt", 0, fill="#7a3040", color="#fff6f7"),
         InteractionParams=QUIET,

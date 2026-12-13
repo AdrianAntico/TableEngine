@@ -21,12 +21,13 @@ def render(folder):
         frame,
         theme="journal",
         title="Treasury yields",
-        subtitle="Spread is the ten-year print minus the two-year print, calculated while this snapshot was built.",
+        subtitle="Ten-year minus two-year, as stored for this page. Latest, 2026-12-10: 4.78, 4.93, spread 0.15.",
         HeaderPathParams=te.HeaderPathParams(["dgs2", "dgs10", "spread"], "Percent"),
         ColumnStyleParams=te.ColumnStyleParams(
             ["date", "dgs2", "dgs10", "spread"],
             header={"date": "Date", "dgs2": "2-year", "dgs10": "10-year", "spread": "Spread"},
             digits={"dgs2": 2, "dgs10": 2, "spread": 2},
+            width={"date": 170, "dgs2": 220, "dgs10": 220, "spread": 220},
         ),
         InteractionParams=QUIET,
     )

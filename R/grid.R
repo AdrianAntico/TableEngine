@@ -283,7 +283,9 @@ grid_assets <- function() {
     parts <- c(parts, "<span class=\"te-window-status\" aria-live=\"polite\"></span><button type=\"button\" class=\"te-window-prev\">Previous window</button><button type=\"button\" class=\"te-window-next\">Next window</button>")
   }
   if (isTRUE(interaction$search)) parts <- c(parts, "<input class=\"te-search\" type=\"search\" aria-label=\"Search\" placeholder=\"Search\">")
-  show_window <- !isTRUE(interaction$pagination) && (count > 18L || !identical(as.character(interaction$visibleRows), "auto"))
+  asked <- !identical(as.character(interaction$visibleRows), "auto")
+  interactive <- isTRUE(interaction$search) || isTRUE(interaction$filtering) || isTRUE(interaction$copy) || isTRUE(interaction$columnVisibility) || isTRUE(interaction$pinning) || !identical(interaction$export, FALSE)
+  show_window <- !isTRUE(interaction$pagination) && (asked || (count > 18L && interactive))
   if (isTRUE(show_window)) {
     selected <- interaction$visibleRows
     opts <- c(
@@ -568,7 +570,7 @@ grid_payload <- function(table, DataWindowParams=.te_unset) {
   )
   body <- paste0(
     title_html, subtitle_html, palette_html, annotations, "\n", host, .te_toolbar(payload$interaction, payload$count, length(payload$columns), id, payload$window),
-    "<div class=\"te-hscroll\" hidden><div class=\"te-hscroll-inner\"></div></div>",
+
     "<div id=\"", id, "\" class=\"te-grid\" role=\"region\" aria-label=\"", escaped_caption, "\"></div>",
     "</div>\n", footnote_html
   )

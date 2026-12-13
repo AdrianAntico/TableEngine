@@ -106,7 +106,7 @@ def _catalog():
 
 
 def theme_names():
-    """The 32 maintained PlotEngine theme names, in catalog order."""
+    """The 32 theme names, in catalog order."""
     return list(_catalog()["entries"])
 
 
@@ -938,7 +938,7 @@ def _entry(name):
 
 
 def theme_tokens(name="nocturne"):
-    """Table translation of one pinned PlotEngine theme. Colors are copied, not invented."""
+    """Colors, type, and measures for one named theme."""
     if isinstance(name, dict) and name.get("constructor") == "ThemeParams":
         overlay = name
         parent = overlay.get("extends") or overlay["name"]
@@ -1158,12 +1158,13 @@ def _choose_theme(theme, theme_params, *, default=False):
     return _named_theme(theme)
 
 
-def _as_frame(data):
-    if isinstance(data, pl.DataFrame):
-        frame = data
-    elif isinstance(data, dict):
+def _as_frame(data, *, include_index=False):
+    from .frames import as_polars
+
+    frame = as_polars(data, include_index=include_index)
+    if frame is None and isinstance(data, dict):
         frame = pl.DataFrame(data)
-    else:
+    if frame is None:
         raise TableError("TABLE_DATA")
     if frame.width < 1:
         raise TableError("TABLE_DATA")
@@ -1822,8 +1823,8 @@ def _refuse_chrome_conflict(text_style, chrome, stored_text=None):
             raise TableError("CHROME_CONFLICT")
 
 
-def Table(data, theme: str | None = None, ThemeParams: dict | None = None, title: str | None = None, subtitle: str | None = None, caption: str | None = None, density: str = "comfortable", footnotes=None, ChromeParams=_UNSET, TitleStyleParams=_UNSET, TextStyleParams=_UNSET, ColumnStyleParams=_UNSET, HeaderPathParams=_UNSET, HeaderStyleParams=_UNSET, CellStyleParams=_UNSET, ConditionalStyleParams=_UNSET, FootnoteStyleParams=_UNSET, AnnotationStyleParams=_UNSET, UncertaintyStyleParams=_UNSET, HierarchyStyleParams=_UNSET, InteractionParams=_UNSET, DataWindowParams=_UNSET, Authoring=None):
-    """Admit a Polars frame or column dict.
+def Table(data, theme: str | None = None, ThemeParams: dict | None = None, title: str | None = None, subtitle: str | None = None, caption: str | None = None, density: str = "comfortable", footnotes=None, ChromeParams=_UNSET, TitleStyleParams=_UNSET, TextStyleParams=_UNSET, ColumnStyleParams=_UNSET, HeaderPathParams=_UNSET, HeaderStyleParams=_UNSET, CellStyleParams=_UNSET, ConditionalStyleParams=_UNSET, FootnoteStyleParams=_UNSET, AnnotationStyleParams=_UNSET, UncertaintyStyleParams=_UNSET, HierarchyStyleParams=_UNSET, InteractionParams=_UNSET, DataWindowParams=_UNSET, Authoring=None, *, include_index=False):
+    """Admit a Polars or pandas frame, or a column dict.
 
     ``theme`` is a name from ``theme_names()``. The default is nocturne.
     ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -1839,6 +1840,8 @@ def Table(data, theme: str | None = None, ThemeParams: dict | None = None, title
     ``Authoring`` stores a governed document. It does not choose an aggregate.
     ``DataWindowParams`` selects the rows placed in a later grid payload. It
     does not drop admitted rows.
+    ``include_index`` adds a pandas index as a column. The default leaves it out.
+    A Polars frame is admitted as given.
     """
     _refuse_title_conflict(title, subtitle, TitleStyleParams)
     _refuse_chrome_conflict(TextStyleParams, ChromeParams)
@@ -1846,7 +1849,7 @@ def Table(data, theme: str | None = None, ThemeParams: dict | None = None, title
         raise TableError("DENSITY")
     if footnotes is not None and FootnoteStyleParams is not _UNSET:
         raise TableError("FOOTNOTE_CONFLICT")
-    frame = _as_frame(data)
+    frame = _as_frame(data, include_index=include_index)
     presentation = _blank_presentation(_choose_theme(theme, ThemeParams, default=True))
     presentation["title"] = title
     presentation["subtitle"] = subtitle
@@ -1866,7 +1869,7 @@ def Table(data, theme: str | None = None, ThemeParams: dict | None = None, title
     return _finish(columns, types, order, {}, presentation, _authoring_document(frame, Authoring), native=_own_frame(frame))
 
 
-def Update(table, data=_UNSET, theme=_UNSET, ThemeParams=_UNSET, title=_UNSET, subtitle=_UNSET, caption=_UNSET, density=_UNSET, ChromeParams=_UNSET, TitleStyleParams=_UNSET, TextStyleParams=_UNSET, ColumnStyleParams=_UNSET, HeaderPathParams=_UNSET, HeaderStyleParams=_UNSET, CellStyleParams=_UNSET, ConditionalStyleParams=_UNSET, FootnoteStyleParams=_UNSET, AnnotationStyleParams=_UNSET, UncertaintyStyleParams=_UNSET, HierarchyStyleParams=_UNSET, InteractionParams=_UNSET, DataWindowParams=_UNSET):
+def Update(table, data=_UNSET, theme=_UNSET, ThemeParams=_UNSET, title=_UNSET, subtitle=_UNSET, caption=_UNSET, density=_UNSET, ChromeParams=_UNSET, TitleStyleParams=_UNSET, TextStyleParams=_UNSET, ColumnStyleParams=_UNSET, HeaderPathParams=_UNSET, HeaderStyleParams=_UNSET, CellStyleParams=_UNSET, ConditionalStyleParams=_UNSET, FootnoteStyleParams=_UNSET, AnnotationStyleParams=_UNSET, UncertaintyStyleParams=_UNSET, HierarchyStyleParams=_UNSET, InteractionParams=_UNSET, DataWindowParams=_UNSET, *, include_index=False):
     """Change presentation or replace the admitted frame.
 
     A style-only change keeps ``values_digest``. ``theme`` selects a catalog
@@ -1877,10 +1880,11 @@ def Update(table, data=_UNSET, theme=_UNSET, ThemeParams=_UNSET, title=_UNSET, s
     the same column, comparison, and value. Footnotes, the uncertainty
     specification, and the hierarchy column are replaced. Annotations are
     appended. ``title=None`` drops the table title and the theme title returns.
-    ``TitleStyleParams(show=False)`` hides the title.     ``InteractionParams=None``
+    ``TitleStyleParams(show=False)`` hides the title. ``InteractionParams=None``
     restores every interaction default. ``DataWindowParams=None`` clears a
     stored row window so the next render sends every admitted row.
     A table created with ``Authoring`` refuses ``data=``.
+    ``include_index`` adds a pandas index as a column when ``data`` is a pandas frame.
     """
     _refuse_title_conflict(title, subtitle, TitleStyleParams)
     _refuse_chrome_conflict(TextStyleParams, ChromeParams, None if not isinstance(table, dict) else (table.get("presentation") or {}).get("TextStyleParams"))
@@ -1893,7 +1897,7 @@ def Update(table, data=_UNSET, theme=_UNSET, ThemeParams=_UNSET, title=_UNSET, s
     if data is not _UNSET:
         if authoring is not None:
             raise TableError("AUTHORING_DATA")
-        frame = _as_frame(data)
+        frame = _as_frame(data, include_index=include_index)
         columns, types, order = _frame_payload(frame)
         suppressed = {}
         native = _own_frame(frame)

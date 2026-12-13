@@ -49,7 +49,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -75,8 +75,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -92,6 +93,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `InteractionParams`
 
@@ -286,7 +289,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -312,8 +315,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -329,6 +333,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `InteractionParams`
 
@@ -537,7 +543,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -563,8 +569,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -580,6 +587,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `InteractionParams`
 
@@ -788,7 +797,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -814,8 +823,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -831,6 +841,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `ColumnStyleParams`
 
@@ -1108,7 +1120,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -1134,8 +1146,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -1151,6 +1164,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `ColumnStyleParams`
 
@@ -1442,7 +1457,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -1468,8 +1483,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -1485,6 +1501,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `ColumnStyleParams`
 
@@ -1778,7 +1796,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -1804,8 +1822,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -1821,6 +1840,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `UncertaintyStyleParams`
 
@@ -2019,7 +2040,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -2045,8 +2066,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -2062,6 +2084,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `UncertaintyStyleParams`
 
@@ -2274,7 +2298,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -2300,8 +2324,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -2317,6 +2342,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `UncertaintyStyleParams`
 
@@ -2528,7 +2555,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -2554,8 +2581,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -2571,6 +2599,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `HierarchyStyleParams`
 
@@ -2674,7 +2704,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -2700,8 +2730,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -2717,6 +2748,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `HierarchyStyleParams`
 
@@ -2834,7 +2867,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -2860,8 +2893,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -2877,6 +2911,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `HierarchyStyleParams`
 
@@ -2996,7 +3032,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -3022,8 +3058,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -3039,6 +3076,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `HeaderPathParams`
 
@@ -3211,7 +3250,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -3237,8 +3276,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -3254,6 +3294,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `HeaderPathParams`
 
@@ -3440,7 +3482,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -3466,8 +3508,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -3483,6 +3526,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `HeaderPathParams`
 
@@ -3666,7 +3711,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -3692,8 +3737,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -3709,6 +3755,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `Export`
 
@@ -3819,7 +3867,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -3845,8 +3893,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -3862,6 +3911,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `Export`
 
@@ -3986,7 +4037,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -4012,8 +4063,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -4029,6 +4081,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `Export`
 
@@ -4153,7 +4207,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -4179,8 +4233,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -4196,11 +4251,13 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `Update`
 
 ```text
-(table, data=<omitted>, theme=<omitted>, ThemeParams=<omitted>, title=<omitted>, subtitle=<omitted>, caption=<omitted>, density=<omitted>, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>)
+(table, data=<omitted>, theme=<omitted>, ThemeParams=<omitted>, title=<omitted>, subtitle=<omitted>, caption=<omitted>, density=<omitted>, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, include_index=False)
 ```
 
 - `table`: required
@@ -4225,6 +4282,7 @@ does not drop admitted rows.
 - `HierarchyStyleParams`: optional; omitted inherits; None resets that property
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
+- `include_index`: optional; default False
 
 Change presentation or replace the admitted frame.
 
@@ -4236,10 +4294,11 @@ that property to the theme or built-in default. Conditional rules replace
 the same column, comparison, and value. Footnotes, the uncertainty
 specification, and the hierarchy column are replaced. Annotations are
 appended. ``title=None`` drops the table title and the theme title returns.
-``TitleStyleParams(show=False)`` hides the title.     ``InteractionParams=None``
+``TitleStyleParams(show=False)`` hides the title. ``InteractionParams=None``
 restores every interaction default. ``DataWindowParams=None`` clears a
 stored row window so the next render sends every admitted row.
 A table created with ``Authoring`` refuses ``data=``.
+``include_index`` adds a pandas index as a column when ``data`` is a pandas frame.
 
 ### `Save`
 
@@ -4426,7 +4485,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -4452,8 +4511,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -4469,11 +4529,13 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `Update`
 
 ```text
-(table, data=<omitted>, theme=<omitted>, ThemeParams=<omitted>, title=<omitted>, subtitle=<omitted>, caption=<omitted>, density=<omitted>, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>)
+(table, data=<omitted>, theme=<omitted>, ThemeParams=<omitted>, title=<omitted>, subtitle=<omitted>, caption=<omitted>, density=<omitted>, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, include_index=False)
 ```
 
 - `table`: required
@@ -4498,6 +4560,7 @@ does not drop admitted rows.
 - `HierarchyStyleParams`: optional; omitted inherits; None resets that property
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
+- `include_index`: optional; default False
 
 Change presentation or replace the admitted frame.
 
@@ -4509,10 +4572,11 @@ that property to the theme or built-in default. Conditional rules replace
 the same column, comparison, and value. Footnotes, the uncertainty
 specification, and the hierarchy column are replaced. Annotations are
 appended. ``title=None`` drops the table title and the theme title returns.
-``TitleStyleParams(show=False)`` hides the title.     ``InteractionParams=None``
+``TitleStyleParams(show=False)`` hides the title. ``InteractionParams=None``
 restores every interaction default. ``DataWindowParams=None`` clears a
 stored row window so the next render sends every admitted row.
 A table created with ``Authoring`` refuses ``data=``.
+``include_index`` adds a pandas index as a column when ``data`` is a pandas frame.
 
 ### `Save`
 
@@ -4722,7 +4786,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -4748,8 +4812,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -4765,6 +4830,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `Render`
 
@@ -4854,7 +4921,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -4880,8 +4947,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -4897,6 +4965,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `Render`
 
@@ -5009,7 +5079,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -5035,8 +5105,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -5052,6 +5123,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `InteractionParams`
 
@@ -5249,7 +5322,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -5275,8 +5348,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -5292,6 +5366,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `InteractionParams`
 
@@ -5503,7 +5579,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -5529,8 +5605,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -5546,6 +5623,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `InteractionParams`
 
@@ -5755,7 +5834,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -5781,8 +5860,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -5798,6 +5878,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `ColumnStyleParams`
 
@@ -5983,7 +6065,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -6009,8 +6091,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -6026,6 +6109,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `ColumnStyleParams`
 
@@ -6225,7 +6310,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -6251,8 +6336,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -6268,6 +6354,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `ColumnStyleParams`
 
@@ -6466,7 +6554,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -6492,8 +6580,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -6509,6 +6598,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `HierarchyStyleParams`
 
@@ -6628,7 +6719,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -6654,8 +6745,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -6671,6 +6763,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `HierarchyStyleParams`
 
@@ -6804,7 +6898,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -6830,8 +6924,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -6847,6 +6942,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `HierarchyStyleParams`
 
@@ -6976,7 +7073,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -7002,8 +7099,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -7019,6 +7117,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `theme_names`
 
@@ -7027,7 +7127,7 @@ does not drop admitted rows.
 ```
 
 
-The 32 maintained PlotEngine theme names, in catalog order.
+The 32 theme names, in catalog order.
 
 ### `explain_agent_error`
 
@@ -7146,7 +7246,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -7172,8 +7272,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -7189,6 +7290,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `theme_names`
 
@@ -7197,7 +7300,7 @@ does not drop admitted rows.
 ```
 
 
-The 32 maintained PlotEngine theme names, in catalog order.
+The 32 theme names, in catalog order.
 
 ### `explain_agent_error`
 
@@ -7330,7 +7433,7 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -7356,8 +7459,9 @@ Table() does not sum, pivot, or estimate. A refusal is the result when the packa
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -7373,6 +7477,8 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `theme_names`
 
@@ -7381,7 +7487,7 @@ does not drop admitted rows.
 ```
 
 
-The 32 maintained PlotEngine theme names, in catalog order.
+The 32 theme names, in catalog order.
 
 ### `explain_agent_error`
 

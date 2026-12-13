@@ -2210,12 +2210,13 @@
     "NONFINITE": {
       "accepted": [
         "a finite number",
-        "a missing value"
+        "a missing value",
+        "a pandas NaN"
       ],
-      "alternative": "Replace a non-finite value with a missing value or omit the row in the caller.",
+      "alternative": "Replace infinity with a missing value in the caller. Leave a pandas NaN as it is.",
       "error_class": "scientific_ambiguity",
       "example": "09_scientific",
-      "why": "NaN and infinity are not admitted as numbers."
+      "why": "Infinity is not admitted. A Polars NaN is not admitted. A pandas NaN is missing and becomes null."
     },
     "PAGE_SIZE": {
       "accepted": [
@@ -2237,6 +2238,25 @@
       "example": "14_chrome",
       "why": "palette must be one to eight hex colors."
     },
+    "PANDAS_CONVERT": {
+      "accepted": [
+        "a pandas frame whose columns convert through pyarrow"
+      ],
+      "alternative": "Change the column to a supported dtype, or pass a Polars frame.",
+      "error_class": "wrong_type",
+      "example": "01_first_table",
+      "why": "The pandas frame could not be converted without changing its values."
+    },
+    "PANDAS_EXTRA": {
+      "accepted": [
+        "pip install tableengine[pandas]",
+        "a Polars frame"
+      ],
+      "alternative": "Install the extra, or pass a Polars frame.",
+      "error_class": "missing_dependency",
+      "example": "01_first_table",
+      "why": "A pandas frame needs the tableengine[pandas] extra."
+    },
     "PATH_REFUSED": {
       "accepted": [
         "render_table: one .html or .csv name",
@@ -2251,12 +2271,13 @@
     },
     "POLARS_REQUIRED": {
       "accepted": [
-        "a polars.DataFrame"
+        "a polars.DataFrame",
+        "a pandas.DataFrame"
       ],
-      "alternative": "Build the frame with Polars before dataset().",
+      "alternative": "Pass a Polars or pandas frame to dataset().",
       "error_class": "wrong_type",
       "example": "20_governed",
-      "why": "That governed source expects a Polars frame."
+      "why": "That governed source expects a Polars or pandas frame."
     },
     "SAVE_DIRECTORY": {
       "accepted": [
@@ -2438,13 +2459,13 @@
     },
     "TABLE_DATA": {
       "accepted": [
-        "a non-empty frame",
+        "a non-empty Polars or pandas frame",
         "a column dictionary"
       ],
       "alternative": "Prepare the frame before calling Table().",
       "error_class": "wrong_type",
       "example": "01_first_table",
-      "why": "Table expects a Polars frame in Python or a data.table in R, or a column dictionary."
+      "why": "Table expects a Polars or pandas frame in Python or a data.table in R, or a column dictionary."
     },
     "TARGET_DUPLICATE": {
       "accepted": [

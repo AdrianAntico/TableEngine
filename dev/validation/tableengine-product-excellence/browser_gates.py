@@ -278,21 +278,15 @@ def navigation(page, open_html):
     wide = pl.DataFrame({"id": [f"r{i}" for i in range(40)], **{f"m{i:02d}": [i + n for n in range(40)] for i in range(20)}})
     open_html("wide-tall", te.Render(te.Table(wide, theme="nocturne")))
     bar = page.evaluate("""() => {
-      const bar = document.querySelector('.te-hscroll');
+      const bar = document.querySelector('.ag-body-horizontal-scroll');
       const center = document.querySelector('.ag-body-horizontal-scroll-viewport');
-      const host = document.querySelector('.te-grid-host').getBoundingClientRect();
-      const box = center.getBoundingClientRect();
-      return {hidden: bar.hidden, layout: document.querySelector('.te-grid-host').dataset.layout, margin: parseFloat(bar.style.marginLeft || '0'), offset: Math.round(box.left - host.left), sw: center.scrollWidth, cw: center.clientWidth};
+      return {on: bar.classList.contains('te-hscroll-on'), bars: document.querySelectorAll('.ag-body-horizontal-scroll').length, tops: document.querySelectorAll('.te-hscroll').length, sw: center.scrollWidth, cw: center.clientWidth};
     }""")
-    check("top scrollbar on a long wide table", bar["hidden"] is False and bar["layout"] == "normal" and bar["sw"] > bar["cw"] + 2 and abs(bar["margin"] - bar["offset"]) <= 2, **bar)
-    page.locator(".te-hscroll").evaluate("el => { el.scrollLeft = 140; el.dispatchEvent(new Event('scroll')); }")
+    check("one horizontal scrollbar when columns overflow", bar["on"] is True and bar["bars"] == 1 and bar["tops"] == 0 and bar["sw"] > bar["cw"] + 2, **bar)
+    page.locator(".ag-body-horizontal-scroll-viewport").evaluate("el => { el.scrollLeft = 140; }")
     page.wait_for_timeout(120)
-    sync = page.evaluate("""() => {
-      const bar = document.querySelector('.te-hscroll');
-      const center = document.querySelector('.ag-body-horizontal-scroll-viewport');
-      return {bar: Math.round(bar.scrollLeft), center: Math.round(center.scrollLeft)};
-    }""")
-    check("top scrollbar tracks the grid", abs(sync["bar"] - sync["center"]) <= 2 and sync["center"] > 0, **sync)
+    sync = page.evaluate("""() => Math.round(document.querySelector('.ag-body-horizontal-scroll-viewport').scrollLeft)""")
+    check("the horizontal scrollbar moves the grid", sync > 0, scroll=sync)
     page.locator(".te-jump").fill("m18")
     page.locator(".te-jump").press("Enter")
     page.wait_for_timeout(200)
@@ -315,8 +309,8 @@ def navigation(page, open_html):
     page.locator("main.te-wrap").screenshot(path=str(SHOTS / "wide-navigation.png"))
     short = pl.DataFrame({f"c{i}": [i] for i in range(24)})
     open_html("wide-short", te.Render(te.Table(short, theme="nocturne")))
-    short_bar = page.evaluate("""() => ({hidden: document.querySelector('.te-hscroll').hidden, layout: document.querySelector('.te-grid-host').dataset.layout, jump: !!document.querySelector('.te-jump')})""")
-    check("short wide table has jump and no second scrollbar", short_bar["hidden"] is True and short_bar["layout"] == "autoHeight" and short_bar["jump"], **short_bar)
+    short_bar = page.evaluate("""() => ({on: document.querySelector('.ag-body-horizontal-scroll').classList.contains('te-hscroll-on'), tops: document.querySelectorAll('.te-hscroll').length, layout: document.querySelector('.te-grid-host').dataset.layout, jump: !!document.querySelector('.te-jump')})""")
+    check("short wide table has one scrollbar and jump", short_bar["on"] is True and short_bar["tops"] == 0 and short_bar["layout"] == "autoHeight" and short_bar["jump"], **short_bar)
     paged = pl.DataFrame({"n": list(range(30, 0, -1))})
     open_html("paged", te.Render(te.Table(paged, theme="journal", InteractionParams=te.InteractionParams(pagination=True, pageSize=5))))
     page.locator("[role='columnheader'][col-id='n'] .te-header-label").click()

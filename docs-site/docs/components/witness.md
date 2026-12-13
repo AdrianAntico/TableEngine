@@ -1,6 +1,6 @@
 # Exact integer
 
-An integer past 2^53 stays decimal text.
+Show 9007199254740993 as that integer.
 
 <iframe class="live" src="../live/witness.html" title="Exact integer"></iframe>
 
@@ -19,7 +19,7 @@ An integer past 2^53 stays decimal text.
       frame,
       theme = "studio",
       title = "Integer past 2^53",
-      subtitle = "The value was supplied. It is not a measurement.",
+      subtitle = "9007199254740993.",
       ColumnStyleParams = ColumnStyleParams(c("label", "value"), header = c(label = "Label", value = "Value"), digits = c(value = 0L)),
       InteractionParams = quiet
     )
@@ -33,34 +33,27 @@ An integer past 2^53 stays decimal text.
     ```python
     import polars as pl
     import tableengine as te
-    from pathlib import Path
 
-    def render(folder):
-        folder = Path(folder)
-        frame = pl.DataFrame({
-            "label": ["Witness"],
-            "value": pl.Series([9007199254740993], dtype=pl.Int64),
-        })
-        table = te.Table(
-            frame,
-            theme="studio",
-            title="Integer past 2^53",
-            subtitle="The value was supplied. It is not a measurement.",
-            ColumnStyleParams=te.ColumnStyleParams(
-                ["label", "value"],
-                header={"label": "Label", "value": "Value"},
-                digits={"value": 0},
-            ),
-            InteractionParams=te.InteractionParams(
-                search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
-            ),
-        )
-        dest = folder / "witness.html"
-        te.Export(table, dest)
-        return [dest]
-
-    if __name__ == "__main__":
-        render(Path("."))
+    frame = pl.DataFrame({
+        "label": ["Witness"],
+        "value": pl.Series([9007199254740993], dtype=pl.Int64),
+    })
+    table = te.Table(
+        frame,
+        theme="studio",
+        title="Integer past 2^53",
+        subtitle="9007199254740993.",
+        ColumnStyleParams=te.ColumnStyleParams(
+            ["label", "value"],
+            header={"label": "Label", "value": "Value"},
+            digits={"value": 0},
+        ),
+        InteractionParams=te.InteractionParams(
+            search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
+        ),
+    )
+    dest = "witness.html"
+    te.Export(table, dest)
     ```
 
     [Download the Python program](https://github.com/AdrianAntico/TableEngine/blob/main/docs-site/examples/witness.py)
@@ -68,6 +61,6 @@ An integer past 2^53 stays decimal text.
 
 ## Options that matter
 
-- The supplied value is 9007199254740993.
+- The page prints 9007199254740993.
 - digits is 0. Grouping is off.
-- The sentence in the subtitle is the whole claim. The number is not a measurement.
+- The R program uses bit64, a suggested package, so the value stays an integer64.

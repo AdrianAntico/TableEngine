@@ -217,7 +217,7 @@ def render() -> str:
         "",
         "![Twelve columns, with the first column pinned and Jump to column available](docs/images/readme/wide.png)",
         "",
-        "Horizontal movement uses the grid's own scrollbar. When the center overflows, a second bar at the top stays lined up with that viewport, so you do not have to scroll to the bottom of a long table. A short table does not add that second bar.",
+        "Horizontal movement uses one scrollbar, the grid's own, and only when the columns overflow the width.",
         "",
         "![The same wide table at 390 pixels. The controls wrap, and the words stay whole](docs/images/readme/narrow.png)",
         "",

@@ -15,7 +15,7 @@ table <- Table(
   frame,
   theme = "journal",
   title = "Unemployment rate",
-  subtitle = "Published percent. Not divided or multiplied.",
+  subtitle = "Published percent. The latest print is 2026-11-01: 4.0.",
   ColumnStyleParams = ColumnStyleParams(
     c("date", "rate"),
     header = c(date = "Date", rate = "Rate"),

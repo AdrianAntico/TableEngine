@@ -20,11 +20,12 @@ table <- Table(
   frame,
   theme = "journal",
   title = "Population, 2024",
-  subtitle = "Region rows leave population empty. These figures are not a rollup.",
+  subtitle = "Countries under their regions. United States, 2024: 340003797.",
   HierarchyStyleParams = HierarchyStyleParams("depth"),
   ColumnStyleParams = ColumnStyleParams(
     c("region", "name", "depth", "population"),
-    header = c(region = "Region", name = "Name", depth = "Depth", population = "Population")
+    header = c(region = "Region", name = "Name", depth = "Depth", population = "Population"),
+    width = c(region = 400L, name = 320L, depth = 100L, population = 180L)
   ),
   InteractionParams = quiet
 )

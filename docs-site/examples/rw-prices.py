@@ -17,7 +17,7 @@ def render(folder):
         frame,
         theme="journal",
         title="Consumer price index",
-        subtitle="Index level, 1982-84=100. Not a rate of change.",
+        subtitle="Index level, 1982-84=100. The latest print is 2026-11-01: 337.196.",
         ColumnStyleParams=te.ColumnStyleParams(
             ["date", "index"],
             header={"date": "Date", "index": "Index"},

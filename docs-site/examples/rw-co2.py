@@ -21,7 +21,7 @@ def render(folder):
         frame,
         theme="journal",
         title="Global annual mean CO2",
-        subtitle="Mean and supplied uncertainty, ppm. Not a confidence interval.",
+        subtitle="2025 mean 425.63 ppm. Supplied uncertainty 0.05 ppm.",
         ColumnStyleParams=te.ColumnStyleParams(
             ["year", "mean", "unc"],
             header={"year": "Year", "mean": "Mean", "unc": "Uncertainty"},

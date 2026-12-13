@@ -20,12 +20,13 @@ table <- Table(
   frame,
   theme = "journal",
   title = "Treasury yields",
-  subtitle = "Spread is the ten-year print minus the two-year print, calculated while this snapshot was built.",
+  subtitle = "Ten-year minus two-year, as stored for this page. Latest, 2026-12-10: 4.78, 4.93, spread 0.15.",
   HeaderPathParams = HeaderPathParams(c("dgs2", "dgs10", "spread"), "Percent"),
   ColumnStyleParams = ColumnStyleParams(
     c("date", "dgs2", "dgs10", "spread"),
     header = c(date = "Date", dgs2 = "2-year", dgs10 = "10-year", spread = "Spread"),
-    digits = c(dgs2 = 2L, dgs10 = 2L, spread = 2L)
+    digits = c(dgs2 = 2L, dgs10 = 2L, spread = 2L),
+    width = c(date = 170L, dgs2 = 220L, dgs10 = 220L, spread = 220L)
   ),
   InteractionParams = quiet
 )

@@ -15,7 +15,7 @@ table <- Table(
   frame,
   theme = "journal",
   title = "Global annual mean CO2",
-  subtitle = "Mean and supplied uncertainty, ppm. Not a confidence interval.",
+  subtitle = "2025 mean 425.63 ppm. Supplied uncertainty 0.05 ppm.",
   ColumnStyleParams = ColumnStyleParams(
     c("year", "mean", "unc"),
     header = c(year = "Year", mean = "Mean", unc = "Uncertainty"),

@@ -1,6 +1,6 @@
 # TableEngine
 
-Build the same table in R and Python.
+Publish the table in R and in Python, and hand someone the page.
 
 [![Version 2.0.0](https://img.shields.io/badge/version-2.0.0-3776ab)](pyproject.toml)
 [![Python 3.11 or newer](https://img.shields.io/badge/Python-3.11%2B-3776ab)](pyproject.toml)
@@ -8,30 +8,132 @@ Build the same table in R and Python.
 [![Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 [![Documentation](https://img.shields.io/badge/docs-R%20%7C%20Python-indigo)](docs-site/docs/index.md)
 
-![TableEngine clinic visits](docs/images/readme/launch/hero.png)
+Interactive grids powered by [AG Grid](https://www.ag-grid.com/) Community 36.3.0 (MIT).
 
-Choose TableEngine when the same prepared table has to be built in R and Python, the cells have to stay the values you supplied, and the page you send is that grid.
+![2024 operating review. Supplies kept 88.4 percent, shown in rose, and Cash kept 96.2 percent, shown in green](docs/images/readme/launch/hero.png)
 
-- **Use the same constructors in R and Python.** The [R reference](docs-site/docs/reference/r.md) and the [Python reference](docs-site/docs/reference/python.md) list one signature per constructor.
-- **Show a supplied figure as itself.** The [gross domestic product](docs-site/docs/components/formatting.md) page places the published current-dollar values on the grid. TableEngine does not rank them and does not convert currency.
-- **Keep an integer past 2^53 as decimal text.** The [witness](docs-site/docs/components/witness.md) page supplies 9007199254740993. The painted cell is that integer.
-- **Indent a hierarchy without rolling it up.** The [population](docs-site/docs/components/hierarchy.md) page leaves region totals empty. The country figures are the published counts, not a sum.
-- **Mark cells only with the comparison you write.** The [spread](docs-site/docs/components/conditional.md) page compares the stored spread with zero. The comparison does not invent a cutoff.
-- **Keep a large frame in one file.** [Built for big jobs](docs-site/docs/guides/scale.md) records how long a 1,000,000-row table took on the machine that ran the harness, and how large the HTML file was.
+Supplies kept 88.4 percent, under 90 percent, in rose. Cash kept 96.2 percent, above 95 percent, in green. [Script](dev/examples/readme_gallery.py#L34)
+
+- **The same operating review in R and in Python.** The [R reference](docs-site/docs/reference/r.md) and the [Python reference](docs-site/docs/reference/python.md) use the same constructors, so the table you write in one language is the table you write in the other.
+- **29298013000000 current US dollars, with grouping and the digits you set.** The [gross domestic product](docs-site/docs/components/formatting.md) page shows the United States 2024 value that way.
+- **Cash at 96.2 percent in green, Supplies at 88.4 percent in rose.** The [operating review](docs-site/docs/images/review.png) fills a kept share above 95 percent and under 90 percent.
+- **Countries indented under their regions, with the published count.** The [population](docs-site/docs/components/hierarchy.md) page shows the United States figure, 340003797.
+- **9007199254740993, printed on the page.** The [witness](docs-site/docs/components/witness.md) page shows that integer.
+- **A million rows in one HTML file.** [Built for big jobs](docs-site/docs/guides/scale.md) records a 1,000,000-row table in 3.31 seconds and a 38.54 MB file.
 
 ## Install
 
-**Python 3.11 or newer.** This package is not on PyPI yet. From a checkout:
+**Python 3.11 or newer.** Import as `tableengine`. Version 2.0.0.
 
 ```sh
-python -m pip install .
+pip install tableengine
 ```
 
-Import as `tableengine`. Version 2.0.0.
+From a checkout, use `python -m pip install .`.
 
-**R.** Install this repository. The package needs data.table.
+`Table` accepts a Polars or pandas frame.
 
-## A table in 30 seconds
+**R 4.5 or 4.6.** The package needs data.table.
+
+```r
+remotes::install_github("AdrianAntico/TableEngine")
+```
+
+## The operating review
+
+<table>
+<tr><th>R</th><th>Python</th></tr>
+<tr>
+<td valign="top">
+
+```r
+library(TableEngine)
+library(data.table)
+
+quiet <- InteractionParams(search = FALSE, filtering = FALSE, columnVisibility = FALSE, pinning = FALSE, copy = FALSE, export = FALSE)
+review <- data.table(
+  account = c("Cash", "Card receipts", "Grants", "Payroll", "Supplies", "Facilities"),
+  q1 = c(842300.00, 316450.25, 120000.00, -488200.00, -62440.50, -91000.00),
+  q2 = c(801150.00, 298220.50, 0.00, -501330.00, -58810.00, -91000.00),
+  year = c(1643450.00, 614670.75, 120000.00, -989530.00, -121251.00, -182000.00),
+  kept = c(0.962, 0.941, 1.0, NA_real_, 0.884, 0.910)
+)
+table <- Table(
+  review,
+  theme = "nocturne",
+  title = "2024 operating review",
+  subtitle = "Operating accounts for 2024, in US dollars.",
+  HeaderPathParams = HeaderPathParams(c("q1", "q2", "year"), list(c("2024"), c("2024"), c("2024"))),
+  ColumnStyleParams = ColumnStyleParams(
+    c("account", "q1", "q2", "year", "kept"),
+    header = c(account = "Account", q1 = "Q1", q2 = "Q2", year = "Year", kept = "Kept"),
+    currency = c(q1 = "USD", q2 = "USD", year = "USD"),
+    digits = c(q1 = 2L, q2 = 2L, year = 2L, kept = 1L),
+    grouping = c(q1 = TRUE, q2 = TRUE, year = TRUE),
+    percent = c(kept = TRUE)
+  ),
+  ConditionalStyleParams = ConditionalStyleParams("kept", "gt", 0.95, fill = "#1f6f5b", color = "#f3fffb"),
+  footnotes = "Kept is the share you supplied. Green is above 95%. Rose is under 90%.",
+  density = "comfortable",
+  InteractionParams = quiet
+)
+table <- Update(
+  table,
+  ConditionalStyleParams = ConditionalStyleParams("kept", "lt", 0.90, fill = "#7a3040", color = "#fff6f7")
+)
+Export(table, "review.html")
+```
+
+</td>
+<td valign="top">
+
+```python
+import polars as pl
+import tableengine as te
+
+quiet = te.InteractionParams(
+    search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
+)
+review = pl.DataFrame({
+    "account": ["Cash", "Card receipts", "Grants", "Payroll", "Supplies", "Facilities"],
+    "q1": [842300.00, 316450.25, 120000.00, -488200.00, -62440.50, -91000.00],
+    "q2": [801150.00, 298220.50, 0.00, -501330.00, -58810.00, -91000.00],
+    "year": [1643450.00, 614670.75, 120000.00, -989530.00, -121251.00, -182000.00],
+    "kept": [0.962, 0.941, 1.0, None, 0.884, 0.910],
+})
+table = te.Table(
+    review,
+    theme="nocturne",
+    title="2024 operating review",
+    subtitle="Operating accounts for 2024, in US dollars.",
+    HeaderPathParams=te.HeaderPathParams(["q1", "q2", "year"], [["2024"], ["2024"], ["2024"]]),
+    ColumnStyleParams=te.ColumnStyleParams(
+        ["account", "q1", "q2", "year", "kept"],
+        header={"account": "Account", "q1": "Q1", "q2": "Q2", "year": "Year", "kept": "Kept"},
+        currency={"q1": "USD", "q2": "USD", "year": "USD"},
+        digits={"q1": 2, "q2": 2, "year": 2, "kept": 1},
+        grouping={"q1": True, "q2": True, "year": True},
+        percent={"kept": True},
+    ),
+    ConditionalStyleParams=te.ConditionalStyleParams("kept", "gt", 0.95, fill="#1f6f5b", color="#f3fffb"),
+    footnotes=["Kept is the share you supplied. Green is above 95%. Rose is under 90%."],
+    density="comfortable",
+    InteractionParams=quiet,
+)
+table = te.Update(
+    table,
+    ConditionalStyleParams=te.ConditionalStyleParams("kept", "lt", 0.90, fill="#7a3040", color="#fff6f7"),
+)
+te.Export(table, "review.html")
+```
+
+</td>
+</tr>
+</table>
+
+Open `review.html`. [The same program is the getting-started page](docs-site/docs/start/python.md).
+
+## Clinic visits
 
 <table>
 <tr><th>R</th><th>Python</th></tr>
@@ -63,7 +165,7 @@ te.Export(table, "clinic.html")
 </tr>
 </table>
 
-Open `clinic.html`. [The same program is the getting-started page](docs-site/docs/start/python.md).
+Open `clinic.html`.
 
 ## Built for big jobs
 
@@ -73,37 +175,30 @@ One thousand rows and one hundred thousand rows were timed on the same machine. 
 
 ## Real measurements
 
-The tables in the gallery read public files retrieved on 13 December 2026.
+The United States value for 2024 is 29298013000000 current US dollars.
 
-![Annual carbon dioxide](docs-site/docs/images/rw-co2.png)
+![Gross domestic product, 2024, United States 29298013000000 current US dollars](docs-site/docs/images/rw-gdp.png)
 
-[Sources](docs-site/real-world-gallery/SOURCES.md) · [The ten tables](docs-site/docs/gallery/real-world.md)
+[Python](docs-site/examples/rw-gdp.py) · [R](docs-site/examples/rw-gdp.R) · [Sources](docs-site/real-world-gallery/SOURCES.md) · [The ten tables](docs-site/docs/gallery/real-world.md)
 
-## Launch pictures
+## Gallery
 
-These twelve pictures are written by [dev/examples/readme_gallery.py](dev/examples/readme_gallery.py).
+![The same clinic frame on nocturne, journal, and blueprint](docs/images/readme/launch/themes.png)
+
+Three themes, one frame. [Script](dev/examples/readme_gallery.py#L259)
+
+![Kept share for five accounts, with the 2024 year in US dollars](docs/images/readme/launch/ledger.png)
+
+The year and the kept share. [Script](dev/examples/readme_gallery.py#L64)
+
+![Five models with RMSE, cells above 0.15 filled](docs/images/readme/launch/threshold.png)
+
+A cutoff you name, already painted. [Script](dev/examples/readme_gallery.py#L183)
 
 <table>
-<tr>
-<td align="center"><img src="docs/images/readme/launch/hero.png" width="280" alt="Launch picture hero"></td>
-<td align="center"><img src="docs/images/readme/launch/themes.png" width="280" alt="Launch picture themes"></td>
-<td align="center"><img src="docs/images/readme/launch/ledger.png" width="280" alt="Launch picture ledger"></td>
-</tr>
-<tr>
-<td align="center"><img src="docs/images/readme/launch/intervals.png" width="280" alt="Launch picture intervals"></td>
-<td align="center"><img src="docs/images/readme/launch/hierarchy.png" width="280" alt="Launch picture hierarchy"></td>
-<td align="center"><img src="docs/images/readme/launch/currency.png" width="280" alt="Launch picture currency"></td>
-</tr>
-<tr>
-<td align="center"><img src="docs/images/readme/launch/months.png" width="280" alt="Launch picture months"></td>
-<td align="center"><img src="docs/images/readme/launch/integer.png" width="280" alt="Launch picture integer"></td>
-<td align="center"><img src="docs/images/readme/launch/threshold.png" width="280" alt="Launch picture threshold"></td>
-</tr>
-<tr>
-<td align="center"><img src="docs/images/readme/launch/ink.png" width="280" alt="Launch picture ink"></td>
-<td align="center"><img src="docs/images/readme/launch/quality.png" width="280" alt="Launch picture quality"></td>
-<td align="center"><img src="docs/images/readme/launch/example.png" width="280" alt="Launch picture example"></td>
-</tr>
+<tr><td align="center"><img src="docs/images/readme/launch/currency.png" width="280" alt="Five accounts with US dollar amounts, including a blank and a refund"><br>Dollars, including a blank cell.<br><a href="dev/examples/readme_gallery.py#L129">Script</a></td><td align="center"><img src="docs/images/readme/launch/intervals.png" width="280" alt="Five endpoints with estimate, lower, and upper, three digits"><br>Estimate, lower, and upper.<br><a href="dev/examples/readme_gallery.py#L90">Script</a></td><td align="center"><img src="docs/images/readme/launch/hierarchy.png" width="280" alt="Clinic tree with All clinics, North, Primary, South, and West"><br>A tree of clinic visits.<br><a href="dev/examples/readme_gallery.py#L110">Script</a></td></tr>
+<tr><td align="center"><img src="docs/images/readme/launch/ink.png" width="280" alt="Kept share on the light ink surface, with a mark under 90 percent"><br>Ink, with the mark under 90 percent.<br><a href="dev/examples/readme_gallery.py#L200">Script</a></td><td align="center"><img src="docs/images/readme/launch/quality.png" width="280" alt="Completion by site, with a mark under 90 percent"><br>Completion, marked under 90 percent.<br><a href="dev/examples/readme_gallery.py#L218">Script</a></td><td align="center"><img src="docs/images/readme/launch/months.png" width="280" alt="June and the second-quarter total in US dollars"><br>June under a Q2 header.<br><a href="dev/examples/readme_gallery.py#L147">Script</a></td></tr>
+<tr><td align="center"><img src="docs/images/readme/launch/integer.png" width="280" alt="The witness integer 9007199254740993 beside ordinary counts"><br>9007199254740993 on the page.<br><a href="dev/examples/readme_gallery.py#L167">Script</a></td><td align="center"><img src="docs/images/readme/launch/example.png" width="280" alt="Three clinic regions and their visits"><br>North, South, and West.<br><a href="dev/examples/readme_gallery.py#L236">Script</a></td></tr>
 </table>
 
 ## Continue

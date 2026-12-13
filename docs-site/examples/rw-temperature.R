@@ -15,7 +15,7 @@ table <- Table(
   frame,
   theme = "journal",
   title = "Global temperature anomaly",
-  subtitle = "J-D anomaly, degrees Celsius. A year marked *** in the source was omitted.",
+  subtitle = "J-D anomaly, degrees Celsius. The last kept year is 2025: 1.19.",
   ColumnStyleParams = ColumnStyleParams(
     c("year", "anomaly"),
     header = c(year = "Year", anomaly = "Anomaly"),

@@ -9,7 +9,7 @@ Update(table, data, theme, ThemeParams, title, subtitle, caption, density,
     HeaderPathParams, HeaderStyleParams, CellStyleParams,
     ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams,
     UncertaintyStyleParams, HierarchyStyleParams, InteractionParams,
-    DataWindowParams)
+    DataWindowParams, include_index = FALSE)
 }
 \arguments{
 \item{table}{An object returned by \code{\link[=Table]{Table()}}.}
@@ -25,6 +25,8 @@ Update(table, data, theme, ThemeParams, title, subtitle, caption, density,
 \item{density}{\code{"comfortable"} or \code{"compact"}.}
 
 \item{ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams, DataWindowParams}{Objects from the constructors of the same names. \code{NULL} resets that slot where the constructor allows it.}
+
+\item{include_index}{\code{FALSE}. A pandas index is a Python column. An R frame has no pandas index, so \code{TRUE} is refused.}
 }
 \value{
 The updated table.

@@ -1,8 +1,11 @@
 iframe.live {
   width: 100%;
-  height: 720px;
+  height: 460px;
   border: 1px solid var(--md-default-fg-color--lightest);
   background: #f4f7f8;
+}
+iframe.live.tall {
+  height: 720px;
 }
 img.shot {
   max-width: 100%;

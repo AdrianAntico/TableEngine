@@ -10,7 +10,7 @@ Table(data, theme = NULL, ThemeParams, title = NULL, subtitle = NULL,
     HeaderPathParams, HeaderStyleParams, CellStyleParams,
     ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams,
     UncertaintyStyleParams, HierarchyStyleParams, InteractionParams,
-    DataWindowParams, Authoring = NULL)
+    DataWindowParams, Authoring = NULL, include_index = FALSE)
 }
 \arguments{
 \item{data}{A data.table, or a named list of atomic columns.}
@@ -28,6 +28,8 @@ Table(data, theme = NULL, ThemeParams, title = NULL, subtitle = NULL,
 \item{ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams, DataWindowParams}{Objects from the constructors of the same names.}
 
 \item{Authoring}{An \code{\link[=Authoring]{Authoring()}} object. It stores a governed document and does not choose an aggregate.}
+
+\item{include_index}{\code{FALSE}. A pandas index is a Python column. An R frame has no pandas index, so \code{TRUE} is refused.}
 }
 \value{
 A table object for \code{\link[=Render]{Render()}}, \code{\link[=Update]{Update()}}, and \code{\link[=Save]{Save()}}.

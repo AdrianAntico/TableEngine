@@ -1809,13 +1809,15 @@ ChromeParams <- function(background=.te_unset, surface=.te_unset, foreground=.te
 #' @param footnotes Character vector of notes, or `NULL`. Mutually exclusive with `FootnoteStyleParams`.
 #' @param ChromeParams,TitleStyleParams,TextStyleParams,ColumnStyleParams,HeaderPathParams,HeaderStyleParams,CellStyleParams,ConditionalStyleParams,FootnoteStyleParams,AnnotationStyleParams,UncertaintyStyleParams,HierarchyStyleParams,InteractionParams,DataWindowParams Objects from the constructors of the same names.
 #' @param Authoring An [Authoring()] object. It stores a governed document and does not choose an aggregate.
+#' @param include_index `FALSE`. A pandas index is a Python column. An R frame has no pandas index, so `TRUE` is refused.
 #' @return A table object for [Render()], [Update()], and [Save()].
-#' @usage Table(data, theme = NULL, ThemeParams, title = NULL, subtitle = NULL, caption = NULL, density = "comfortable", footnotes = NULL, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams, DataWindowParams, Authoring = NULL)
+#' @usage Table(data, theme = NULL, ThemeParams, title = NULL, subtitle = NULL, caption = NULL, density = "comfortable", footnotes = NULL, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams, DataWindowParams, Authoring = NULL, include_index = FALSE)
 #' @seealso [Update()], [Render()], [ChromeParams()], [ColumnStyleParams()]
 #' @examples
 #' frame <- data.table::data.table(region = "North", visits = 18420L)
 #' Table(frame, title = "Visits", theme = "journal", ColumnStyleParams = ColumnStyleParams("visits", digits = 0L, grouping = TRUE))
-Table <- function(data, theme=NULL, ThemeParams=.te_unset, title=NULL, subtitle=NULL, caption=NULL, density="comfortable", footnotes=NULL, ChromeParams=.te_unset, TitleStyleParams=.te_unset, TextStyleParams=.te_unset, ColumnStyleParams=.te_unset, HeaderPathParams=.te_unset, HeaderStyleParams=.te_unset, CellStyleParams=.te_unset, ConditionalStyleParams=.te_unset, FootnoteStyleParams=.te_unset, AnnotationStyleParams=.te_unset, UncertaintyStyleParams=.te_unset, HierarchyStyleParams=.te_unset, InteractionParams=.te_unset, DataWindowParams=.te_unset, Authoring=NULL) {
+Table <- function(data, theme=NULL, ThemeParams=.te_unset, title=NULL, subtitle=NULL, caption=NULL, density="comfortable", footnotes=NULL, ChromeParams=.te_unset, TitleStyleParams=.te_unset, TextStyleParams=.te_unset, ColumnStyleParams=.te_unset, HeaderPathParams=.te_unset, HeaderStyleParams=.te_unset, CellStyleParams=.te_unset, ConditionalStyleParams=.te_unset, FootnoteStyleParams=.te_unset, AnnotationStyleParams=.te_unset, UncertaintyStyleParams=.te_unset, HierarchyStyleParams=.te_unset, InteractionParams=.te_unset, DataWindowParams=.te_unset, Authoring=NULL, include_index=FALSE) {
+  if (!identical(include_index, FALSE)) stop("INCLUDE_INDEX", call.=FALSE)
   .te_refuse_title(title, subtitle, TitleStyleParams)
   .te_refuse_chrome(TextStyleParams, ChromeParams)
   if (!(density %in% c("comfortable", "compact"))) stop("DENSITY", call.=FALSE)
@@ -1867,10 +1869,12 @@ Table <- function(data, theme=NULL, ThemeParams=.te_unset, title=NULL, subtitle=
 #' @param title,subtitle,caption Character strings, or `NULL` to reset.
 #' @param density `"comfortable"` or `"compact"`.
 #' @param ChromeParams,TitleStyleParams,TextStyleParams,ColumnStyleParams,HeaderPathParams,HeaderStyleParams,CellStyleParams,ConditionalStyleParams,FootnoteStyleParams,AnnotationStyleParams,UncertaintyStyleParams,HierarchyStyleParams,InteractionParams,DataWindowParams Objects from the constructors of the same names. `NULL` resets that slot where the constructor allows it.
+#' @param include_index `FALSE`. A pandas index is a Python column. An R frame has no pandas index, so `TRUE` is refused.
 #' @return The updated table.
-#' @usage Update(table, data, theme, ThemeParams, title, subtitle, caption, density, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams, DataWindowParams)
+#' @usage Update(table, data, theme, ThemeParams, title, subtitle, caption, density, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams, DataWindowParams, include_index = FALSE)
 #' @seealso [Table()], [Render()]
-Update <- function(table, data=.te_unset, theme=.te_unset, ThemeParams=.te_unset, title=.te_unset, subtitle=.te_unset, caption=.te_unset, density=.te_unset, ChromeParams=.te_unset, TitleStyleParams=.te_unset, TextStyleParams=.te_unset, ColumnStyleParams=.te_unset, HeaderPathParams=.te_unset, HeaderStyleParams=.te_unset, CellStyleParams=.te_unset, ConditionalStyleParams=.te_unset, FootnoteStyleParams=.te_unset, AnnotationStyleParams=.te_unset, UncertaintyStyleParams=.te_unset, HierarchyStyleParams=.te_unset, InteractionParams=.te_unset, DataWindowParams=.te_unset) {
+Update <- function(table, data=.te_unset, theme=.te_unset, ThemeParams=.te_unset, title=.te_unset, subtitle=.te_unset, caption=.te_unset, density=.te_unset, ChromeParams=.te_unset, TitleStyleParams=.te_unset, TextStyleParams=.te_unset, ColumnStyleParams=.te_unset, HeaderPathParams=.te_unset, HeaderStyleParams=.te_unset, CellStyleParams=.te_unset, ConditionalStyleParams=.te_unset, FootnoteStyleParams=.te_unset, AnnotationStyleParams=.te_unset, UncertaintyStyleParams=.te_unset, HierarchyStyleParams=.te_unset, InteractionParams=.te_unset, DataWindowParams=.te_unset, include_index=FALSE) {
+  if (!identical(include_index, FALSE)) stop("INCLUDE_INDEX", call.=FALSE)
   .te_refuse_title(title, subtitle, TitleStyleParams)
   stored_text <- if (is.list(table) && is.list(table$presentation)) table$presentation$TextStyleParams else NULL
   .te_refuse_chrome(TextStyleParams, ChromeParams, stored_text)

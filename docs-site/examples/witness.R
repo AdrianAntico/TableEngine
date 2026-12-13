@@ -8,7 +8,7 @@ table <- Table(
   frame,
   theme = "studio",
   title = "Integer past 2^53",
-  subtitle = "The value was supplied. It is not a measurement.",
+  subtitle = "9007199254740993.",
   ColumnStyleParams = ColumnStyleParams(c("label", "value"), header = c(label = "Label", value = "Value"), digits = c(value = 0L)),
   InteractionParams = quiet
 )

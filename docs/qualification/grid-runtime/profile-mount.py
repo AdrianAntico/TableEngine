@@ -13,7 +13,7 @@ with sync_playwright() as pw:
    raw=base64.b64decode(m[1])
    if not raw.startswith(b'/* TableEngine grid boot.'):return m[0]
    s=raw.decode()
-   for needle,phase in [('function mount(id) {','start'),('var api = ag.createGrid(grid, built.options);','create'),('holder.api = api;','created'),('holder.syncScroll = bindTopScroll(host, grid, api, controller.signal);','wired'),('host.dataset.teReady = "1";','ready')]:
+   for needle,phase in [('function mount(id) {','start'),('var api = ag.createGrid(grid, built.options);','create'),('holder.api = api;','created'),('holder.syncScroll = bindHorizontalScroll(host, grid, api, controller.signal);','wired'),('host.dataset.teReady = "1";','ready')]:
     mark=f"if(id==='cases')(window.gridMarks??=[]).push(['{phase}',performance.now()]);"
     assert s.count(needle)==1
     s=s.replace(needle,needle+mark if phase=='start' else mark+needle)

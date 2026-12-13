@@ -338,8 +338,8 @@ ERRORS = {
     },
     "TABLE_DATA": {
         "error_class": "wrong_type",
-        "why": "Table expects a Polars frame in Python or a data.table in R, or a column dictionary.",
-        "accepted": ["a non-empty frame", "a column dictionary"],
+        "why": "Table expects a Polars or pandas frame in Python or a data.table in R, or a column dictionary.",
+        "accepted": ["a non-empty Polars or pandas frame", "a column dictionary"],
         "alternative": "Prepare the frame before calling Table().",
         "example": "01_first_table",
     },
@@ -366,9 +366,9 @@ ERRORS = {
     },
     "NONFINITE": {
         "error_class": "scientific_ambiguity",
-        "why": "NaN and infinity are not admitted as numbers.",
-        "accepted": ["a finite number", "a missing value"],
-        "alternative": "Replace a non-finite value with a missing value or omit the row in the caller.",
+        "why": "Infinity is not admitted. A Polars NaN is not admitted. A pandas NaN is missing and becomes null.",
+        "accepted": ["a finite number", "a missing value", "a pandas NaN"],
+        "alternative": "Replace infinity with a missing value in the caller. Leave a pandas NaN as it is.",
         "example": "09_scientific",
     },
     "FORMAT_FLAG": {
@@ -548,10 +548,24 @@ ERRORS = {
     },
     "POLARS_REQUIRED": {
         "error_class": "wrong_type",
-        "why": "That governed source expects a Polars frame.",
-        "accepted": ["a polars.DataFrame"],
-        "alternative": "Build the frame with Polars before dataset().",
+        "why": "That governed source expects a Polars or pandas frame.",
+        "accepted": ["a polars.DataFrame", "a pandas.DataFrame"],
+        "alternative": "Pass a Polars or pandas frame to dataset().",
         "example": "20_governed",
+    },
+    "PANDAS_EXTRA": {
+        "error_class": "missing_dependency",
+        "why": "A pandas frame needs the tableengine[pandas] extra.",
+        "accepted": ["pip install tableengine[pandas]", "a Polars frame"],
+        "alternative": "Install the extra, or pass a Polars frame.",
+        "example": "01_first_table",
+    },
+    "PANDAS_CONVERT": {
+        "error_class": "wrong_type",
+        "why": "The pandas frame could not be converted without changing its values.",
+        "accepted": ["a pandas frame whose columns convert through pyarrow"],
+        "alternative": "Change the column to a supported dtype, or pass a Polars frame.",
+        "example": "01_first_table",
     },
     "FIELD_UNIT": {
         "error_class": "scientific_ambiguity",

@@ -8,11 +8,26 @@ from generate import EXAMPLES, scale_facts
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = Path(__file__).resolve().parent
-PICTURES = (
-    "hero", "themes", "ledger", "intervals", "hierarchy", "currency",
-    "months", "integer", "threshold", "ink", "quality", "example",
+GALLERY_PY = ROOT / "dev" / "examples" / "readme_gallery.py"
+BANNER = (
+    "hero",
+    "2024 operating review. Supplies kept 88.4 percent, shown in rose, and Cash kept 96.2 percent, shown in green",
+    "Supplies kept 88.4 percent, under 90 percent, in rose. Cash kept 96.2 percent, above 95 percent, in green.",
 )
-
+TILES = (
+    ("themes", "The same clinic frame on nocturne, journal, and blueprint", "Three themes, one frame.", "themes"),
+    ("ledger", "Kept share for five accounts, with the 2024 year in US dollars", "The year and the kept share.", "ledger"),
+    ("threshold", "Five models with RMSE, cells above 0.15 filled", "A cutoff you name, already painted.", "threshold"),
+    ("currency", "Five accounts with US dollar amounts, including a blank and a refund", "Dollars, including a blank cell.", "currency"),
+    ("intervals", "Five endpoints with estimate, lower, and upper, three digits", "Estimate, lower, and upper.", "intervals"),
+    ("hierarchy", "Clinic tree with All clinics, North, Primary, South, and West", "A tree of clinic visits.", "hierarchy"),
+    ("ink", "Kept share on the light ink surface, with a mark under 90 percent", "Ink, with the mark under 90 percent.", "ink"),
+    ("quality", "Completion by site, with a mark under 90 percent", "Completion, marked under 90 percent.", "quality"),
+    ("months", "June and the second-quarter total in US dollars", "June under a Q2 header.", "months"),
+    ("integer", "The witness integer 9007199254740993 beside ordinary counts", "9007199254740993 on the page.", "integer"),
+    ("example", "Three clinic regions and their visits", "North, South, and West.", "example"),
+)
+LEAD = {"themes", "ledger", "threshold"}
 CLINIC_PY = '''import polars as pl
 import tableengine as te
 
@@ -24,7 +39,7 @@ te.Export(table, "clinic.html")
 
 def why(prefix):
     text = (SITE / "why.md").read_text(encoding="utf-8").strip()
-    for folder in ("reference/", "components/", "guides/"):
+    for folder in ("reference/", "components/", "guides/", "gallery/", "images/"):
         text = text.replace(f"]({folder}", f"]({prefix}{folder}")
     return text
 
@@ -37,24 +52,70 @@ def scale_line():
     return f"A 1,000,000-row table took {seconds:.2f} seconds. The file was {size / 1_000_000:.2f} MB."
 
 
-def gallery():
-    cells = []
-    for index, name in enumerate(PICTURES):
-        if index % 3 == 0:
-            cells.append("<tr>")
-        cells.append(
-            f'<td align="center"><img src="docs/images/readme/launch/{name}.png" width="280" alt="Launch picture {name}"></td>'
-        )
-        if index % 3 == 2:
-            cells.append("</tr>")
-    return "<table>\n" + "\n".join(cells) + "\n</table>"
+def line_of(label):
+    marker = f"# tile: {label}"
+    for number, line in enumerate(GALLERY_PY.read_text(encoding="utf-8").splitlines(), 1):
+        if line.strip() == marker:
+            return number
+    raise SystemExit(f"missing tile marker {label}")
+
+
+def script_for(label, blob):
+    line = line_of(label)
+    if blob:
+        return f"https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L{line}"
+    return f"dev/examples/readme_gallery.py#L{line}"
+
+
+def tile(name, alt, caption, src, href):
+    return (
+        '<td align="center">'
+        f'<img src="{src}{name}.png" width="280" alt="{alt}">'
+        f"<br>{caption}<br>"
+        f'<a href="{href}">Script</a>'
+        "</td>"
+    )
+
+
+def gallery(src, blob):
+    blocks = []
+    row = []
+    rows = []
+    for name, alt, caption, label in TILES:
+        href = script_for(label, blob)
+        if name in LEAD:
+            if row:
+                rows.append("<tr>" + "".join(row) + "</tr>")
+                row = []
+            blocks.append(f"![{alt}]({src}{name}.png)\n\n{caption} [Script]({href})")
+            continue
+        row.append(tile(name, alt, caption, src, href))
+        if len(row) == 3:
+            rows.append("<tr>" + "".join(row) + "</tr>")
+            row = []
+    if row:
+        rows.append("<tr>" + "".join(row) + "</tr>")
+    if rows:
+        blocks.append("<table>\n" + "\n".join(rows) + "\n</table>")
+    return "\n\n".join(blocks)
+
+
+def fill(template, **values):
+    text = template
+    for key, value in values.items():
+        text = text.replace("@@" + key + "@@", value)
+    return text
 
 
 def github():
-    r = (EXAMPLES / "clinic.R").read_text(encoding="utf-8").strip()
-    return f"""# TableEngine
+    review_r = (EXAMPLES / "review.R").read_text(encoding="utf-8").strip()
+    review_py = (EXAMPLES / "review.py").read_text(encoding="utf-8").strip()
+    clinic_r = (EXAMPLES / "clinic.R").read_text(encoding="utf-8").strip()
+    name, alt, caption = BANNER
+    return fill(
+        """# TableEngine
 
-Build the same table in R and Python.
+Publish the table in R and in Python, and hand someone the page.
 
 [![Version 2.0.0](https://img.shields.io/badge/version-2.0.0-3776ab)](pyproject.toml)
 [![Python 3.11 or newer](https://img.shields.io/badge/Python-3.11%2B-3776ab)](pyproject.toml)
@@ -62,23 +123,33 @@ Build the same table in R and Python.
 [![Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 [![Documentation](https://img.shields.io/badge/docs-R%20%7C%20Python-indigo)](docs-site/docs/index.md)
 
-![TableEngine clinic visits](docs/images/readme/launch/hero.png)
+Interactive grids powered by [AG Grid](https://www.ag-grid.com/) Community 36.3.0 (MIT).
 
-{why("docs-site/docs/")}
+![@@ALT@@](docs/images/readme/launch/@@NAME@@.png)
+
+@@CAPTION@@ [Script](@@HERO@@)
+
+@@WHY@@
 
 ## Install
 
-**Python 3.11 or newer.** This package is not on PyPI yet. From a checkout:
+**Python 3.11 or newer.** Import as `tableengine`. Version 2.0.0.
 
 ```sh
-python -m pip install .
+pip install tableengine
 ```
 
-Import as `tableengine`. Version 2.0.0.
+From a checkout, use `python -m pip install .`.
 
-**R.** Install this repository. The package needs data.table.
+`Table` accepts a Polars or pandas frame.
 
-## A table in 30 seconds
+**R 4.5 or 4.6.** The package needs data.table.
+
+```r
+remotes::install_github("AdrianAntico/TableEngine")
+```
+
+## The operating review
 
 <table>
 <tr><th>R</th><th>Python</th></tr>
@@ -86,41 +157,63 @@ Import as `tableengine`. Version 2.0.0.
 <td valign="top">
 
 ```r
-{r}
+@@REVIEW_R@@
 ```
 
 </td>
 <td valign="top">
 
 ```python
-{CLINIC_PY.strip()}
+@@REVIEW_PY@@
 ```
 
 </td>
 </tr>
 </table>
 
-Open `clinic.html`. [The same program is the getting-started page](docs-site/docs/start/python.md).
+Open `review.html`. [The same program is the getting-started page](docs-site/docs/start/python.md).
+
+## Clinic visits
+
+<table>
+<tr><th>R</th><th>Python</th></tr>
+<tr>
+<td valign="top">
+
+```r
+@@CLINIC_R@@
+```
+
+</td>
+<td valign="top">
+
+```python
+@@CLINIC_PY@@
+```
+
+</td>
+</tr>
+</table>
+
+Open `clinic.html`.
 
 ## Built for big jobs
 
-{scale_line()}
+@@SCALE@@
 
 One thousand rows and one hundred thousand rows were timed on the same machine. The middle run at each size, the host, and every trial are in [table-results.json](dev/tools/table-results.json). [Read the note](docs-site/docs/guides/scale.md).
 
 ## Real measurements
 
-The tables in the gallery read public files retrieved on 13 December 2026.
+The United States value for 2024 is 29298013000000 current US dollars.
 
-![Annual carbon dioxide](docs-site/docs/images/rw-co2.png)
+![Gross domestic product, 2024, United States 29298013000000 current US dollars](docs-site/docs/images/rw-gdp.png)
 
-[Sources](docs-site/real-world-gallery/SOURCES.md) · [The ten tables](docs-site/docs/gallery/real-world.md)
+[Python](docs-site/examples/rw-gdp.py) · [R](docs-site/examples/rw-gdp.R) · [Sources](docs-site/real-world-gallery/SOURCES.md) · [The ten tables](docs-site/docs/gallery/real-world.md)
 
-## Launch pictures
+## Gallery
 
-These twelve pictures are written by [dev/examples/readme_gallery.py](dev/examples/readme_gallery.py).
-
-{gallery()}
+@@GALLERY@@
 
 ## Continue
 
@@ -130,47 +223,108 @@ These twelve pictures are written by [dev/examples/readme_gallery.py](dev/exampl
 
 TableEngine is available under the [Apache License, Version 2.0](LICENSE).
 Bundled components retain their own licenses. See [third-party notices](THIRD_PARTY_NOTICES).
-"""
+""",
+        ALT=alt,
+        NAME=name,
+        CAPTION=caption,
+        HERO=script_for("hero", False),
+        WHY=why("docs-site/docs/"),
+        REVIEW_R=review_r,
+        REVIEW_PY=review_py,
+        CLINIC_R=clinic_r,
+        CLINIC_PY=CLINIC_PY.strip(),
+        SCALE=scale_line(),
+        GALLERY=gallery("docs/images/readme/launch/", False),
+    )
 
 
 def pypi():
+    review_py = (EXAMPLES / "review.py").read_text(encoding="utf-8").strip()
     raw = "https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/"
-    pictures = "\n".join(f"![Launch picture {name}]({raw}{name}.png)" for name in PICTURES)
+    name, alt, caption = BANNER
+    pictures = "\n\n".join(
+        f"![{item_alt}]({raw}{item}.png)\n\n{item_caption} [Script]({script_for(label, True)})"
+        for item, item_alt, item_caption, label in TILES
+    )
     base = "https://github.com/AdrianAntico/TableEngine/blob/main/"
-    return f"""# TableEngine
+    gdp = "https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs-site/docs/images/rw-gdp.png"
+    return fill(
+        """# TableEngine
 
-Build the same table in R and Python.
+Publish the table in R and in Python, and hand someone the page.
 
 Version 2.0.0.
+
+Interactive grids powered by [AG Grid](https://www.ag-grid.com/) Community 36.3.0 (MIT).
+
+![@@ALT@@](@@RAW@@@@NAME@@.png)
+
+@@CAPTION@@ [Script](@@HERO@@)
 
 ```sh
 pip install tableengine
 ```
 
-Import as `tableengine`.
+Python 3.11 or newer. Import as `tableengine`. Version 2.0.0.
 
-{why(base + "docs-site/docs/")}
+`Table` accepts a Polars or pandas frame.
 
-## A table in 30 seconds
+```r
+remotes::install_github("AdrianAntico/TableEngine")
+```
+
+@@WHY@@
+
+## The operating review
 
 ```python
-{CLINIC_PY.strip()}
+@@REVIEW_PY@@
+```
+
+Open `review.html`.
+
+## Clinic visits
+
+```python
+@@CLINIC_PY@@
 ```
 
 Open `clinic.html`.
 
 ## Built for big jobs
 
-{scale_line()}
+@@SCALE@@
 
-[Every trial]({base}dev/tools/table-results.json)
+[Every trial](@@BASE@@dev/tools/table-results.json)
 
-## Pictures
+## Real measurements
 
-{pictures}
+The United States value for 2024 is 29298013000000 current US dollars.
 
-[TableEngine on GitHub]({base[:-1]}) · [Apache License 2.0]({base}LICENSE)
-"""
+![Gross domestic product, 2024, United States 29298013000000 current US dollars](@@GDP@@)
+
+[Python](@@BASE@@docs-site/examples/rw-gdp.py) · [R](@@BASE@@docs-site/examples/rw-gdp.R)
+
+## Gallery
+
+@@PICTURES@@
+
+[TableEngine on GitHub](@@REPO@@) · [Apache License 2.0](@@BASE@@LICENSE)
+""",
+        ALT=alt,
+        RAW=raw,
+        NAME=name,
+        CAPTION=caption,
+        HERO=script_for("hero", True),
+        WHY=why(base + "docs-site/docs/"),
+        REVIEW_PY=review_py,
+        CLINIC_PY=CLINIC_PY.strip(),
+        SCALE=scale_line(),
+        BASE=base,
+        GDP=gdp,
+        PICTURES=pictures,
+        REPO=base[:-1],
+    )
 
 
 def emit(check):

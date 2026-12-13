@@ -10,7 +10,7 @@ requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES"]
 authors = [{name = "Adrian Antico", email = "adrianantico@gmail.com"}]
-keywords = ["tables", "data.table", "polars", "ag-grid"]
+keywords = ["tables", "data.table", "polars", "pandas", "ag-grid"]
 classifiers = [
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
@@ -24,6 +24,7 @@ classifiers = [
 dependencies = ["polars>=1", "jsonschema>=4", "pyarrow>=14"]
 [project.optional-dependencies]
 agent = ["mcp==2.3.0"]
+pandas = ["pandas>=2", "pyarrow>=14"]
 slides = ["python-pptx>=1.0.2,<2"]
 [project.urls]
 Homepage = "https://github.com/AdrianAntico/TableEngine"

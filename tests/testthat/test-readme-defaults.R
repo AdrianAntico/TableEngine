@@ -83,6 +83,16 @@ test_that("visible rows, pagination, and jump are separate controls", {
   expect_false(grepl('class="te-visible-rows"', paged, fixed=TRUE))
 })
 
+test_that("a quiet long table scrolls without the row widget", {
+  page <- Render(Table(
+    data.table::data.table(n=0:29),
+    InteractionParams=InteractionParams(
+      search=FALSE, filtering=FALSE, columnVisibility=FALSE, pinning=FALSE, copy=FALSE, export=FALSE)))
+  expect_false(grepl('class="te-visible-rows"', page, fixed=TRUE))
+  expect_false(grepl('<div class="te-toolbar">', page, fixed=TRUE))
+  expect_true(grepl('data-layout="normal"', page, fixed=TRUE))
+})
+
 test_that("turning toolbar controls off removes the toolbar", {
   page <- Render(Table(
     data.table::data.table(a=1, b=2, c=3, d=4),

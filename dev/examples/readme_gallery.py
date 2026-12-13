@@ -31,6 +31,7 @@ QUIET = te.InteractionParams(
 
 
 def pages():
+# tile: hero
     ledger = te.Table(
         pl.DataFrame({
             "account": ["Cash", "Card receipts", "Grants", "Payroll", "Supplies", "Facilities"],
@@ -41,7 +42,7 @@ def pages():
         }),
         theme="nocturne",
         title="2024 operating review",
-        subtitle="Q1, Q2, and the year were entered. The year is not a sum of the quarters.",
+        subtitle="Operating accounts for 2024, in US dollars.",
         HeaderPathParams=te.HeaderPathParams(["q1", "q2", "year"], [["2024"], ["2024"], ["2024"]]),
         ColumnStyleParams=te.ColumnStyleParams(
             ["account", "q1", "q2", "year", "kept"],
@@ -54,11 +55,13 @@ def pages():
         ConditionalStyleParams=te.ConditionalStyleParams("kept", "gt", 0.95, fill="#1f6f5b", color="#f3fffb"),
         footnotes=["Kept is the share you supplied. Green is above 95%. Rose is under 90%."],
         density="comfortable",
+        InteractionParams=QUIET,
     )
     ledger = te.Update(
         ledger,
         ConditionalStyleParams=te.ConditionalStyleParams("kept", "lt", 0.90, fill="#7a3040", color="#fff6f7"),
     )
+# tile: ledger
     kept = te.Table(
         pl.DataFrame({
             "account": ["Cash", "Card receipts", "Grants", "Supplies", "Facilities"],
@@ -84,6 +87,7 @@ def pages():
         kept,
         ConditionalStyleParams=te.ConditionalStyleParams("kept", "lt", 0.90, fill="#7a3040", color="#fff6f7"),
     )
+# tile: intervals
     intervals = te.Table(
         pl.DataFrame({
             "endpoint": ["Readmission", "Follow-up", "Return", "Transfer", "Infection"],
@@ -103,6 +107,7 @@ def pages():
         density="comfortable",
         InteractionParams=QUIET,
     )
+# tile: hierarchy
     hierarchy = te.Table(
         pl.DataFrame({
             "account": ["All clinics", "North", "Primary", "South", "West"],
@@ -121,6 +126,7 @@ def pages():
         density="comfortable",
         InteractionParams=QUIET,
     )
+# tile: currency
     currency = te.Table(
         pl.DataFrame({
             "account": ["Cash", "Card fee", "Credit", "Wire", "Refund"],
@@ -138,6 +144,7 @@ def pages():
         density="comfortable",
         InteractionParams=QUIET,
     )
+# tile: months
     months = te.Table(
         pl.DataFrame({
             "account": ["Cash", "Card receipts", "Payroll", "Supplies", "Facilities"],
@@ -157,6 +164,7 @@ def pages():
         density="comfortable",
         InteractionParams=QUIET,
     )
+# tile: integer
     integer = te.Table(
         pl.DataFrame({
             "label": ["Witness", "Visits", "Zero", "Blank", "Shift"],
@@ -172,6 +180,7 @@ def pages():
         density="comfortable",
         InteractionParams=QUIET,
     )
+# tile: threshold
     threshold = te.Table(
         pl.DataFrame({
             "model": ["Ridge", "Forest", "Boost", "Linear", "Median"],
@@ -188,6 +197,7 @@ def pages():
         density="comfortable",
         InteractionParams=QUIET,
     )
+# tile: ink
     ink = te.Table(
         pl.DataFrame({
             "region": ["North", "South", "West", "Central", "Islands"],
@@ -205,6 +215,7 @@ def pages():
         density="comfortable",
         InteractionParams=QUIET,
     )
+# tile: quality
     quality = te.Table(
         pl.DataFrame({
             "site": ["Alpha", "Bravo", "Cedar", "Delta", "Echo"],
@@ -222,6 +233,7 @@ def pages():
         density="comfortable",
         InteractionParams=QUIET,
     )
+# tile: example
     example = te.Table(
         pl.DataFrame({
             "region": ["North", "South", "West"],
@@ -244,6 +256,7 @@ def pages():
         grouping={"visits": True},
         percent={"kept": True},
     )
+# tile: themes
     strips = {}
     for name in ("nocturne", "journal", "blueprint"):
         strips[name] = te.Table(
@@ -365,7 +378,7 @@ def main():
                 shots[name] = dest
             for name in tiles:
                 dest = folder / f"{name}.png"
-                backgrounds[name] = shoot(page, folder / f"{name}.html", dest, 460, 760)
+                backgrounds[name] = shoot(page, folder / f"{name}.html", dest, 1100, 900)
                 shots[name] = dest
             themes(page, shots, OUT / "themes.png")
             for name in tiles:

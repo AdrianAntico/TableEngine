@@ -27,8 +27,22 @@ def export_live(folder):
     folder.mkdir(parents=True, exist_ok=True)
     written = []
     for path in modules():
-        namespace = runpy.run_path(str(path))
-        written.extend(Path(item) for item in namespace["render"](folder))
+        source = path.read_text(encoding="utf-8")
+        if "def render(" in source:
+            namespace = runpy.run_path(str(path))
+            written.extend(Path(item) for item in namespace["render"](folder))
+            continue
+        before = {item.name for item in folder.glob("*.html")}
+        previous = os.getcwd()
+        os.chdir(folder)
+        try:
+            runpy.run_path(str(path), run_name="__main__")
+        finally:
+            os.chdir(previous)
+        created = [folder / item.name for item in folder.glob("*.html") if item.name not in before]
+        if not created:
+            raise SystemExit(f"{path.name} wrote no HTML")
+        written.extend(created)
     return written
 
 
@@ -62,6 +76,19 @@ def shoot(page, html_path, dest, width, height):
     page.goto(Path(html_path).resolve().as_uri())
     page.wait_for_selector("[data-te-ready='1']")
     page.wait_for_selector(".ag-row")
+    if Path(html_path).stem in {"rw-treasury", "rw-spread"}:
+        page.evaluate("""() => {
+          document.querySelectorAll('.ag-body-viewport, .ag-body-vertical-scroll-viewport').forEach((view) => {
+            view.scrollTop = view.scrollHeight;
+          });
+        }""")
+        page.wait_for_timeout(250)
+        page.evaluate("""() => {
+          document.querySelectorAll('.ag-body-viewport, .ag-body-vertical-scroll-viewport').forEach((view) => {
+            view.scrollTop = view.scrollHeight;
+          });
+        }""")
+        page.wait_for_timeout(200)
     page.evaluate("() => document.fonts.ready")
     background = opaque_background(page, "main.te-wrap")
     page.evaluate(
@@ -104,10 +131,10 @@ def main():
         written = export_live(folder)
         with sync_playwright() as playwright:
             browser = launch(playwright)
-            page = browser.new_page(viewport={"width": 1040, "height": 1400}, device_scale_factor=2)
+            page = browser.new_page(viewport={"width": 1040, "height": 2200}, device_scale_factor=2)
             page.emulate_media(reduced_motion="reduce")
             for html in written:
-                shoot(page, html, IMAGES / f"{html.stem}.png", 1040, 1400)
+                shoot(page, html, IMAGES / f"{html.stem}.png", 1040, 2200)
                 print(html.stem, flush=True)
             browser.close()
     if "--skip-r" not in sys.argv:

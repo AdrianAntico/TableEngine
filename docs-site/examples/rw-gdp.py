@@ -17,7 +17,7 @@ def render(folder):
         frame,
         theme="editorial",
         title="Gross domestic product, 2024",
-        subtitle="Current US dollars. The twelve largest published values, ordered while this snapshot was built.",
+        subtitle="United States, 2024: 29298013000000 current US dollars.",
         ColumnStyleParams=te.ColumnStyleParams(
             ["country", "gdp"],
             header={"country": "Country", "gdp": "GDP"},

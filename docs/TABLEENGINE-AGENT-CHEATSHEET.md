@@ -68,7 +68,7 @@ Scientific decisions that are never inferred:
 ### `Table`
 
 ```text
-(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None)
+(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density='comfortable', footnotes=None, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, Authoring=None, include_index=False)
 ```
 
 - `data`: required
@@ -94,8 +94,9 @@ Scientific decisions that are never inferred:
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
 - `Authoring`: optional; default None
+- `include_index`: optional; default False
 
-Admit a Polars frame or column dict.
+Admit a Polars or pandas frame, or a column dict.
 
 ``theme`` is a name from ``theme_names()``. The default is nocturne.
 ``ThemeParams`` is a ``ThemeParams`` object. Supply either one, or both
@@ -111,11 +112,13 @@ is mutually exclusive with ``FootnoteStyleParams``. ``title`` and
 ``Authoring`` stores a governed document. It does not choose an aggregate.
 ``DataWindowParams`` selects the rows placed in a later grid payload. It
 does not drop admitted rows.
+``include_index`` adds a pandas index as a column. The default leaves it out.
+A Polars frame is admitted as given.
 
 ### `Update`
 
 ```text
-(table, data=<omitted>, theme=<omitted>, ThemeParams=<omitted>, title=<omitted>, subtitle=<omitted>, caption=<omitted>, density=<omitted>, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>)
+(table, data=<omitted>, theme=<omitted>, ThemeParams=<omitted>, title=<omitted>, subtitle=<omitted>, caption=<omitted>, density=<omitted>, ChromeParams=<omitted>, TitleStyleParams=<omitted>, TextStyleParams=<omitted>, ColumnStyleParams=<omitted>, HeaderPathParams=<omitted>, HeaderStyleParams=<omitted>, CellStyleParams=<omitted>, ConditionalStyleParams=<omitted>, FootnoteStyleParams=<omitted>, AnnotationStyleParams=<omitted>, UncertaintyStyleParams=<omitted>, HierarchyStyleParams=<omitted>, InteractionParams=<omitted>, DataWindowParams=<omitted>, include_index=False)
 ```
 
 - `table`: required
@@ -140,6 +143,7 @@ does not drop admitted rows.
 - `HierarchyStyleParams`: optional; omitted inherits; None resets that property
 - `InteractionParams`: optional; omitted inherits; None resets that property
 - `DataWindowParams`: optional; omitted inherits; None resets that property
+- `include_index`: optional; default False
 
 Change presentation or replace the admitted frame.
 
@@ -151,10 +155,11 @@ that property to the theme or built-in default. Conditional rules replace
 the same column, comparison, and value. Footnotes, the uncertainty
 specification, and the hierarchy column are replaced. Annotations are
 appended. ``title=None`` drops the table title and the theme title returns.
-``TitleStyleParams(show=False)`` hides the title.     ``InteractionParams=None``
+``TitleStyleParams(show=False)`` hides the title. ``InteractionParams=None``
 restores every interaction default. ``DataWindowParams=None`` clears a
 stored row window so the next render sends every admitted row.
 A table created with ``Authoring`` refuses ``data=``.
+``include_index`` adds a pandas index as a column when ``data`` is a pandas frame.
 
 ### `Inspect`
 
@@ -605,7 +610,7 @@ Governed document stored beside the table. It does not choose aggregates.
 ```
 
 
-The 32 maintained PlotEngine theme names, in catalog order.
+The 32 theme names, in catalog order.
 
 ### `theme_tokens`
 
@@ -615,7 +620,7 @@ The 32 maintained PlotEngine theme names, in catalog order.
 
 - `name`: optional; default 'nocturne'
 
-Table translation of one pinned PlotEngine theme. Colors are copied, not invented.
+Colors, type, and measures for one named theme.
 
 ### `table_defaults`
 
@@ -701,7 +706,7 @@ These are on the public surface and are not in the parameter catalog above. Use 
 
 - `TableError(message, code=None)`
 - `cell(value)`
-- `dataset(frame, id, key, grain, lineage, qualifications, coverage='complete', field=None, revision=None, scope=None)`
+- `dataset(frame, id, key, grain, lineage, qualifications, coverage='complete', field=None, revision=None, scope=None, include_index=False)`
 - `document(sources, id='table', action_spec=None)`
 - `validate(d, trusted_source_fps=None)`
 - `preview(d, limit=100)`
@@ -712,7 +717,7 @@ These are on the public surface and are not in the parameter catalog above. Use 
 - `layout_options()`
 - `source_field_options()`
 - `discover(document, compare=False, inspect_records=False, supporting_detail=False, hierarchical=False, nonadditive=False, attributes=False, sections=False, rows=<omitted>, columns=<omitted>, values=<omitted>, parent_field=<omitted>, branches=<omitted>)`
-- `WindowSource(frame, source_id, revision, key, grain, qualifications, max_window=1000)`
+- `WindowSource(frame, source_id, revision, key, grain, qualifications, max_window=1000, include_index=False)`
 - `WindowSession()`
 - `EditSession(document, source_id, row_id, field, action_id, expected_source_revision, operation_id)`
 - `studio(document, adapter, save_path, owner_handler=None, refresh_handler=None)`
@@ -2398,10 +2403,10 @@ Example: `10_exact`.
 
 Class: `scientific_ambiguity`.
 
-NaN and infinity are not admitted as numbers.
+Infinity is not admitted. A Polars NaN is not admitted. A pandas NaN is missing and becomes null.
 
-Accepted: a finite number, a missing value.
-Alternative: Replace a non-finite value with a missing value or omit the row in the caller.
+Accepted: a finite number, a missing value, a pandas NaN.
+Alternative: Replace infinity with a missing value in the caller. Leave a pandas NaN as it is.
 Example: `09_scientific`.
 
 ### `PAGE_SIZE`
@@ -2424,6 +2429,26 @@ Accepted: a list of one to eight #RRGGBB colors.
 Alternative: Use ChromeParams(palette=).
 Example: `14_chrome`.
 
+### `PANDAS_CONVERT`
+
+Class: `wrong_type`.
+
+The pandas frame could not be converted without changing its values.
+
+Accepted: a pandas frame whose columns convert through pyarrow.
+Alternative: Change the column to a supported dtype, or pass a Polars frame.
+Example: `01_first_table`.
+
+### `PANDAS_EXTRA`
+
+Class: `missing_dependency`.
+
+A pandas frame needs the tableengine[pandas] extra.
+
+Accepted: pip install tableengine[pandas], a Polars frame.
+Alternative: Install the extra, or pass a Polars frame.
+Example: `01_first_table`.
+
 ### `PATH_REFUSED`
 
 Class: `unauthorized`.
@@ -2438,10 +2463,10 @@ Example: `18_save`.
 
 Class: `wrong_type`.
 
-That governed source expects a Polars frame.
+That governed source expects a Polars or pandas frame.
 
-Accepted: a polars.DataFrame.
-Alternative: Build the frame with Polars before dataset().
+Accepted: a polars.DataFrame, a pandas.DataFrame.
+Alternative: Pass a Polars or pandas frame to dataset().
 Example: `20_governed`.
 
 ### `SAVE_DIRECTORY`
@@ -2608,9 +2633,9 @@ Example: `01_first_table`.
 
 Class: `wrong_type`.
 
-Table expects a Polars frame in Python or a data.table in R, or a column dictionary.
+Table expects a Polars or pandas frame in Python or a data.table in R, or a column dictionary.
 
-Accepted: a non-empty frame, a column dictionary.
+Accepted: a non-empty Polars or pandas frame, a column dictionary.
 Alternative: Prepare the frame before calling Table().
 Example: `01_first_table`.
 
