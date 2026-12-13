@@ -2,7 +2,7 @@
 
 ## 2.0.0
 
-R and Python are both version 2.0.0. This version is the current source. It has not been tagged or published to PyPI.
+R and Python are both version 2.0.0. Python installs from PyPI with `pip install tableengine` (wheels for Linux x86_64 and aarch64, macOS Intel and Apple silicon, and Windows on CPython 3.11 to 3.14). R installs from GitHub with `remotes::install_github("AdrianAntico/TableEngine")`.
 
 - `Table(data)` renders an interactive grid. Sorting, filtering, search, selection, resizing, reordering, pinning, column visibility, keyboard use, copying, CSV export, and reset are on. Pagination stays off until the call asks for it.
 - R takes a data.table. Python takes a Polars frame. The two packages share the constructor and parameter names.
