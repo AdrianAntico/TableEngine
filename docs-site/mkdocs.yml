@@ -1,5 +1,6 @@
 site_name: TableEngine
 site_description: The same supplied table in R and Python
+site_url: https://adrianantico.github.io/TableEngine/
 repo_url: https://github.com/AdrianAntico/TableEngine
 use_directory_urls: false
 theme:

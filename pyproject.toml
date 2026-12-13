@@ -27,7 +27,7 @@ agent = ["mcp==2.3.0"]
 pandas = ["pandas>=2", "pyarrow>=14"]
 slides = ["python-pptx>=1.0.2,<2"]
 [project.urls]
-Homepage = "https://github.com/AdrianAntico/TableEngine"
+Homepage = "https://adrianantico.github.io/TableEngine/"
 Repository = "https://github.com/AdrianAntico/TableEngine"
 Issues = "https://github.com/AdrianAntico/TableEngine/issues"
 [project.scripts]

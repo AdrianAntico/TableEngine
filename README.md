@@ -2,11 +2,11 @@
 
 Publish the table in R and in Python, and hand someone the page.
 
-[![Version 2.0.0](https://img.shields.io/badge/version-2.0.0-3776ab)](pyproject.toml)
-[![Python 3.11 or newer](https://img.shields.io/badge/Python-3.11%2B-3776ab)](pyproject.toml)
-[![R](https://img.shields.io/badge/R-4.5%20and%204.6-276DC3)](DESCRIPTION)
-[![Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
-[![Documentation](https://img.shields.io/badge/docs-R%20%7C%20Python-indigo)](docs-site/docs/index.md)
+[![PyPI](https://img.shields.io/pypi/v/tableengine)](https://pypi.org/project/tableengine/)
+[![Python 3.11 or newer](https://img.shields.io/badge/Python-3.11%2B-3776ab)](https://pypi.org/project/tableengine/)
+[![R](https://img.shields.io/badge/R-4.5%20and%204.6-276DC3)](https://github.com/AdrianAntico/TableEngine/blob/main/DESCRIPTION)
+[![Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/AdrianAntico/TableEngine/blob/main/LICENSE)
+[![Documentation](https://img.shields.io/badge/docs-site-indigo)](https://adrianantico.github.io/TableEngine/)
 
 Interactive grids powered by [AG Grid](https://www.ag-grid.com/) Community 36.3.0 (MIT).
 
@@ -203,9 +203,9 @@ A cutoff you name, already painted. [Script](dev/examples/readme_gallery.py#L183
 
 ## Continue
 
-[Documentation](docs-site/docs/index.md) · [R reference](docs-site/docs/reference/r.md) · [Python reference](docs-site/docs/reference/python.md) · [Limitations](docs-site/docs/limitations.md)
+[Documentation](https://adrianantico.github.io/TableEngine/) · [R reference](docs-site/docs/reference/r.md) · [Python reference](docs-site/docs/reference/python.md) · [Limitations](docs-site/docs/limitations.md)
 
 ## License
 
-TableEngine is available under the [Apache License, Version 2.0](LICENSE).
+TableEngine is available under the [Apache License, Version 2.0](https://github.com/AdrianAntico/TableEngine/blob/main/LICENSE).
 Bundled components retain their own licenses. See [third-party notices](THIRD_PARTY_NOTICES).
