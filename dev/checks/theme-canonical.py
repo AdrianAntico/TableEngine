@@ -75,7 +75,6 @@ def main() -> None:
         work = canonical((repo / path).read_bytes())
         if work != blob:
             raise SystemExit(f"worktree {path} does not canonicalize to the git blob")
-    sys.path.insert(0, str(repo / "python"))
     from tableengine.table import _catalog_from_bytes
 
     catalog = _catalog_from_bytes(blob)

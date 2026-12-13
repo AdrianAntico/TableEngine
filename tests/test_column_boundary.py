@@ -313,7 +313,7 @@ def test_bulk_float_tokens_follow_historical_round_trip_rule():
             tokens.append(format(x, ".17g"))
     assert _canonical_dumps(values) == "[" + ",".join(tokens) + "]"
 
-def test_fixed_notation_acceleration_matches_scalar_bytes(monkeypatch):
+def test_fixed_notation_acceleration_matches_scalar_bytes():
     import importlib
     import math
     import random
@@ -333,11 +333,61 @@ def test_fixed_notation_acceleration_matches_scalar_bytes(monkeypatch):
             x = 3 * 10 ** (width - 1) + k / 2 ** (18 - width)
             values.extend((x, math.nextafter(x, 0), math.nextafter(x, math.inf)))
     expected = "[" + ",".join(module._canonical_dumps(x) for x in values) + "]"
-    if module._encode_decimal_column is not None:
-        assert module._encode_decimal_column(values) == expected
+    assert module._encode_decimal_column(values) == expected
     assert module._canonical_dumps(values) == expected
-    monkeypatch.setattr(module, "_encode_decimal_column", None)
-    assert module._canonical_dumps(values) == expected
+    assert module._canonical_dumps(tuple(values)) == expected
+
+
+def test_native_binary64_bytes_and_nonfinite_errors(monkeypatch):
+    import importlib
+    import json
+    import struct
+    import sys
+    from tableengine import _decimal_column
+
+    module = importlib.import_module("tableengine.table")
+    values = [None, -0.0, 0.0, 1/3, 1e-300, -1e+300, 1e15,
+              sys.float_info.min, sys.float_info.max, 5e-324]
+    # Independent reference, including signed-zero bytes and exponent spelling.
+    def token(x):
+        if x is None:
+            return "null"
+        if x == 0:
+            return "-0.0" if str(x).startswith("-") else "0"
+        short = format(x, ".15g")
+        return short if float(short) == x else format(x, ".17g")
+
+    def unexpected_scalar(x):
+        pytest.fail("A float column reached the scalar serializer")
+
+    monkeypatch.setattr(module, "_number_token", unexpected_scalar)
+    for column in (values, values * 10):
+        expected = "[" + ",".join(map(token, column)) + "]"
+        assert _decimal_column.encode(column) == module._canonical_dumps(column) == expected
+        for x, y in zip(column, json.loads(expected), strict=True):
+            if x is None:
+                assert y is None
+            else:
+                assert struct.pack(">d", x) == struct.pack(">d", y)
+    for bad in (float("nan"), float("inf"), -float("inf")):
+        with pytest.raises(te.TableError, match="NONFINITE"):
+            module._canonical_dumps([None, bad])
+
+
+def test_missing_extension_stops_import(tmp_path):
+    import pathlib
+    import shutil
+    import subprocess
+    import sys
+
+    shutil.copytree(pathlib.Path(te.__file__).parent, tmp_path / "tableengine",
+                    ignore=shutil.ignore_patterns("_decimal_column.*", "__pycache__"))
+    result = subprocess.run([sys.executable, "-I", "-c",
+        "import sys; sys.path.insert(0, sys.argv[1]); import tableengine", str(tmp_path)],
+        text=True, capture_output=True)
+    assert result.returncode != 0
+    assert "ImportError: TableEngine requires the compiled tableengine._decimal_column" in result.stderr
+    assert "python -m pip install -e ." in result.stderr
 
 
 @pytest.mark.parametrize("kind", [pl.Float32, pl.Float64])

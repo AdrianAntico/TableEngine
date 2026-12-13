@@ -2,19 +2,19 @@
 
 Publish the table in R and in Python, and hand someone the page.
 
-Version 2.0.0.
+Version 2.0.1.
 
 Interactive grids powered by [AG Grid](https://www.ag-grid.com/) Community 36.3.0 (MIT).
 
 ![2024 operating review. Supplies kept 88.4 percent, shown in rose, and Cash kept 96.2 percent, shown in green](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/hero.png)
 
-Supplies kept 88.4 percent, under 90 percent, in rose. Cash kept 96.2 percent, above 95 percent, in green. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L34)
+Supplies kept 88.4 percent, under 90 percent, in rose. Cash kept 96.2 percent, above 95 percent, in green. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L33)
 
 ```sh
 pip install tableengine
 ```
 
-Python 3.11 or newer. Import as `tableengine`. Version 2.0.0.
+Python 3.11 or newer. Import as `tableengine`. Version 2.0.1.
 
 `Table` accepts a Polars or pandas frame.
 
@@ -104,46 +104,46 @@ The United States value for 2024 is 29298013000000 current US dollars.
 
 ![The same clinic frame on nocturne, journal, and blueprint](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/themes.png)
 
-Three themes, one frame. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L259)
+Three themes, one frame. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L258)
 
 ![Kept share for five accounts, with the 2024 year in US dollars](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/ledger.png)
 
-The year and the kept share. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L64)
+The year and the kept share. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L63)
 
 ![Five models with RMSE, cells above 0.15 filled](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/threshold.png)
 
-A cutoff you name, already painted. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L183)
+A cutoff you name, already painted. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L182)
 
 ![Five accounts with US dollar amounts, including a blank and a refund](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/currency.png)
 
-Dollars, including a blank cell. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L129)
+Dollars, including a blank cell. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L128)
 
 ![Five endpoints with estimate, lower, and upper, three digits](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/intervals.png)
 
-Estimate, lower, and upper. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L90)
+Estimate, lower, and upper. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L89)
 
 ![Clinic tree with All clinics, North, Primary, South, and West](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/hierarchy.png)
 
-A tree of clinic visits. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L110)
+A tree of clinic visits. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L109)
 
 ![Kept share on the light ink surface, with a mark under 90 percent](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/ink.png)
 
-Ink, with the mark under 90 percent. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L200)
+Ink, with the mark under 90 percent. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L199)
 
 ![Completion by site, with a mark under 90 percent](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/quality.png)
 
-Completion, marked under 90 percent. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L218)
+Completion, marked under 90 percent. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L217)
 
 ![June and the second-quarter total in US dollars](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/months.png)
 
-June under a Q2 header. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L147)
+June under a Q2 header. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L146)
 
 ![The witness integer 9007199254740993 beside ordinary counts](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/integer.png)
 
-9007199254740993 on the page. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L167)
+9007199254740993 on the page. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L166)
 
 ![Three clinic regions and their visits](https://raw.githubusercontent.com/AdrianAntico/TableEngine/main/docs/images/readme/launch/example.png)
 
-North, South, and West. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L236)
+North, South, and West. [Script](https://github.com/AdrianAntico/TableEngine/blob/main/dev/examples/readme_gallery.py#L235)
 
 [TableEngine on GitHub](https://github.com/AdrianAntico/TableEngine/blob/main) · [Apache License 2.0](https://github.com/AdrianAntico/TableEngine/blob/main/LICENSE)

@@ -7,7 +7,7 @@ on:
       - "README.md"
       - "python/README.md"
       - "docs-site/**"
-      - "docs/images/**"
+      - "docs/**"
       - "**/*.md"
       - "**/*.png"
       - "**/*.jpg"
@@ -19,7 +19,7 @@ on:
       - "README.md"
       - "python/README.md"
       - "docs-site/**"
-      - "docs/images/**"
+      - "docs/**"
       - "**/*.md"
       - "**/*.png"
       - "**/*.jpg"
@@ -91,10 +91,16 @@ jobs:
           PY
       - name: Install the wheel and test it
         run: |
-          python -m pip install dist/*.whl "mcp==2.3.0" "python-pptx>=1.0.2,<2" numpy "jedi==0.19.2"
+          python -m pip install dist/*.whl "mcp==2.3.0" "python-pptx>=1.0.2,<2" numpy "pandas>=2" "jedi==0.19.2"
           export TABLEENGINE_R_LIBRARY="$RUNNER_TEMP/r-lib"
           target="$(python -c 'import pathlib, tableengine; print(pathlib.Path(tableengine.__file__).resolve().parents[1])')"
           python dev/checks/test-installed.py "$target" "$RUNNER_TEMP/pytest"
+
+      - name: Verify an editable build and the native encoder
+        run: |
+          python -m pip install --no-deps -e .
+          python -c "import pathlib, tableengine._decimal_column as native; assert pathlib.Path(native.__file__).resolve().parent == pathlib.Path('python/tableengine').resolve()"
+          python -m pytest -q tests/test_column_boundary.py
 
   r:
     runs-on: ubuntu-latest

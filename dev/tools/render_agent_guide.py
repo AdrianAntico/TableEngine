@@ -15,7 +15,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "python"))
 
 import tableengine as te
 from tableengine.agent import catalog
@@ -274,7 +273,7 @@ def _format_error(code: str, record: dict) -> str:
 
 def cheat_sheet() -> str:
     version = te.engine_capabilities()["package_version"]
-    if version != "2.0.0":
+    if version != "2.0.1":
         raise SystemExit("package version changed; review the guide before publishing")
     names = list(te.theme_names())
     if len(names) != 32:

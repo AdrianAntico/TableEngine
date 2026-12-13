@@ -9,7 +9,7 @@ test_that("table formals are explicit and do not mask base verbs", {
   }
   expect_false(any(c("save", "load", "capabilities", "filter") %in% exports))
   expect_identical(save, base::save)
-  expect_identical(engine_capabilities()$package_version, "2.0.0")
+  expect_identical(engine_capabilities()$package_version, "2.0.1")
   expect_identical(engine_capabilities()$table$default_theme, "nocturne")
   expect_true("Table" %in% unlist(engine_capabilities()$discoverability))
   expect_true(is.loaded("te_replace_file", "TableEngine"))

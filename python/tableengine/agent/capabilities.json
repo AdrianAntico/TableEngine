@@ -2668,7 +2668,7 @@
     "R integers wider than 32 bits need the bit64 package.",
     "JSON numbers above 2^53 must be sent to the agent runner as digit strings with column_kinds integer."
   ],
-  "package_version": "2.0.0",
+  "package_version": "2.0.1",
   "scientific": [
     "Missing is not zero.",
     "Suppressed is not an ordinary empty value. The owner supplies the reason.",

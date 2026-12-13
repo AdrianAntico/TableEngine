@@ -11,6 +11,7 @@ import csv
 import hashlib
 import html
 import io
+from importlib.util import find_spec
 import json
 import math
 import os
@@ -24,10 +25,13 @@ import polars as pl
 from .core import TableError, dataset, document, validate
 from .scientific import validate_annotations
 
-try:
-    from ._decimal_column import encode as _encode_decimal_column
-except ImportError:  # Unbuilt source checkouts; every wheel and sdist install compiles it.
-    _encode_decimal_column = None
+if find_spec(__package__ + "._decimal_column") is None:
+    raise ImportError(
+        "TableEngine requires the compiled tableengine._decimal_column extension. "
+        "From the repository root run python -m pip install -e . with a C++17 compiler, "
+        "or reinstall the wheel with python -m pip install --force-reinstall tableengine."
+    )
+from ._decimal_column import encode as _encode_decimal_column
 
 _UNSET = object()
 _PIN_COMMIT = "a44d2988333ed5a86762453b75086a9eb6221be2"
@@ -1653,17 +1657,18 @@ def _canonical_dumps(value):
     if isinstance(value, str):
         return json.dumps(value, ensure_ascii=False)
     if isinstance(value, (list, tuple)):
-        # Grid display and exact sort columns are already strings. Encode the
-        # column in one call; numeric values still use the canonical scalar rules.
-        if len(value) >= 64:
-            if _encode_decimal_column is not None and type(value[0]) in (float, type(None)):
+        # Only heterogeneous sequences require per-item dispatch. A float
+        # column, including exponent notation and nulls, always uses native code.
+        if value and type(value[0]) in (float, type(None)):
+            try:
                 encoded = _encode_decimal_column(value)
-                if encoded is not None:
-                    return encoded
+            except ValueError as error:
+                raise TableError("NONFINITE") from error
+            if encoded is not None:
+                return encoded
+        if len(value) >= 64:
             if all(type(item) is str or item is None for item in value):
                 return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
-            if all(type(item) is float or item is None for item in value):
-                return "[" + ",".join("null" if x is None else _number_token(x) for x in value) + "]"
             if all(item is None or (type(item) is int and abs(item) <= 2**53) for item in value):
                 return json.dumps(value, separators=(",", ":"))
         return "[" + ",".join(_canonical_dumps(item) for item in value) + "]"

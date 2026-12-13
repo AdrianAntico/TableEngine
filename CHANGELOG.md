@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1
+
+- Python requires the compiled decimal encoder. A missing module stops the import with installation instructions.
+- Nullable floating-point columns use the same native encoder at every length and magnitude. Saved numbers preserve signed zero and binary64 precision.
+- Developers can run `python -m pip install -e .` before running tests, examples or documentation tools. R and Python report package version 2.0.1. The archive format is unchanged.
+
 ## 2.0.0
 
 R and Python are both version 2.0.0. Python installs from PyPI with `pip install tableengine` (wheels for Linux x86_64 and aarch64, macOS Intel and Apple silicon, and Windows on CPython 3.11 to 3.14). R installs from GitHub with `remotes::install_github("AdrianAntico/TableEngine")`.

@@ -1,6 +1,6 @@
 # Python reference
 
-Import the package as `tableengine`. Version 2.0.0. `Table` is the call that admits a frame.
+Import the package as `tableengine`. Version 2.0.1. `Table` is the call that admits a frame.
 
 ## `Table(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density="comfortable", footnotes=None, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams, DataWindowParams, Authoring=None, include_index=False)`
 

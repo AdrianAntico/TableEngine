@@ -42,3 +42,5 @@ __all__ += ["window_document", "window_fetch", "window_studio", "annotate_source
 from .pivot_studio import PivotSession
 from .pivot_studio_server import serve_pivot
 __all__ += ['PivotSession', 'serve_pivot']
+
+__version__ = engine_capabilities()["package_version"]

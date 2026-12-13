@@ -54,10 +54,8 @@ def one_trial(rows, dest):
 
 def main():
     root = Path(__file__).resolve().parents[2]
-    version = "2.0.0"
-    for line in (root / "pyproject.toml").read_text(encoding="utf-8").splitlines():
-        if line.startswith("version"):
-            version = line.split("=", 1)[1].strip().strip('"')
+    import tomllib
+    version = tomllib.loads((root / "pyproject.toml").read_text("utf-8"))["project"]["version"]
     results = {
         "measured": "2026-12-13",
         "what": "One TableEngine table of two columns, then one HTML export.",

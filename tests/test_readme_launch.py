@@ -26,7 +26,7 @@ def test_launch_readme_links_real_pictures_and_the_example():
     assert "dev/examples/readme_gallery.py" in readme
     assert 'Export(table, "clinic.html")' in readme
     assert 'te.Export(table, "clinic.html")' in pypi
-    assert "2.0.0" in readme and "2.0.0" in pypi
+    assert "2.0.1" in readme and "2.0.1" in pypi
     assert (ROOT / "CHANGELOG.md").is_file()
     assert (ROOT / "SECURITY.md").is_file()
     assert "Placeholder(" not in readme + pypi

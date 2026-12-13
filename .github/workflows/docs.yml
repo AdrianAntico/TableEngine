@@ -1,15 +1,6 @@
 name: Docs
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "docs-site/**"
-      - "README.md"
-      - "python/README.md"
-      - "docs/images/**"
-      - "man/**"
-      - ".github/workflows/docs.yml"
   workflow_dispatch:
 
 concurrency:

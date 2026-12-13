@@ -113,7 +113,7 @@ def github():
     clinic_r = (EXAMPLES / "clinic.R").read_text(encoding="utf-8").strip()
     name, alt, caption = BANNER
     return fill(
-        """# TableEngine
+        """# [![TableEngine — Interactive tables for R and Python](docs/images/readme/banner.png)](https://adrianantico.github.io/TableEngine/)
 
 Publish the table in R and in Python, and hand someone the page.
 
@@ -133,7 +133,7 @@ Interactive grids powered by [AG Grid](https://www.ag-grid.com/) Community 36.3.
 
 ## Install
 
-**Python 3.11 or newer.** Import as `tableengine`. Version 2.0.0.
+**Python 3.11 or newer.** Import as `tableengine`. Version 2.0.1.
 
 ```sh
 pip install tableengine
@@ -253,7 +253,7 @@ def pypi():
 
 Publish the table in R and in Python, and hand someone the page.
 
-Version 2.0.0.
+Version 2.0.1.
 
 Interactive grids powered by [AG Grid](https://www.ag-grid.com/) Community 36.3.0 (MIT).
 
@@ -265,7 +265,7 @@ Interactive grids powered by [AG Grid](https://www.ag-grid.com/) Community 36.3.
 pip install tableengine
 ```
 
-Python 3.11 or newer. Import as `tableengine`. Version 2.0.0.
+Python 3.11 or newer. Import as `tableengine`. Version 2.0.1.
 
 `Table` accepts a Polars or pandas frame.
 

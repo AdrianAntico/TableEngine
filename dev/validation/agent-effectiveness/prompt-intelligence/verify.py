@@ -15,7 +15,6 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(ROOT / "python"))
 
 import polars as pl
 import tableengine as te
@@ -351,9 +350,9 @@ def execute(code: str, workspace: Path, timeout: float = 45) -> dict:
     env = {key: value for key, value in os.environ.items() if not _secret(key)}
     env.pop("PYTHONSTARTUP", None)
     env.pop("PYTHONINSPECT", None)
-    env["PYTHONPATH"] = str(ROOT / "python")
+    env["PYTHONPATH"] = str(Path(te.__file__).resolve().parent.parent)
     env["TE_WORKSPACE"] = str(workspace)
-    env["TE_PYTHONPATH"] = str(ROOT / "python")
+    env["TE_PYTHONPATH"] = env["PYTHONPATH"]
     env["TE_CODE"] = str(code_path)
     env["TE_CALLS"] = str(calls_path)
     try:

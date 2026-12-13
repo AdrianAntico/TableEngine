@@ -52,7 +52,7 @@ jobs:
           R CMD INSTALL --no-multiarch --library="$RUNNER_TEMP/r-lib" .
       - name: Install the wheel and test it
         run: |
-          python -m pip install dist/*.whl "mcp==2.3.0" "python-pptx>=1.0.2,<2" numpy "jedi==0.19.2"
+          python -m pip install dist/*.whl "mcp==2.3.0" "python-pptx>=1.0.2,<2" numpy "pandas>=2" "jedi==0.19.2"
           export TABLEENGINE_R_LIBRARY="$RUNNER_TEMP/r-lib"
           export TE_SLIDES_REQUIRED=1
           target="$(python -c 'import pathlib, tableengine; print(pathlib.Path(tableengine.__file__).resolve().parents[1])')"

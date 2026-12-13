@@ -68,7 +68,7 @@ def test_public_table_formals_are_explicit():
         assert "..." not in str(inspect.signature(getattr(te, name)))
         assert "kwargs" not in inspect.signature(getattr(te, name)).parameters
     caps = te.engine_capabilities()
-    assert caps["package_version"] == "2.0.0"
+    assert caps["package_version"] == "2.0.1"
     assert caps["table"]["default_theme"] == "nocturne"
     assert "Table" in caps["discoverability"]
     assert "save" not in te.__all__

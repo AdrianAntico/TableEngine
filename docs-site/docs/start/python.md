@@ -1,6 +1,6 @@
 # Getting started in Python
 
-Python 3.11 or newer. Import the package as `tableengine`. Version 2.0.0.
+Python 3.11 or newer. Import the package as `tableengine`. Version 2.0.1.
 
 ```sh
 pip install tableengine

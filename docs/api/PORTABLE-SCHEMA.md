@@ -1,6 +1,6 @@
 # Portable schema
 
-Package version 2.0.0. These rules are what R and Python must agree on. Semantic equality and byte equality are separate checks.
+Package version 2.0.1. These rules are what R and Python must agree on. Semantic equality and byte equality are separate checks.
 
 ## Documents
 

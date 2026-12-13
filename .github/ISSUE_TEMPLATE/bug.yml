@@ -14,8 +14,8 @@ body:
     id: version
     attributes:
       label: Version
-      description: The R package version and the Python package version. They are both 2.0.0 in the current source.
-      placeholder: "R 2.0.0, Python 2.0.0"
+      description: The R package version and the Python package version. They are both 2.0.1 in the current source.
+      placeholder: "R 2.0.1, Python 2.0.1"
     validations:
       required: true
   - type: textarea

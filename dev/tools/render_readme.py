@@ -11,7 +11,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "python"))
 
 import tableengine as te
 
@@ -104,7 +103,7 @@ def theme_tables() -> str:
 
 def render() -> str:
     if not str(te.__file__).startswith(str(ROOT / "python")):
-        raise SystemExit(f"imported {te.__file__}")
+        raise SystemExit(f"Expected this checkout, imported {te.__file__}. Run python -m pip install -e .")
     parts = [
         "# TableEngine",
         "",
@@ -448,7 +447,7 @@ def render() -> str:
         "",
         "`dev/tools/render_readme.py` is the README. It reads `dev/tools/readme_examples/` and `theme_names()`. `dev/checks/capture-readme.py` writes `docs/images/readme/`. It leaves the earlier AG Grid gallery and its ledger untouched. Those files remain the earlier integration record.",
         "",
-        "Set `PYTHONPATH` to `python/` in this checkout, or to an installed package built from the same commit. The capture script needs Playwright and Edge.",
+        "Run `python -m pip install -e .` from the checkout to compile TableEngine before capture. The capture script needs Playwright and Edge.",
         "",
         "The governed eight-view gallery is a separate installed example:",
         "",

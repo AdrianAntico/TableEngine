@@ -1,5 +1,21 @@
 # Contributing
 
+## Build before importing
+
+Use a fresh virtual environment with Python 3.11–3.14 and a C++17 compiler.
+From the repository root, run the following before running Python tests,
+gallery scripts, documentation generators or development checks.
+
+```sh
+python -m pip install -e ".[agent,pandas,slides]" -r docs-site/requirements.txt
+python -c "import tableengine._decimal_column as native; print(native.__file__)"
+```
+
+Repeat the editable install after changing C++ code or Python versions.
+Run scripts with that environment's Python. Leave `python/` off `PYTHONPATH`.
+For wheel tests use a separate environment containing only the installed
+distribution and its test dependencies.
+
 Use the current [documentation index](docs/README.md) and
 [installation/testing guide](docs/guides/TESTING.md).
 

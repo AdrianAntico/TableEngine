@@ -544,7 +544,6 @@ def inventory(endpoint: str, out: Path) -> dict:
 
 
 def retrieval(repo: Path, out: Path) -> dict:
-    sys.path.insert(0, str(repo / "python"))
     import tableengine as te
 
     def score(rows):
@@ -625,7 +624,8 @@ def main() -> None:
     parser.add_argument("--endpoint", default="http://127.0.0.1:11435")
     parser.add_argument("--stage", default="smoke", choices=("smoke", "screen", "full", "repeat", "holdout"))
     parser.add_argument("--models", default="")
-    parser.add_argument("--pythonpath", default=str(REPO / "python"))
+    import tableengine as te
+    parser.add_argument("--pythonpath", default=str(Path(te.__file__).resolve().parent.parent))
     parser.add_argument("--out", default=str(HERE))
     parser.add_argument("--repeats", type=int, default=1)
     args = parser.parse_args()

@@ -22,10 +22,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(ROOT / "python"))
 
 import verify
-from prompts import SYSTEM, allowed_docs, freeze, prompt_sha, user_message, write_cookbook
+from prompts import SYSTEM, cookbook, allowed_docs, freeze, prompt_sha, user_message, write_cookbook
 from tasks import PILOT_IDS, STRATEGIES, TASKS, by_id
 from tableengine.agent.runner import run_spec
 from tableengine.agent.search import examples, explain_agent_error, parameters
@@ -542,7 +541,7 @@ def write_report() -> None:
         "## Environment",
         "",
         f"- Commit recorded on the receipts: `{meta.get('commit', 'NOT_OBSERVED')}`.",
-        f"- Package: TableEngine 2.0.0. Provider: local Ollama `{meta.get('ollama_version', 'NOT_OBSERVED')}` at `{meta.get('endpoint', ENDPOINT)}`.",
+        f"- Package: TableEngine {te.__version__}. Provider: local Ollama `{meta.get('ollama_version', 'NOT_OBSERVED')}` at `{meta.get('endpoint', ENDPOINT)}`.",
         f"- Model: `{meta.get('model', MODEL)}`. This is a local model. It is not a frontier-model result.",
         "- Frontier API: not executed. An OpenAI credential was present and the models endpoint listed frontier models, but a completion returned `insufficient_quota`. No xAI or Anthropic credential was set. Grok subagent spot checks, if present, are separate and do not have measured token counts.",
         f"- Generation: temperature 0, top_p 1, num_ctx {NUM_CTX}, num_predict 2048, max rounds {MAX_ROUNDS}. Seed is recorded on each receipt. Receipts written before the seed field existed used seed 7.",
@@ -681,8 +680,9 @@ def main() -> None:
     args = sys.argv[1:]
     if not args or args[0] == "selftest":
         verify.selftest()
-        write_cookbook()
         text = (ROOT / "docs" / "TABLEENGINE-PROMPT-COOKBOOK.md").read_text(encoding="utf-8")
+        if text != cookbook():
+            raise SystemExit("Committed cookbook differs from the generated prompts")
         for label in ("Use TableEngine", "### E.", "### G.", "T01", "T12"):
             if label not in text:
                 raise SystemExit("cookbook missing " + label)

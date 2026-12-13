@@ -14,7 +14,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "python"))
 
 import polars as pl
 import tableengine as te
@@ -333,7 +332,7 @@ def shoot():
 
 def main():
     if not str(te.__file__).startswith(str(ROOT / "python")):
-        raise SystemExit(f"imported {te.__file__}")
+        raise SystemExit(f"Expected this checkout, imported {te.__file__}. Run python -m pip install -e .")
     built = pages()
     write_html(built)
     shoot()
