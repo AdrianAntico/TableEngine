@@ -1,4 +1,5 @@
 build/
+dist/
 *.egg-info/
 __pycache__/
 .pytest_cache/
@@ -6,3 +7,5 @@ src/*.o
 src/*.dll
 src/*.so
 src/*.dylib
+docs-site/site/
+docs-site/real-world-gallery/_raw/

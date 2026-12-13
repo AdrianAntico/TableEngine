@@ -1,85 +1,37 @@
-# [![2024 operating review: Q1, Q2, and the year in USD, with kept shares in green and rose](docs/images/readme/launch/hero.png)](dev/examples/readme_gallery.py)
+# TableEngine
 
-[![Apache 2.0 license](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
-[![Installed package tests](https://github.com/AdrianAntico/TableEngine/actions/workflows/ci.yml/badge.svg)](https://github.com/AdrianAntico/TableEngine/actions/workflows/ci.yml)
-[![Documentation](https://img.shields.io/badge/docs-R%20%7C%20Python-indigo)](docs/README.md)
+Build the same table in R and Python.
 
-Build the same interactive table in R and Python. The rows you prepared are the rows on the page.
+[![Version 2.0.0](https://img.shields.io/badge/version-2.0.0-3776ab)](pyproject.toml)
+[![Python 3.11 or newer](https://img.shields.io/badge/Python-3.11%2B-3776ab)](pyproject.toml)
+[![R](https://img.shields.io/badge/R-4.5%20and%204.6-276DC3)](DESCRIPTION)
+[![Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
+[![Documentation](https://img.shields.io/badge/docs-R%20%7C%20Python-indigo)](docs-site/docs/index.md)
 
-[Install](#install) · [Try the 30-second example](#a-table-in-30-seconds) · [Gallery](#gallery)
+![TableEngine clinic visits](docs/images/readme/launch/hero.png)
 
-[![The same four clinics in nocturne, journal, and blueprint](docs/images/readme/launch/themes.png)](dev/examples/readme_gallery.py)
+Choose TableEngine when the same prepared table has to be built in R and Python, the cells have to stay the values you supplied, and the page you send is that grid.
 
-North kept **96.2%**. West kept **88.4%**. Same four rows in nocturne, journal, and blueprint. [Rebuild the pictures](dev/examples/readme_gallery.py).
+- **Use the same constructors in R and Python.** The [R reference](docs-site/docs/reference/r.md) and the [Python reference](docs-site/docs/reference/python.md) list one signature per constructor.
+- **Show a supplied figure as itself.** The [gross domestic product](docs-site/docs/components/formatting.md) page places the published current-dollar values on the grid. TableEngine does not rank them and does not convert currency.
+- **Keep an integer past 2^53 as decimal text.** The [witness](docs-site/docs/components/witness.md) page supplies 9007199254740993. The painted cell is that integer.
+- **Indent a hierarchy without rolling it up.** The [population](docs-site/docs/components/hierarchy.md) page leaves region totals empty. The country figures are the published counts, not a sum.
+- **Mark cells only with the comparison you write.** The [spread](docs-site/docs/components/conditional.md) page compares the stored spread with zero. The comparison does not invent a cutoff.
+- **Keep a large frame in one file.** [Built for big jobs](docs-site/docs/guides/scale.md) records how long a 1,000,000-row table took on the machine that ran the harness, and how large the HTML file was.
 
-## Gallery
+## Install
 
-Nine tables from [dev/examples/readme_gallery.py](dev/examples/readme_gallery.py). The operating review above keeps search, filters, copy, and CSV export. These nine turn that chrome off so the numbers are the picture. `Table()` leaves the chrome on.
+**Python 3.11 or newer.** This package is not on PyPI yet. From a checkout:
 
-<table>
-<tr>
-<td align="center">
-<a href="docs/images/readme/launch/ledger.png">
-<img src="docs/images/readme/launch/ledger.png" width="300" alt="Kept share for 2024. Cash is 96.2 percent in green. Supplies are 88.4 percent in rose">
-<br><strong>96.2% and 88.4%</strong></a>
-</td>
-<td align="center">
-<a href="docs/images/readme/launch/intervals.png">
-<img src="docs/images/readme/launch/intervals.png" width="300" alt="Five endpoint estimates. Transfer has a lower and an upper and a blank estimate">
-<br><strong>Blank transfer</strong></a>
-</td>
-<td align="center">
-<a href="docs/images/readme/launch/hierarchy.png">
-<img src="docs/images/readme/launch/hierarchy.png" width="300" alt="A clinic tree. Primary is indented under North. The visit counts were entered">
-<br><strong>Clinic tree</strong></a>
-</td>
-</tr>
-<tr>
-<td align="center">
-<a href="docs/images/readme/launch/currency.png">
-<img src="docs/images/readme/launch/currency.png" width="300" alt="Dollar amounts with a blank card fee and a negative credit">
-<br><strong>Dollars</strong></a>
-</td>
-<td align="center">
-<a href="docs/images/readme/launch/months.png">
-<img src="docs/images/readme/launch/months.png" width="300" alt="June and the quarter total under a Q2 header">
-<br><strong>June and the quarter</strong></a>
-</td>
-<td align="center">
-<a href="docs/images/readme/launch/integer.png">
-<img src="docs/images/readme/launch/integer.png" width="300" alt="The integer 9007199254740993 shown in full, beside 18420, zero, a blank, and 2">
-<br><strong>9007199254740993</strong></a>
-</td>
-</tr>
-<tr>
-<td align="center">
-<a href="docs/images/readme/launch/threshold.png">
-<img src="docs/images/readme/launch/threshold.png" width="300" alt="RMSE values. Cells above 0.15 are marked because the call said so">
-<br><strong>Above 0.15</strong></a>
-</td>
-<td align="center">
-<a href="docs/images/readme/launch/ink.png">
-<img src="docs/images/readme/launch/ink.png" width="300" alt="Kept percent on the light ink theme. West is under 90 percent">
-<br><strong>Ink</strong></a>
-</td>
-<td align="center">
-<a href="docs/images/readme/launch/quality.png">
-<img src="docs/images/readme/launch/quality.png" width="300" alt="Completion shares. Delta reads 74.0 percent and is marked">
-<br><strong>74.0%</strong></a>
-</td>
-</tr>
-</table>
+```sh
+python -m pip install .
+```
 
-The grid is AG Grid Community 36.3.0, shipped inside the package. A page does not call a CDN. [Look up a constructor](docs/api/SIGNATURES.md) · [Read the grid contract](docs/GRID-CONTRACT.md) · [What the table will not compute](#limits)
+Import as `tableengine`. Version 2.0.0.
 
-## Why TableEngine?
+**R.** Install this repository. The package needs data.table.
 
-- **Publish the year you entered.** On the [operating review](docs/images/readme/launch/hero.png), the year is a column beside Q1 and Q2.
-- **Keep an integer past 2^53.** [9007199254740993](docs/images/readme/launch/integer.png) is still that integer.
-- **Show an interval where you gave both ends.** [Transfer](docs/images/readme/launch/intervals.png) has a lower, an upper, and a blank estimate.
-- **Ask for the format.** The [amounts](docs/images/readme/launch/currency.png) are USD because the call said USD.
-- **Color a cell from a comparison you wrote.** [RMSE above 0.15](docs/images/readme/launch/threshold.png) uses that cutoff.
-- **Call it the same way in R and Python.** The [30-second table](#a-table-in-30-seconds) is data.table on one side and Polars on the other. Both packages are version 2.0.0.
+## A table in 30 seconds
 
 <table>
 <tr><th>R</th><th>Python</th></tr>
@@ -89,6 +41,7 @@ The grid is AG Grid Community 36.3.0, shipped inside the package. A page does no
 ```r
 library(TableEngine)
 library(data.table)
+
 clinic <- data.table(region = c("North", "South", "West"), visits = c(18420, 15110, 9080))
 table <- Table(clinic, title = "Clinic visits")
 Export(table, "clinic.html")
@@ -100,6 +53,7 @@ Export(table, "clinic.html")
 ```python
 import polars as pl
 import tableengine as te
+
 clinic = pl.DataFrame({"region": ["North", "South", "West"], "visits": [18420, 15110, 9080]})
 table = te.Table(clinic, title="Clinic visits")
 te.Export(table, "clinic.html")
@@ -109,123 +63,54 @@ te.Export(table, "clinic.html")
 </tr>
 </table>
 
-## How it compares
+Open `clinic.html`. [The same program is the getting-started page](docs-site/docs/start/python.md).
 
-| Library | Where it runs | What you hand it | Where it is the easier tool |
-|---|---|---|---|
-| **TableEngine** | R and Python, same constructors | A prepared data.table or Polars frame | One interactive page in both languages |
-| [gt](https://gt.rstudio.com/) | R | A data frame for a static table | Journal HTML, LaTeX, and RTF |
-| [great_tables](https://posit-dev.github.io/great-tables/) | Python | A data frame for a static table | A publication table when you do not want a grid |
-| [flextable](https://ardata-fr.github.io/flextable-book/) | R | A data frame for Word or PowerPoint | A native Word table, and a native table on a slide |
-| [reactable](https://glin.github.io/reactable/) | R | A data frame for an htmlwidget | An interactive R table in Shiny |
+## Built for big jobs
 
-Choose **gt** or **great_tables** when the deliverable is a static journal table. Choose **flextable** when the file is Word. Choose **reactable** when the page is an R htmlwidget. TableEngine fits a prepared frame that has to read the same way in R and Python, including an integer past 2^53.
+A 1,000,000-row table took 3.31 seconds. The file was 38.54 MB.
 
-## Install
+One thousand rows and one hundred thousand rows were timed on the same machine. The middle run at each size, the host, and every trial are in [table-results.json](dev/tools/table-results.json). [Read the note](docs-site/docs/guides/scale.md).
 
-R and Python are both 2.0.0. Python needs 3.11 or newer, plus Polars, jsonschema, and PyArrow. R needs data.table, jsonlite, and digest. On Windows, install [Rtools](https://cran.r-project.org/bin/windows/Rtools/) for your R version first. The package compiles a small native helper.
+## Real measurements
 
-**R**
+The tables in the gallery read public files retrieved on 13 December 2026.
 
-```r
-install.packages("remotes")
-remotes::install_github("AdrianAntico/TableEngine")
-```
+![Annual carbon dioxide](docs-site/docs/images/rw-co2.png)
 
-`pak::pkg_install("AdrianAntico/TableEngine")` is the same install.
+[Sources](docs-site/real-world-gallery/SOURCES.md) · [The ten tables](docs-site/docs/gallery/real-world.md)
 
-**Python**
+## Launch pictures
 
-```sh
-pip install tableengine
-```
-
-TableEngine is not on PyPI yet. From a checkout, run `python -m pip install .`.
-
-## A table in 30 seconds
-
-West recorded 18,420 visits. Does the page keep every digit and the thousands separator?
-
-[![Clinic visits for North, South, and West](docs/images/readme/launch/example.png)](dev/examples/readme_gallery.py)
+These twelve pictures are written by [dev/examples/readme_gallery.py](dev/examples/readme_gallery.py).
 
 <table>
-<tr><th>R · data.table</th><th>Python · Polars</th></tr>
 <tr>
-<td valign="top">
-
-```r
-library(TableEngine)
-library(data.table)
-
-clinic <- data.table(
-  region = c("North", "South", "West"),
-  visits = c(18420, 15110, 9080)
-)
-
-table <- Table(
-  clinic,
-  title = "Clinic visits",
-  ColumnStyleParams = ColumnStyleParams(
-    "visits", header = "Visits", grouping = TRUE, digits = 0
-  )
-)
-Export(table, "clinic.html")
-```
-
-</td>
-<td valign="top">
-
-```python
-import polars as pl
-import tableengine as te
-
-clinic = pl.DataFrame({
-    "region": ["North", "South", "West"],
-    "visits": [18420, 15110, 9080],
-})
-
-table = te.Table(
-    clinic,
-    title="Clinic visits",
-    ColumnStyleParams=te.ColumnStyleParams(
-        "visits", header="Visits", grouping=True, digits=0
-    ),
-)
-te.Export(table, "clinic.html")
-```
-
-</td>
+<td align="center"><img src="docs/images/readme/launch/hero.png" width="280" alt="Launch picture hero"></td>
+<td align="center"><img src="docs/images/readme/launch/themes.png" width="280" alt="Launch picture themes"></td>
+<td align="center"><img src="docs/images/readme/launch/ledger.png" width="280" alt="Launch picture ledger"></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/readme/launch/intervals.png" width="280" alt="Launch picture intervals"></td>
+<td align="center"><img src="docs/images/readme/launch/hierarchy.png" width="280" alt="Launch picture hierarchy"></td>
+<td align="center"><img src="docs/images/readme/launch/currency.png" width="280" alt="Launch picture currency"></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/readme/launch/months.png" width="280" alt="Launch picture months"></td>
+<td align="center"><img src="docs/images/readme/launch/integer.png" width="280" alt="Launch picture integer"></td>
+<td align="center"><img src="docs/images/readme/launch/threshold.png" width="280" alt="Launch picture threshold"></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/readme/launch/ink.png" width="280" alt="Launch picture ink"></td>
+<td align="center"><img src="docs/images/readme/launch/quality.png" width="280" alt="Launch picture quality"></td>
+<td align="center"><img src="docs/images/readme/launch/example.png" width="280" alt="Launch picture example"></td>
 </tr>
 </table>
 
-Open `clinic.html`. West reads **18,420**. The frame holds 18420. The call asked for grouping. Search, copy, and CSV export are on this page.
+## Continue
 
-## Cash, the blank, the long integer
-
-**Cash kept 96.2%. Supplies kept 88.4%.** Green is above 95%. Rose is under 90%. Grants in Q2 of the operating review are **$0.00**. Payroll's kept cell is blank.
-
-| [![Cash at 96.2 percent and Supplies at 88.4 percent](docs/images/readme/launch/ledger.png)](docs/images/readme/launch/ledger.png) | [![Transfer with a blank estimate](docs/images/readme/launch/intervals.png)](docs/images/readme/launch/intervals.png) | [![The integer 9007199254740993](docs/images/readme/launch/integer.png)](docs/images/readme/launch/integer.png) |
-|:---:|:---:|:---:|
-| Cash is green. Supplies are rose. The year was entered. | Transfer has both bounds and no estimate. | 9007199254740993, all of it. |
-
-## Nocturne, journal, blueprint
-
-Leave `theme` unset for nocturne. `"journal"` is the light paper. `"blueprint"` is the deep blue. Thirty-two themes ship with the package. `theme_names()` lists them. The strip under the title is the same four rows in three of them.
-
-## Continue with the table
-
-**Build** · [Look up a constructor](docs/api/SIGNATURES.md) · [Read the grid contract](docs/GRID-CONTRACT.md)
-
-**Check** · [What the table will not compute](#limits) · [Rebuild the pictures](dev/examples/readme_gallery.py)
-
-`Discover("Table")` in R and `te.Discover("Table")` in Python list the arguments.
-
-## Limits
-
-TableEngine shows the values you prepared. It does not add a quarter, invent an interval, or choose a cutoff. Currency and percent on the same column are refused. Pagination stays off until `InteractionParams` turns it on. PowerPoint placement needs the Python slides extra. gt and great_tables remain the easier tools for a static journal table. flextable remains the easier tool for a native Word table.
+[Documentation](docs-site/docs/index.md) · [R reference](docs-site/docs/reference/r.md) · [Python reference](docs-site/docs/reference/python.md) · [Limitations](docs-site/docs/limitations.md)
 
 ## License
 
-TableEngine is licensed under the [Apache License, Version 2.0](LICENSE). [NOTICE](NOTICE) names the copyright and the required attributions. [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) inventories the shipped files.
-
-AG Grid Community 36.3.0 remains under the MIT License, copyright 2015-2026 AG GRID LTD. That license ships with the grid files. It is not the license of TableEngine.
+TableEngine is available under the [Apache License, Version 2.0](LICENSE).
+Bundled components retain their own licenses. See [third-party notices](THIRD_PARTY_NOTICES).

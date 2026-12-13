@@ -1,0 +1,31 @@
+site_name: TableEngine
+site_description: The same supplied table in R and Python
+repo_url: https://github.com/AdrianAntico/TableEngine
+use_directory_urls: false
+theme:
+  name: material
+  font: false
+  palette:
+    scheme: default
+    primary: indigo
+    accent: blue
+  features:
+    - navigation.top
+    - navigation.indexes
+    - content.tabs.link
+    - content.code.copy
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+hooks:
+  - hooks.py
+plugins:
+  - search
+extra_css:
+  - styles.css

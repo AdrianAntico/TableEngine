@@ -1,6 +1,6 @@
 """Native PowerPoint tables for the slides/1 contract.
 
-Importing this module does not import python-pptx. ``AddToSlide`` and
+Importing this module does not import the optional slides package. ``AddToSlide`` and
 ``Export(format="pptx")`` raise ``SLIDES_UNAVAILABLE`` until
 ``tableengine[slides]`` is installed.
 """
@@ -1123,7 +1123,7 @@ def _live_slide(value):
 def AddToSlide(component, slide, PptxFrameParams, SlideExportParams=None):
     """Write one native editable table into an existing slide.
 
-    ``slide`` is a python-pptx slide or a ``SlideTargetParams``. The frame is
+    ``slide`` is a live Slide from the slides extra, or a ``SlideTargetParams``. The frame is
     required. The call does not add slides and does not change slide size.
     """
     table = _require_table(component)
@@ -1143,7 +1143,7 @@ def AddToSlide(component, slide, PptxFrameParams, SlideExportParams=None):
         return manifest
     if _live_slide(slide):
         return _add(table, slide, frame, options, _slide_index(slide))
-    _fail("SLIDES_TARGET", _component_id(table), "slide", "pass a python-pptx slide or SlideTargetParams")
+    _fail("SLIDES_TARGET", _component_id(table), "slide", "pass a live Slide from the slides extra, or SlideTargetParams")
 
 
 def _blank_layout(presentation):

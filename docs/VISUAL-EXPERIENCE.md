@@ -28,19 +28,6 @@ Run `python -m tableengine.presentation_examples --output NEW_DIRECTORY`, or sou
 
 Native Studio's named presentation controls use Preview, Apply and Cancel. Cancel restores the current saved design; Apply creates a semantic revision. Undo/redo and save/reopen preserve the presentation alongside the existing design. Keyboard checks covered numeric-cell traversal and hierarchy Enter/Space; this is not screen-reader certification or a claim about every device.
 
-## Equivalent prepared-data views in existing libraries
-
-![reactable light](images/reactable-light-ascii.png)
-![reactable dark](images/reactable-dark-ascii.png)
-![DT light](images/DT-light-ascii.png)
-![DT dark](images/DT-dark-ascii.png)
-
-These actual installed reactable 0.4.5 and DT 0.34.0 captures use the same six supplied records, explicit units, range qualification, denominator context and separately supplied 0.14 portfolio value. Browser viewport: 2200 × 1200; captured panel width: 1620 pixels. Exact raw decimal strings are displayed without recalculation. This is a finite display comparison, not a matched authoring trial, numeric-sort test, or speed claim.
-
-reactable retains its grouped header and built-in search. DT retains its column filters, search and pagination. Both provide useful high-level widget controls; these advantages remain visible. Their contextual prose is supplied by the example host. TI's distinction in this increment is a portable, revision-guarded presentation contract, not evidence of universal visual superiority.
-
-The [official reactable theme API](https://glin.github.io/reactable/reference/reactableTheme.html) and [examples](https://glin.github.io/reactable/articles/examples.html) informed the native theme configuration. DT uses its installed `datatable` API and documented DataTables options. gt, Great Tables and Python AG Grid integrations were not installed in this environment; no captures or comparative results are claimed for them. No comparator becomes a TI runtime dependency.
-
 ## Report consumer boundary
 
 The RI consumer at `7d68761f5cdaacde13f119dcbadcd3d9498f8fcc` retained the complete presentation settings in scientific-context companion tables. XLSX, DOCX and PPTX readback verified that preservation. RI owns format-specific appearance; this evidence does not claim that Office output reproduces SC themes or interactive behavior.

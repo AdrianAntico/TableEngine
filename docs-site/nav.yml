@@ -1,0 +1,57 @@
+- Home: index.md
+- Getting started:
+  - R: start/r.md
+  - Python: start/python.md
+- Gallery:
+  - Overview: gallery/overview.md
+  - Real-world data: gallery/real-world.md
+- Tables:
+  - Data: components/data.md
+  - Grouping: components/grouping.md
+  - Hierarchy: components/hierarchy.md
+  - Formatting: components/formatting.md
+  - Exact integer: components/witness.md
+  - Conditional mark: components/conditional.md
+  - Interactive grid: components/interactive.md
+  - Exports: components/exports.md
+  - Uncertainty: components/uncertainty.md
+  - Footnotes: components/footnotes.md
+- Guides:
+  - Built for big jobs: guides/scale.md
+- Themes:
+  - studio: themes/studio.md
+  - nocturne: themes/nocturne.md
+  - editorial: themes/editorial.md
+  - aurora: themes/aurora.md
+  - copper: themes/copper.md
+  - ink: themes/ink.md
+  - laboratory: themes/laboratory.md
+  - fieldnotes: themes/fieldnotes.md
+  - blueprint: themes/blueprint.md
+  - observatory: themes/observatory.md
+  - clinical: themes/clinical.md
+  - journal: themes/journal.md
+  - gazette: themes/gazette.md
+  - folio: themes/folio.md
+  - atlas: themes/atlas.md
+  - letterpress: themes/letterpress.md
+  - contrast-light: themes/contrast-light.md
+  - contrast-dark: themes/contrast-dark.md
+  - signal: themes/signal.md
+  - vellum: themes/vellum.md
+  - swiss: themes/swiss.md
+  - graphite: themes/graphite.md
+  - silence: themes/silence.md
+  - porcelain: themes/porcelain.md
+  - linen: themes/linen.md
+  - arctic: themes/arctic.md
+  - slate: themes/slate.md
+  - velvet: themes/velvet.md
+  - ember: themes/ember.md
+  - circuit: themes/circuit.md
+  - bauhaus: themes/bauhaus.md
+  - orchid: themes/orchid.md
+- Reference:
+  - R: reference/r.md
+  - Python: reference/python.md
+- Limitations: limitations.md

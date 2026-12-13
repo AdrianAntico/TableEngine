@@ -1,35 +1,87 @@
 name: Python release
 
 on:
+  workflow_dispatch:
   push:
     tags: ["py-v*"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  build:
+  sdist:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Verify version, build and check distributions
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Verify the tag and build the sdist
         run: |
-          version=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
-          test "$GITHUB_REF_NAME" = "py-v$version"
-          python -m pip install build twine
-          python -m build --outdir dist
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            version=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
+            test "$GITHUB_REF_NAME" = "py-v$version"
+          fi
+          python -m pip install --upgrade pip build twine
+          python -m build --sdist --outdir dist
           python -m twine check --strict dist/*
       - uses: actions/upload-artifact@v4
         with:
-          name: python-distributions
-          path: dist/
+          name: python-sdist
+          path: dist/*
+          if-no-files-found: error
+
+  wheels:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Verify the tag
+        if: github.event_name == 'push'
+        run: python -c "import os, tomllib; v=tomllib.load(open('pyproject.toml','rb'))['project']['version']; r=os.environ['GITHUB_REF_NAME']; assert r=='py-v'+v, (r, v)"
+      - name: Set up QEMU
+        if: runner.os == 'Linux'
+        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130
+        with:
+          platforms: arm64
+      - name: Build the wheels
+        uses: pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93
+        env:
+          CIBW_BUILD: cp311-* cp312-* cp313-* cp314-*
+          CIBW_SKIP: pp* *musllinux* *win32* *i686*
+          CIBW_ARCHS_LINUX: x86_64 aarch64
+          CIBW_ARCHS_MACOS: arm64 x86_64
+          CIBW_ARCHS_WINDOWS: AMD64
+          CIBW_OUTPUT_DIR: dist
+          CIBW_TEST_REQUIRES: polars pyarrow jsonschema
+          CIBW_TEST_COMMAND: python -c "import tableengine._decimal_column as ext; assert ext.encode([1.25, None])"
+      - name: Check the wheels
+        run: |
+          python -m pip install --upgrade twine
+          python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-wheels-${{ matrix.os }}
+          path: dist/*
           if-no-files-found: error
 
   publish:
-    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    needs: [sdist, wheels]
     runs-on: ubuntu-24.04
     environment:
       name: pypi
@@ -39,6 +91,18 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: python-distributions
-          path: dist/
+          pattern: python-*
+          path: dist
+          merge-multiple: true
+      - name: Check every distribution
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: |
+          python -m pip install --upgrade twine
+          python -m twine check --strict dist/*
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        with:
+          packages-dir: dist/

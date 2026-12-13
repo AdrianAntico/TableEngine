@@ -641,7 +641,7 @@ ERRORS = {
         "error_class": "missing_dependency",
         "why": "The PowerPoint writer is the optional tableengine[slides] extra.",
         "accepted": ["pip install tableengine[slides]", "TABLEENGINE_PYTHON pointing at that interpreter"],
-        "alternative": "Install tableengine[slides]. Importing tableengine does not require python-pptx.",
+        "alternative": "Install tableengine[slides]. Importing tableengine does not require the slides extra.",
         "example": "01_first_table",
     },
     "SLIDES_FRAME": {
@@ -653,8 +653,8 @@ ERRORS = {
     },
     "SLIDES_TARGET": {
         "error_class": "invalid_target",
-        "why": "AddToSlide needs an existing deck and a 0-based slide index, or a live python-pptx slide.",
-        "accepted": ["SlideTargetParams(path, index)", "a python-pptx slide"],
+        "why": "AddToSlide needs an existing deck and a 0-based slide index, or a live Slide from the slides extra.",
+        "accepted": ["SlideTargetParams(path, index)", "a live Slide from the slides extra"],
         "alternative": "Open the deck first. AddToSlide does not add slides or change the slide size.",
         "example": "01_first_table",
     },

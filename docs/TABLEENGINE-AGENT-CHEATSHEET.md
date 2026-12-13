@@ -692,7 +692,7 @@ atomically. It does not add a slide.
 
 Write one native editable table into an existing slide.
 
-``slide`` is a python-pptx slide or a ``SlideTargetParams``. The frame is
+``slide`` is a live Slide from the slides extra, or a ``SlideTargetParams``. The frame is
 required. The call does not add slides and does not change slide size.
 
 ## Also exported
@@ -2498,9 +2498,9 @@ Example: `22_window`.
 
 Class: `invalid_target`.
 
-AddToSlide needs an existing deck and a 0-based slide index, or a live python-pptx slide.
+AddToSlide needs an existing deck and a 0-based slide index, or a live Slide from the slides extra.
 
-Accepted: SlideTargetParams(path, index), a python-pptx slide.
+Accepted: SlideTargetParams(path, index), a live Slide from the slides extra.
 Alternative: Open the deck first. AddToSlide does not add slides or change the slide size.
 Example: `01_first_table`.
 
@@ -2531,7 +2531,7 @@ Class: `missing_dependency`.
 The PowerPoint writer is the optional tableengine[slides] extra.
 
 Accepted: pip install tableengine[slides], TABLEENGINE_PYTHON pointing at that interpreter.
-Alternative: Install tableengine[slides]. Importing tableengine does not require python-pptx.
+Alternative: Install tableengine[slides]. Importing tableengine does not require the slides extra.
 Example: `01_first_table`.
 
 ### `SLIDES_UNSUPPORTED`
