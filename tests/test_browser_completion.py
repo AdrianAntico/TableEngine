@@ -98,3 +98,45 @@ tree.context.expanded.a=false;
 assert.equal(tree.options.doesExternalFilterPass({data:rows[1]}),false);
 """
     subprocess.run(["node", "-e", driver, str(path)], check=True)
+
+
+def test_linked_grid_queries_use_full_columns_without_building_offscreen_cells(tmp_path):
+    path = tmp_path / "reader.js"
+    script = Path(te.grid_assets()["boot"]).read_text(encoding="utf8")
+    path.write_text(script.replace("mount: mount,", "mount: mount, localSource, buildCsv,"), encoding="utf8")
+    driver = r"""
+const assert=require("node:assert/strict"),vm=require("vm");
+const c={};vm.createContext(c);
+vm.runInContext(require("fs").readFileSync(process.argv[1],"utf8"),c);
+const columns=[{field:"c0",id:"name",mode:"text"},{field:"c1",id:"profit",numeric:true,mode:"number"}];
+const ids=["9007199254740993","9007199254740994","9007199254740995","9007199254740996"];
+const payload={count:4,columns,ids,text:{name:["A, B","North","=cmd","South"],profit:["2.00",null,"10.00","0.00"]},
+ sort:{profit:["2.000000000000001",null,"10","-0.0"]}};
+let model={},sort=[],selected=[];
+const holder={payload,api:{getFilterModel:()=>model,getColumnState:()=>sort,getSelectedRows:()=>selected,onFilterChanged(){}}};
+const {localSource,buildCsv}=c.TableEngineGrid;
+const source=localSource(holder);
+let rows,count;
+function read(startRow,endRow){
+ source.source.getRows({startRow,endRow,filterModel:model,sortModel:sort,successCallback:(r,n)=>{rows=r;count=n;}});
+ return Array.from(rows,r=>r.id);
+}
+assert.deepEqual(read(3,5),[ids[3]]);
+assert.equal(count,4);
+selected=rows;
+sort=[{colId:"profit",sort:"desc"}];
+assert.deepEqual(read(0,4),[ids[2],ids[0],ids[3],ids[1]]);
+model={name:{operator:"OR",conditions:[{type:"equals",filter:"a, b"},{type:"startsWith",filter:"="}]}};
+assert.deepEqual(read(0,4),[ids[2],ids[0]]);
+assert.deepEqual([...source.indices()],[0,2]);
+assert.equal(buildCsv(columns,source.scope("filtered")),"name,profit\n\"A, B\",2.000000000000001\n'=cmd,10");
+assert.equal(buildCsv(columns,source.scope("selected")),"name,profit\nSouth,-0.0");
+source.search("cmd");
+assert.deepEqual(read(0,4),[ids[2]]);
+assert.equal(source.scope("all").length,4);
+source.search("absent");
+assert.equal(source.scope("filtered").length,0);
+source.search("");model={profit:{type:"blank"}};
+assert.deepEqual(read(0,4),[ids[1]]);
+"""
+    subprocess.run(["node", "-e", driver, str(path)], check=True)

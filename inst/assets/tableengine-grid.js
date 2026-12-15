@@ -1006,7 +1006,7 @@
       control.addEventListener("click", function () {
         var current = holder.payload;
         var search = host.querySelector(".te-search");
-        var rows = rowsForScope(api, current, pair[0], search ? search.value : "");
+        var rows = holder.local ? holder.local.scope(pair[0]) : rowsForScope(api, current, pair[0], search ? search.value : "");
         var text = buildCsv(visibleColumns(api, current), rows);
         holder.lastCsv = text;
         downloadCsv("table.csv", text);
@@ -1063,7 +1063,7 @@
         note.textContent = "Visible columns, current order. This file is the loaded window, not rows the host did not send. Numbers use supplied scientific values. Formula-like character values receive a leading apostrophe.";
       }
       controls.forEach(function (item) {
-        var count = rowsForScope(api, holder.payload, item.scope, search ? search.value : "").length;
+        var count = holder.local ? holder.local.scope(item.scope).length : rowsForScope(api, holder.payload, item.scope, search ? search.value : "").length;
         var label = windowed && item.scope === "all" ? "Loaded window" : item.label;
         item.button.textContent = label + " (" + count + ")";
         item.button.setAttribute("aria-label", exportScopeName(item.scope, windowed));
@@ -1449,6 +1449,95 @@
     }
   }
 
+  // Connected, read-only boards can use AG's infinite row model entirely
+  // offline. Keep the source columns authoritative, including for export.
+  function localSource(holder) {
+    const p = holder.payload, n = windowShape(p);
+    let signature, filtered, sorted, query = "";
+    const columns = new Map(p.columns.map(c => [c.id, c]));
+    function rowAt(i) {
+      const row = {id:p.ids[i], order:i};
+      for (const c of p.columns) {
+        const t = p.text[c.id][i];
+        row[c.field] = {t, s:p.sort?.[c.id]?.[i] ?? null, k:t==null?"m":"v"};
+      }
+      return row;
+    }
+    function predicate(id, filter) {
+      const terms = filter.conditions || (filter.condition1 && [filter.condition1,filter.condition2].filter(Boolean));
+      if (terms) {
+        const tests = terms.map(f => predicate(id, f));
+        return filter.operator==="OR" ? i=>tests.some(test=>test(i)) : i=>tests.every(test=>test(i));
+      }
+      const values = p.text[id], needle = String(filter.filter ?? "").toLowerCase();
+      if (filter.type==="equals") return i=>String(values[i] ?? "").toLowerCase()===needle;
+      return i=>matchesText(values[i] ?? "", needle, filter.type || "contains");
+    }
+    function select(model, sort) {
+      const sig = JSON.stringify([model, sort, query]);
+      if (signature === sig) return;
+      const tests = Object.keys(model).map(id=>predicate(id,model[id]));
+      const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+      let index = null;
+      if (tests.length || words.length) {
+        index = [];
+        outer: for (let i=0;i<n;i++) {
+          for (const test of tests) if (!test(i)) continue outer;
+          if (words.length) {
+            const text = p.columns.map(c=>p.text[c.id][i] ?? "").join(" ").toLowerCase();
+            for (const word of words) if (!text.includes(word)) continue outer;
+          }
+          index.push(i);
+        }
+      }
+      filtered = index;
+      sorted = index;
+      if (sort.length) {
+        sorted = index ? index.slice() : Array.from({length:n},(_,i)=>i);
+        sorted.sort((i,j)=>{
+          for (const {colId:id,sort:direction} of sort) {
+            const value = k=>p.sort?.[id]?.[k] ?? p.text[id][k];
+            const a=value(i), b=value(j), result=compareTokens(a,b,columns.get(id).mode);
+            if (result) return direction==="desc" && a!=null && b!=null && a!=="" && b!=="" ? -result : result;
+          }
+          return i-j;
+        });
+      }
+      signature=sig;
+    }
+    function current() {
+      const api=holder.api;
+      select(api.getFilterModel(), api.getColumnState().filter(c=>c.sort)
+        .sort((a,b)=>a.sortIndex-b.sortIndex).map(c=>({sort:c.sort,colId:c.colId})));
+    }
+    return {
+      source: {getRows(params) {
+        select(params.filterModel || {}, params.sortModel || []);
+        const total=sorted ? sorted.length : n, rows=[];
+        for(let j=params.startRow;j<Math.min(total,params.endRow);j++)
+          rows.push(rowAt(sorted ? sorted[j] : j));
+        params.successCallback(rows,total);
+      }},
+      search(text) {
+        query=text;
+        holder.api.onFilterChanged();
+      },
+      indices() {
+        current();
+        return filtered;
+      },
+      scope(name) {
+        current();
+        const selected=name==="selected" ? holder.api.getSelectedRows().filter(Boolean).sort((a,b)=>a.order-b.order) : null;
+        const ids=name==="filtered" ? filtered : null;
+        const length=selected ? selected.length : ids ? ids.length : n;
+        return {length,forEach(fn) {
+          for(let i=0;i<length;i++) fn(selected ? selected[i] : rowAt(ids ? ids[i] : i));
+        }};
+      }
+    };
+  }
+
   function optionsFor(host, payload, rows, holder) {
     var ag = global.agGrid;
     var look = themeFor(host, payload);
@@ -1533,7 +1622,8 @@
           } });
           if (!host.dispatchEvent(request)) return;
         }
-        api.setGridOption("quickFilterText", search.value);
+        if (holder.local) holder.local.search(search.value);
+        else api.setGridOption("quickFilterText", search.value);
         refreshStatus(host, api, payload);
       }, { signal: signal });
     }
@@ -1620,7 +1710,8 @@
     }
     api.setFilterModel(null);
     resetControls(host, payload);
-    api.setGridOption("quickFilterText", "");
+    if (holder.local) holder.local.search("");
+    else api.setGridOption("quickFilterText", "");
     if (holder.context) {
       Object.keys(holder.context.expanded).forEach(function (id) { holder.context.expanded[id] = true; });
     }
@@ -1657,8 +1748,18 @@
     var payload = JSON.parse(slot.textContent);
     if (previous && options?.resetControls) resetControls(host, payload);
     var holder = { id: id, api: null, bridge: { tree: null }, payload: payload, baseline: null, context: null, syncScroll: null, lastCsv: "", edits: Object.create(null), ready: false, applying: false };
-    var rows = materialize(payload);
+    if (options?.linkedReader && payload.count >= 50000 && payload.layout === "normal" &&
+        !isWindowPayload(payload) && !payload.tree && !payload.interaction.pagination &&
+        !payload.interaction.editable && payload.interaction.selection !== "multiple" &&
+        payload.print !== "fit" && !payload.cells?.length && !payload.marks?.length &&
+        !Object.keys(payload.suppressed || {}).length) holder.local = localSource(holder);
+    var rows = holder.local ? [] : materialize(payload);
     var built = optionsFor(host, payload, rows, holder);
+    if (holder.local) {
+      delete built.options.rowData;
+      Object.assign(built.options,{rowModelType:"infinite", datasource:holder.local.source,
+        cacheBlockSize:200, maxBlocksInCache:12, infiniteInitialRowCount:payload.count});
+    }
     holder.context = built.context;
     var controller = new AbortController();
     var api = ag.createGrid(grid, built.options);
@@ -1752,6 +1853,7 @@
     var key = id || "te-grid";
     var holder = instances.get(key);
     if (!holder) throw new Error("GRID_NOT_MOUNTED: Mount the table before changing editability.");
+    if (holder.local && editable) throw Error("Remount with editable columns before editing a linked reader.");
     if (editable !== true && editable !== false) throw new Error("EDITABLE");
     if (holder.api.stopEditing) holder.api.stopEditing(false);
     holder.payload.interaction.editable = editable;
@@ -1828,7 +1930,7 @@
     var holder = instances.get(id);
     if (!holder) return false;
     var old = holder.payload, api = holder.api;
-    if (old.tree || old.interaction.editable || old.interaction.pagination ||
+    if (holder.local || old.tree || old.interaction.editable || old.interaction.pagination ||
         isWindowPayload(old) || old.bands?.length || old.cells?.length || old.marks?.length) return false;
     function shape(spec) {
       var copy = Object.assign({}, spec);
@@ -1862,6 +1964,11 @@
 
   function update(id, payload) {
     var holder = instances.get(id);
+    if (holder?.local) {
+      windowShape(payload);
+      document.getElementById(id+"-payload").textContent = JSON.stringify(payload);
+      return mount(id,{linkedReader:true,resetControls:true});
+    }
     if (!holder || !sameColumns(holder.payload, payload)) return mount(id);
     if (isWindowPayload(holder.payload) || isWindowPayload(payload)) return applyWindow(id, payload);
     var api = holder.api;
@@ -1976,6 +2083,10 @@
   }
 
   global.TableEngineGrid = {
+    linkedReader: function(id) {
+      const holder = instances.get(id || "te-grid");
+      return {payload:holder.payload, indices:holder.local && holder.local.indices};
+    },
     compactView: compactView,
     initialPrintView: initialPrintView,
     mount: mount,
