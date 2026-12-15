@@ -74,3 +74,27 @@ assert.equal(transactions,1);
 assert.equal(g.testInstances.get('g').payload,updated);
 """
     subprocess.run(["node", "-e", driver, str(path)], check=True)
+
+
+def test_expansion_storage_only_for_trees(tmp_path):
+    script = Path(te.grid_assets()["boot"]).read_text(encoding="utf8")
+    path = tmp_path / "options.js"
+    path.write_text(script.replace("mount: mount,", "mount: mount, optionsFor: optionsFor,"), encoding="utf8")
+    driver = r"""
+const assert=require("node:assert/strict"),vm=require("vm");
+const c={agGrid:{themeQuartz:{withParams:p=>p}},getComputedStyle:()=>({getPropertyValue:()=>""})};
+vm.createContext(c);
+vm.runInContext(require("fs").readFileSync(process.argv[1],"utf8"),c);
+const host={dataset:{},style:{setProperty(){}}};
+const rows=[{id:"a"},{id:"b",parent:"a"}];
+function options(tree) {
+  return c.TableEngineGrid.optionsFor(host,{tree,columns:[],ids:["a","b"],interaction:{}},rows,{bridge:{}});
+}
+assert.deepEqual(Object.keys(options(null).context.expanded),[]);
+const tree=options({parent:[null,"a"]});
+assert.deepEqual(Object.keys(tree.context.expanded),["a","b"]);
+assert.ok(tree.options.doesExternalFilterPass({data:rows[1]}));
+tree.context.expanded.a=false;
+assert.equal(tree.options.doesExternalFilterPass({data:rows[1]}),false);
+"""
+    subprocess.run(["node", "-e", driver, str(path)], check=True)

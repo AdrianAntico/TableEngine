@@ -1454,7 +1454,7 @@
     var look = themeFor(host, payload);
     if (payload.tree) holder.bridge.tree = indexTree(rows);
     var expanded = Object.create(null);
-    rows.forEach(function (row) { expanded[row.id] = true; });
+    if (payload.tree) rows.forEach(function (row) { expanded[row.id] = true; });
     var context = { expanded: expanded, parents: parentMap(payload) };
     var interaction = payload.interaction;
     var options = {
@@ -1791,7 +1791,7 @@
         (!holder.windowStride || payload.window.offset + payload.count < payload.window.fullCount)) {
       holder.windowStride = payload.window.limit;
     }
-    if (holder.context) {
+    if (holder.context && payload.tree) {
       rows.forEach(function (row) {
         if (holder.context.expanded[row.id] == null) holder.context.expanded[row.id] = true;
       });
@@ -1881,7 +1881,7 @@
     var added = [];
     rows.forEach(function (row) {
       seen.add(row.id);
-      if (holder.context && holder.context.expanded[row.id] == null) holder.context.expanded[row.id] = true;
+      if (payload.tree && holder.context && holder.context.expanded[row.id] == null) holder.context.expanded[row.id] = true;
       if (existing.has(row.id)) changed.push(row);
       else added.push(row);
     });
