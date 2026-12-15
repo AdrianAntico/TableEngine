@@ -1601,6 +1601,17 @@
     }, { signal: signal });
   }
 
+  function resetControls(host, payload) {
+    var search = host.querySelector(".te-search");
+    if (search) search.value = "";
+    var jump = host.querySelector(".te-jump");
+    if (jump) jump.value = "";
+    var visible = host.querySelector(".te-visible-rows");
+    if (visible) visible.value = String(payload.interaction.visibleRows ?? "auto");
+    var pageSize = host.querySelector(".te-page-size");
+    if (pageSize) pageSize.value = String(payload.interaction.pageSize);
+  }
+
   function resetView(host, api, holder) {
     var payload = holder.payload;
     if (holder.baseline) {
@@ -1608,32 +1619,26 @@
       if (holder.baseline.groups && api.setColumnGroupState) api.setColumnGroupState(holder.baseline.groups);
     }
     api.setFilterModel(null);
-    var search = host.querySelector(".te-search");
-    if (search) search.value = "";
+    resetControls(host, payload);
     api.setGridOption("quickFilterText", "");
     if (holder.context) {
       Object.keys(holder.context.expanded).forEach(function (id) { holder.context.expanded[id] = true; });
     }
     api.onFilterChanged();
     api.refreshCells({ force: true });
-    var visible = host.querySelector(".te-visible-rows");
     var choice = payload.interaction.visibleRows == null ? "auto" : String(payload.interaction.visibleRows);
-    if (visible) visible.value = choice;
     applyViewport(host, api, payload, choice);
     var pageSize = host.querySelector(".te-page-size");
     if (pageSize) {
-      pageSize.value = String(payload.interaction.pageSize);
       api.setGridOption("paginationPageSize", payload.interaction.pageSize);
     }
     if (payload.interaction.pagination && api.paginationGoToPage) api.paginationGoToPage(0);
-    var jump = host.querySelector(".te-jump");
-    if (jump) jump.value = "";
     refreshStatus(host, api, payload);
     if (holder.syncScroll) holder.syncScroll();
   }
 
   var registeredModules = new WeakMap();
-  function mount(id) {
+  function mount(id, options) {
     var ag = global.agGrid;
     if (!ag || typeof ag.createGrid !== "function" || !ag.themeQuartz) throw new Error("AG_GRID_ASSET");
     if (ag.ModuleRegistry && ag.AllCommunityModule && registeredModules.get(ag.ModuleRegistry) !== ag.AllCommunityModule) {
@@ -1650,6 +1655,7 @@
       if (previous.api && previous.api.destroy) previous.api.destroy();
     }
     var payload = JSON.parse(slot.textContent);
+    if (previous && options?.resetControls) resetControls(host, payload);
     var holder = { id: id, api: null, bridge: { tree: null }, payload: payload, baseline: null, context: null, syncScroll: null, lastCsv: "", edits: Object.create(null), ready: false, applying: false };
     var rows = materialize(payload);
     var built = optionsFor(host, payload, rows, holder);
@@ -1816,6 +1822,44 @@
     return true;
   }
 
+  // Linked readers replace a complete set of measures, resetting the view.
+  // Only the text and sort vectors may vary. Keep the live theme and grid.
+  function replaceRows(id, payload) {
+    var holder = instances.get(id);
+    if (!holder) return false;
+    var old = holder.payload, api = holder.api;
+    if (old.tree || old.interaction.editable || old.interaction.pagination ||
+        isWindowPayload(old) || old.bands?.length || old.cells?.length || old.marks?.length) return false;
+    function shape(spec) {
+      var copy = Object.assign({}, spec);
+      delete copy.text;
+      delete copy.sort;
+      // Captured and regenerated records can serialize keys in different orders.
+      return JSON.stringify(copy, function (_, item) {
+        if (!item || typeof item !== "object" || Array.isArray(item)) return item;
+        var sorted = Object.create(null);
+        Object.keys(item).sort().forEach(function (key) { sorted[key] = item[key]; });
+        return sorted;
+      });
+    }
+    if (shape(old) !== shape(payload)) return false;
+    var host = document.getElementById(id + "-host");
+    var choice = host.querySelector(".te-visible-rows");
+    var search = host.querySelector(".te-search");
+    var jump = host.querySelector(".te-jump");
+    var rows = materialize(payload);
+    if (api.isAnyFilterPresent() || (search && search.value) || (jump && jump.value) ||
+        (choice && choice.value !== String(old.interaction.visibleRows ?? "auto")) ||
+        JSON.stringify(api.getColumnState()) !== JSON.stringify(holder.baseline.columns)) {
+      resetView(host, api, holder);
+    }
+    if (api.getSelectedNodes().length) api.deselectAll();
+    holder.payload = payload;
+    api.applyTransaction({update: rows});
+    refreshStatus(host, api, payload);
+    return true;
+  }
+
   function update(id, payload) {
     var holder = instances.get(id);
     if (!holder || !sameColumns(holder.payload, payload)) return mount(id);
@@ -1936,6 +1980,7 @@
     initialPrintView: initialPrintView,
     mount: mount,
     update: update,
+    replaceRows: replaceRows,
     applyWindow: applyWindow,
     requestWindow: requestWindow,
     setEditable: setEditable,

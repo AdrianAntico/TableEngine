@@ -42,3 +42,35 @@ def test_paired_browser_assets_and_host_contract():
     assert ":where(.te-grid-host) .ag-header" in css
     assert "inspect: inspect" in js and "destroy: destroy" in js
     assert "tableengine:change" in js
+
+
+def test_linked_rows_require_identical_layout_and_ids(tmp_path):
+    script = Path(te.grid_assets()["boot"]).read_text(encoding="utf8")
+    script = script.replace("mount: mount,", "mount: mount, testInstances: instances,")
+    path = tmp_path / "linked.js"
+    path.write_text(script, encoding="utf8")
+    driver = r"""
+const assert=require('node:assert/strict'), vm=require('vm');
+const host={querySelector:()=>null};
+const c={document:{getElementById:()=>host}};
+vm.createContext(c);
+vm.runInContext(require('fs').readFileSync(process.argv[1],'utf8'),c);
+const g=c.TableEngineGrid;
+const old={columns:[{id:'v',field:'v',numeric:true}],count:1,ids:['one'],interaction:{},
+           text:{v:['1']},sort:{v:['1']}};
+const updated={...old,columns:[{numeric:true,id:'v',field:'v'}],text:{v:['2']},sort:{v:['2.000000000000001']}};
+let transactions=0;
+const api={getColumnState:()=>[],getSelectedNodes:()=>[],isAnyFilterPresent:()=>false,
+           applyTransaction:tx=>{transactions++;assert.equal(tx.update[0].v.s,updated.sort.v[0])}};
+g.testInstances.set('g',{payload:old,api,baseline:{columns:[]}});
+for(const difference of [{ids:['two']},{columns:[{id:'v',numeric:false}]},
+    {theme:'new'},{interaction:{editable:true}},{suppressed:{v:[1]}}]){
+  assert.equal(g.replaceRows('g',{...updated,...difference}),false);
+}
+assert.throws(()=>g.replaceRows('g',{...updated,text:{v:[]}}),/WINDOW_BOUND/);
+assert.equal(transactions,0);
+assert.equal(g.replaceRows('g',updated),true);
+assert.equal(transactions,1);
+assert.equal(g.testInstances.get('g').payload,updated);
+"""
+    subprocess.run(["node", "-e", driver, str(path)], check=True)
