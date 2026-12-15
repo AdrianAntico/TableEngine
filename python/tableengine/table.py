@@ -2810,11 +2810,21 @@ def _archive_payload(table):
 
 def Open(path):
     """Read a table or theme written by Save. Binary64 values and exact integers are restored."""
-    file = Path(path)
     try:
-        from .persistence import unique_object
-        parsed = json.loads(file.read_text(encoding="utf-8"), object_pairs_hook=unique_object, parse_constant=lambda v: (_ for _ in ()).throw(TableError("NONFINITE")))
-    except (OSError, json.JSONDecodeError) as exc:
+        wire = Path(path).read_bytes()
+    except OSError as exc:
+        raise TableError("TABLE_JSON") from exc
+    return OpenBytes(wire)
+
+
+def OpenBytes(archive):
+    """Restore a table or theme from UTF-8 ArchiveBytes using the same checks as Open."""
+    if not isinstance(archive, bytes):
+        raise TypeError("OpenBytes expects bytes from ArchiveBytes. Use Open for a file path.")
+    from .persistence import unique_object
+    try:
+        parsed = json.loads(archive.decode("utf-8"), object_pairs_hook=unique_object, parse_constant=lambda v: (_ for _ in ()).throw(TableError("NONFINITE")))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise TableError("TABLE_JSON") from exc
     if not isinstance(parsed, dict):
         raise TableError("TABLE_CONTRACT")

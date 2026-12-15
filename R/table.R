@@ -2273,8 +2273,22 @@ ArchiveBytes <- function(table) charToRaw(enc2utf8(paste0(.te_archive_payload(ta
 #' @seealso [Save()]
 Open <- function(path) {
   if (!is.character(path) || length(path) != 1L || dir.exists(path) || !file.exists(path)) stop("TABLE_JSON", call.=FALSE)
-  parsed <- tryCatch(jsonlite::fromJSON(path, simplifyVector=FALSE), error=function(e) e)
-  if (inherits(parsed, "error")) stop("TABLE_JSON", call.=FALSE)
+  archive <- tryCatch(readBin(path, "raw", file.size(path)), error=function(e) stop("TABLE_JSON", call.=FALSE))
+  OpenBytes(archive)
+}
+
+#' Restore a table or theme from UTF-8 bytes using the same checks as [Open()].
+#'
+#' @param archive Raw vector returned by [ArchiveBytes()].
+#' @return A table or a theme object.
+OpenBytes <- function(archive) {
+  if (!is.raw(archive)) stop("OpenBytes expects raw bytes from ArchiveBytes. Use Open for a file path.", call.=FALSE)
+  parsed <- tryCatch({
+    text <- rawToChar(archive)
+    if (!validUTF8(text) || any(archive == as.raw(0))) stop("TABLE_JSON")
+    Encoding(text) <- "UTF-8"
+    jsonlite::parse_json(text, simplifyVector=FALSE)
+  }, error=function(e) stop("TABLE_JSON", call.=FALSE))
   .te_saved_unique(parsed)
   .te_saved_object(parsed)
   if (identical(parsed$contract, "tableengine.theme")) {

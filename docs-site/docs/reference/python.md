@@ -69,6 +69,10 @@ other formats do not import it.
 
 Atomically write canonical JSON for a table or a theme.
 
+## `OpenBytes(archive)`
+
+Restore a table or theme from UTF-8 ArchiveBytes using the same checks as Open.
+
 ## `Open(path)`
 
 Read a table or theme written by Save. Binary64 values and exact integers are restored.

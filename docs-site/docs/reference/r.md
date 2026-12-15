@@ -25,6 +25,7 @@ Each topic is the installed help page.
 - [Inspect](../rd/Inspect.html)
 - [InteractionParams](../rd/InteractionParams.html)
 - [Open](../rd/Open.html)
+- [OpenBytes](../rd/OpenBytes.html)
 - [pivot](../rd/pivot.html)
 - [PptxFrameParams](../rd/PptxFrameParams.html)
 - [presentation](../rd/presentation.html)

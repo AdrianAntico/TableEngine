@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- OpenBytes restores a saved table or theme directly from ArchiveBytes in Python and R, without temporary files.
+
 ## 2.0.1
 
 - Python requires the compiled decimal encoder. A missing module stops the import with installation instructions.
