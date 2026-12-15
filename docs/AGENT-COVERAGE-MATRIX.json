@@ -1,6 +1,6 @@
 {
   "contract": "tableengine.agent.coverage",
-  "package_version": "2.0.1",
+  "package_version": "2.0.2",
   "public_python": [
     "TableError",
     "cell",
@@ -54,6 +54,7 @@
     "ChromeParams",
     "Save",
     "ArchiveBytes",
+    "OpenBytes",
     "Open",
     "Export",
     "TitleStyleParams",
@@ -169,6 +170,7 @@
     "Save",
     "ArchiveBytes",
     "Open",
+    "OpenBytes",
     "Export",
     "AddToSlide",
     "PptxFrameParams",
@@ -250,8 +252,8 @@
     "capabilities": 31,
     "covered": 31,
     "mcp_tools": 10,
-    "public_python": 100,
-    "public_r": 97,
+    "public_python": 101,
+    "public_r": 98,
     "direct_alternatives": 12
   },
   "capabilities": [

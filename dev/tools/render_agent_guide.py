@@ -273,7 +273,7 @@ def _format_error(code: str, record: dict) -> str:
 
 def cheat_sheet() -> str:
     version = te.engine_capabilities()["package_version"]
-    if version != "2.0.1":
+    if version != "2.0.2":
         raise SystemExit("package version changed; review the guide before publishing")
     names = list(te.theme_names())
     if len(names) != 32:

@@ -303,7 +303,7 @@ def readable_signature(obj):
 
 def python_reference():
     import tableengine as te
-    lines = ["# Python reference", "", "Import the package as `tableengine`. Version 2.0.1. `Table` is the call that admits a frame.", ""]
+    lines = ["# Python reference", "", "Import the package as `tableengine`. Version 2.0.2. `Table` is the call that admits a frame.", ""]
     lead = ("Table", "Update", "Inspect", "Render", "Export", "Save", "Open", "dataset", "WindowSource")
     names = [name for name in lead if name in te.__all__] + [name for name in te.__all__ if name not in lead]
     for name in names:
@@ -371,7 +371,7 @@ def start(language):
         body = [
             "# Getting started in R",
             "",
-            "R 4.5 or 4.6. The package needs data.table. Version 2.0.1.",
+            "R 4.5 or 4.6. The package needs data.table. Version 2.0.2.",
             "",
             "```r",
             'remotes::install_github("AdrianAntico/TableEngine")',
@@ -392,7 +392,7 @@ def start(language):
         body = [
             "# Getting started in Python",
             "",
-            "Python 3.11 or newer. Import the package as `tableengine`. Version 2.0.1.",
+            "Python 3.11 or newer. Import the package as `tableengine`. Version 2.0.2.",
             "",
             "```sh",
             "pip install tableengine",

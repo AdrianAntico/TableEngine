@@ -91,9 +91,9 @@ def main():
     if modes != ("presentation", "authoring", "closure"):
         note += " This file measured only: " + ",".join(modes) + "."
     for language, report in (("r", r_report), ("python", py_report)):
-        payload = {"package_version": "2.0.1", "rows": 100000, "protocol": note, "workloads": report}
+        payload = {"package_version": "2.0.2", "rows": 100000, "protocol": note, "workloads": report}
         text = json.dumps(payload, indent=2) + "\n"
-        (output / f"{language}-2.0.1-fresh-process.json").write_text(text, encoding="utf-8", newline="\n")
+        (output / f"{language}-2.0.2-fresh-process.json").write_text(text, encoding="utf-8", newline="\n")
         print(language)
         print(text)
 

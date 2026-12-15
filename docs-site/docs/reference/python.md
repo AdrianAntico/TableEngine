@@ -1,6 +1,6 @@
 # Python reference
 
-Import the package as `tableengine`. Version 2.0.1. `Table` is the call that admits a frame.
+Import the package as `tableengine`. Version 2.0.2. `Table` is the call that admits a frame.
 
 ## `Table(data, theme=None, ThemeParams=None, title=None, subtitle=None, caption=None, density="comfortable", footnotes=None, ChromeParams, TitleStyleParams, TextStyleParams, ColumnStyleParams, HeaderPathParams, HeaderStyleParams, CellStyleParams, ConditionalStyleParams, FootnoteStyleParams, AnnotationStyleParams, UncertaintyStyleParams, HierarchyStyleParams, InteractionParams, DataWindowParams, Authoring=None, include_index=False)`
 
@@ -68,10 +68,6 @@ other formats do not import it.
 ## `Save(table, path)`
 
 Atomically write canonical JSON for a table or a theme.
-
-## `OpenBytes(archive)`
-
-Restore a table or theme from UTF-8 ArchiveBytes using the same checks as Open.
 
 ## `Open(path)`
 
@@ -327,6 +323,10 @@ that property to the theme or catalog color. It does not paint transparent.
 ## `ArchiveBytes(table)`
 
 Return the complete UTF-8 archive that Save writes, including its final LF.
+
+## `OpenBytes(archive)`
+
+Restore a table or theme from UTF-8 ArchiveBytes using the same checks as Open.
 
 ## `TitleStyleParams(text, subtext, fontSize, fontFamily, fontWeight, color, backgroundColor, show)`
 

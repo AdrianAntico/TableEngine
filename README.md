@@ -23,7 +23,7 @@ Supplies kept 88.4 percent, under 90 percent, in rose. Cash kept 96.2 percent, a
 
 ## Install
 
-**Python 3.11 or newer.** Import as `tableengine`. Version 2.0.1.
+**Python 3.11 or newer.** Import as `tableengine`. Version 2.0.2.
 
 ```sh
 pip install tableengine

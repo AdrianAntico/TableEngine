@@ -2306,7 +2306,7 @@ OpenBytes <- function(archive) {
   # numeric JSON type; strings mislabeled number must still be rejected.
   wide_names <- unlist(Filter(function(name) identical(parsed$types[[name]], "integer") && any(vapply(parsed$columns[[name]], function(v) is.double(v) && is.finite(v) && abs(v)>=2^53, logical(1))), as.list(names(parsed$columns))), use.names=FALSE)
   if (length(wide_names)) {
-    exact <- jsonlite::fromJSON(path, simplifyVector=FALSE, bigint_as_char=TRUE)
+    exact <- jsonlite::parse_json(text, simplifyVector=FALSE, bigint_as_char=TRUE)
     for (name in wide_names) parsed$columns[[name]] <- exact$columns[[name]]
   }
   order <- as.list(unlist(parsed$order, use.names=FALSE))

@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 2.0.2
+
+- Large read-only linked tables render visible blocks from the complete offline data. Filtering and CSV export still use every matching row.
+- Compatible linked updates retain the grid and its active filters. Flat tables avoid allocating tree state per row.
 
 - OpenBytes restores a saved table or theme directly from ArchiveBytes in Python and R, without temporary files.
 

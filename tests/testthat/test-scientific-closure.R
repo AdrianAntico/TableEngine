@@ -15,6 +15,7 @@ test_that("wide integer conditional rules compare mathematical numbers", {
   x$columns$x <- values; x$native <- NULL
   t <- tempfile(fileext=".json"); on.exit(unlink(t),add=TRUE)
   Save(x,t); x <- Open(t)
+  expect_identical(OpenBytes(ArchiveBytes(x))$columns, x$columns)
   marks <- function(t) {
     h <- Render(t)
     p <- strsplit(strsplit(h,'id="te-grid-payload">',fixed=TRUE)[[1]][[2]],'</script>',fixed=TRUE)[[1]][[1]]

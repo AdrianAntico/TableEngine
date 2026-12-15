@@ -1,6 +1,6 @@
 # TableEngine agent execution reference
 
-Package 2.0.1. Generated from the public signatures, `python/tableengine/agent/catalog.py`, and `python/tableengine/mcp_server.py` by `dev/tools/render_agent_guide.py`. Do not hand-edit this file.
+Package 2.0.2. Generated from the public signatures, `python/tableengine/agent/catalog.py`, and `python/tableengine/mcp_server.py` by `dev/tools/render_agent_guide.py`. Do not hand-edit this file.
 
 This is the execution reference for an agent that has not seen TableEngine. Call the functions below. Do not explore the package to rediscover them, and do not substitute another table library or hand-written HTML.
 
@@ -749,6 +749,7 @@ These are on the public surface and are not in the parameter catalog above. Use 
 - `view_plan(document)`
 - `exploration_discover(document)`
 - `ArchiveBytes(table)`
+- `OpenBytes(archive)`
 - `authoring_document(table)`
 - `replace_authoring(table, authored)`
 - `project_authoring(table)`

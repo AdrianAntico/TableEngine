@@ -1,6 +1,6 @@
 # Getting started in R
 
-R 4.5 or 4.6. The package needs data.table. Version 2.0.1.
+R 4.5 or 4.6. The package needs data.table. Version 2.0.2.
 
 ```r
 remotes::install_github("AdrianAntico/TableEngine")
