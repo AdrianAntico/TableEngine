@@ -23,7 +23,7 @@ table <- Table(
   title = "Earthquakes of magnitude 6 and above",
   subtitle = "Sorted by magnitude while this snapshot was built. 1 June through 30 November 2026.",
   ColumnStyleParams = ColumnStyleParams(
-    c("time", "place", "magnitude", "depth_km"),
+    column = c("time", "place", "magnitude", "depth_km"),
     header = c(time = "Time", place = "Place", magnitude = "Magnitude", depth_km = "Depth, km"),
     digits = c(magnitude = 1L, depth_km = 0L)
   )

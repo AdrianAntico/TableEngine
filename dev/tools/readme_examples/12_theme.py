@@ -7,7 +7,7 @@ clinic = pl.DataFrame({
     "rate": [0.184, 0.207, 0.156],
 })
 room = te.ThemeParams(
-    "room",
+    name="room",
     extends="nocturne",
     TitleStyleParams=te.TitleStyleParams(fontSize=34, color="#E7C27A"),
     TextStyleParams=te.TextStyleParams(fontSize=16),

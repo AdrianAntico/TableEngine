@@ -21,6 +21,6 @@ painted = te.Table(
         padding=22,
         palette=["#E7C27A", "#7EB6FF", "#7DCEA0"],
     ),
-    ColumnStyleParams=te.ColumnStyleParams("amount", digits=2, header="Amount"),
+    ColumnStyleParams=te.ColumnStyleParams(column="amount", digits=2, header="Amount"),
 )
 te.Export(painted, "painted-chrome.html")

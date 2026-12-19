@@ -8,7 +8,6 @@ read_rows <- function(name) {
   utils::read.csv(file.path(here, "..", "real-world-gallery", "data", name), colClasses = "character", check.names = FALSE)
 }
 
-quiet <- InteractionParams(search = FALSE, filtering = FALSE, columnVisibility = FALSE, pinning = FALSE, copy = FALSE, export = FALSE)
 rows <- read_rows("population.csv")
 frame <- data.table(
   region = rows$region,
@@ -21,13 +20,16 @@ table <- Table(
   theme = "journal",
   title = "Population, 2024",
   subtitle = "Countries under their regions. United States, 2024: 340003797.",
-  HierarchyStyleParams = HierarchyStyleParams("depth"),
+  HierarchyStyleParams = HierarchyStyleParams(column = "depth"),
   ColumnStyleParams = ColumnStyleParams(
-    c("region", "name", "depth", "population"),
+    column = c("region", "name", "depth", "population"),
     header = c(region = "Region", name = "Name", depth = "Depth", population = "Population"),
     width = c(region = 400L, name = 320L, depth = 100L, population = 180L)
   ),
-  InteractionParams = quiet
+  InteractionParams = InteractionParams(
+    search = FALSE, filtering = FALSE, columnVisibility = FALSE,
+    pinning = FALSE, copy = FALSE, export = FALSE
+  )
 )
 
 Export(table, "rw-population.html")

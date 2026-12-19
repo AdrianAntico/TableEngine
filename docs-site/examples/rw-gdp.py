@@ -2,9 +2,6 @@ import polars as pl
 import tableengine as te
 from pathlib import Path
 
-QUIET = te.InteractionParams(
-    search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
-)
 
 def load(name):
     path = Path(__file__).resolve().parents[1] / "real-world-gallery" / "data" / name
@@ -19,13 +16,16 @@ def render(folder):
         title="Gross domestic product, 2024",
         subtitle="United States, 2024: 29298013000000 current US dollars.",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["country", "gdp"],
+            column=["country", "gdp"],
             header={"country": "Country", "gdp": "GDP"},
             currency={"gdp": "USD"},
             digits={"gdp": 2},
             grouping={"gdp": True},
         ),
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False, filtering=False, columnVisibility=False,
+            pinning=False, copy=False, export=False,
+        ),
     )
 
     dest = folder / "rw-gdp.html"

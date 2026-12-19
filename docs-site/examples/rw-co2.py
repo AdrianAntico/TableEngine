@@ -2,9 +2,6 @@ import polars as pl
 import tableengine as te
 from pathlib import Path
 
-QUIET = te.InteractionParams(
-    search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
-)
 
 def load(name):
     path = Path(__file__).resolve().parents[1] / "real-world-gallery" / "data" / name
@@ -23,12 +20,15 @@ def render(folder):
         title="Global annual mean CO2",
         subtitle="2025 mean 425.63 ppm. Supplied uncertainty 0.05 ppm.",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["year", "mean", "unc"],
+            column=["year", "mean", "unc"],
             header={"year": "Year", "mean": "Mean", "unc": "Uncertainty"},
             digits={"mean": 2, "unc": 2},
         ),
         footnotes=["Supplied uncertainty is the published figure, in ppm. Not a confidence interval."],
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False, filtering=False, columnVisibility=False,
+            pinning=False, copy=False, export=False,
+        ),
     )
 
     dest = folder / "rw-co2.html"

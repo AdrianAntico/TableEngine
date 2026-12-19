@@ -12,7 +12,6 @@ Color a cell from the comparison you write.
     library(TableEngine)
     library(data.table)
 
-    quiet <- InteractionParams(search = FALSE, filtering = FALSE, columnVisibility = FALSE, pinning = FALSE, copy = FALSE, export = FALSE)
     rows <- utils::read.csv("treasury.csv", colClasses = "character", check.names = FALSE)
     frame <- data.table(
       date = rows$date,
@@ -26,13 +25,16 @@ Color a cell from the comparison you write.
       title = "Treasury spread",
       subtitle = "The same 21 dates. The latest spread, on 2026-12-10, is 0.15.",
       ColumnStyleParams = ColumnStyleParams(
-        c("date", "dgs2", "dgs10", "spread"),
+        column = c("date", "dgs2", "dgs10", "spread"),
         header = c(date = "Date", dgs2 = "2-year", dgs10 = "10-year", spread = "Spread"),
         digits = c(dgs2 = 2L, dgs10 = 2L, spread = 2L),
         width = c(date = 170L, dgs2 = 220L, dgs10 = 220L, spread = 220L)
       ),
-      ConditionalStyleParams = ConditionalStyleParams("spread", "lt", 0, fill = "#7a3040", color = "#fff6f7"),
-      InteractionParams = quiet
+      ConditionalStyleParams = ConditionalStyleParams(column = "spread", comparison = "lt", value = 0, fill = "#7a3040", color = "#fff6f7"),
+      InteractionParams = InteractionParams(
+        search = FALSE, filtering = FALSE, columnVisibility = FALSE,
+        pinning = FALSE, copy = FALSE, export = FALSE
+      )
     )
 
     Export(table, "rw-spread.html")
@@ -46,9 +48,6 @@ Color a cell from the comparison you write.
     import polars as pl
     import tableengine as te
 
-    QUIET = te.InteractionParams(
-        search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
-    )
 
     def load(name):
         return pl.read_csv(name, infer_schema_length=0)
@@ -64,13 +63,16 @@ Color a cell from the comparison you write.
         title="Treasury spread",
         subtitle="The same 21 dates. The latest spread, on 2026-12-10, is 0.15.",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["date", "dgs2", "dgs10", "spread"],
+            column=["date", "dgs2", "dgs10", "spread"],
             header={"date": "Date", "dgs2": "2-year", "dgs10": "10-year", "spread": "Spread"},
             digits={"dgs2": 2, "dgs10": 2, "spread": 2},
             width={"date": 170, "dgs2": 220, "dgs10": 220, "spread": 220},
         ),
-        ConditionalStyleParams=te.ConditionalStyleParams("spread", "lt", 0, fill="#7a3040", color="#fff6f7"),
-        InteractionParams=QUIET,
+        ConditionalStyleParams=te.ConditionalStyleParams(column="spread", comparison="lt", value=0, fill="#7a3040", color="#fff6f7"),
+        InteractionParams=te.InteractionParams(
+            search=False, filtering=False, columnVisibility=False,
+            pinning=False, copy=False, export=False,
+        ),
     )
 
     dest = "rw-spread.html"

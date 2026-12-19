@@ -12,7 +12,6 @@ Set the currency, the digits, and the grouping on the columns you name.
     library(TableEngine)
     library(data.table)
 
-    quiet <- InteractionParams(search = FALSE, filtering = FALSE, columnVisibility = FALSE, pinning = FALSE, copy = FALSE, export = FALSE)
     rows <- utils::read.csv("gdp.csv", colClasses = "character", check.names = FALSE)
     frame <- data.table(country = rows$country, gdp = as.numeric(rows$gdp))
     table <- Table(
@@ -21,13 +20,16 @@ Set the currency, the digits, and the grouping on the columns you name.
       title = "Gross domestic product, 2024",
       subtitle = "United States, 2024: 29298013000000 current US dollars.",
       ColumnStyleParams = ColumnStyleParams(
-        c("country", "gdp"),
+        column = c("country", "gdp"),
         header = c(country = "Country", gdp = "GDP"),
         currency = c(gdp = "USD"),
         digits = c(gdp = 2L),
         grouping = c(gdp = TRUE)
       ),
-      InteractionParams = quiet
+      InteractionParams = InteractionParams(
+        search = FALSE, filtering = FALSE, columnVisibility = FALSE,
+        pinning = FALSE, copy = FALSE, export = FALSE
+      )
     )
 
     Export(table, "rw-gdp.html")
@@ -41,9 +43,6 @@ Set the currency, the digits, and the grouping on the columns you name.
     import polars as pl
     import tableengine as te
 
-    QUIET = te.InteractionParams(
-        search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
-    )
 
     def load(name):
         return pl.read_csv(name, infer_schema_length=0)
@@ -55,13 +54,16 @@ Set the currency, the digits, and the grouping on the columns you name.
         title="Gross domestic product, 2024",
         subtitle="United States, 2024: 29298013000000 current US dollars.",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["country", "gdp"],
+            column=["country", "gdp"],
             header={"country": "Country", "gdp": "GDP"},
             currency={"gdp": "USD"},
             digits={"gdp": 2},
             grouping={"gdp": True},
         ),
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False, filtering=False, columnVisibility=False,
+            pinning=False, copy=False, export=False,
+        ),
     )
 
     dest = "rw-gdp.html"

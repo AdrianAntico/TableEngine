@@ -21,6 +21,6 @@ painted <- Table(
     padding = 22L,
     palette = c("#E7C27A", "#7EB6FF", "#7DCEA0")
   ),
-  ColumnStyleParams = ColumnStyleParams("amount", digits = 2L, header = "Amount")
+  ColumnStyleParams = ColumnStyleParams(column = "amount", digits = 2L, header = "Amount")
 )
 Export(painted, "painted-chrome.html")

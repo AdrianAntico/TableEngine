@@ -2,9 +2,6 @@ import polars as pl
 import tableengine as te
 from pathlib import Path
 
-QUIET = te.InteractionParams(
-    search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
-)
 
 def load(name):
     path = Path(__file__).resolve().parents[1] / "real-world-gallery" / "data" / name
@@ -23,13 +20,16 @@ def render(folder):
         title="Treasury spread",
         subtitle="The same 21 dates. The latest spread, on 2026-12-10, is 0.15.",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["date", "dgs2", "dgs10", "spread"],
+            column=["date", "dgs2", "dgs10", "spread"],
             header={"date": "Date", "dgs2": "2-year", "dgs10": "10-year", "spread": "Spread"},
             digits={"dgs2": 2, "dgs10": 2, "spread": 2},
             width={"date": 170, "dgs2": 220, "dgs10": 220, "spread": 220},
         ),
-        ConditionalStyleParams=te.ConditionalStyleParams("spread", "lt", 0, fill="#7a3040", color="#fff6f7"),
-        InteractionParams=QUIET,
+        ConditionalStyleParams=te.ConditionalStyleParams(column="spread", comparison="lt", value=0, fill="#7a3040", color="#fff6f7"),
+        InteractionParams=te.InteractionParams(
+            search=False, filtering=False, columnVisibility=False,
+            pinning=False, copy=False, export=False,
+        ),
     )
 
     dest = folder / "rw-spread.html"

@@ -7,7 +7,7 @@ clinic <- data.table(
   rate = c(0.184, 0.207, 0.156)
 )
 room <- ThemeParams(
-  "room",
+  name = "room",
   extends = "nocturne",
   TitleStyleParams = TitleStyleParams(fontSize = 34, color = "#E7C27A"),
   TextStyleParams = TextStyleParams(fontSize = 16)

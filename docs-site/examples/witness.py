@@ -14,7 +14,7 @@ def render(folder):
         title="Integer past 2^53",
         subtitle="9007199254740993.",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["label", "value"],
+            column=["label", "value"],
             header={"label": "Label", "value": "Value"},
             digits={"value": 0},
         ),

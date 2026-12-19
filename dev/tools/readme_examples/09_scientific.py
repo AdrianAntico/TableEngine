@@ -13,7 +13,7 @@ estimates = te.Table(
     title="Supplied endpoint estimates",
     subtitle="Each interval was supplied. The transfer estimate was not.",
     UncertaintyStyleParams=te.UncertaintyStyleParams(
-        "estimate", "lower", "upper", digits=3,
+        estimate="estimate", lower="lower", upper="upper", digits=3,
     ),
     ColumnStyleParams=te.ColumnStyleParams(
         column=["endpoint", "estimate", "lower", "upper", "n"],

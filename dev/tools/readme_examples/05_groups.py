@@ -12,8 +12,8 @@ month_table = te.Table(
     title="Prepared quarter",
     subtitle="Q1 stays visible when the group is collapsed.",
     HeaderPathParams=te.HeaderPathParams(
-        ["jan", "feb", "quarter"],
-        [["2024", "Q1"], ["2024", "Q1"], ["2024", "Q1"]],
+        column=["jan", "feb", "quarter"],
+        level=[["2024", "Q1"], ["2024", "Q1"], ["2024", "Q1"]],
     ),
     ColumnStyleParams=te.ColumnStyleParams(
         column=["account", "jan", "feb", "quarter"],

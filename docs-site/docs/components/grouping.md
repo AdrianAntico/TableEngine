@@ -12,7 +12,6 @@ Place one header path over the columns you name.
     library(TableEngine)
     library(data.table)
 
-    quiet <- InteractionParams(search = FALSE, filtering = FALSE, columnVisibility = FALSE, pinning = FALSE, copy = FALSE, export = FALSE)
     rows <- utils::read.csv("treasury.csv", colClasses = "character", check.names = FALSE)
     frame <- data.table(
       date = rows$date,
@@ -25,14 +24,17 @@ Place one header path over the columns you name.
       theme = "journal",
       title = "Treasury yields",
       subtitle = "Ten-year minus two-year, as stored for this page. Latest, 2026-12-10: 4.78, 4.93, spread 0.15.",
-      HeaderPathParams = HeaderPathParams(c("dgs2", "dgs10", "spread"), "Percent"),
+      HeaderPathParams = HeaderPathParams(column = c("dgs2", "dgs10", "spread"), level = "Percent"),
       ColumnStyleParams = ColumnStyleParams(
-        c("date", "dgs2", "dgs10", "spread"),
+        column = c("date", "dgs2", "dgs10", "spread"),
         header = c(date = "Date", dgs2 = "2-year", dgs10 = "10-year", spread = "Spread"),
         digits = c(dgs2 = 2L, dgs10 = 2L, spread = 2L),
         width = c(date = 170L, dgs2 = 220L, dgs10 = 220L, spread = 220L)
       ),
-      InteractionParams = quiet
+      InteractionParams = InteractionParams(
+        search = FALSE, filtering = FALSE, columnVisibility = FALSE,
+        pinning = FALSE, copy = FALSE, export = FALSE
+      )
     )
 
     Export(table, "rw-treasury.html")
@@ -46,9 +48,6 @@ Place one header path over the columns you name.
     import polars as pl
     import tableengine as te
 
-    QUIET = te.InteractionParams(
-        search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
-    )
 
     def load(name):
         return pl.read_csv(name, infer_schema_length=0)
@@ -63,14 +62,17 @@ Place one header path over the columns you name.
         theme="journal",
         title="Treasury yields",
         subtitle="Ten-year minus two-year, as stored for this page. Latest, 2026-12-10: 4.78, 4.93, spread 0.15.",
-        HeaderPathParams=te.HeaderPathParams(["dgs2", "dgs10", "spread"], "Percent"),
+        HeaderPathParams=te.HeaderPathParams(column=["dgs2", "dgs10", "spread"], level="Percent"),
         ColumnStyleParams=te.ColumnStyleParams(
-            ["date", "dgs2", "dgs10", "spread"],
+            column=["date", "dgs2", "dgs10", "spread"],
             header={"date": "Date", "dgs2": "2-year", "dgs10": "10-year", "spread": "Spread"},
             digits={"dgs2": 2, "dgs10": 2, "spread": 2},
             width={"date": 170, "dgs2": 220, "dgs10": 220, "spread": 220},
         ),
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False, filtering=False, columnVisibility=False,
+            pinning=False, copy=False, export=False,
+        ),
     )
 
     dest = "rw-treasury.html"

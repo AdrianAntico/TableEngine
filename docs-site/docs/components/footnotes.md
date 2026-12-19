@@ -12,7 +12,6 @@ Put the sentence you want under the table.
     library(TableEngine)
     library(data.table)
 
-    quiet <- InteractionParams(search = FALSE, filtering = FALSE, columnVisibility = FALSE, pinning = FALSE, copy = FALSE, export = FALSE)
     rows <- utils::read.csv("co2_annual.csv", colClasses = "character", check.names = FALSE)
     frame <- data.table(year = as.integer(rows$year), mean = as.numeric(rows$mean), unc = as.numeric(rows$unc))
     table <- Table(
@@ -21,12 +20,15 @@ Put the sentence you want under the table.
       title = "Global annual mean CO2",
       subtitle = "2025 mean 425.63 ppm. Supplied uncertainty 0.05 ppm.",
       ColumnStyleParams = ColumnStyleParams(
-        c("year", "mean", "unc"),
+        column = c("year", "mean", "unc"),
         header = c(year = "Year", mean = "Mean", unc = "Uncertainty"),
         digits = c(mean = 2L, unc = 2L)
       ),
       footnotes = "Supplied uncertainty is the published figure, in ppm. Not a confidence interval.",
-      InteractionParams = quiet
+      InteractionParams = InteractionParams(
+        search = FALSE, filtering = FALSE, columnVisibility = FALSE,
+        pinning = FALSE, copy = FALSE, export = FALSE
+      )
     )
 
     Export(table, "rw-co2.html")
@@ -40,9 +42,6 @@ Put the sentence you want under the table.
     import polars as pl
     import tableengine as te
 
-    QUIET = te.InteractionParams(
-        search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
-    )
 
     def load(name):
         return pl.read_csv(name, infer_schema_length=0)
@@ -58,12 +57,15 @@ Put the sentence you want under the table.
         title="Global annual mean CO2",
         subtitle="2025 mean 425.63 ppm. Supplied uncertainty 0.05 ppm.",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["year", "mean", "unc"],
+            column=["year", "mean", "unc"],
             header={"year": "Year", "mean": "Mean", "unc": "Uncertainty"},
             digits={"mean": 2, "unc": 2},
         ),
         footnotes=["Supplied uncertainty is the published figure, in ppm. Not a confidence interval."],
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False, filtering=False, columnVisibility=False,
+            pinning=False, copy=False, export=False,
+        ),
     )
 
     dest = "rw-co2.html"

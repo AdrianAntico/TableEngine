@@ -9,7 +9,7 @@ noted <- Table(
   theme = "slate",
   title = "Visits, with one note",
   ColumnStyleParams = ColumnStyleParams(
-    "visits", header = "Visits", grouping = TRUE, digits = 0L
+    column = "visits", header = "Visits", grouping = TRUE, digits = 0L
   ),
   CellStyleParams = CellStyleParams(
     row = 1L,
@@ -18,7 +18,7 @@ noted <- Table(
     note = "Includes the urgent-care site."
   ),
   ConditionalStyleParams = ConditionalStyleParams(
-    "visits", "gt", 16000, fill = "#FF6E76"
+    column = "visits", comparison = "gt", value = 16000, fill = "#FF6E76"
   )
 )
 Export(noted, "noted.html")

@@ -11,9 +11,9 @@ hierarchy <- Table(
   theme = "clinical",
   title = "Supplied clinic tree",
   subtitle = "Depth and parent visits were supplied. The table did not roll them up.",
-  HierarchyStyleParams = HierarchyStyleParams("depth"),
+  HierarchyStyleParams = HierarchyStyleParams(column = "depth"),
   ColumnStyleParams = ColumnStyleParams(
-    "visits", header = "Visits", grouping = TRUE, digits = 0L
+    column = "visits", header = "Visits", grouping = TRUE, digits = 0L
   )
 )
 Export(hierarchy, "clinic-hierarchy.html")

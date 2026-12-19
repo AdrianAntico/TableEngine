@@ -10,7 +10,7 @@ financial <- Table(
   title = "Supplied amounts",
   subtitle = "Currency, digits, and grouping were requested.",
   ColumnStyleParams = ColumnStyleParams(
-    "amount",
+    column = "amount",
     header = "Amount",
     currency = "USD",
     digits = 2L,

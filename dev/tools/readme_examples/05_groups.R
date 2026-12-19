@@ -12,8 +12,8 @@ month_table <- Table(
   title = "Prepared quarter",
   subtitle = "Q1 stays visible when the group is collapsed.",
   HeaderPathParams = HeaderPathParams(
-    c("jan", "feb", "quarter"),
-    list(c("2024", "Q1"), c("2024", "Q1"), c("2024", "Q1"))
+    column = c("jan", "feb", "quarter"),
+    level = list(c("2024", "Q1"), c("2024", "Q1"), c("2024", "Q1"))
   ),
   ColumnStyleParams = ColumnStyleParams(
     column = c("account", "jan", "feb", "quarter"),

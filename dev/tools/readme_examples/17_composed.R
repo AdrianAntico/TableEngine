@@ -29,15 +29,15 @@ flagship <- Table(
     currency = c(revenue = "USD")
   ),
   ConditionalStyleParams = ConditionalStyleParams(
-    "rate", "gt", 0.18, fill = "#FF6E76"
+    column = "rate", comparison = "gt", value = 0.18, fill = "#FF6E76"
   ),
   HeaderStyleParams = HeaderStyleParams(align = "left"),
   FootnoteStyleParams = FootnoteStyleParams(
-    c("Visits and revenue were supplied.", "The 18% mark is not a test."),
+    text = c("Visits and revenue were supplied.", "The 18% mark is not a test."),
     marker = c(NA, "a")
   ),
   AnnotationStyleParams = AnnotationStyleParams(
-    "TableEngine did not rank regions or services."
+    text = "TableEngine did not rank regions or services."
   )
 )
 invisible(Render(flagship))

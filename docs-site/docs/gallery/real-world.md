@@ -16,7 +16,6 @@ The 12 largest published 2024 values, current US dollars. The United States valu
     library(TableEngine)
     library(data.table)
 
-    quiet <- InteractionParams(search = FALSE, filtering = FALSE, columnVisibility = FALSE, pinning = FALSE, copy = FALSE, export = FALSE)
     rows <- utils::read.csv("gdp.csv", colClasses = "character", check.names = FALSE)
     frame <- data.table(country = rows$country, gdp = as.numeric(rows$gdp))
     table <- Table(
@@ -25,13 +24,16 @@ The 12 largest published 2024 values, current US dollars. The United States valu
       title = "Gross domestic product, 2024",
       subtitle = "United States, 2024: 29298013000000 current US dollars.",
       ColumnStyleParams = ColumnStyleParams(
-        c("country", "gdp"),
+        column = c("country", "gdp"),
         header = c(country = "Country", gdp = "GDP"),
         currency = c(gdp = "USD"),
         digits = c(gdp = 2L),
         grouping = c(gdp = TRUE)
       ),
-      InteractionParams = quiet
+      InteractionParams = InteractionParams(
+        search = FALSE, filtering = FALSE, columnVisibility = FALSE,
+        pinning = FALSE, copy = FALSE, export = FALSE
+      )
     )
 
     Export(table, "rw-gdp.html")
@@ -45,9 +47,6 @@ The 12 largest published 2024 values, current US dollars. The United States valu
     import polars as pl
     import tableengine as te
 
-    QUIET = te.InteractionParams(
-        search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
-    )
 
     def load(name):
         return pl.read_csv(name, infer_schema_length=0)
@@ -59,13 +58,16 @@ The 12 largest published 2024 values, current US dollars. The United States valu
         title="Gross domestic product, 2024",
         subtitle="United States, 2024: 29298013000000 current US dollars.",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["country", "gdp"],
+            column=["country", "gdp"],
             header={"country": "Country", "gdp": "GDP"},
             currency={"gdp": "USD"},
             digits={"gdp": 2},
             grouping={"gdp": True},
         ),
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False, filtering=False, columnVisibility=False,
+            pinning=False, copy=False, export=False,
+        ),
     )
 
     dest = "rw-gdp.html"
@@ -89,7 +91,6 @@ The last 21 dates with both prints. The latest is 2026-12-10: two-year 4.78, ten
     library(TableEngine)
     library(data.table)
 
-    quiet <- InteractionParams(search = FALSE, filtering = FALSE, columnVisibility = FALSE, pinning = FALSE, copy = FALSE, export = FALSE)
     rows <- utils::read.csv("treasury.csv", colClasses = "character", check.names = FALSE)
     frame <- data.table(
       date = rows$date,
@@ -102,14 +103,17 @@ The last 21 dates with both prints. The latest is 2026-12-10: two-year 4.78, ten
       theme = "journal",
       title = "Treasury yields",
       subtitle = "Ten-year minus two-year, as stored for this page. Latest, 2026-12-10: 4.78, 4.93, spread 0.15.",
-      HeaderPathParams = HeaderPathParams(c("dgs2", "dgs10", "spread"), "Percent"),
+      HeaderPathParams = HeaderPathParams(column = c("dgs2", "dgs10", "spread"), level = "Percent"),
       ColumnStyleParams = ColumnStyleParams(
-        c("date", "dgs2", "dgs10", "spread"),
+        column = c("date", "dgs2", "dgs10", "spread"),
         header = c(date = "Date", dgs2 = "2-year", dgs10 = "10-year", spread = "Spread"),
         digits = c(dgs2 = 2L, dgs10 = 2L, spread = 2L),
         width = c(date = 170L, dgs2 = 220L, dgs10 = 220L, spread = 220L)
       ),
-      InteractionParams = quiet
+      InteractionParams = InteractionParams(
+        search = FALSE, filtering = FALSE, columnVisibility = FALSE,
+        pinning = FALSE, copy = FALSE, export = FALSE
+      )
     )
 
     Export(table, "rw-treasury.html")
@@ -123,9 +127,6 @@ The last 21 dates with both prints. The latest is 2026-12-10: two-year 4.78, ten
     import polars as pl
     import tableengine as te
 
-    QUIET = te.InteractionParams(
-        search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
-    )
 
     def load(name):
         return pl.read_csv(name, infer_schema_length=0)
@@ -140,14 +141,17 @@ The last 21 dates with both prints. The latest is 2026-12-10: two-year 4.78, ten
         theme="journal",
         title="Treasury yields",
         subtitle="Ten-year minus two-year, as stored for this page. Latest, 2026-12-10: 4.78, 4.93, spread 0.15.",
-        HeaderPathParams=te.HeaderPathParams(["dgs2", "dgs10", "spread"], "Percent"),
+        HeaderPathParams=te.HeaderPathParams(column=["dgs2", "dgs10", "spread"], level="Percent"),
         ColumnStyleParams=te.ColumnStyleParams(
-            ["date", "dgs2", "dgs10", "spread"],
+            column=["date", "dgs2", "dgs10", "spread"],
             header={"date": "Date", "dgs2": "2-year", "dgs10": "10-year", "spread": "Spread"},
             digits={"dgs2": 2, "dgs10": 2, "spread": 2},
             width={"date": 170, "dgs2": 220, "dgs10": 220, "spread": 220},
         ),
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False, filtering=False, columnVisibility=False,
+            pinning=False, copy=False, export=False,
+        ),
     )
 
     dest = "rw-treasury.html"
@@ -186,7 +190,7 @@ The last 21 dates with both prints. The latest is 2026-12-10: two-year 4.78, ten
       title = "Earthquakes of magnitude 6 and above",
       subtitle = "Sorted by magnitude while this snapshot was built. 1 June through 30 November 2026.",
       ColumnStyleParams = ColumnStyleParams(
-        c("time", "place", "magnitude", "depth_km"),
+        column = c("time", "place", "magnitude", "depth_km"),
         header = c(time = "Time", place = "Place", magnitude = "Magnitude", depth_km = "Depth, km"),
         digits = c(magnitude = 1L, depth_km = 0L)
       )
@@ -215,7 +219,7 @@ The last 21 dates with both prints. The latest is 2026-12-10: two-year 4.78, ten
         title="Earthquakes of magnitude 6 and above",
         subtitle="Sorted by magnitude while this snapshot was built. 1 June through 30 November 2026.",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["time", "place", "magnitude", "depth_km"],
+            column=["time", "place", "magnitude", "depth_km"],
             header={"time": "Time", "place": "Place", "magnitude": "Magnitude", "depth_km": "Depth, km"},
             digits={"magnitude": 1, "depth_km": 0},
         ),
@@ -241,7 +245,6 @@ The last 21 dates with both prints. The latest is 2026-12-10: two-year 4.78, ten
     library(TableEngine)
     library(data.table)
 
-    quiet <- InteractionParams(search = FALSE, filtering = FALSE, columnVisibility = FALSE, pinning = FALSE, copy = FALSE, export = FALSE)
     rows <- utils::read.csv("co2_annual.csv", colClasses = "character", check.names = FALSE)
     frame <- data.table(year = as.integer(rows$year), mean = as.numeric(rows$mean), unc = as.numeric(rows$unc))
     table <- Table(
@@ -250,12 +253,15 @@ The last 21 dates with both prints. The latest is 2026-12-10: two-year 4.78, ten
       title = "Global annual mean CO2",
       subtitle = "2025 mean 425.63 ppm. Supplied uncertainty 0.05 ppm.",
       ColumnStyleParams = ColumnStyleParams(
-        c("year", "mean", "unc"),
+        column = c("year", "mean", "unc"),
         header = c(year = "Year", mean = "Mean", unc = "Uncertainty"),
         digits = c(mean = 2L, unc = 2L)
       ),
       footnotes = "Supplied uncertainty is the published figure, in ppm. Not a confidence interval.",
-      InteractionParams = quiet
+      InteractionParams = InteractionParams(
+        search = FALSE, filtering = FALSE, columnVisibility = FALSE,
+        pinning = FALSE, copy = FALSE, export = FALSE
+      )
     )
 
     Export(table, "rw-co2.html")
@@ -269,9 +275,6 @@ The last 21 dates with both prints. The latest is 2026-12-10: two-year 4.78, ten
     import polars as pl
     import tableengine as te
 
-    QUIET = te.InteractionParams(
-        search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
-    )
 
     def load(name):
         return pl.read_csv(name, infer_schema_length=0)
@@ -287,12 +290,15 @@ The last 21 dates with both prints. The latest is 2026-12-10: two-year 4.78, ten
         title="Global annual mean CO2",
         subtitle="2025 mean 425.63 ppm. Supplied uncertainty 0.05 ppm.",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["year", "mean", "unc"],
+            column=["year", "mean", "unc"],
             header={"year": "Year", "mean": "Mean", "unc": "Uncertainty"},
             digits={"mean": 2, "unc": 2},
         ),
         footnotes=["Supplied uncertainty is the published figure, in ppm. Not a confidence interval."],
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False, filtering=False, columnVisibility=False,
+            pinning=False, copy=False, export=False,
+        ),
     )
 
     dest = "rw-co2.html"
@@ -316,7 +322,6 @@ GISTEMP J-D, degrees Celsius. The last kept year is 2025: 1.19.
     library(TableEngine)
     library(data.table)
 
-    quiet <- InteractionParams(search = FALSE, filtering = FALSE, columnVisibility = FALSE, pinning = FALSE, copy = FALSE, export = FALSE)
     rows <- utils::read.csv("gistemp_annual.csv", colClasses = "character", check.names = FALSE)
     frame <- data.table(year = as.integer(rows$year), anomaly = as.numeric(rows$anomaly))
     table <- Table(
@@ -325,11 +330,14 @@ GISTEMP J-D, degrees Celsius. The last kept year is 2025: 1.19.
       title = "Global temperature anomaly",
       subtitle = "J-D anomaly, degrees Celsius. The last kept year is 2025: 1.19.",
       ColumnStyleParams = ColumnStyleParams(
-        c("year", "anomaly"),
+        column = c("year", "anomaly"),
         header = c(year = "Year", anomaly = "Anomaly"),
         digits = c(anomaly = 2L)
       ),
-      InteractionParams = quiet
+      InteractionParams = InteractionParams(
+        search = FALSE, filtering = FALSE, columnVisibility = FALSE,
+        pinning = FALSE, copy = FALSE, export = FALSE
+      )
     )
 
     Export(table, "rw-temperature.html")
@@ -343,9 +351,6 @@ GISTEMP J-D, degrees Celsius. The last kept year is 2025: 1.19.
     import polars as pl
     import tableengine as te
 
-    QUIET = te.InteractionParams(
-        search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
-    )
 
     def load(name):
         return pl.read_csv(name, infer_schema_length=0)
@@ -360,11 +365,14 @@ GISTEMP J-D, degrees Celsius. The last kept year is 2025: 1.19.
         title="Global temperature anomaly",
         subtitle="J-D anomaly, degrees Celsius. The last kept year is 2025: 1.19.",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["year", "anomaly"],
+            column=["year", "anomaly"],
             header={"year": "Year", "anomaly": "Anomaly"},
             digits={"anomaly": 2},
         ),
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False, filtering=False, columnVisibility=False,
+            pinning=False, copy=False, export=False,
+        ),
     )
 
     dest = "rw-temperature.html"
@@ -388,7 +396,6 @@ GISTEMP J-D, degrees Celsius. The last kept year is 2025: 1.19.
     library(TableEngine)
     library(data.table)
 
-    quiet <- InteractionParams(search = FALSE, filtering = FALSE, columnVisibility = FALSE, pinning = FALSE, copy = FALSE, export = FALSE)
     rows <- utils::read.csv("population.csv", colClasses = "character", check.names = FALSE)
     frame <- data.table(
       region = rows$region,
@@ -401,13 +408,16 @@ GISTEMP J-D, degrees Celsius. The last kept year is 2025: 1.19.
       theme = "journal",
       title = "Population, 2024",
       subtitle = "Countries under their regions. United States, 2024: 340003797.",
-      HierarchyStyleParams = HierarchyStyleParams("depth"),
+      HierarchyStyleParams = HierarchyStyleParams(column = "depth"),
       ColumnStyleParams = ColumnStyleParams(
-        c("region", "name", "depth", "population"),
+        column = c("region", "name", "depth", "population"),
         header = c(region = "Region", name = "Name", depth = "Depth", population = "Population"),
         width = c(region = 400L, name = 320L, depth = 100L, population = 180L)
       ),
-      InteractionParams = quiet
+      InteractionParams = InteractionParams(
+        search = FALSE, filtering = FALSE, columnVisibility = FALSE,
+        pinning = FALSE, copy = FALSE, export = FALSE
+      )
     )
 
     Export(table, "rw-population.html")
@@ -421,9 +431,6 @@ GISTEMP J-D, degrees Celsius. The last kept year is 2025: 1.19.
     import polars as pl
     import tableengine as te
 
-    QUIET = te.InteractionParams(
-        search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
-    )
 
     def load(name):
         return pl.read_csv(name, infer_schema_length=0)
@@ -434,13 +441,16 @@ GISTEMP J-D, degrees Celsius. The last kept year is 2025: 1.19.
         theme="journal",
         title="Population, 2024",
         subtitle="Countries under their regions. United States, 2024: 340003797.",
-        HierarchyStyleParams=te.HierarchyStyleParams("depth"),
+        HierarchyStyleParams=te.HierarchyStyleParams(column="depth"),
         ColumnStyleParams=te.ColumnStyleParams(
-            ["region", "name", "depth", "population"],
+            column=["region", "name", "depth", "population"],
             header={"region": "Region", "name": "Name", "depth": "Depth", "population": "Population"},
             width={"region": 400, "name": 320, "depth": 100, "population": 180},
         ),
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False, filtering=False, columnVisibility=False,
+            pinning=False, copy=False, export=False,
+        ),
     )
 
     dest = "rw-population.html"
@@ -464,7 +474,6 @@ The last 24 months with a published average, 2024-11 through 2026-10.
     library(TableEngine)
     library(data.table)
 
-    quiet <- InteractionParams(search = FALSE, filtering = FALSE, columnVisibility = FALSE, pinning = FALSE, copy = FALSE, export = FALSE)
     rows <- utils::read.csv("co2_monthly.csv", colClasses = "character", check.names = FALSE)
     frame <- data.table(year = as.integer(rows$year), month = as.integer(rows$month), average = as.numeric(rows$average))
     table <- Table(
@@ -473,11 +482,14 @@ The last 24 months with a published average, 2024-11 through 2026-10.
       title = "Mauna Loa monthly mean",
       subtitle = "Monthly average, ppm. The last 24 months run from 2024-11 through 2026-10.",
       ColumnStyleParams = ColumnStyleParams(
-        c("year", "month", "average"),
+        column = c("year", "month", "average"),
         header = c(year = "Year", month = "Month", average = "Average"),
         digits = c(average = 2L)
       ),
-      InteractionParams = quiet
+      InteractionParams = InteractionParams(
+        search = FALSE, filtering = FALSE, columnVisibility = FALSE,
+        pinning = FALSE, copy = FALSE, export = FALSE
+      )
     )
 
     Export(table, "rw-mlo.html")
@@ -491,9 +503,6 @@ The last 24 months with a published average, 2024-11 through 2026-10.
     import polars as pl
     import tableengine as te
 
-    QUIET = te.InteractionParams(
-        search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
-    )
 
     def load(name):
         return pl.read_csv(name, infer_schema_length=0)
@@ -509,11 +518,14 @@ The last 24 months with a published average, 2024-11 through 2026-10.
         title="Mauna Loa monthly mean",
         subtitle="Monthly average, ppm. The last 24 months run from 2024-11 through 2026-10.",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["year", "month", "average"],
+            column=["year", "month", "average"],
             header={"year": "Year", "month": "Month", "average": "Average"},
             digits={"average": 2},
         ),
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False, filtering=False, columnVisibility=False,
+            pinning=False, copy=False, export=False,
+        ),
     )
 
     dest = "rw-mlo.html"
@@ -537,7 +549,6 @@ The last 24 prints. The latest is 2026-11-01: 4.0 percent.
     library(TableEngine)
     library(data.table)
 
-    quiet <- InteractionParams(search = FALSE, filtering = FALSE, columnVisibility = FALSE, pinning = FALSE, copy = FALSE, export = FALSE)
     rows <- utils::read.csv("unemployment.csv", colClasses = "character", check.names = FALSE)
     frame <- data.table(date = rows$date, rate = as.numeric(rows$rate))
     table <- Table(
@@ -546,11 +557,14 @@ The last 24 prints. The latest is 2026-11-01: 4.0 percent.
       title = "Unemployment rate",
       subtitle = "Published percent. The latest print is 2026-11-01: 4.0.",
       ColumnStyleParams = ColumnStyleParams(
-        c("date", "rate"),
+        column = c("date", "rate"),
         header = c(date = "Date", rate = "Rate"),
         digits = c(rate = 1L)
       ),
-      InteractionParams = quiet
+      InteractionParams = InteractionParams(
+        search = FALSE, filtering = FALSE, columnVisibility = FALSE,
+        pinning = FALSE, copy = FALSE, export = FALSE
+      )
     )
 
     Export(table, "rw-unemployment.html")
@@ -564,9 +578,6 @@ The last 24 prints. The latest is 2026-11-01: 4.0 percent.
     import polars as pl
     import tableengine as te
 
-    QUIET = te.InteractionParams(
-        search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
-    )
 
     def load(name):
         return pl.read_csv(name, infer_schema_length=0)
@@ -578,11 +589,14 @@ The last 24 prints. The latest is 2026-11-01: 4.0 percent.
         title="Unemployment rate",
         subtitle="Published percent. The latest print is 2026-11-01: 4.0.",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["date", "rate"],
+            column=["date", "rate"],
             header={"date": "Date", "rate": "Rate"},
             digits={"rate": 1},
         ),
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False, filtering=False, columnVisibility=False,
+            pinning=False, copy=False, export=False,
+        ),
     )
 
     dest = "rw-unemployment.html"
@@ -606,7 +620,6 @@ The last 24 prints of CPIAUCSL. The latest is 2026-11-01: 337.196.
     library(TableEngine)
     library(data.table)
 
-    quiet <- InteractionParams(search = FALSE, filtering = FALSE, columnVisibility = FALSE, pinning = FALSE, copy = FALSE, export = FALSE)
     rows <- utils::read.csv("cpi.csv", colClasses = "character", check.names = FALSE)
     frame <- data.table(date = rows$date, index = as.numeric(rows$index))
     table <- Table(
@@ -615,11 +628,14 @@ The last 24 prints of CPIAUCSL. The latest is 2026-11-01: 337.196.
       title = "Consumer price index",
       subtitle = "Index level, 1982-84=100. The latest print is 2026-11-01: 337.196.",
       ColumnStyleParams = ColumnStyleParams(
-        c("date", "index"),
+        column = c("date", "index"),
         header = c(date = "Date", index = "Index"),
         digits = c(index = 3L)
       ),
-      InteractionParams = quiet
+      InteractionParams = InteractionParams(
+        search = FALSE, filtering = FALSE, columnVisibility = FALSE,
+        pinning = FALSE, copy = FALSE, export = FALSE
+      )
     )
 
     Export(table, "rw-prices.html")
@@ -633,9 +649,6 @@ The last 24 prints of CPIAUCSL. The latest is 2026-11-01: 337.196.
     import polars as pl
     import tableengine as te
 
-    QUIET = te.InteractionParams(
-        search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
-    )
 
     def load(name):
         return pl.read_csv(name, infer_schema_length=0)
@@ -647,11 +660,14 @@ The last 24 prints of CPIAUCSL. The latest is 2026-11-01: 337.196.
         title="Consumer price index",
         subtitle="Index level, 1982-84=100. The latest print is 2026-11-01: 337.196.",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["date", "index"],
+            column=["date", "index"],
             header={"date": "Date", "index": "Index"},
             digits={"index": 3},
         ),
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False, filtering=False, columnVisibility=False,
+            pinning=False, copy=False, export=False,
+        ),
     )
 
     dest = "rw-prices.html"
@@ -675,7 +691,6 @@ The same 21 dates. The latest spread, on 2026-12-10, is 0.15.
     library(TableEngine)
     library(data.table)
 
-    quiet <- InteractionParams(search = FALSE, filtering = FALSE, columnVisibility = FALSE, pinning = FALSE, copy = FALSE, export = FALSE)
     rows <- utils::read.csv("treasury.csv", colClasses = "character", check.names = FALSE)
     frame <- data.table(
       date = rows$date,
@@ -689,13 +704,16 @@ The same 21 dates. The latest spread, on 2026-12-10, is 0.15.
       title = "Treasury spread",
       subtitle = "The same 21 dates. The latest spread, on 2026-12-10, is 0.15.",
       ColumnStyleParams = ColumnStyleParams(
-        c("date", "dgs2", "dgs10", "spread"),
+        column = c("date", "dgs2", "dgs10", "spread"),
         header = c(date = "Date", dgs2 = "2-year", dgs10 = "10-year", spread = "Spread"),
         digits = c(dgs2 = 2L, dgs10 = 2L, spread = 2L),
         width = c(date = 170L, dgs2 = 220L, dgs10 = 220L, spread = 220L)
       ),
-      ConditionalStyleParams = ConditionalStyleParams("spread", "lt", 0, fill = "#7a3040", color = "#fff6f7"),
-      InteractionParams = quiet
+      ConditionalStyleParams = ConditionalStyleParams(column = "spread", comparison = "lt", value = 0, fill = "#7a3040", color = "#fff6f7"),
+      InteractionParams = InteractionParams(
+        search = FALSE, filtering = FALSE, columnVisibility = FALSE,
+        pinning = FALSE, copy = FALSE, export = FALSE
+      )
     )
 
     Export(table, "rw-spread.html")
@@ -709,9 +727,6 @@ The same 21 dates. The latest spread, on 2026-12-10, is 0.15.
     import polars as pl
     import tableengine as te
 
-    QUIET = te.InteractionParams(
-        search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
-    )
 
     def load(name):
         return pl.read_csv(name, infer_schema_length=0)
@@ -727,13 +742,16 @@ The same 21 dates. The latest spread, on 2026-12-10, is 0.15.
         title="Treasury spread",
         subtitle="The same 21 dates. The latest spread, on 2026-12-10, is 0.15.",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["date", "dgs2", "dgs10", "spread"],
+            column=["date", "dgs2", "dgs10", "spread"],
             header={"date": "Date", "dgs2": "2-year", "dgs10": "10-year", "spread": "Spread"},
             digits={"dgs2": 2, "dgs10": 2, "spread": 2},
             width={"date": 170, "dgs2": 220, "dgs10": 220, "spread": 220},
         ),
-        ConditionalStyleParams=te.ConditionalStyleParams("spread", "lt", 0, fill="#7a3040", color="#fff6f7"),
-        InteractionParams=QUIET,
+        ConditionalStyleParams=te.ConditionalStyleParams(column="spread", comparison="lt", value=0, fill="#7a3040", color="#fff6f7"),
+        InteractionParams=te.InteractionParams(
+            search=False, filtering=False, columnVisibility=False,
+            pinning=False, copy=False, export=False,
+        ),
     )
 
     dest = "rw-spread.html"

@@ -2,7 +2,7 @@ library(TableEngine)
 library(data.table)
 
 ledger <- ThemeParams(
-  "ledger",
+  name = "ledger",
   extends = "journal",
   ColumnStyleParams = ColumnStyleParams(column = "*", digits = 2L),
   HeaderStyleParams = HeaderStyleParams(fill = "#F7F1E5")
@@ -15,19 +15,19 @@ themed <- Table(
 column_override <- Update(
   themed,
   title = "Column override",
-  ColumnStyleParams = ColumnStyleParams("amount", digits = 0L, color = "#9A3412")
+  ColumnStyleParams = ColumnStyleParams(column = "amount", digits = 0L, color = "#9A3412")
 )
 cell_override <- Update(
   column_override,
   title = "Cell override",
   CellStyleParams = CellStyleParams(
-    1L, "amount", color = "#1D4ED8", fill = "#FEF3C7"
+    row = 1L, column = "amount", color = "#1D4ED8", fill = "#FEF3C7"
   )
 )
 cleared <- Update(
   themed,
   title = "Cleared digits",
-  ColumnStyleParams = ColumnStyleParams("amount", digits = NULL)
+  ColumnStyleParams = ColumnStyleParams(column = "amount", digits = NULL)
 )
 cleared <- Update(cleared, theme = "ember")
 Export(themed, "theme-digits.html")

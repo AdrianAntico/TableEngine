@@ -18,7 +18,7 @@ def render(folder):
         title="Earthquakes of magnitude 6 and above",
         subtitle="Sorted by magnitude while this snapshot was built. 1 June through 30 November 2026.",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["time", "place", "magnitude", "depth_km"],
+            column=["time", "place", "magnitude", "depth_km"],
             header={"time": "Time", "place": "Place", "magnitude": "Magnitude", "depth_km": "Depth, km"},
             digits={"magnitude": 1, "depth_km": 0},
         ),

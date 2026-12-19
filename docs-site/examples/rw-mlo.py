@@ -2,9 +2,6 @@ import polars as pl
 import tableengine as te
 from pathlib import Path
 
-QUIET = te.InteractionParams(
-    search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
-)
 
 def load(name):
     path = Path(__file__).resolve().parents[1] / "real-world-gallery" / "data" / name
@@ -23,11 +20,14 @@ def render(folder):
         title="Mauna Loa monthly mean",
         subtitle="Monthly average, ppm. The last 24 months run from 2024-11 through 2026-10.",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["year", "month", "average"],
+            column=["year", "month", "average"],
             header={"year": "Year", "month": "Month", "average": "Average"},
             digits={"average": 2},
         ),
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False, filtering=False, columnVisibility=False,
+            pinning=False, copy=False, export=False,
+        ),
     )
 
     dest = folder / "rw-mlo.html"

@@ -11,9 +11,9 @@ hierarchy = te.Table(
     theme="clinical",
     title="Supplied clinic tree",
     subtitle="Depth and parent visits were supplied. The table did not roll them up.",
-    HierarchyStyleParams=te.HierarchyStyleParams("depth"),
+    HierarchyStyleParams=te.HierarchyStyleParams(column="depth"),
     ColumnStyleParams=te.ColumnStyleParams(
-        "visits", header="Visits", grouping=True, digits=0,
+        column="visits", header="Visits", grouping=True, digits=0,
     ),
 )
 te.Export(hierarchy, "clinic-hierarchy.html")

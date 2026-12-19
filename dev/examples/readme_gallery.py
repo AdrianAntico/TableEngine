@@ -42,23 +42,23 @@ def pages():
         theme="nocturne",
         title="2024 operating review",
         subtitle="Operating accounts for 2024, in US dollars.",
-        HeaderPathParams=te.HeaderPathParams(["q1", "q2", "year"], [["2024"], ["2024"], ["2024"]]),
+        HeaderPathParams=te.HeaderPathParams(column=["q1", "q2", "year"], level=[["2024"], ["2024"], ["2024"]]),
         ColumnStyleParams=te.ColumnStyleParams(
-            ["account", "q1", "q2", "year", "kept"],
+            column=["account", "q1", "q2", "year", "kept"],
             header={"account": "Account", "q1": "Q1", "q2": "Q2", "year": "Year", "kept": "Kept"},
             currency={"q1": "USD", "q2": "USD", "year": "USD"},
             digits={"q1": 2, "q2": 2, "year": 2, "kept": 1},
             grouping={"q1": True, "q2": True, "year": True},
             percent={"kept": True},
         ),
-        ConditionalStyleParams=te.ConditionalStyleParams("kept", "gt", 0.95, fill="#1f6f5b", color="#f3fffb"),
+        ConditionalStyleParams=te.ConditionalStyleParams(column="kept", comparison="gt", value=0.95, fill="#1f6f5b", color="#f3fffb"),
         footnotes=["Kept is the share you supplied. Green is above 95%. Rose is under 90%."],
         density="comfortable",
         InteractionParams=QUIET,
     )
     ledger = te.Update(
         ledger,
-        ConditionalStyleParams=te.ConditionalStyleParams("kept", "lt", 0.90, fill="#7a3040", color="#fff6f7"),
+        ConditionalStyleParams=te.ConditionalStyleParams(column="kept", comparison="lt", value=0.90, fill="#7a3040", color="#fff6f7"),
     )
 # tile: ledger
     kept = te.Table(
@@ -69,22 +69,22 @@ def pages():
         }),
         theme="nocturne",
         title="Kept share",
-        HeaderPathParams=te.HeaderPathParams(["year"], [["2024"]]),
+        HeaderPathParams=te.HeaderPathParams(column=["year"], level=[["2024"]]),
         ColumnStyleParams=te.ColumnStyleParams(
-            ["account", "year", "kept"],
+            column=["account", "year", "kept"],
             header={"account": "Account", "year": "Year", "kept": "Kept"},
             currency={"year": "USD"},
             digits={"year": 2, "kept": 1},
             grouping={"year": True},
             percent={"kept": True},
         ),
-        ConditionalStyleParams=te.ConditionalStyleParams("kept", "gt", 0.95, fill="#1f6f5b", color="#f3fffb"),
+        ConditionalStyleParams=te.ConditionalStyleParams(column="kept", comparison="gt", value=0.95, fill="#1f6f5b", color="#f3fffb"),
         density="comfortable",
         InteractionParams=QUIET,
     )
     kept = te.Update(
         kept,
-        ConditionalStyleParams=te.ConditionalStyleParams("kept", "lt", 0.90, fill="#7a3040", color="#fff6f7"),
+        ConditionalStyleParams=te.ConditionalStyleParams(column="kept", comparison="lt", value=0.90, fill="#7a3040", color="#fff6f7"),
     )
 # tile: intervals
     intervals = te.Table(
@@ -97,7 +97,7 @@ def pages():
         theme="journal",
         title="Endpoint estimates",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["endpoint", "estimate", "lower", "upper"],
+            column=["endpoint", "estimate", "lower", "upper"],
             header={"endpoint": "Endpoint", "estimate": "Estimate", "lower": "Lower", "upper": "Upper"},
             digits={"estimate": 3, "lower": 3, "upper": 3},
             align={"estimate": "right", "lower": "right", "upper": "right"},
@@ -115,9 +115,9 @@ def pages():
         }),
         theme="clinical",
         title="Clinic tree",
-        HierarchyStyleParams=te.HierarchyStyleParams("depth"),
+        HierarchyStyleParams=te.HierarchyStyleParams(column="depth"),
         ColumnStyleParams=te.ColumnStyleParams(
-            ["account", "depth", "visits"],
+            column=["account", "depth", "visits"],
             header={"account": "Account", "depth": "Depth", "visits": "Visits"},
             digits={"visits": 0},
             grouping={"visits": True},
@@ -134,7 +134,7 @@ def pages():
         theme="editorial",
         title="Amounts",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["account", "amount"],
+            column=["account", "amount"],
             header={"account": "Account", "amount": "Amount"},
             currency={"amount": "USD"},
             digits={"amount": 2},
@@ -152,9 +152,9 @@ def pages():
         }),
         theme="journal",
         title="Second quarter",
-        HeaderPathParams=te.HeaderPathParams(["jun", "quarter"], [["Q2"], ["Q2"]]),
+        HeaderPathParams=te.HeaderPathParams(column=["jun", "quarter"], level=[["Q2"], ["Q2"]]),
         ColumnStyleParams=te.ColumnStyleParams(
-            ["account", "jun", "quarter"],
+            column=["account", "jun", "quarter"],
             header={"account": "Account", "jun": "June", "quarter": "Total"},
             currency={"jun": "USD", "quarter": "USD"},
             digits={"jun": 2, "quarter": 2},
@@ -172,7 +172,7 @@ def pages():
         theme="studio",
         title="Exact integer",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["label", "value"],
+            column=["label", "value"],
             header={"label": "Label", "value": "Value"},
             digits={"value": 0},
         ),
@@ -188,11 +188,11 @@ def pages():
         theme="nocturne",
         title="Caller cutoff",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["model", "rmse"],
+            column=["model", "rmse"],
             header={"model": "Model", "rmse": "RMSE"},
             digits={"rmse": 2},
         ),
-        ConditionalStyleParams=te.ConditionalStyleParams("rmse", "gt", 0.15, fill="#FF6E76", color="#2b1020"),
+        ConditionalStyleParams=te.ConditionalStyleParams(column="rmse", comparison="gt", value=0.15, fill="#FF6E76", color="#2b1020"),
         density="comfortable",
         InteractionParams=QUIET,
     )
@@ -205,12 +205,12 @@ def pages():
         theme="ink",
         title="Ink",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["region", "kept"],
+            column=["region", "kept"],
             header={"region": "Region", "kept": "Kept"},
             digits={"kept": 1},
             percent={"kept": True},
         ),
-        ConditionalStyleParams=te.ConditionalStyleParams("kept", "lt", 0.90, fill="#f4c7c3", color="#3d1218"),
+        ConditionalStyleParams=te.ConditionalStyleParams(column="kept", comparison="lt", value=0.90, fill="#f4c7c3", color="#3d1218"),
         density="comfortable",
         InteractionParams=QUIET,
     )
@@ -223,12 +223,12 @@ def pages():
         theme="journal",
         title="Completion",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["site", "done"],
+            column=["site", "done"],
             header={"site": "Site", "done": "Done"},
             digits={"done": 1},
             percent={"done": True},
         ),
-        ConditionalStyleParams=te.ConditionalStyleParams("done", "lt", 0.90, fill="#f4c7c3", color="#3d1218"),
+        ConditionalStyleParams=te.ConditionalStyleParams(column="done", comparison="lt", value=0.90, fill="#f4c7c3", color="#3d1218"),
         density="comfortable",
         InteractionParams=QUIET,
     )
@@ -240,7 +240,7 @@ def pages():
         }),
         title="Clinic visits",
         ColumnStyleParams=te.ColumnStyleParams(
-            "visits", header="Visits", grouping=True, digits=0
+            column="visits", header="Visits", grouping=True, digits=0
         ),
     )
     theme_rows = pl.DataFrame({
@@ -249,7 +249,7 @@ def pages():
         "kept": [0.962, 0.941, 0.884, 0.910],
     })
     theme_style = te.ColumnStyleParams(
-        ["region", "visits", "kept"],
+        column=["region", "visits", "kept"],
         header={"region": "Region", "visits": "Visits", "kept": "Kept"},
         digits={"visits": 0, "kept": 1},
         grouping={"visits": True},

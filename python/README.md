@@ -35,9 +35,6 @@ remotes::install_github("AdrianAntico/TableEngine")
 import polars as pl
 import tableengine as te
 
-quiet = te.InteractionParams(
-    search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
-)
 review = pl.DataFrame({
     "account": ["Cash", "Card receipts", "Grants", "Payroll", "Supplies", "Facilities"],
     "q1": [842300.00, 316450.25, 120000.00, -488200.00, -62440.50, -91000.00],
@@ -50,23 +47,26 @@ table = te.Table(
     theme="nocturne",
     title="2024 operating review",
     subtitle="Operating accounts for 2024, in US dollars.",
-    HeaderPathParams=te.HeaderPathParams(["q1", "q2", "year"], [["2024"], ["2024"], ["2024"]]),
+    HeaderPathParams=te.HeaderPathParams(column=["q1", "q2", "year"], level=[["2024"], ["2024"], ["2024"]]),
     ColumnStyleParams=te.ColumnStyleParams(
-        ["account", "q1", "q2", "year", "kept"],
+        column=["account", "q1", "q2", "year", "kept"],
         header={"account": "Account", "q1": "Q1", "q2": "Q2", "year": "Year", "kept": "Kept"},
         currency={"q1": "USD", "q2": "USD", "year": "USD"},
         digits={"q1": 2, "q2": 2, "year": 2, "kept": 1},
         grouping={"q1": True, "q2": True, "year": True},
         percent={"kept": True},
     ),
-    ConditionalStyleParams=te.ConditionalStyleParams("kept", "gt", 0.95, fill="#1f6f5b", color="#f3fffb"),
+    ConditionalStyleParams=te.ConditionalStyleParams(column="kept", comparison="gt", value=0.95, fill="#1f6f5b", color="#f3fffb"),
     footnotes=["Kept is the share you supplied. Green is above 95%. Rose is under 90%."],
     density="comfortable",
-    InteractionParams=quiet,
+    InteractionParams=te.InteractionParams(
+        search=False, filtering=False, columnVisibility=False,
+        pinning=False, copy=False, export=False,
+    ),
 )
 table = te.Update(
     table,
-    ConditionalStyleParams=te.ConditionalStyleParams("kept", "lt", 0.90, fill="#7a3040", color="#fff6f7"),
+    ConditionalStyleParams=te.ConditionalStyleParams(column="kept", comparison="lt", value=0.90, fill="#7a3040", color="#fff6f7"),
 )
 te.Export(table, "review.html")
 ```

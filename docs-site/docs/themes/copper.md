@@ -12,9 +12,11 @@ copper is one of the 32 theme names. The same three clinics are drawn with this 
     library(TableEngine)
     library(data.table)
 
-    quiet <- InteractionParams(search = FALSE, filtering = FALSE, columnVisibility = FALSE, pinning = FALSE, copy = FALSE, export = FALSE)
     clinic <- data.table(region = c("North", "South", "West"), visits = c(18420, 15110, 9080))
-    table <- Table(clinic, theme = "copper", title = "copper", InteractionParams = quiet)
+    table <- Table(clinic, theme = "copper", title = "copper", InteractionParams = InteractionParams(
+        search = FALSE, filtering = FALSE, columnVisibility = FALSE,
+        pinning = FALSE, copy = FALSE, export = FALSE
+      ))
     Export(table, "theme-copper.html")
     ```
 
@@ -26,11 +28,11 @@ copper is one of the 32 theme names. The same three clinics are drawn with this 
     import polars as pl
     import tableengine as te
 
-    quiet = te.InteractionParams(
-        search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
-    )
     clinic = pl.DataFrame({"region": ["North", "South", "West"], "visits": [18420, 15110, 9080]})
-    table = te.Table(clinic, theme="copper", title="copper", InteractionParams=quiet)
+    table = te.Table(clinic, theme="copper", title="copper", InteractionParams=te.InteractionParams(
+        search=False, filtering=False, columnVisibility=False,
+        pinning=False, copy=False, export=False,
+    ))
     te.Export(table, "theme-copper.html")
     ```
 

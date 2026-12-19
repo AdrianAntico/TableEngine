@@ -8,7 +8,6 @@ read_rows <- function(name) {
   utils::read.csv(file.path(here, "..", "real-world-gallery", "data", name), colClasses = "character", check.names = FALSE)
 }
 
-quiet <- InteractionParams(search = FALSE, filtering = FALSE, columnVisibility = FALSE, pinning = FALSE, copy = FALSE, export = FALSE)
 rows <- read_rows("treasury.csv")
 frame <- data.table(
   date = rows$date,
@@ -22,13 +21,16 @@ table <- Table(
   title = "Treasury spread",
   subtitle = "The same 21 dates. The latest spread, on 2026-12-10, is 0.15.",
   ColumnStyleParams = ColumnStyleParams(
-    c("date", "dgs2", "dgs10", "spread"),
+    column = c("date", "dgs2", "dgs10", "spread"),
     header = c(date = "Date", dgs2 = "2-year", dgs10 = "10-year", spread = "Spread"),
     digits = c(dgs2 = 2L, dgs10 = 2L, spread = 2L),
     width = c(date = 170L, dgs2 = 220L, dgs10 = 220L, spread = 220L)
   ),
-  ConditionalStyleParams = ConditionalStyleParams("spread", "lt", 0, fill = "#7a3040", color = "#fff6f7"),
-  InteractionParams = quiet
+  ConditionalStyleParams = ConditionalStyleParams(column = "spread", comparison = "lt", value = 0, fill = "#7a3040", color = "#fff6f7"),
+  InteractionParams = InteractionParams(
+    search = FALSE, filtering = FALSE, columnVisibility = FALSE,
+    pinning = FALSE, copy = FALSE, export = FALSE
+  )
 )
 
 Export(table, "rw-spread.html")

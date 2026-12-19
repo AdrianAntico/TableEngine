@@ -2,9 +2,6 @@ import polars as pl
 import tableengine as te
 from pathlib import Path
 
-QUIET = te.InteractionParams(
-    search=False, filtering=False, columnVisibility=False, pinning=False, copy=False, export=False,
-)
 
 def load(name):
     path = Path(__file__).resolve().parents[1] / "real-world-gallery" / "data" / name
@@ -22,11 +19,14 @@ def render(folder):
         title="Global temperature anomaly",
         subtitle="J-D anomaly, degrees Celsius. The last kept year is 2025: 1.19.",
         ColumnStyleParams=te.ColumnStyleParams(
-            ["year", "anomaly"],
+            column=["year", "anomaly"],
             header={"year": "Year", "anomaly": "Anomaly"},
             digits={"anomaly": 2},
         ),
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False, filtering=False, columnVisibility=False,
+            pinning=False, copy=False, export=False,
+        ),
     )
 
     dest = folder / "rw-temperature.html"

@@ -8,7 +8,6 @@ read_rows <- function(name) {
   utils::read.csv(file.path(here, "..", "real-world-gallery", "data", name), colClasses = "character", check.names = FALSE)
 }
 
-quiet <- InteractionParams(search = FALSE, filtering = FALSE, columnVisibility = FALSE, pinning = FALSE, copy = FALSE, export = FALSE)
 rows <- read_rows("gistemp_annual.csv")
 frame <- data.table(year = as.integer(rows$year), anomaly = as.numeric(rows$anomaly))
 table <- Table(
@@ -17,11 +16,14 @@ table <- Table(
   title = "Global temperature anomaly",
   subtitle = "J-D anomaly, degrees Celsius. The last kept year is 2025: 1.19.",
   ColumnStyleParams = ColumnStyleParams(
-    c("year", "anomaly"),
+    column = c("year", "anomaly"),
     header = c(year = "Year", anomaly = "Anomaly"),
     digits = c(anomaly = 2L)
   ),
-  InteractionParams = quiet
+  InteractionParams = InteractionParams(
+    search = FALSE, filtering = FALSE, columnVisibility = FALSE,
+    pinning = FALSE, copy = FALSE, export = FALSE
+  )
 )
 
 Export(table, "rw-temperature.html")

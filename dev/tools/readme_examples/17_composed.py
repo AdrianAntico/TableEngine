@@ -29,15 +29,15 @@ flagship = te.Table(
         currency={"revenue": "USD"},
     ),
     ConditionalStyleParams=te.ConditionalStyleParams(
-        "rate", "gt", 0.18, fill="#FF6E76",
+        column="rate", comparison="gt", value=0.18, fill="#FF6E76",
     ),
     HeaderStyleParams=te.HeaderStyleParams(align="left"),
     FootnoteStyleParams=te.FootnoteStyleParams(
-        ["Visits and revenue were supplied.", "The 18% mark is not a test."],
+        text=["Visits and revenue were supplied.", "The 18% mark is not a test."],
         marker=[None, "a"],
     ),
     AnnotationStyleParams=te.AnnotationStyleParams(
-        "TableEngine did not rank regions or services.",
+        text="TableEngine did not rank regions or services.",
     ),
 )
 te.Render(flagship)

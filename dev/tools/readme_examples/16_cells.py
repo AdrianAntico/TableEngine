@@ -9,7 +9,7 @@ noted = te.Table(
     theme="slate",
     title="Visits, with one note",
     ColumnStyleParams=te.ColumnStyleParams(
-        "visits", header="Visits", grouping=True, digits=0,
+        column="visits", header="Visits", grouping=True, digits=0,
     ),
     CellStyleParams=te.CellStyleParams(
         row=1,
@@ -18,7 +18,7 @@ noted = te.Table(
         note="Includes the urgent-care site.",
     ),
     ConditionalStyleParams=te.ConditionalStyleParams(
-        "visits", "gt", 16000, fill="#FF6E76",
+        column="visits", comparison="gt", value=16000, fill="#FF6E76",
     ),
 )
 te.Export(noted, "noted.html")

@@ -13,7 +13,7 @@ estimates <- Table(
   title = "Supplied endpoint estimates",
   subtitle = "Each interval was supplied. The transfer estimate was not.",
   UncertaintyStyleParams = UncertaintyStyleParams(
-    "estimate", "lower", "upper", digits = 3L
+    estimate = "estimate", lower = "lower", upper = "upper", digits = 3L
   ),
   ColumnStyleParams = ColumnStyleParams(
     column = c("endpoint", "estimate", "lower", "upper", "n"),
