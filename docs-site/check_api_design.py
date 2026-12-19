@@ -163,8 +163,16 @@ def blocks(path):
     elif suffix == ".html":
         parser = Blocks()
         parser.feed(text)
+        lines = text.splitlines()
         for line, code in parser.blocks:
-            yield line, "", code
+            if path.parent.name == "rd":
+                # Rd2txt usage is a declaration with formal defaults, never a call.
+                # Only exclude the declaration immediately under its own heading.
+                if line > 1 and lines[line - 2] == "Usage:":
+                    continue
+                yield line, "r", code
+            else:
+                yield line, "", code
     else:
         for m in FENCE.finditer(text):
             lang = m[2].strip().strip("{}").lstrip(".").lower().split(" ")[0]
@@ -312,6 +320,15 @@ def regression_tests():
             '<pre><code>chart = Chart(TitleParams=<span>heading</span>("title"))</code></pre>',
             encoding="utf8",
         )
+        rd = sample / "rd" / "Chart.html"
+        rd.parent.mkdir()
+        rd.write_text(
+            '<pre>\nUsage:\n<code class="language-r">Chart(TitleParams=.pe_missing)</code>\n'
+            'Examples:\n<code class="language-r">Chart(TitleParams=<span>heading</span>("title"))</code></pre>',
+            encoding="utf8",
+        )
+        if list(examples([rd], sample)) != [('rd/Chart.html', 5, 'r', 'Chart(TitleParams=heading("title"))')]:
+            raise AssertionError("Expected the R example separately from the usage declaration")
         for page in (markdown, html):
             parsed = list(examples([page], sample))
             if (

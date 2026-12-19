@@ -17,12 +17,13 @@ def on_config(config):
 
 
 def on_files(files, config):
-    global _temp
+    global _temp, render
     _temp = tempfile.TemporaryDirectory()
     output = Path(_temp.name)
     import sys
     sys.path.insert(0, str(SITE))
     try:
+        from code_display import render
         from snapshots import export_live
         export_live(output / "live")
     finally:
@@ -38,4 +39,5 @@ def on_files(files, config):
 
 
 def on_post_build(config):
+    render(Path(config.site_dir))
     _temp.cleanup()

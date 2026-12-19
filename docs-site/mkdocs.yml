@@ -21,6 +21,8 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
+  - pymdownx.highlight:
+      use_pygments: false
   - pymdownx.superfences
   - pymdownx.tabbed:
       alternate_style: true
@@ -30,3 +32,4 @@ plugins:
   - search
 extra_css:
   - styles.css
+  - code.css

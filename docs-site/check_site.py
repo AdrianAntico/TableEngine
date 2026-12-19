@@ -57,9 +57,11 @@ def resolve(page, url):
 
 
 def main():
+    from code_display import verify
     subprocess.run([sys.executable, str(SITE / "generate.py"), "--check"], check=True)
     subprocess.run([sys.executable, str(SITE / "build_readme.py"), "--check"], check=True)
     subprocess.run([sys.executable, "-m", "mkdocs", "build", "--strict", "--site-dir", str(BUILD)], cwd=SITE, check=True)
+    verify(BUILD)
     pages = {}
     graph = defaultdict(set)
     errors = []
