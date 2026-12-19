@@ -1,15 +1,14 @@
 import polars as pl
 import tableengine as te
 
-ledger = te.ThemeParams(
-    name="ledger",
-    extends="journal",
-    ColumnStyleParams=te.ColumnStyleParams(column="*", digits=2),
-    HeaderStyleParams=te.HeaderStyleParams(fill="#F7F1E5"),
-)
 themed = te.Table(
     pl.DataFrame({"account": ["Cash"], "amount": [19.5]}),
-    ThemeParams=ledger,
+    ThemeParams=te.ThemeParams(
+        name="ledger",
+        extends="journal",
+        ColumnStyleParams=te.ColumnStyleParams(column="*", digits=2),
+        HeaderStyleParams=te.HeaderStyleParams(fill="#F7F1E5"),
+    ),
     title="Theme default digits",
 )
 column_override = te.Update(

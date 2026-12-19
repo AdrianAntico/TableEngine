@@ -187,7 +187,7 @@
       ],
       "name": "Column formatting",
       "output": "HTML shows the format. Export(format='csv') writes admitted values.",
-      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"region\": [\"North\"], \"rate\": [0.184], \"revenue\": [240150.0]})\ntable = te.Table(\n    frame,\n    ColumnStyleParams=te.ColumnStyleParams(\n        [\"rate\", \"revenue\"],\n        digits={\"rate\": 1, \"revenue\": 2},\n        percent={\"rate\": True},\n        currency={\"revenue\": \"USD\"},\n        grouping={\"revenue\": True},\n    ),\n)\nte.Inspect(table)\n",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"region\": [\"North\"], \"rate\": [0.184], \"revenue\": [240150.0]})\ntable = te.Table(\n    frame,\n    ColumnStyleParams=te.ColumnStyleParams(\n        column=[\"rate\", \"revenue\"],\n        digits={\"rate\": 1, \"revenue\": 2},\n        percent={\"rate\": True},\n        currency={\"revenue\": \"USD\"},\n        grouping={\"revenue\": True},\n    ),\n)\nte.Inspect(table)\n",
       "python_entry": [
         "ColumnStyleParams",
         "Table",
@@ -197,7 +197,7 @@
         "How do I format currency and percent?",
         "How do I set digits and grouping?"
       ],
-      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(region = \"North\", rate = 0.184, revenue = 240150)\ntable <- Table(\n  frame,\n  ColumnStyleParams = ColumnStyleParams(\n    c(\"rate\", \"revenue\"),\n    digits = list(rate = 1, revenue = 2),\n    percent = list(rate = TRUE),\n    currency = list(revenue = \"USD\"),\n    grouping = list(revenue = TRUE)\n  )\n)\nInspect(table)\n",
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(region = \"North\", rate = 0.184, revenue = 240150)\ntable <- Table(\n  frame,\n  ColumnStyleParams = ColumnStyleParams(\n    column = c(\"rate\", \"revenue\"),\n    digits = list(rate = 1, revenue = 2),\n    percent = list(rate = TRUE),\n    currency = list(revenue = \"USD\"),\n    grouping = list(revenue = TRUE)\n  )\n)\nInspect(table)\n",
       "r_entry": [
         "ColumnStyleParams",
         "Table",
@@ -240,7 +240,7 @@
         "confidence bounds",
         "lower and upper"
       ],
-      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\n    \"endpoint\": [\"Readmission\"],\n    \"estimate\": [0.184],\n    \"lower\": [0.161],\n    \"upper\": [0.209],\n})\ntable = te.Table(frame, UncertaintyStyleParams=te.UncertaintyStyleParams(\"estimate\", \"lower\", \"upper\", digits=3))\nte.Inspect(table)\n",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\n    \"endpoint\": [\"Readmission\"],\n    \"estimate\": [0.184],\n    \"lower\": [0.161],\n    \"upper\": [0.209],\n})\ntable = te.Table(frame, UncertaintyStyleParams=te.UncertaintyStyleParams(estimate=\"estimate\", lower=\"lower\", upper=\"upper\", digits=3))\nte.Inspect(table)\n",
       "python_entry": [
         "UncertaintyStyleParams",
         "Table"
@@ -249,7 +249,7 @@
         "How do I display an estimate and a supplied interval?",
         "How do I show a supplied lower and upper bound?"
       ],
-      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(endpoint = \"Readmission\", estimate = 0.184, lower = 0.161, upper = 0.209)\ntable <- Table(frame, UncertaintyStyleParams = UncertaintyStyleParams(\"estimate\", \"lower\", \"upper\", digits = 3))\nInspect(table)\n",
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(endpoint = \"Readmission\", estimate = 0.184, lower = 0.161, upper = 0.209)\ntable <- Table(frame, UncertaintyStyleParams = UncertaintyStyleParams(estimate = \"estimate\", lower = \"lower\", upper = \"upper\", digits = 3))\nInspect(table)\n",
       "r_entry": [
         "UncertaintyStyleParams",
         "Table"
@@ -432,7 +432,7 @@
       ],
       "name": "Hierarchy",
       "output": "The same rows, indented. The row count does not grow.",
-      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"All\", \"North\"], \"depth\": [0, 1], \"visits\": [45870, 21680]})\ntable = te.Table(frame, HierarchyStyleParams=te.HierarchyStyleParams(\"depth\"))\nte.Inspect(table)[\"nrow\"]\n",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"All\", \"North\"], \"depth\": [0, 1], \"visits\": [45870, 21680]})\ntable = te.Table(frame, HierarchyStyleParams=te.HierarchyStyleParams(column=\"depth\"))\nte.Inspect(table)[\"nrow\"]\n",
       "python_entry": [
         "HierarchyStyleParams",
         "Table"
@@ -441,7 +441,7 @@
         "How do I indent a supplied hierarchy?",
         "How do I show a tree without aggregating it?"
       ],
-      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(account = c(\"All\", \"North\"), depth = c(0L, 1L), visits = c(45870, 21680))\ntable <- Table(frame, HierarchyStyleParams = HierarchyStyleParams(\"depth\"))\nInspect(table)$nrow\n",
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(account = c(\"All\", \"North\"), depth = c(0L, 1L), visits = c(45870, 21680))\ntable <- Table(frame, HierarchyStyleParams = HierarchyStyleParams(column = \"depth\"))\nInspect(table)$nrow\n",
       "r_entry": [
         "HierarchyStyleParams",
         "Table"
@@ -485,7 +485,7 @@
         "quarter band",
         "column group"
       ],
-      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"Cash\"], \"jan\": [10.0], \"feb\": [12.0], \"quarter\": [22.0]})\ntable = te.Table(\n    frame,\n    HeaderPathParams=te.HeaderPathParams([\"jan\", \"feb\", \"quarter\"], [[\"2024\", \"Q1\"], [\"2024\", \"Q1\"], [\"2024\", \"Q1\"]]),\n    ColumnStyleParams=te.ColumnStyleParams([\"jan\", \"feb\", \"quarter\"], groupShow={\"quarter\": \"closed\"}),\n)\nte.Inspect(table)[\"ncol\"]\n",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"Cash\"], \"jan\": [10.0], \"feb\": [12.0], \"quarter\": [22.0]})\ntable = te.Table(\n    frame,\n    HeaderPathParams=te.HeaderPathParams(column=[\"jan\", \"feb\", \"quarter\"], level=[[\"2024\", \"Q1\"], [\"2024\", \"Q1\"], [\"2024\", \"Q1\"]]),\n    ColumnStyleParams=te.ColumnStyleParams(column=[\"jan\", \"feb\", \"quarter\"], groupShow={\"quarter\": \"closed\"}),\n)\nte.Inspect(table)[\"ncol\"]\n",
       "python_entry": [
         "HeaderPathParams",
         "ColumnStyleParams",
@@ -495,7 +495,7 @@
         "How do I collapse quarterly columns?",
         "How do I build a year and quarter header?"
       ],
-      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(account = \"Cash\", jan = 10, feb = 12, quarter = 22)\ntable <- Table(\n  frame,\n  HeaderPathParams = HeaderPathParams(c(\"jan\", \"feb\", \"quarter\"), list(c(\"2024\", \"Q1\"), c(\"2024\", \"Q1\"), c(\"2024\", \"Q1\"))),\n  ColumnStyleParams = ColumnStyleParams(c(\"jan\", \"feb\", \"quarter\"), groupShow = list(quarter = \"closed\"))\n)\nInspect(table)$ncol\n",
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(account = \"Cash\", jan = 10, feb = 12, quarter = 22)\ntable <- Table(\n  frame,\n  HeaderPathParams = HeaderPathParams(column = c(\"jan\", \"feb\", \"quarter\"), level = list(c(\"2024\", \"Q1\"), c(\"2024\", \"Q1\"), c(\"2024\", \"Q1\"))),\n  ColumnStyleParams = ColumnStyleParams(column = c(\"jan\", \"feb\", \"quarter\"), groupShow = list(quarter = \"closed\"))\n)\nInspect(table)$ncol\n",
       "r_entry": [
         "HeaderPathParams",
         "ColumnStyleParams",
@@ -928,7 +928,7 @@
       ],
       "name": "CSV and HTML export",
       "output": "A local HTML document or a CSV of admitted cells.",
-      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"Cash\", \"Fees\"], \"amount\": [12.5, None]})\ntable = te.Table(frame, ColumnStyleParams=te.ColumnStyleParams(\"amount\", currency=\"USD\", digits=2))\nte.Export(table, \"amounts.csv\", format=\"csv\")\n",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"account\": [\"Cash\", \"Fees\"], \"amount\": [12.5, None]})\ntable = te.Table(frame, ColumnStyleParams=te.ColumnStyleParams(column=\"amount\", currency=\"USD\", digits=2))\nte.Export(table, \"amounts.csv\", format=\"csv\")\n",
       "python_entry": [
         "Export",
         "Render"
@@ -937,7 +937,7 @@
         "How do I export a CSV?",
         "How do I export selected observations?"
       ],
-      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(account = c(\"Cash\", \"Fees\"), amount = c(12.5, NA_real_))\ntable <- Table(frame, ColumnStyleParams = ColumnStyleParams(\"amount\", currency = \"USD\", digits = 2))\nExport(table, \"amounts.csv\", format = \"csv\")\n",
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(account = c(\"Cash\", \"Fees\"), amount = c(12.5, NA_real_))\ntable <- Table(frame, ColumnStyleParams = ColumnStyleParams(column = \"amount\", currency = \"USD\", digits = 2))\nExport(table, \"amounts.csv\", format = \"csv\")\n",
       "r_entry": [
         "Export",
         "Render"
@@ -1138,7 +1138,7 @@
       ],
       "name": "Financial groups",
       "output": "HTML bands and a CSV of the admitted amounts.",
-      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\n    \"account\": [\"Cash\", \"Fees\"],\n    \"q1\": [10.0, 4.0],\n    \"q2\": [11.0, 5.0],\n    \"q3\": [12.0, 6.0],\n    \"q4\": [13.0, 7.0],\n    \"year\": [46.0, 22.0],\n    \"prior\": [40.0, 18.0],\n    \"budget\": [44.0, 21.0],\n})\nmoney = [\"q1\", \"q2\", \"q3\", \"q4\", \"year\", \"prior\", \"budget\"]\ntable = te.Table(\n    frame,\n    title=\"Supplied ledger\",\n    HeaderPathParams=te.HeaderPathParams(money, [[\"2024\", name.upper()] for name in money]),\n    ColumnStyleParams=te.ColumnStyleParams(money, currency=\"USD\", digits=2, grouping=True, groupShow={\"year\": \"closed\"}),\n    InteractionParams=te.InteractionParams(pinning=True, editable=False, export=True),\n)\nte.Export(table, \"ledger.csv\", format=\"csv\")\n",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\n    \"account\": [\"Cash\", \"Fees\"],\n    \"q1\": [10.0, 4.0],\n    \"q2\": [11.0, 5.0],\n    \"q3\": [12.0, 6.0],\n    \"q4\": [13.0, 7.0],\n    \"year\": [46.0, 22.0],\n    \"prior\": [40.0, 18.0],\n    \"budget\": [44.0, 21.0],\n})\nmoney = [\"q1\", \"q2\", \"q3\", \"q4\", \"year\", \"prior\", \"budget\"]\ntable = te.Table(\n    frame,\n    title=\"Supplied ledger\",\n    HeaderPathParams=te.HeaderPathParams(column=money, level=[[\"2024\", name.upper()] for name in money]),\n    ColumnStyleParams=te.ColumnStyleParams(column=money, currency=\"USD\", digits=2, grouping=True, groupShow={\"year\": \"closed\"}),\n    InteractionParams=te.InteractionParams(pinning=True, editable=False, export=True),\n)\nte.Export(table, \"ledger.csv\", format=\"csv\")\n",
       "python_entry": [
         "Table",
         "HeaderPathParams",
@@ -1149,7 +1149,7 @@
       "questions": [
         "How do I create a financial table with year and quarter groups, a pinned account column, currency, and CSV export?"
       ],
-      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(\n  account = c(\"Cash\", \"Fees\"), q1 = c(10, 4), q2 = c(11, 5), q3 = c(12, 6),\n  q4 = c(13, 7), year = c(46, 22), prior = c(40, 18), budget = c(44, 21)\n)\nmoney <- c(\"q1\", \"q2\", \"q3\", \"q4\", \"year\", \"prior\", \"budget\")\npaths <- lapply(money, function(name) c(\"2024\", toupper(name)))\ntable <- Table(\n  frame,\n  title = \"Supplied ledger\",\n  HeaderPathParams = HeaderPathParams(money, paths),\n  ColumnStyleParams = ColumnStyleParams(money, currency = \"USD\", digits = 2, grouping = TRUE, groupShow = list(year = \"closed\")),\n  InteractionParams = InteractionParams(pinning = TRUE, editable = FALSE, export = TRUE)\n)\nExport(table, \"ledger.csv\", format = \"csv\")\n",
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(\n  account = c(\"Cash\", \"Fees\"), q1 = c(10, 4), q2 = c(11, 5), q3 = c(12, 6),\n  q4 = c(13, 7), year = c(46, 22), prior = c(40, 18), budget = c(44, 21)\n)\nmoney <- c(\"q1\", \"q2\", \"q3\", \"q4\", \"year\", \"prior\", \"budget\")\npaths <- lapply(money, function(name) c(\"2024\", toupper(name)))\ntable <- Table(\n  frame,\n  title = \"Supplied ledger\",\n  HeaderPathParams = HeaderPathParams(column = money, level = paths),\n  ColumnStyleParams = ColumnStyleParams(column = money, currency = \"USD\", digits = 2, grouping = TRUE, groupShow = list(year = \"closed\")),\n  InteractionParams = InteractionParams(pinning = TRUE, editable = FALSE, export = TRUE)\n)\nExport(table, \"ledger.csv\", format = \"csv\")\n",
       "r_entry": [
         "Table",
         "HeaderPathParams",
@@ -1190,7 +1190,7 @@
         "same column",
         "both formats"
       ],
-      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"amount\": [12.5]})\ntry:\n    te.Table(frame, ColumnStyleParams=te.ColumnStyleParams(\"amount\", currency=\"USD\", percent=True))\nexcept te.TableError as error:\n    te.explain_agent_error(str(error))[\"code\"]\n",
+      "python": "import polars as pl\nimport tableengine as te\n\nframe = pl.DataFrame({\"amount\": [12.5]})\ntry:\n    te.Table(frame, ColumnStyleParams=te.ColumnStyleParams(column=\"amount\", currency=\"USD\", percent=True))\nexcept te.TableError as error:\n    te.explain_agent_error(str(error))[\"code\"]\n",
       "python_entry": [
         "ColumnStyleParams",
         "Table",
@@ -1200,7 +1200,7 @@
         "How do I know a request was refused?",
         "Why were currency and percent rejected?"
       ],
-      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(amount = 12.5)\ntryCatch(\n  Table(frame, ColumnStyleParams = ColumnStyleParams(\"amount\", currency = \"USD\", percent = TRUE)),\n  error = function(error) explain_agent_error(conditionMessage(error))$code\n)\n",
+      "r": "library(TableEngine)\nlibrary(data.table)\n\nframe <- data.table(amount = 12.5)\ntryCatch(\n  Table(frame, ColumnStyleParams = ColumnStyleParams(column = \"amount\", currency = \"USD\", percent = TRUE)),\n  error = function(error) explain_agent_error(conditionMessage(error))$code\n)\n",
       "r_entry": [
         "ColumnStyleParams",
         "Table",

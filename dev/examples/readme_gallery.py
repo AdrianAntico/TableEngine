@@ -19,14 +19,6 @@ import tableengine as te
 from playwright.sync_api import sync_playwright
 
 OUT = ROOT / "docs" / "images" / "readme" / "launch"
-QUIET = te.InteractionParams(
-    search=False,
-    filtering=False,
-    columnVisibility=False,
-    pinning=False,
-    copy=False,
-    export=False,
-)
 
 
 def pages():
@@ -54,7 +46,14 @@ def pages():
         ConditionalStyleParams=te.ConditionalStyleParams(column="kept", comparison="gt", value=0.95, fill="#1f6f5b", color="#f3fffb"),
         footnotes=["Kept is the share you supplied. Green is above 95%. Rose is under 90%."],
         density="comfortable",
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False,
+            filtering=False,
+            columnVisibility=False,
+            pinning=False,
+            copy=False,
+            export=False,
+        ),
     )
     ledger = te.Update(
         ledger,
@@ -80,7 +79,14 @@ def pages():
         ),
         ConditionalStyleParams=te.ConditionalStyleParams(column="kept", comparison="gt", value=0.95, fill="#1f6f5b", color="#f3fffb"),
         density="comfortable",
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False,
+            filtering=False,
+            columnVisibility=False,
+            pinning=False,
+            copy=False,
+            export=False,
+        ),
     )
     kept = te.Update(
         kept,
@@ -104,7 +110,14 @@ def pages():
             minWidth={"estimate": 112, "lower": 72, "upper": 72},
         ),
         density="comfortable",
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False,
+            filtering=False,
+            columnVisibility=False,
+            pinning=False,
+            copy=False,
+            export=False,
+        ),
     )
 # tile: hierarchy
     hierarchy = te.Table(
@@ -123,7 +136,14 @@ def pages():
             grouping={"visits": True},
         ),
         density="comfortable",
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False,
+            filtering=False,
+            columnVisibility=False,
+            pinning=False,
+            copy=False,
+            export=False,
+        ),
     )
 # tile: currency
     currency = te.Table(
@@ -141,7 +161,14 @@ def pages():
             grouping={"amount": True},
         ),
         density="comfortable",
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False,
+            filtering=False,
+            columnVisibility=False,
+            pinning=False,
+            copy=False,
+            export=False,
+        ),
     )
 # tile: months
     months = te.Table(
@@ -161,7 +188,14 @@ def pages():
             grouping={"jun": True, "quarter": True},
         ),
         density="comfortable",
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False,
+            filtering=False,
+            columnVisibility=False,
+            pinning=False,
+            copy=False,
+            export=False,
+        ),
     )
 # tile: integer
     integer = te.Table(
@@ -177,7 +211,14 @@ def pages():
             digits={"value": 0},
         ),
         density="comfortable",
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False,
+            filtering=False,
+            columnVisibility=False,
+            pinning=False,
+            copy=False,
+            export=False,
+        ),
     )
 # tile: threshold
     threshold = te.Table(
@@ -194,7 +235,14 @@ def pages():
         ),
         ConditionalStyleParams=te.ConditionalStyleParams(column="rmse", comparison="gt", value=0.15, fill="#FF6E76", color="#2b1020"),
         density="comfortable",
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False,
+            filtering=False,
+            columnVisibility=False,
+            pinning=False,
+            copy=False,
+            export=False,
+        ),
     )
 # tile: ink
     ink = te.Table(
@@ -212,7 +260,14 @@ def pages():
         ),
         ConditionalStyleParams=te.ConditionalStyleParams(column="kept", comparison="lt", value=0.90, fill="#f4c7c3", color="#3d1218"),
         density="comfortable",
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False,
+            filtering=False,
+            columnVisibility=False,
+            pinning=False,
+            copy=False,
+            export=False,
+        ),
     )
 # tile: quality
     quality = te.Table(
@@ -230,7 +285,14 @@ def pages():
         ),
         ConditionalStyleParams=te.ConditionalStyleParams(column="done", comparison="lt", value=0.90, fill="#f4c7c3", color="#3d1218"),
         density="comfortable",
-        InteractionParams=QUIET,
+        InteractionParams=te.InteractionParams(
+            search=False,
+            filtering=False,
+            columnVisibility=False,
+            pinning=False,
+            copy=False,
+            export=False,
+        ),
     )
 # tile: example
     example = te.Table(
@@ -248,13 +310,6 @@ def pages():
         "visits": [18420, 15110, 9080, 12040],
         "kept": [0.962, 0.941, 0.884, 0.910],
     })
-    theme_style = te.ColumnStyleParams(
-        column=["region", "visits", "kept"],
-        header={"region": "Region", "visits": "Visits", "kept": "Kept"},
-        digits={"visits": 0, "kept": 1},
-        grouping={"visits": True},
-        percent={"kept": True},
-    )
 # tile: themes
     strips = {}
     for name in ("nocturne", "journal", "blueprint"):
@@ -262,9 +317,22 @@ def pages():
             theme_rows,
             theme=name,
             title=name,
-            ColumnStyleParams=theme_style,
+            ColumnStyleParams=te.ColumnStyleParams(
+                column=["region", "visits", "kept"],
+                header={"region": "Region", "visits": "Visits", "kept": "Kept"},
+                digits={"visits": 0, "kept": 1},
+                grouping={"visits": True},
+                percent={"kept": True},
+            ),
             density="comfortable",
-            InteractionParams=QUIET,
+            InteractionParams=te.InteractionParams(
+                search=False,
+                filtering=False,
+                columnVisibility=False,
+                pinning=False,
+                copy=False,
+                export=False,
+            ),
         )
     return {
         "hero_ledger": ledger,

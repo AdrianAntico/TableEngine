@@ -55,7 +55,7 @@ when only the presentation changes.
 \examples{
 frame <- data.table::data.table(region = "North", visits = 18420L)
 Table(frame, title = "Visits", theme = "journal",
-    ColumnStyleParams = ColumnStyleParams("visits", digits = 0L, grouping = TRUE))
+    ColumnStyleParams = ColumnStyleParams(column = "visits", digits = 0L, grouping = TRUE))
 }
 \seealso{
 \code{\link[=Update]{Update()}}, \code{\link[=Render]{Render()}}, \code{\link[=ChromeParams]{ChromeParams()}}, \code{\link[=ColumnStyleParams]{ColumnStyleParams()}}

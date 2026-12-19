@@ -123,6 +123,8 @@ def main():
             errors.append(f"source names {word}")
     if errors:
         raise SystemExit("\n".join(sorted(set(errors))))
+    subprocess.run([sys.executable, str(Path(__file__).with_name("check_api_design.py")),
+                    "--site", str(BUILD)], check=True)
     print(f"{len(pages)} HTML pages, {checked} internal references")
 
 

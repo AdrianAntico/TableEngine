@@ -52,7 +52,7 @@ Currency and percent together on one column are refused. The message is
 \examples{
 ColumnStyleParams(column = c("visits", "rate"),
     digits = c(visits = 0L, rate = 1L), percent = c(rate = TRUE))
-ColumnStyleParams("year", groupShow = "closed")
+ColumnStyleParams(column = "year", groupShow = "closed")
 }
 \seealso{
 \code{\link[=HeaderStyleParams]{HeaderStyleParams()}}, \code{\link[=HeaderPathParams]{HeaderPathParams()}}, \code{\link[=CellStyleParams]{CellStyleParams()}}

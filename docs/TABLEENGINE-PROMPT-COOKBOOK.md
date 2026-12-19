@@ -956,8 +956,8 @@ money = ["q1", "q2", "q3", "q4", "year", "prior", "budget"]
 table = te.Table(
     frame,
     title="Supplied ledger",
-    HeaderPathParams=te.HeaderPathParams(money, [["2024", name.upper()] for name in money]),
-    ColumnStyleParams=te.ColumnStyleParams(money, currency="USD", digits=2, grouping=True, groupShow={"year": "closed"}),
+    HeaderPathParams=te.HeaderPathParams(column=money, level=[["2024", name.upper()] for name in money]),
+    ColumnStyleParams=te.ColumnStyleParams(column=money, currency="USD", digits=2, grouping=True, groupShow={"year": "closed"}),
     InteractionParams=te.InteractionParams(pinning=True, editable=False, export=True),
 )
 te.Export(table, "ledger.csv", format="csv")
@@ -976,8 +976,8 @@ paths <- lapply(money, function(name) c("2024", toupper(name)))
 table <- Table(
   frame,
   title = "Supplied ledger",
-  HeaderPathParams = HeaderPathParams(money, paths),
-  ColumnStyleParams = ColumnStyleParams(money, currency = "USD", digits = 2, grouping = TRUE, groupShow = list(year = "closed")),
+  HeaderPathParams = HeaderPathParams(column = money, level = paths),
+  ColumnStyleParams = ColumnStyleParams(column = money, currency = "USD", digits = 2, grouping = TRUE, groupShow = list(year = "closed")),
   InteractionParams = InteractionParams(pinning = TRUE, editable = FALSE, export = TRUE)
 )
 Export(table, "ledger.csv", format = "csv")
@@ -1009,7 +1009,7 @@ frame = pl.DataFrame({"region": ["North"], "rate": [0.184], "revenue": [240150.0
 table = te.Table(
     frame,
     ColumnStyleParams=te.ColumnStyleParams(
-        ["rate", "revenue"],
+        column=["rate", "revenue"],
         digits={"rate": 1, "revenue": 2},
         percent={"rate": True},
         currency={"revenue": "USD"},
@@ -1027,7 +1027,7 @@ frame <- data.table(region = "North", rate = 0.184, revenue = 240150)
 table <- Table(
   frame,
   ColumnStyleParams = ColumnStyleParams(
-    c("rate", "revenue"),
+    column = c("rate", "revenue"),
     digits = list(rate = 1, revenue = 2),
     percent = list(rate = TRUE),
     currency = list(revenue = "USD"),
@@ -1279,8 +1279,8 @@ money = ["q1", "q2", "q3", "q4", "year", "prior", "budget"]
 table = te.Table(
     frame,
     title="Supplied ledger",
-    HeaderPathParams=te.HeaderPathParams(money, [["2024", name.upper()] for name in money]),
-    ColumnStyleParams=te.ColumnStyleParams(money, currency="USD", digits=2, grouping=True, groupShow={"year": "closed"}),
+    HeaderPathParams=te.HeaderPathParams(column=money, level=[["2024", name.upper()] for name in money]),
+    ColumnStyleParams=te.ColumnStyleParams(column=money, currency="USD", digits=2, grouping=True, groupShow={"year": "closed"}),
     InteractionParams=te.InteractionParams(pinning=True, editable=False, export=True),
 )
 te.Export(table, "ledger.csv", format="csv")
@@ -1299,8 +1299,8 @@ paths <- lapply(money, function(name) c("2024", toupper(name)))
 table <- Table(
   frame,
   title = "Supplied ledger",
-  HeaderPathParams = HeaderPathParams(money, paths),
-  ColumnStyleParams = ColumnStyleParams(money, currency = "USD", digits = 2, grouping = TRUE, groupShow = list(year = "closed")),
+  HeaderPathParams = HeaderPathParams(column = money, level = paths),
+  ColumnStyleParams = ColumnStyleParams(column = money, currency = "USD", digits = 2, grouping = TRUE, groupShow = list(year = "closed")),
   InteractionParams = InteractionParams(pinning = TRUE, editable = FALSE, export = TRUE)
 )
 Export(table, "ledger.csv", format = "csv")
@@ -1332,7 +1332,7 @@ frame = pl.DataFrame({"region": ["North"], "rate": [0.184], "revenue": [240150.0
 table = te.Table(
     frame,
     ColumnStyleParams=te.ColumnStyleParams(
-        ["rate", "revenue"],
+        column=["rate", "revenue"],
         digits={"rate": 1, "revenue": 2},
         percent={"rate": True},
         currency={"revenue": "USD"},
@@ -1350,7 +1350,7 @@ frame <- data.table(region = "North", rate = 0.184, revenue = 240150)
 table <- Table(
   frame,
   ColumnStyleParams = ColumnStyleParams(
-    c("rate", "revenue"),
+    column = c("rate", "revenue"),
     digits = list(rate = 1, revenue = 2),
     percent = list(rate = TRUE),
     currency = list(revenue = "USD"),
@@ -1616,8 +1616,8 @@ money = ["q1", "q2", "q3", "q4", "year", "prior", "budget"]
 table = te.Table(
     frame,
     title="Supplied ledger",
-    HeaderPathParams=te.HeaderPathParams(money, [["2024", name.upper()] for name in money]),
-    ColumnStyleParams=te.ColumnStyleParams(money, currency="USD", digits=2, grouping=True, groupShow={"year": "closed"}),
+    HeaderPathParams=te.HeaderPathParams(column=money, level=[["2024", name.upper()] for name in money]),
+    ColumnStyleParams=te.ColumnStyleParams(column=money, currency="USD", digits=2, grouping=True, groupShow={"year": "closed"}),
     InteractionParams=te.InteractionParams(pinning=True, editable=False, export=True),
 )
 te.Export(table, "ledger.csv", format="csv")
@@ -1636,8 +1636,8 @@ paths <- lapply(money, function(name) c("2024", toupper(name)))
 table <- Table(
   frame,
   title = "Supplied ledger",
-  HeaderPathParams = HeaderPathParams(money, paths),
-  ColumnStyleParams = ColumnStyleParams(money, currency = "USD", digits = 2, grouping = TRUE, groupShow = list(year = "closed")),
+  HeaderPathParams = HeaderPathParams(column = money, level = paths),
+  ColumnStyleParams = ColumnStyleParams(column = money, currency = "USD", digits = 2, grouping = TRUE, groupShow = list(year = "closed")),
   InteractionParams = InteractionParams(pinning = TRUE, editable = FALSE, export = TRUE)
 )
 Export(table, "ledger.csv", format = "csv")
@@ -1669,7 +1669,7 @@ frame = pl.DataFrame({"region": ["North"], "rate": [0.184], "revenue": [240150.0
 table = te.Table(
     frame,
     ColumnStyleParams=te.ColumnStyleParams(
-        ["rate", "revenue"],
+        column=["rate", "revenue"],
         digits={"rate": 1, "revenue": 2},
         percent={"rate": True},
         currency={"revenue": "USD"},
@@ -1687,7 +1687,7 @@ frame <- data.table(region = "North", rate = 0.184, revenue = 240150)
 table <- Table(
   frame,
   ColumnStyleParams = ColumnStyleParams(
-    c("rate", "revenue"),
+    column = c("rate", "revenue"),
     digits = list(rate = 1, revenue = 2),
     percent = list(rate = TRUE),
     currency = list(revenue = "USD"),
@@ -1952,7 +1952,7 @@ frame = pl.DataFrame({
     "lower": [0.161],
     "upper": [0.209],
 })
-table = te.Table(frame, UncertaintyStyleParams=te.UncertaintyStyleParams("estimate", "lower", "upper", digits=3))
+table = te.Table(frame, UncertaintyStyleParams=te.UncertaintyStyleParams(estimate="estimate", lower="lower", upper="upper", digits=3))
 te.Inspect(table)
 ```
 
@@ -1961,7 +1961,7 @@ library(TableEngine)
 library(data.table)
 
 frame <- data.table(endpoint = "Readmission", estimate = 0.184, lower = 0.161, upper = 0.209)
-table <- Table(frame, UncertaintyStyleParams = UncertaintyStyleParams("estimate", "lower", "upper", digits = 3))
+table <- Table(frame, UncertaintyStyleParams = UncertaintyStyleParams(estimate = "estimate", lower = "lower", upper = "upper", digits = 3))
 Inspect(table)
 ```
 
@@ -2196,7 +2196,7 @@ frame = pl.DataFrame({
     "lower": [0.161],
     "upper": [0.209],
 })
-table = te.Table(frame, UncertaintyStyleParams=te.UncertaintyStyleParams("estimate", "lower", "upper", digits=3))
+table = te.Table(frame, UncertaintyStyleParams=te.UncertaintyStyleParams(estimate="estimate", lower="lower", upper="upper", digits=3))
 te.Inspect(table)
 ```
 
@@ -2205,7 +2205,7 @@ library(TableEngine)
 library(data.table)
 
 frame <- data.table(endpoint = "Readmission", estimate = 0.184, lower = 0.161, upper = 0.209)
-table <- Table(frame, UncertaintyStyleParams = UncertaintyStyleParams("estimate", "lower", "upper", digits = 3))
+table <- Table(frame, UncertaintyStyleParams = UncertaintyStyleParams(estimate = "estimate", lower = "lower", upper = "upper", digits = 3))
 Inspect(table)
 ```
 
@@ -2454,7 +2454,7 @@ frame = pl.DataFrame({
     "lower": [0.161],
     "upper": [0.209],
 })
-table = te.Table(frame, UncertaintyStyleParams=te.UncertaintyStyleParams("estimate", "lower", "upper", digits=3))
+table = te.Table(frame, UncertaintyStyleParams=te.UncertaintyStyleParams(estimate="estimate", lower="lower", upper="upper", digits=3))
 te.Inspect(table)
 ```
 
@@ -2463,7 +2463,7 @@ library(TableEngine)
 library(data.table)
 
 frame <- data.table(endpoint = "Readmission", estimate = 0.184, lower = 0.161, upper = 0.209)
-table <- Table(frame, UncertaintyStyleParams = UncertaintyStyleParams("estimate", "lower", "upper", digits = 3))
+table <- Table(frame, UncertaintyStyleParams = UncertaintyStyleParams(estimate = "estimate", lower = "lower", upper = "upper", digits = 3))
 Inspect(table)
 ```
 
@@ -2655,7 +2655,7 @@ import polars as pl
 import tableengine as te
 
 frame = pl.DataFrame({"account": ["All", "North"], "depth": [0, 1], "visits": [45870, 21680]})
-table = te.Table(frame, HierarchyStyleParams=te.HierarchyStyleParams("depth"))
+table = te.Table(frame, HierarchyStyleParams=te.HierarchyStyleParams(column="depth"))
 te.Inspect(table)["nrow"]
 ```
 
@@ -2664,7 +2664,7 @@ library(TableEngine)
 library(data.table)
 
 frame <- data.table(account = c("All", "North"), depth = c(0L, 1L), visits = c(45870, 21680))
-table <- Table(frame, HierarchyStyleParams = HierarchyStyleParams("depth"))
+table <- Table(frame, HierarchyStyleParams = HierarchyStyleParams(column = "depth"))
 Inspect(table)$nrow
 ```
 
@@ -2804,7 +2804,7 @@ import polars as pl
 import tableengine as te
 
 frame = pl.DataFrame({"account": ["All", "North"], "depth": [0, 1], "visits": [45870, 21680]})
-table = te.Table(frame, HierarchyStyleParams=te.HierarchyStyleParams("depth"))
+table = te.Table(frame, HierarchyStyleParams=te.HierarchyStyleParams(column="depth"))
 te.Inspect(table)["nrow"]
 ```
 
@@ -2813,7 +2813,7 @@ library(TableEngine)
 library(data.table)
 
 frame <- data.table(account = c("All", "North"), depth = c(0L, 1L), visits = c(45870, 21680))
-table <- Table(frame, HierarchyStyleParams = HierarchyStyleParams("depth"))
+table <- Table(frame, HierarchyStyleParams = HierarchyStyleParams(column = "depth"))
 Inspect(table)$nrow
 ```
 
@@ -2967,7 +2967,7 @@ import polars as pl
 import tableengine as te
 
 frame = pl.DataFrame({"account": ["All", "North"], "depth": [0, 1], "visits": [45870, 21680]})
-table = te.Table(frame, HierarchyStyleParams=te.HierarchyStyleParams("depth"))
+table = te.Table(frame, HierarchyStyleParams=te.HierarchyStyleParams(column="depth"))
 te.Inspect(table)["nrow"]
 ```
 
@@ -2976,7 +2976,7 @@ library(TableEngine)
 library(data.table)
 
 frame <- data.table(account = c("All", "North"), depth = c(0L, 1L), visits = c(45870, 21680))
-table <- Table(frame, HierarchyStyleParams = HierarchyStyleParams("depth"))
+table <- Table(frame, HierarchyStyleParams = HierarchyStyleParams(column = "depth"))
 Inspect(table)$nrow
 ```
 
@@ -3182,8 +3182,8 @@ import tableengine as te
 frame = pl.DataFrame({"account": ["Cash"], "jan": [10.0], "feb": [12.0], "quarter": [22.0]})
 table = te.Table(
     frame,
-    HeaderPathParams=te.HeaderPathParams(["jan", "feb", "quarter"], [["2024", "Q1"], ["2024", "Q1"], ["2024", "Q1"]]),
-    ColumnStyleParams=te.ColumnStyleParams(["jan", "feb", "quarter"], groupShow={"quarter": "closed"}),
+    HeaderPathParams=te.HeaderPathParams(column=["jan", "feb", "quarter"], level=[["2024", "Q1"], ["2024", "Q1"], ["2024", "Q1"]]),
+    ColumnStyleParams=te.ColumnStyleParams(column=["jan", "feb", "quarter"], groupShow={"quarter": "closed"}),
 )
 te.Inspect(table)["ncol"]
 ```
@@ -3195,8 +3195,8 @@ library(data.table)
 frame <- data.table(account = "Cash", jan = 10, feb = 12, quarter = 22)
 table <- Table(
   frame,
-  HeaderPathParams = HeaderPathParams(c("jan", "feb", "quarter"), list(c("2024", "Q1"), c("2024", "Q1"), c("2024", "Q1"))),
-  ColumnStyleParams = ColumnStyleParams(c("jan", "feb", "quarter"), groupShow = list(quarter = "closed"))
+  HeaderPathParams = HeaderPathParams(column = c("jan", "feb", "quarter"), level = list(c("2024", "Q1"), c("2024", "Q1"), c("2024", "Q1"))),
+  ColumnStyleParams = ColumnStyleParams(column = c("jan", "feb", "quarter"), groupShow = list(quarter = "closed"))
 )
 Inspect(table)$ncol
 ```
@@ -3400,8 +3400,8 @@ import tableengine as te
 frame = pl.DataFrame({"account": ["Cash"], "jan": [10.0], "feb": [12.0], "quarter": [22.0]})
 table = te.Table(
     frame,
-    HeaderPathParams=te.HeaderPathParams(["jan", "feb", "quarter"], [["2024", "Q1"], ["2024", "Q1"], ["2024", "Q1"]]),
-    ColumnStyleParams=te.ColumnStyleParams(["jan", "feb", "quarter"], groupShow={"quarter": "closed"}),
+    HeaderPathParams=te.HeaderPathParams(column=["jan", "feb", "quarter"], level=[["2024", "Q1"], ["2024", "Q1"], ["2024", "Q1"]]),
+    ColumnStyleParams=te.ColumnStyleParams(column=["jan", "feb", "quarter"], groupShow={"quarter": "closed"}),
 )
 te.Inspect(table)["ncol"]
 ```
@@ -3413,8 +3413,8 @@ library(data.table)
 frame <- data.table(account = "Cash", jan = 10, feb = 12, quarter = 22)
 table <- Table(
   frame,
-  HeaderPathParams = HeaderPathParams(c("jan", "feb", "quarter"), list(c("2024", "Q1"), c("2024", "Q1"), c("2024", "Q1"))),
-  ColumnStyleParams = ColumnStyleParams(c("jan", "feb", "quarter"), groupShow = list(quarter = "closed"))
+  HeaderPathParams = HeaderPathParams(column = c("jan", "feb", "quarter"), level = list(c("2024", "Q1"), c("2024", "Q1"), c("2024", "Q1"))),
+  ColumnStyleParams = ColumnStyleParams(column = c("jan", "feb", "quarter"), groupShow = list(quarter = "closed"))
 )
 Inspect(table)$ncol
 ```
@@ -3632,8 +3632,8 @@ import tableengine as te
 frame = pl.DataFrame({"account": ["Cash"], "jan": [10.0], "feb": [12.0], "quarter": [22.0]})
 table = te.Table(
     frame,
-    HeaderPathParams=te.HeaderPathParams(["jan", "feb", "quarter"], [["2024", "Q1"], ["2024", "Q1"], ["2024", "Q1"]]),
-    ColumnStyleParams=te.ColumnStyleParams(["jan", "feb", "quarter"], groupShow={"quarter": "closed"}),
+    HeaderPathParams=te.HeaderPathParams(column=["jan", "feb", "quarter"], level=[["2024", "Q1"], ["2024", "Q1"], ["2024", "Q1"]]),
+    ColumnStyleParams=te.ColumnStyleParams(column=["jan", "feb", "quarter"], groupShow={"quarter": "closed"}),
 )
 te.Inspect(table)["ncol"]
 ```
@@ -3645,8 +3645,8 @@ library(data.table)
 frame <- data.table(account = "Cash", jan = 10, feb = 12, quarter = 22)
 table <- Table(
   frame,
-  HeaderPathParams = HeaderPathParams(c("jan", "feb", "quarter"), list(c("2024", "Q1"), c("2024", "Q1"), c("2024", "Q1"))),
-  ColumnStyleParams = ColumnStyleParams(c("jan", "feb", "quarter"), groupShow = list(quarter = "closed"))
+  HeaderPathParams = HeaderPathParams(column = c("jan", "feb", "quarter"), level = list(c("2024", "Q1"), c("2024", "Q1"), c("2024", "Q1"))),
+  ColumnStyleParams = ColumnStyleParams(column = c("jan", "feb", "quarter"), groupShow = list(quarter = "closed"))
 )
 Inspect(table)$ncol
 ```
@@ -4448,7 +4448,7 @@ import polars as pl
 import tableengine as te
 
 frame = pl.DataFrame({"account": ["Cash", "Fees"], "amount": [12.5, None]})
-table = te.Table(frame, ColumnStyleParams=te.ColumnStyleParams("amount", currency="USD", digits=2))
+table = te.Table(frame, ColumnStyleParams=te.ColumnStyleParams(column="amount", currency="USD", digits=2))
 te.Export(table, "amounts.csv", format="csv")
 ```
 
@@ -4457,7 +4457,7 @@ library(TableEngine)
 library(data.table)
 
 frame <- data.table(account = c("Cash", "Fees"), amount = c(12.5, NA_real_))
-table <- Table(frame, ColumnStyleParams = ColumnStyleParams("amount", currency = "USD", digits = 2))
+table <- Table(frame, ColumnStyleParams = ColumnStyleParams(column = "amount", currency = "USD", digits = 2))
 Export(table, "amounts.csv", format = "csv")
 ```
 
@@ -4726,7 +4726,7 @@ import polars as pl
 import tableengine as te
 
 frame = pl.DataFrame({"account": ["Cash", "Fees"], "amount": [12.5, None]})
-table = te.Table(frame, ColumnStyleParams=te.ColumnStyleParams("amount", currency="USD", digits=2))
+table = te.Table(frame, ColumnStyleParams=te.ColumnStyleParams(column="amount", currency="USD", digits=2))
 te.Export(table, "amounts.csv", format="csv")
 ```
 
@@ -4735,7 +4735,7 @@ library(TableEngine)
 library(data.table)
 
 frame <- data.table(account = c("Cash", "Fees"), amount = c(12.5, NA_real_))
-table <- Table(frame, ColumnStyleParams = ColumnStyleParams("amount", currency = "USD", digits = 2))
+table <- Table(frame, ColumnStyleParams = ColumnStyleParams(column = "amount", currency = "USD", digits = 2))
 Export(table, "amounts.csv", format = "csv")
 ```
 
@@ -5960,7 +5960,7 @@ import tableengine as te
 
 frame = pl.DataFrame({"amount": [12.5]})
 try:
-    te.Table(frame, ColumnStyleParams=te.ColumnStyleParams("amount", currency="USD", percent=True))
+    te.Table(frame, ColumnStyleParams=te.ColumnStyleParams(column="amount", currency="USD", percent=True))
 except te.TableError as error:
     te.explain_agent_error(str(error))["code"]
 ```
@@ -5971,7 +5971,7 @@ library(data.table)
 
 frame <- data.table(amount = 12.5)
 tryCatch(
-  Table(frame, ColumnStyleParams = ColumnStyleParams("amount", currency = "USD", percent = TRUE)),
+  Table(frame, ColumnStyleParams = ColumnStyleParams(column = "amount", currency = "USD", percent = TRUE)),
   error = function(error) explain_agent_error(conditionMessage(error))$code
 )
 ```
@@ -6002,7 +6002,7 @@ frame = pl.DataFrame({"region": ["North"], "rate": [0.184], "revenue": [240150.0
 table = te.Table(
     frame,
     ColumnStyleParams=te.ColumnStyleParams(
-        ["rate", "revenue"],
+        column=["rate", "revenue"],
         digits={"rate": 1, "revenue": 2},
         percent={"rate": True},
         currency={"revenue": "USD"},
@@ -6020,7 +6020,7 @@ frame <- data.table(region = "North", rate = 0.184, revenue = 240150)
 table <- Table(
   frame,
   ColumnStyleParams = ColumnStyleParams(
-    c("rate", "revenue"),
+    column = c("rate", "revenue"),
     digits = list(rate = 1, revenue = 2),
     percent = list(rate = TRUE),
     currency = list(revenue = "USD"),
@@ -6191,7 +6191,7 @@ import tableengine as te
 
 frame = pl.DataFrame({"amount": [12.5]})
 try:
-    te.Table(frame, ColumnStyleParams=te.ColumnStyleParams("amount", currency="USD", percent=True))
+    te.Table(frame, ColumnStyleParams=te.ColumnStyleParams(column="amount", currency="USD", percent=True))
 except te.TableError as error:
     te.explain_agent_error(str(error))["code"]
 ```
@@ -6202,7 +6202,7 @@ library(data.table)
 
 frame <- data.table(amount = 12.5)
 tryCatch(
-  Table(frame, ColumnStyleParams = ColumnStyleParams("amount", currency = "USD", percent = TRUE)),
+  Table(frame, ColumnStyleParams = ColumnStyleParams(column = "amount", currency = "USD", percent = TRUE)),
   error = function(error) explain_agent_error(conditionMessage(error))$code
 )
 ```
@@ -6233,7 +6233,7 @@ frame = pl.DataFrame({"region": ["North"], "rate": [0.184], "revenue": [240150.0
 table = te.Table(
     frame,
     ColumnStyleParams=te.ColumnStyleParams(
-        ["rate", "revenue"],
+        column=["rate", "revenue"],
         digits={"rate": 1, "revenue": 2},
         percent={"rate": True},
         currency={"revenue": "USD"},
@@ -6251,7 +6251,7 @@ frame <- data.table(region = "North", rate = 0.184, revenue = 240150)
 table <- Table(
   frame,
   ColumnStyleParams = ColumnStyleParams(
-    c("rate", "revenue"),
+    column = c("rate", "revenue"),
     digits = list(rate = 1, revenue = 2),
     percent = list(rate = TRUE),
     currency = list(revenue = "USD"),
@@ -6436,7 +6436,7 @@ import tableengine as te
 
 frame = pl.DataFrame({"amount": [12.5]})
 try:
-    te.Table(frame, ColumnStyleParams=te.ColumnStyleParams("amount", currency="USD", percent=True))
+    te.Table(frame, ColumnStyleParams=te.ColumnStyleParams(column="amount", currency="USD", percent=True))
 except te.TableError as error:
     te.explain_agent_error(str(error))["code"]
 ```
@@ -6447,7 +6447,7 @@ library(data.table)
 
 frame <- data.table(amount = 12.5)
 tryCatch(
-  Table(frame, ColumnStyleParams = ColumnStyleParams("amount", currency = "USD", percent = TRUE)),
+  Table(frame, ColumnStyleParams = ColumnStyleParams(column = "amount", currency = "USD", percent = TRUE)),
   error = function(error) explain_agent_error(conditionMessage(error))$code
 )
 ```
@@ -6478,7 +6478,7 @@ frame = pl.DataFrame({"region": ["North"], "rate": [0.184], "revenue": [240150.0
 table = te.Table(
     frame,
     ColumnStyleParams=te.ColumnStyleParams(
-        ["rate", "revenue"],
+        column=["rate", "revenue"],
         digits={"rate": 1, "revenue": 2},
         percent={"rate": True},
         currency={"revenue": "USD"},
@@ -6496,7 +6496,7 @@ frame <- data.table(region = "North", rate = 0.184, revenue = 240150)
 table <- Table(
   frame,
   ColumnStyleParams = ColumnStyleParams(
-    c("rate", "revenue"),
+    column = c("rate", "revenue"),
     digits = list(rate = 1, revenue = 2),
     percent = list(rate = TRUE),
     currency = list(revenue = "USD"),
@@ -6654,7 +6654,7 @@ import polars as pl
 import tableengine as te
 
 frame = pl.DataFrame({"account": ["All", "North"], "depth": [0, 1], "visits": [45870, 21680]})
-table = te.Table(frame, HierarchyStyleParams=te.HierarchyStyleParams("depth"))
+table = te.Table(frame, HierarchyStyleParams=te.HierarchyStyleParams(column="depth"))
 te.Inspect(table)["nrow"]
 ```
 
@@ -6663,7 +6663,7 @@ library(TableEngine)
 library(data.table)
 
 frame <- data.table(account = c("All", "North"), depth = c(0L, 1L), visits = c(45870, 21680))
-table <- Table(frame, HierarchyStyleParams = HierarchyStyleParams("depth"))
+table <- Table(frame, HierarchyStyleParams = HierarchyStyleParams(column = "depth"))
 Inspect(table)$nrow
 ```
 
@@ -6819,7 +6819,7 @@ import polars as pl
 import tableengine as te
 
 frame = pl.DataFrame({"account": ["All", "North"], "depth": [0, 1], "visits": [45870, 21680]})
-table = te.Table(frame, HierarchyStyleParams=te.HierarchyStyleParams("depth"))
+table = te.Table(frame, HierarchyStyleParams=te.HierarchyStyleParams(column="depth"))
 te.Inspect(table)["nrow"]
 ```
 
@@ -6828,7 +6828,7 @@ library(TableEngine)
 library(data.table)
 
 frame <- data.table(account = c("All", "North"), depth = c(0L, 1L), visits = c(45870, 21680))
-table <- Table(frame, HierarchyStyleParams = HierarchyStyleParams("depth"))
+table <- Table(frame, HierarchyStyleParams = HierarchyStyleParams(column = "depth"))
 Inspect(table)$nrow
 ```
 
@@ -6998,7 +6998,7 @@ import polars as pl
 import tableengine as te
 
 frame = pl.DataFrame({"account": ["All", "North"], "depth": [0, 1], "visits": [45870, 21680]})
-table = te.Table(frame, HierarchyStyleParams=te.HierarchyStyleParams("depth"))
+table = te.Table(frame, HierarchyStyleParams=te.HierarchyStyleParams(column="depth"))
 te.Inspect(table)["nrow"]
 ```
 
@@ -7007,7 +7007,7 @@ library(TableEngine)
 library(data.table)
 
 frame <- data.table(account = c("All", "North"), depth = c(0L, 1L), visits = c(45870, 21680))
-table <- Table(frame, HierarchyStyleParams = HierarchyStyleParams("depth"))
+table <- Table(frame, HierarchyStyleParams = HierarchyStyleParams(column = "depth"))
 Inspect(table)$nrow
 ```
 
@@ -7197,7 +7197,7 @@ import tableengine as te
 
 frame = pl.DataFrame({"amount": [12.5]})
 try:
-    te.Table(frame, ColumnStyleParams=te.ColumnStyleParams("amount", currency="USD", percent=True))
+    te.Table(frame, ColumnStyleParams=te.ColumnStyleParams(column="amount", currency="USD", percent=True))
 except te.TableError as error:
     te.explain_agent_error(str(error))["code"]
 ```
@@ -7208,7 +7208,7 @@ library(data.table)
 
 frame <- data.table(amount = 12.5)
 tryCatch(
-  Table(frame, ColumnStyleParams = ColumnStyleParams("amount", currency = "USD", percent = TRUE)),
+  Table(frame, ColumnStyleParams = ColumnStyleParams(column = "amount", currency = "USD", percent = TRUE)),
   error = function(error) explain_agent_error(conditionMessage(error))$code
 )
 ```
@@ -7370,7 +7370,7 @@ import tableengine as te
 
 frame = pl.DataFrame({"amount": [12.5]})
 try:
-    te.Table(frame, ColumnStyleParams=te.ColumnStyleParams("amount", currency="USD", percent=True))
+    te.Table(frame, ColumnStyleParams=te.ColumnStyleParams(column="amount", currency="USD", percent=True))
 except te.TableError as error:
     te.explain_agent_error(str(error))["code"]
 ```
@@ -7381,7 +7381,7 @@ library(data.table)
 
 frame <- data.table(amount = 12.5)
 tryCatch(
-  Table(frame, ColumnStyleParams = ColumnStyleParams("amount", currency = "USD", percent = TRUE)),
+  Table(frame, ColumnStyleParams = ColumnStyleParams(column = "amount", currency = "USD", percent = TRUE)),
   error = function(error) explain_agent_error(conditionMessage(error))$code
 )
 ```
@@ -7557,7 +7557,7 @@ import tableengine as te
 
 frame = pl.DataFrame({"amount": [12.5]})
 try:
-    te.Table(frame, ColumnStyleParams=te.ColumnStyleParams("amount", currency="USD", percent=True))
+    te.Table(frame, ColumnStyleParams=te.ColumnStyleParams(column="amount", currency="USD", percent=True))
 except te.TableError as error:
     te.explain_agent_error(str(error))["code"]
 ```
@@ -7568,7 +7568,7 @@ library(data.table)
 
 frame <- data.table(amount = 12.5)
 tryCatch(
-  Table(frame, ColumnStyleParams = ColumnStyleParams("amount", currency = "USD", percent = TRUE)),
+  Table(frame, ColumnStyleParams = ColumnStyleParams(column = "amount", currency = "USD", percent = TRUE)),
   error = function(error) explain_agent_error(conditionMessage(error))$code
 )
 ```

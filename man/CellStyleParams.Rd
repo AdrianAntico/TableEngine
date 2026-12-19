@@ -26,7 +26,7 @@ refused. Color and fill replace the column color and fill on the named
 cells. \code{\link[=Update]{Update()}} merges by row and column. \code{NULL} clears one property.
 }
 \examples{
-CellStyleParams(1L, "amount", color = "#1D4ED8", fill = "#FEF3C7")
+CellStyleParams(row = 1L, column = "amount", color = "#1D4ED8", fill = "#FEF3C7")
 }
 \seealso{
 \code{\link[=ColumnStyleParams]{ColumnStyleParams()}}, \code{\link[=ConditionalStyleParams]{ConditionalStyleParams()}}

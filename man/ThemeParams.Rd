@@ -31,7 +31,7 @@ Pass the result to \code{\link[=Table]{Table()}} \verb{ThemeParams=}. A catalog 
 \code{extends} parent. Anything else raises \code{THEME_CONFLICT}.
 }
 \examples{
-ThemeParams("room", extends = "nocturne", TitleStyleParams = TitleStyleParams(fontSize = 30))
+ThemeParams(name = "room", extends = "nocturne", TitleStyleParams = TitleStyleParams(fontSize = 30))
 }
 \seealso{
 \code{\link[=ChromeParams]{ChromeParams()}}, \code{\link[=Table]{Table()}}

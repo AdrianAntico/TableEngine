@@ -28,7 +28,7 @@ infer a favorable direction. \code{clear = TRUE} removes the matching rule.
 \code{\link[=Update]{Update()}} replaces a rule with the same column, comparison, and value.
 }
 \examples{
-ConditionalStyleParams("rate", "gt", 0.18, fill = "#FF6E76")
+ConditionalStyleParams(column = "rate", comparison = "gt", value = 0.18, fill = "#FF6E76")
 }
 \seealso{
 \code{\link[=CellStyleParams]{CellStyleParams()}}

@@ -1,15 +1,14 @@
 library(TableEngine)
 library(data.table)
 
-ledger <- ThemeParams(
-  name = "ledger",
-  extends = "journal",
-  ColumnStyleParams = ColumnStyleParams(column = "*", digits = 2L),
-  HeaderStyleParams = HeaderStyleParams(fill = "#F7F1E5")
-)
 themed <- Table(
   data.table(account = "Cash", amount = 19.5),
-  ThemeParams = ledger,
+  ThemeParams = ThemeParams(
+    name = "ledger",
+    extends = "journal",
+    ColumnStyleParams = ColumnStyleParams(column = "*", digits = 2L),
+    HeaderStyleParams = HeaderStyleParams(fill = "#F7F1E5")
+  ),
   title = "Theme default digits"
 )
 column_override <- Update(

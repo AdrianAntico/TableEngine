@@ -12,7 +12,7 @@ Interactive grids powered by [AG Grid](https://www.ag-grid.com/) Community 36.3.
 
 ![2024 operating review. Supplies kept 88.4 percent, shown in rose, and Cash kept 96.2 percent, shown in green](docs/images/readme/launch/hero.png)
 
-Supplies kept 88.4 percent, under 90 percent, in rose. Cash kept 96.2 percent, above 95 percent, in green. [Script](dev/examples/readme_gallery.py#L33)
+Supplies kept 88.4 percent, under 90 percent, in rose. Cash kept 96.2 percent, above 95 percent, in green. [Script](dev/examples/readme_gallery.py#L25)
 
 - **The same operating review in R and in Python.** The [R reference](docs-site/docs/reference/r.md) and the [Python reference](docs-site/docs/reference/python.md) use the same constructors, so the table you write in one language is the table you write in the other.
 - **29298013000000 current US dollars, with grouping and the digits you set.** The [gross domestic product](docs-site/docs/components/formatting.md) page shows the United States 2024 value that way.
@@ -187,20 +187,20 @@ The United States value for 2024 is 29298013000000 current US dollars.
 
 ![The same clinic frame on nocturne, journal, and blueprint](docs/images/readme/launch/themes.png)
 
-Three themes, one frame. [Script](dev/examples/readme_gallery.py#L258)
+Three themes, one frame. [Script](dev/examples/readme_gallery.py#L313)
 
 ![Kept share for five accounts, with the 2024 year in US dollars](docs/images/readme/launch/ledger.png)
 
-The year and the kept share. [Script](dev/examples/readme_gallery.py#L63)
+The year and the kept share. [Script](dev/examples/readme_gallery.py#L62)
 
 ![Five models with RMSE, cells above 0.15 filled](docs/images/readme/launch/threshold.png)
 
-A cutoff you name, already painted. [Script](dev/examples/readme_gallery.py#L182)
+A cutoff you name, already painted. [Script](dev/examples/readme_gallery.py#L223)
 
 <table>
-<tr><td align="center"><img src="docs/images/readme/launch/currency.png" width="280" alt="Five accounts with US dollar amounts, including a blank and a refund"><br>Dollars, including a blank cell.<br><a href="dev/examples/readme_gallery.py#L128">Script</a></td><td align="center"><img src="docs/images/readme/launch/intervals.png" width="280" alt="Five endpoints with estimate, lower, and upper, three digits"><br>Estimate, lower, and upper.<br><a href="dev/examples/readme_gallery.py#L89">Script</a></td><td align="center"><img src="docs/images/readme/launch/hierarchy.png" width="280" alt="Clinic tree with All clinics, North, Primary, South, and West"><br>A tree of clinic visits.<br><a href="dev/examples/readme_gallery.py#L109">Script</a></td></tr>
-<tr><td align="center"><img src="docs/images/readme/launch/ink.png" width="280" alt="Kept share on the light ink surface, with a mark under 90 percent"><br>Ink, with the mark under 90 percent.<br><a href="dev/examples/readme_gallery.py#L199">Script</a></td><td align="center"><img src="docs/images/readme/launch/quality.png" width="280" alt="Completion by site, with a mark under 90 percent"><br>Completion, marked under 90 percent.<br><a href="dev/examples/readme_gallery.py#L217">Script</a></td><td align="center"><img src="docs/images/readme/launch/months.png" width="280" alt="June and the second-quarter total in US dollars"><br>June under a Q2 header.<br><a href="dev/examples/readme_gallery.py#L146">Script</a></td></tr>
-<tr><td align="center"><img src="docs/images/readme/launch/integer.png" width="280" alt="The witness integer 9007199254740993 beside ordinary counts"><br>9007199254740993 on the page.<br><a href="dev/examples/readme_gallery.py#L166">Script</a></td><td align="center"><img src="docs/images/readme/launch/example.png" width="280" alt="Three clinic regions and their visits"><br>North, South, and West.<br><a href="dev/examples/readme_gallery.py#L235">Script</a></td></tr>
+<tr><td align="center"><img src="docs/images/readme/launch/currency.png" width="280" alt="Five accounts with US dollar amounts, including a blank and a refund"><br>Dollars, including a blank cell.<br><a href="dev/examples/readme_gallery.py#L148">Script</a></td><td align="center"><img src="docs/images/readme/launch/intervals.png" width="280" alt="Five endpoints with estimate, lower, and upper, three digits"><br>Estimate, lower, and upper.<br><a href="dev/examples/readme_gallery.py#L95">Script</a></td><td align="center"><img src="docs/images/readme/launch/hierarchy.png" width="280" alt="Clinic tree with All clinics, North, Primary, South, and West"><br>A tree of clinic visits.<br><a href="dev/examples/readme_gallery.py#L122">Script</a></td></tr>
+<tr><td align="center"><img src="docs/images/readme/launch/ink.png" width="280" alt="Kept share on the light ink surface, with a mark under 90 percent"><br>Ink, with the mark under 90 percent.<br><a href="dev/examples/readme_gallery.py#L247">Script</a></td><td align="center"><img src="docs/images/readme/launch/quality.png" width="280" alt="Completion by site, with a mark under 90 percent"><br>Completion, marked under 90 percent.<br><a href="dev/examples/readme_gallery.py#L272">Script</a></td><td align="center"><img src="docs/images/readme/launch/months.png" width="280" alt="June and the second-quarter total in US dollars"><br>June under a Q2 header.<br><a href="dev/examples/readme_gallery.py#L173">Script</a></td></tr>
+<tr><td align="center"><img src="docs/images/readme/launch/integer.png" width="280" alt="The witness integer 9007199254740993 beside ordinary counts"><br>9007199254740993 on the page.<br><a href="dev/examples/readme_gallery.py#L200">Script</a></td><td align="center"><img src="docs/images/readme/launch/example.png" width="280" alt="Three clinic regions and their visits"><br>North, South, and West.<br><a href="dev/examples/readme_gallery.py#L297">Script</a></td></tr>
 </table>
 
 ## Continue

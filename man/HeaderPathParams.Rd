@@ -21,7 +21,7 @@ column. Names on that list select columns. \code{\link[=Update]{Update()}} \code
 clears paths and leaves the other column properties.
 }
 \examples{
-HeaderPathParams(c("region", "visits"), list(c("Place", "Region"), c("Activity", "Visits")))
+HeaderPathParams(column = c("region", "visits"), level = list(c("Place", "Region"), c("Activity", "Visits")))
 }
 \seealso{
 \code{\link[=ColumnStyleParams]{ColumnStyleParams()}}

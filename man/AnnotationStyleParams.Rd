@@ -22,7 +22,7 @@ one column per note, and \code{NA} leaves that note on the table. A list of
 a column is numbered, and that number is drawn on the column header.
 }
 \examples{
-AnnotationStyleParams("TableEngine did not rank these rows.")
+AnnotationStyleParams(text = "TableEngine did not rank these rows.")
 }
 \seealso{
 \code{\link[=FootnoteStyleParams]{FootnoteStyleParams()}}

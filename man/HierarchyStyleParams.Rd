@@ -20,5 +20,5 @@ both of those columns, or neither. Parents are not rolled up and totals
 are not calculated. \code{\link[=Update]{Update()}} replaces the specification.
 }
 \examples{
-HierarchyStyleParams("depth")
+HierarchyStyleParams(column = "depth")
 }

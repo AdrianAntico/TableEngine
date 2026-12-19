@@ -6,15 +6,14 @@ clinic <- data.table(
   visits = c(18420L, 15110L, 9080L),
   rate = c(0.184, 0.207, 0.156)
 )
-room <- ThemeParams(
-  name = "room",
-  extends = "nocturne",
-  TitleStyleParams = TitleStyleParams(fontSize = 34, color = "#E7C27A"),
-  TextStyleParams = TextStyleParams(fontSize = 16)
-)
 derived <- Table(
   clinic,
-  ThemeParams = room,
+  ThemeParams = ThemeParams(
+    name = "room",
+    extends = "nocturne",
+    TitleStyleParams = TitleStyleParams(fontSize = 34, color = "#E7C27A"),
+    TextStyleParams = TextStyleParams(fontSize = 16)
+  ),
   title = "Nocturne, with a derived title",
   subtitle = "The background stays nocturne. The title and body sizes were supplied.",
   ColumnStyleParams = ColumnStyleParams(
@@ -25,6 +24,7 @@ derived <- Table(
   )
 )
 theme_tokens("nocturne")$font_size
+room <- derived$presentation$theme
 theme_tokens(room)$font_size
 theme_tokens(room)$title_size
 Export(derived, "derived-theme.html")

@@ -22,7 +22,7 @@ reused. This argument is mutually exclusive with \code{\link[=Table]{Table()}} \
 \code{\link[=Update]{Update()}} replaces the whole footnote list.
 }
 \examples{
-FootnoteStyleParams(c("Visits were supplied.", "The mark is not a test."))
+FootnoteStyleParams(text = c("Visits were supplied.", "The mark is not a test."))
 }
 \seealso{
 \code{\link[=AnnotationStyleParams]{AnnotationStyleParams()}}

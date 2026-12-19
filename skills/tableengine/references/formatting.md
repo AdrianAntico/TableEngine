@@ -12,7 +12,7 @@ frame = pl.DataFrame({"region": ["North"], "rate": [0.184], "revenue": [240150.0
 table = te.Table(
     frame,
     ColumnStyleParams=te.ColumnStyleParams(
-        ["rate", "revenue"],
+        column=["rate", "revenue"],
         digits={"rate": 1, "revenue": 2},
         percent={"rate": True},
         currency={"revenue": "USD"},
@@ -30,7 +30,7 @@ frame <- data.table(region = "North", rate = 0.184, revenue = 240150)
 table <- Table(
   frame,
   ColumnStyleParams = ColumnStyleParams(
-    c("rate", "revenue"),
+    column = c("rate", "revenue"),
     digits = list(rate = 1, revenue = 2),
     percent = list(rate = TRUE),
     currency = list(revenue = "USD"),

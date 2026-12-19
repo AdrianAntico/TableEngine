@@ -6,15 +6,14 @@ clinic = pl.DataFrame({
     "visits": [18420, 15110, 9080],
     "rate": [0.184, 0.207, 0.156],
 })
-room = te.ThemeParams(
-    name="room",
-    extends="nocturne",
-    TitleStyleParams=te.TitleStyleParams(fontSize=34, color="#E7C27A"),
-    TextStyleParams=te.TextStyleParams(fontSize=16),
-)
 derived = te.Table(
     clinic,
-    ThemeParams=room,
+    ThemeParams=te.ThemeParams(
+        name="room",
+        extends="nocturne",
+        TitleStyleParams=te.TitleStyleParams(fontSize=34, color="#E7C27A"),
+        TextStyleParams=te.TextStyleParams(fontSize=16),
+    ),
     title="Nocturne, with a derived title",
     subtitle="The background stays nocturne. The title and body sizes were supplied.",
     ColumnStyleParams=te.ColumnStyleParams(
@@ -25,5 +24,6 @@ derived = te.Table(
     ),
 )
 print(te.theme_tokens("nocturne")["font_size"])
+room = derived["presentation"]["theme"]
 print(te.theme_tokens(room)["font_size"], te.theme_tokens(room)["title_size"])
 te.Export(derived, "derived-theme.html")

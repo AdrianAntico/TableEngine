@@ -44,3 +44,26 @@ python -m pytest tests/test_readme_launch.py -q
 ```
 
 Publish through a normal non-force Git update.
+
+## API Design 2.0 qualification
+
+A 10/10 rating requires both checks to pass on the same revision. From the
+repository root with Python 3.10+ and Rscript on PATH, run the first command
+before review and the second after a strict documentation build.
+
+~~~sh
+python docs-site/check_api_design.py
+python docs-site/check_api_design.py --site docs-site/site
+~~~
+
+In R and Python, spell structured settings in PascalCase and show the matching
+constructor at the call site. Name its fields. A helper, variable, raw mapping
+or different constructor hides the contract. Show InteractionParams and column formatting directly, including in agent examples.
+Keep ordinary data arguments separate from configuration.
+
+The checks parse source programs, README and guide examples, R help examples,
+rendered code blocks and downloadable programs. They run positive and negative
+controls in both languages. Fix the originating example or generator and rebuild.
+Record both counts and the revision with qualification evidence. Static checks
+cannot validate runtime values or visual output. Keep the installed example
+and rendering tests in the qualification run.

@@ -17,14 +17,14 @@ shown = te.Table(
     pl.DataFrame({"model": ["ridge", "forest"], "rmse": [0.184, 0.121]}),
     theme="nocturne",
     TitleStyleParams=te.TitleStyleParams(text="Model Performance", fontSize=22),
-    ColumnStyleParams=te.ColumnStyleParams("rmse", digits=3),
+    ColumnStyleParams=te.ColumnStyleParams(column="rmse", digits=3),
 )
 shown_info = te.Inspect(shown)
 assert shown_info["theme"] == "nocturne"
 assert shown_info["background"] == "#100C2A"
 assert shown_info["contrast_body"] >= 4.5
 shown_digest = te.values_digest(shown)
-shown = te.Update(shown, ColumnStyleParams=te.ColumnStyleParams("rmse", digits=4))
+shown = te.Update(shown, ColumnStyleParams=te.ColumnStyleParams(column="rmse", digits=4))
 assert te.values_digest(shown) == shown_digest
 assert "0.1840" in te.Render(shown)
 te.Save(shown, "shown-table.json")
@@ -49,13 +49,13 @@ library(TableEngine)
 shown <- Table(data.table::data.table(model=c("ridge", "forest"), rmse=c(0.184, 0.121)),
   theme="nocturne",
   TitleStyleParams=TitleStyleParams(text="Model Performance", fontSize=22L),
-  ColumnStyleParams=ColumnStyleParams("rmse", digits=3L))
+  ColumnStyleParams=ColumnStyleParams(column = "rmse", digits=3L))
 shown_info <- Inspect(shown)
 stopifnot(identical(shown_info$theme, "nocturne"))
 stopifnot(identical(shown_info$background, "#100C2A"))
 stopifnot(shown_info$contrast_body >= 4.5)
 shown_digest <- values_digest(shown)
-shown <- Update(shown, ColumnStyleParams=ColumnStyleParams("rmse", digits=4L))
+shown <- Update(shown, ColumnStyleParams=ColumnStyleParams(column = "rmse", digits=4L))
 stopifnot(identical(values_digest(shown), shown_digest))
 stopifnot(grepl("0.1840", Render(shown), fixed=TRUE))
 Save(shown, "shown-table.json")

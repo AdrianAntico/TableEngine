@@ -35,7 +35,9 @@ jobs:
           python -m pip install .
       - name: Build the site
         working-directory: docs-site
-        run: python -m mkdocs build --strict
+        run: |
+          python -m mkdocs build --strict
+          python check_api_design.py --site site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs-site/site

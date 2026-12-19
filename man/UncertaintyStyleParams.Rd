@@ -21,7 +21,7 @@ An uncertainty object.
 estimate stays missing. \code{\link[=Update]{Update()}} replaces the interval specification.
 }
 \examples{
-UncertaintyStyleParams("estimate", "lower", "upper", digits = 3L)
+UncertaintyStyleParams(estimate = "estimate", lower = "lower", upper = "upper", digits = 3L)
 }
 \seealso{
 \code{\link[=ColumnStyleParams]{ColumnStyleParams()}}
