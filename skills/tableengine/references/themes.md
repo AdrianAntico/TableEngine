@@ -20,6 +20,6 @@ table <- Table(frame, theme = "journal")
 Inspect(table)$theme
 ```
 
-`ChromeParams` paints hex colors, `gridStyle` (`solid`, `dashed`, `dotted`, or `none`), radius 0 to 48, and padding 0 to 64. `None` resets a property to the theme. It does not paint transparent. The MCP specification field is `chrome`, one `ChromeParams` object for that table. `ThemeParams(name, extends="journal", ChromeParams=...)` stores a reusable theme whose parent is a catalog name. That object stays a direct constructor. Example `14_chrome`.
+`ChromeParams` paints hex colors, `gridStyle` (`solid`, `dashed`, `dotted`, or `none`), radius 0 to 48, and padding 0 to 64. `None` resets a property to the theme. It does not paint transparent. The MCP specification field is `chrome`, one `ChromeParams` object for that table. `ThemeParams(name="brief", extends="journal", ChromeParams=ChromeParams(radius=8))` stores a reusable theme whose parent is a catalog name. That object stays a direct constructor. Example `14_chrome`.
 
 `Update(table, theme="journal")` keeps `values_digest`. `Update(theme=None)` is `THEME_UNKNOWN`.

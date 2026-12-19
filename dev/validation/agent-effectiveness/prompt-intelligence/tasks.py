@@ -147,8 +147,8 @@ TASKS = (
         ),
         "plan": (
             "1. Create a Polars frame with account, jan, feb, and quarter as supplied.\n"
-            "2. HeaderPathParams([\"jan\", \"feb\", \"quarter\"], [[\"2024\", \"Q1\"], [\"2024\", \"Q1\"], [\"2024\", \"Q1\"]]).\n"
-            "3. ColumnStyleParams([\"jan\", \"feb\", \"quarter\"], groupShow={\"quarter\": \"closed\"}).\n"
+            "2. HeaderPathParams(column=[\"jan\", \"feb\", \"quarter\"], level=[[\"2024\", \"Q1\"], [\"2024\", \"Q1\"], [\"2024\", \"Q1\"]]).\n"
+            "3. ColumnStyleParams(column=[\"jan\", \"feb\", \"quarter\"], groupShow={\"quarter\": \"closed\"}).\n"
             "4. Table(..., theme=\"journal\", title=\"Prepared quarter\") and Export to table.html."
         ),
         "criteria": "Two rows, header paths 2024/Q1, quarter groupShow closed, values unchanged.",
