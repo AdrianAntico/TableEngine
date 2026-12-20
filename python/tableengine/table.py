@@ -256,7 +256,7 @@ def _map_property(targets, value):
     if isinstance(value, dict):
         if any(not isinstance(key, str) or not key for key in value):
             raise TableError("TARGET_NAMES")
-        if any(key not in targets for key in value):
+        if not value.keys() <= set(targets):
             raise TableError("TARGET_UNKNOWN")
         return dict(value)
     if isinstance(value, (list, tuple)):
@@ -269,21 +269,22 @@ def _map_property(targets, value):
 
 
 def _checked_map(targets, value, validate):
+    if value is None or isinstance(value, (str, bool, int, float)):
+        return dict.fromkeys(targets, validate(value))
     return {name: validate(item) for name, item in _map_property(targets, value).items()}
 
 
 def _collect(targets, mapped):
-    touched = [column for column in targets if any(column in values for values in mapped.values())]
-    assignments = []
-    for column in touched:
-        slot = {"column": column}
-        for key, values in mapped.items():
-            if column in values:
-                slot[key] = values[column]
-        if "group" in mapped and column in mapped["group"]:
-            slot["header_path"] = None
-        assignments.append(slot)
-    return assignments
+    # Sparse updates touch only specified cells. Emit in declared column order.
+    slots = {}
+    for key, values in mapped.items():
+        for column, value in values.items():
+            if column not in slots:
+                slots[column] = {"column": column}
+            slots[column][key] = value
+    for column in mapped.get("group", ()):
+        slots[column]["header_path"] = None
+    return [slots[column] for column in targets if column in slots]
 
 
 def _digits(value):

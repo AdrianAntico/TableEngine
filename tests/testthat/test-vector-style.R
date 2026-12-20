@@ -196,3 +196,14 @@ test_that("header, cell, and conditional constructors target columns the same wa
   expect_error(Table(frame(), AnnotationStyleParams=list(AnnotationStyleParams("Supplied."))), "STYLE_OBJECT")
   expect_error(Table(frame(), AnnotationStyleParams=AnnotationStyleParams("Missing.", column="absent")), "COLUMN_UNKNOWN")
 })
+
+test_that("sparse resets keep the target order", {
+  fields <- paste0("v", 0:299)
+  rows <- ColumnStyleParams(column=fields, digits=2L, width=list(v299=96L,v0=NULL))$assignments
+  expect_identical(vapply(rows, function(x) x$column, ""), fields)
+  expect_true("width" %in% names(rows[[1]]))
+  expect_null(rows[[1]]$width)
+  expect_identical(rows[[300]]$width, 96L)
+  expect_true(all(vapply(rows[2:299], function(x) !"width" %in% names(x), TRUE)))
+  expect_identical(vapply(rows, function(x) x$digits, 0L), rep(2L, 300))
+})

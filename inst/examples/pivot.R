@@ -1,11 +1,17 @@
 run_pivot <- function(output) {
  dir.create(output,recursive=TRUE);stopifnot(!file.exists(file.path(output,'business.json')))
  d=load_document(system.file('examples/pivot-business-input.json',package='TableEngine'))
- ms=list(pivot_measure('amount','sum','Finance additive amounts','propagate'),pivot_measure('rate','ratio','Rate owner','exclude',numerator='num',denominator='den'),pivot_measure('score','weighted_mean','Score owner','exclude',weight='weight'),pivot_measure('customer','distinct_count','Customer count owner','exclude'))
+ ms <- pivot_measure(
+   c("amount","rate","score","customer"), c("sum","ratio","weighted_mean","distinct_count"),
+   authority=c("Finance additive amounts","Rate owner","Score owner","Customer count owner"),
+   missing=c("propagate","exclude","exclude","exclude"),
+   numerator=list(NULL,"num",NULL,NULL), denominator=list(NULL,"den",NULL,NULL),
+   weight=list(NULL,NULL,"weight",NULL))
  p=propose_pivot(d,'zone','period',ms,0L,'pivot',TRUE,totals=list(list(rows_depth=0L,columns_depth=0L)));business=commit_proposal(d,p)
  business=style_table(business,1L,'business-style',theme='light',title='Regional business pivot');save_document(business,file.path(output,'business.json'))
  science=load_document(system.file('examples/flagships/scientific.json',package='TableEngine'))
- supplied=lapply(c('estimate','lower','upper','sample_n'),function(f)pivot_measure(f,'supplied','Scientific source owner: prepared estimates','propagate'))
+ supplied <- pivot_measure(c("estimate","lower","upper","sample_n"), "supplied",
+   authority="Scientific source owner: prepared estimates", missing="propagate")
  p=propose_pivot(science,'entity','period',supplied,science$revision,'scientific-pivot',TRUE);scientific=commit_proposal(science,p);save_document(scientific,file.path(output,'scientific.json'))
  reopened=load_document(file.path(output,'business.json'));agent=propose_pivot(reopened,'period','zone',ms,reopened$revision,'agent-arrangement',TRUE)
  human=style_table(reopened,reopened$revision,'human-density',density='compact');stale=try(commit_proposal(human,agent),silent=TRUE);stopifnot(inherits(stale,'try-error'),grepl('STALE_REVISION',as.character(stale)))

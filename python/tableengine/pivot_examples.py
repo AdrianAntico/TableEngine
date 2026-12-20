@@ -7,12 +7,18 @@ import tableengine as ti
 def run(output):
  out=Path(output);out.mkdir(parents=True,exist_ok=False)
  d=json.loads(files('tableengine').joinpath('pivot-business-input.json').read_text())
- measures=[ti.pivot_measure('amount','sum',authority='Finance additive amounts',missing='propagate'),ti.pivot_measure('rate','ratio',authority='Rate owner',missing='exclude',numerator='num',denominator='den'),ti.pivot_measure('score','weighted_mean',authority='Score owner',missing='exclude',weight='weight'),ti.pivot_measure('customer','distinct_count',authority='Customer count owner',missing='exclude')]
+ measures=ti.pivot_measure(
+     ['amount','rate','score','customer'], ['sum','ratio','weighted_mean','distinct_count'],
+     authority=['Finance additive amounts','Rate owner','Score owner','Customer count owner'],
+     missing=['propagate','exclude','exclude','exclude'],
+     numerator=[None,'num',None,None], denominator=[None,'den',None,None],
+     weight=[None,None,'weight',None])
  p=ti.propose_pivot(d,rows=['zone'],columns=['period'],pivot_measure=measures,rows_are_disjoint=True,expected_revision=0,operation_id='pivot',totals=[{'rows_depth':0,'columns_depth':0}])
  business=ti.commit_proposal(d,p);business=ti.style_table(business,expected_revision=1,operation_id='business-style',theme='light',title='Regional business pivot')
  ti.save_document(business,out/'business.json')
  science=json.loads(files('tableengine').joinpath('flagship-scientific.json').read_text())
- supplied=[ti.pivot_measure(f,'supplied',authority='Scientific source owner: prepared estimates',missing='propagate') for f in ['estimate','lower','upper','sample_n']]
+ supplied=ti.pivot_measure(['estimate','lower','upper','sample_n'], 'supplied',
+     authority='Scientific source owner: prepared estimates', missing='propagate')
  proposal=ti.propose_pivot(science,rows=['entity'],columns=['period'],pivot_measure=supplied,rows_are_disjoint=True,expected_revision=science['revision'],operation_id='scientific-pivot')
  scientific=ti.commit_proposal(science,proposal);ti.save_document(scientific,out/'scientific.json')
  # An agent changes one arrangement; the human-authored style survives.

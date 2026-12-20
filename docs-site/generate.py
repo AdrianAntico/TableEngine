@@ -458,7 +458,7 @@ def nav(themes):
         {"Getting started": [{"R": "start/r.md"}, {"Python": "start/python.md"}]},
         {"Gallery": [{"Overview": "gallery/overview.md"}, {"Real-world data": "gallery/real-world.md"}]},
         {"Tables": tables},
-        {"Guides": [{"Built for big jobs": "guides/scale.md"}]},
+        {"Guides": [{"Format columns together": "guides/columns.md"}, {"Built for big jobs": "guides/scale.md"}]},
         {"Themes": theme_nav},
         {"Reference": [{"R": "reference/r.md"}, {"Python": "reference/python.md"}]},
         {"Limitations": "limitations.md"},

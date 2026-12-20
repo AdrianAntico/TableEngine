@@ -49,15 +49,12 @@ def studio_catalog(example):
             ),
         }
     if example == "scientific":
-        return ("entity", "period"), {
-            field: pivot_measure(
-                field,
-                "supplied",
-                authority="Scientific source owner: prepared estimates",
-                missing="propagate",
-            )
-            for field in ("estimate", "lower", "upper", "sample_n")
-        }
+        fields = ("estimate", "lower", "upper", "sample_n")
+        measures = pivot_measure(
+            fields, "supplied", authority="Scientific source owner: prepared estimates",
+            missing="propagate",
+        )
+        return ("entity", "period"), dict(zip(fields, measures, strict=True))
     raise ValueError("Choose the business or scientific example.")
 
 

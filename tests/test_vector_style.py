@@ -276,3 +276,12 @@ def test_header_cell_and_conditional_targets_follow_the_same_rules():
         te.Table(frame(), AnnotationStyleParams=[te.AnnotationStyleParams("Supplied.")])
     with pytest.raises(te.TableError, match="COLUMN_UNKNOWN"):
         te.Table(frame(), AnnotationStyleParams=te.AnnotationStyleParams("Missing.", column="absent"))
+
+def test_column_vector_preserves_sparse_clears_and_order():
+    names = ["v" + str(i) for i in range(300)]
+    styles = te.ColumnStyleParams(column=names, digits=2, width={"v299": 96, "v0": None})
+    rows = styles["assignments"]
+    assert [row["column"] for row in rows] == names
+    assert rows[0]["width"] is None and rows[-1]["width"] == 96
+    assert all(row["digits"] == 2 for row in rows)
+    assert all("width" not in row for row in rows[1:-1])

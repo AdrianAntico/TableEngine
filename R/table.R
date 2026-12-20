@@ -432,9 +432,7 @@ table_defaults <- function() {
   mode <- .te_property_mode(value)
   if (identical(mode, "named")) {
     if (length(setdiff(names(value), targets))) stop("TARGET_UNKNOWN", call.=FALSE)
-    out <- .te_empty()
-    for (label in names(value)) out <- .te_put(out, label, value[[label]])
-    return(out)
+    return(as.list(value))
   }
   value <- unname(value)
   n <- length(targets)
@@ -447,24 +445,26 @@ table_defaults <- function() {
   setNames(lapply(seq_len(n), function(i) value[[i]]), targets)
 }
 .te_checked_map <- function(targets, value, validate) {
-  resolved <- .te_map_property(targets, value)
-  checked <- .te_empty()
-  for (name in names(resolved)) checked <- .te_put(checked, name, validate(resolved[[name]]))
-  checked
+  if (is.null(value) || (is.atomic(value) && is.vector(value) &&
+      length(value) == 1L && is.null(names(value)))) {
+    return(setNames(rep(list(validate(value)), length(targets)), targets))
+  }
+  lapply(.te_map_property(targets, value), validate)
 }
 .te_collect <- function(targets, mapped) {
-  touched <- targets[targets %in% unique(unlist(lapply(mapped, names), use.names=FALSE))]
-  assignments <- list()
-  for (column in touched) {
-    slot <- list(column=column)
+  # Match each property once. A present NULL clears a setting, an absent key leaves it alone.
+  positions <- lapply(mapped, function(values) match(targets, names(values), nomatch=0L))
+  if (!length(positions)) return(list())
+  touched <- which(as.logical(Reduce("|", positions)))
+  lapply(touched, function(i) {
+    slot <- list(column=targets[[i]])
     for (key in names(mapped)) {
-      values <- mapped[[key]]
-      if (column %in% names(values)) slot <- .te_put(slot, key, values[[column]])
+      at <- positions[[key]][[i]]
+      if (at) slot[key] <- mapped[[key]][at]
     }
-    if ("group" %in% names(mapped) && column %in% names(mapped$group)) slot <- .te_put(slot, "header_path", NULL)
-    assignments[[length(assignments) + 1L]] <- slot
-  }
-  assignments
+    if ("group" %in% names(slot)) slot["header_path"] <- list(NULL)
+    slot
+  })
 }
 .te_digits <- function(value) {
   if (is.null(value)) return(NULL)

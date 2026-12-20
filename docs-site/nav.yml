@@ -17,6 +17,7 @@
   - Uncertainty: components/uncertainty.md
   - Footnotes: components/footnotes.md
 - Guides:
+  - Format columns together: guides/columns.md
   - Built for big jobs: guides/scale.md
 - Themes:
   - studio: themes/studio.md
